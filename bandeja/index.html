@@ -130,6 +130,17 @@
   .dato span{font-size:11px;color:var(--gris);display:block}
   .dato b{font-weight:600;word-break:break-word}
   .copiar{border:1px solid var(--linea);background:#fff;border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+  /* Qué preparar (29-nov): solo productos, sin precios ni descuentos, para no saltarse nada al armar */
+  .preparar{margin-top:10px;background:var(--negro);color:#fff;border-radius:10px;padding:10px 12px}
+  .preparar .tit{color:var(--oro);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+  .preparar ul{list-style:none;margin:0;padding:0}
+  .preparar li{display:flex;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid #3a3a3a;font-size:16px;font-weight:600}
+  .preparar li:last-child{border-bottom:0}
+  .preparar .cant{min-width:30px;color:var(--oro);font-weight:800}
+  .preparar .mano{display:inline-block;margin-left:4px;background:var(--oro);color:var(--negro);border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;text-transform:uppercase}
+  .preparar .mano.quitado{background:#e5484d;color:#fff}
+  .preparar li.quitado{color:#9a9a9a}
+  .preparar .det{display:block;font-size:13px;font-weight:400;color:#cfcfcf}
   .copiar-todo{margin-top:6px;width:100%;border:0;background:var(--negro);color:#fff;border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
   .seg{display:flex;gap:8px}
   .seg input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:8px;padding:9px 10px;font-size:15px}
@@ -555,9 +566,9 @@ function pintarResumen() {
     if (x.n === 'Camiseta con escudo') { camisetas.push(`${x.det} · ${p.cliente.split(' ')[0]}`); }
     else if (x.n === 'Minifigura sorpresa de regalo') { regalos.push(p.cliente.split(' ')[0] + (x.det ? ` (${x.det})` : '')); }
     else if (x.n === 'Empaque de regalo') { empaques.push(p.cliente.split(' ')[0] + (x.det ? ` ${x.det}` : '')); }
-    tot[x.n] = (tot[x.n] || 0) + Number(x.c || 0);
+    tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0);
   }));
-  const filas = Object.entries(tot).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const filas = Object.entries(tot).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const cuerpo = !P.length ? '<p class="sub" style="margin:0">Cuando marquen «Pagó a Javi/Caro», lo que hay que armar aparece aquí.</p>' : `
     <div class="pildoras"><span class="pil paket">Santiago · Paket: ${paket}</span><span class="pil blue">Regiones · Blue: ${blue}</span></div>
     <table>${filas.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>
@@ -598,7 +609,7 @@ function tarjeta(p) {
     <div class="det-cab"><div>${tagEmp(p)}<b class="det-nom">${esc(p.cliente)}</b>
       <div class="det-sub">${esc(p.id)}${p.numero ? ' · N° ' + esc(p.numero) : ''} · llegó ${esc(p.recibido)}${wa ? ` · <a href="${wa}" target="_blank">WhatsApp ${esc(p.tel)}</a>` : ''}${p.cambiada ? ' · empresa cambiada a mano' : ''}</div></div>
       <div class="det-der"><div class="total">${clp(p.total)}</div><button class="suave" data-editar>✏️ Editar</button>${btnEmpresa(p)}</div></div>
-    <div class="det-cols"><div class="det-copiar">${datosEnvio(p)}</div><div class="det-pedido">
+    <div class="det-cols"><div class="det-copiar">${datosEnvio(p)}${p.estado !== 'Descartado' ? quePreparar(p) : ''}</div><div class="det-pedido">
     <div class="tit">Pedido</div>
     <div class="pidio">${esc(p.resumen)}\nEnvío: ${p.envio ? clp(p.envio) : 'gratis'}</div>
     ${p.necesita ? `<div class="info">Lo necesita para: <b>${esc(p.necesita)}</b></div>` : ''}${p.esRegalo ? '<div class="info">🎁 Es regalo</div>' : ''}`;
@@ -632,6 +643,27 @@ function tarjeta(p) {
     h += `<div class="estado gris">Descartado <button data-reabrir>Volver a pendientes</button></div>`;
   }
   return h + '</div></div></div>';
+}
+
+/* Qué preparar (Áureo, 29-nov-2026): la lista de lo que va en la caja, sin precios ni descuentos.
+   Camiseta: equipo · nombre · número (del catálogo llega «NOMBRE NUM - Equipo»). */
+function camisetaTxt(d) {
+  const m = /^(.*?)\s+(\S+)\s+-\s+(.+)$/.exec(String(d || '').trim());
+  if (!m) return esc(d);
+  const regalo = / \(de regalo\)$/.test(m[3]), eq = m[3].replace(/ \(de regalo\)$/, '');
+  return `${esc(eq)} · ${esc(m[1])} · ${esc(m[2])}${regalo ? ' <span class="det">de regalo</span>' : ''}`;
+}
+function quePreparar(p) {
+  const L = (p.armar || []).map(x => {
+    if (x.n === 'Camiseta con escudo') return [1, `Camiseta: ${camisetaTxt(x.det)}`];
+    if (x.n === 'Minifigura sorpresa de regalo') return [1, `Mini sorpresa de regalo${x.det ? `<span class="det">Series: ${esc(x.det)}</span>` : ''}`];
+    if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Dedicatoria: ${esc(x.det)}</span>` : ''}`];
+    if (x.mano === 'agregado') return [Number(x.c || 1), `${esc(x.n)} <span class="mano">agregado a mano</span>`];
+    if (x.mano === 'quitado') return [Number(x.c || 1), `<s>${esc(x.n)}</s> <span class="mano quitado">quitado a mano: NO va</span>`, 'quitado'];
+    return [Number(x.c || 1), esc(x.n)];
+  });
+  if (!L.length) return '';
+  return `<div class="preparar"><div class="tit">📦 Qué preparar</div><ul>${L.map(([c, t, cl]) => `<li class="${cl || ''}"><span class="cant">${c}×</span><span>${t}</span></li>`).join('')}</ul></div>`;
 }
 
 /* Cuadrito por pedido con lo que pide cada empresa, en su orden (Áureo, 24-nov-2026):
