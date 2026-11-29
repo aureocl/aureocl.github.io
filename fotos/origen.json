@@ -378,6 +378,12 @@
   "producto": "Malleco Unido",
   "protegida": true
  },
+ "malleco-unido-mediano": {
+  "fecha": "2026-11-28T23:50:04",
+  "origen": "taller",
+  "producto": "Malleco Unido Mediano",
+  "protegida": true
+ },
  "manchester-united": {
   "fecha": "2026-11-22T14:46:54",
   "origen": "taller",
