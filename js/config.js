@@ -80,5 +80,9 @@ const VARIANTES = [
   [["deportes-concepcion","Actual"],["deportes-concepcion-leon","León","2.100"]],
   [["san-marcos-de-arica","Mediano","2.700"],["san-marcos-de-arica-grande","Grande","4.700"]],
   [["barcelona-borde-amarillo","Borde amarillo","2.400"],["barcelona","Borde café","2.400"]],
+  [["malleco-unido-mini","Mini","2.200"],["malleco-unido-chico","Chico","2.800"],["malleco-unido-mediano","Mediano","5.000"],["malleco-unido","Grande","8.400"]],
 ];
+/* Nombre del grupo en la tarjeta y en el título de la ficha cuando el primero del grupo tiene otro nombre en la planilla
+   (Áureo, 29-nov-2026: «una sola que diga Malleco Unido»; sale el Mini primero para que la tarjeta muestre el precio más bajo). */
+const NOMBRE_VARIANTES = {"malleco-unido-mini":"Malleco Unido"};
 VARIANTES.forEach(g=>g.slice(1).forEach(([s])=>{if(!ALIAS[s])ALIAS[s]=ALIAS[g[0][0]]||g[0][0]}));
