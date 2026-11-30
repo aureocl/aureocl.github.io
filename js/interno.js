@@ -3,22 +3,26 @@
    Busca y agrega productos, camisetas, mini de regalo (solo si se marca), precio editable, DESCUENTO con motivo y envío editable.
    Guarda en la bandeja igual que el modo equipo (mismo formato que guardarPedido). El descuento ya va rebajado en los precios
    de los productos (regla del maestro: cada producto va a lo que pagó); además se manda descInterno + motivoDesc.
+   Personalizado / Otro (Áureo, 30-nov-2026): producto que no está en el catálogo, con nombre y precio a mano. Va en items como
+   {libre:"Personalizado"|"Otro", n, c, pu}; a la bandeja sale «Personalizado · Nombre» u «Nombre» (ahí avisa que no está en el catálogo).
    Lo carga index.html después de pedido.js. Usa las globales de base.js y pedido.js (P, clp, esc, norm, img, envio, nuevoId…). */
 let R=null;
 function rNuevo(){return{items:[],cams:[],camTotal:null,mini:false,series:[],desc:0,motivo:"",envio:null,k:{nom:"",tel:"",mail:"",reg:"Metropolitana",com:"",dir:"",mod:"Domicilio"},buscar:""}}
 function rCargar(){if(R)return;try{R=JSON.parse(localStorage.getItem("aureo-rapido")||"null")}catch(e){}if(!R||!R.k)R=rNuevo()}
 function rGuardar(){try{localStorage.setItem("aureo-rapido",JSON.stringify(R))}catch(e){}}
-const rEscudo=()=>R.items.map(x=>porSlug(x.s)).find(esEscudo);
+const rProd=x=>x.libre?{nombre:x.n||"",precio:0,libre:x.libre}:porSlug(x.s);
+const rNomLibre=x=>x.libre==="Personalizado"?"Personalizado · "+String(x.n||"").trim():String(x.n||"").trim();
+const rEscudo=()=>R.items.filter(x=>!x.libre).map(x=>porSlug(x.s)).find(esEscudo);
 const rEqBase=()=>{const e=rEscudo();return e?(EQUIPOS_CAM.find(x=>norm(x[0])===norm(e.nombre))||[e.nombre])[0]:(EQUIPOS_CAM[0]||[""])[0]};
 const rCamLista=n=>n?(rEscudo()?precioCams(n):solasPrecio(n)):0;
 const rCamTotal=()=>R.cams.length?(R.camTotal!=null?R.camTotal:rCamLista(R.cams.length)):0;
 const rBruto=()=>R.items.reduce((s,x)=>s+x.pu*x.c,0);
 /* Reparte el descuento entre los productos según su valor (redondeado a $10); si no hay productos, va a las camisetas. */
 function rCuentas(){
-  const L=R.items.map(x=>({...x,p:porSlug(x.s),fin:x.pu*x.c,puF:x.pu})).filter(x=>x.p);
+  const L=R.items.map(x=>({...x,p:rProd(x),fin:x.pu*x.c,puF:x.pu})).filter(x=>x.p);
   const bruto=L.reduce((s,x)=>s+x.fin,0), cam0=rCamTotal(), d=Math.max(0,Math.min(R.desc||0,bruto+cam0));
   const dProd=Math.min(d,bruto);let resto=dProd;
-  L.forEach((x,i)=>{const q=i===L.length-1?resto:Math.min(resto,Math.round(dProd*x.fin/bruto/10)*10);x.puF=Math.max(0,Math.round((x.fin-q)/x.c));resto-=x.fin-x.puF*x.c;x.fin=x.puF*x.c});
+  L.forEach((x,i)=>{const q=i===L.length-1?resto:Math.min(resto,(bruto?Math.round(dProd*x.fin/bruto/10)*10:0));x.puF=Math.max(0,Math.round((x.fin-q)/x.c));resto-=x.fin-x.puF*x.c;x.fin=x.puF*x.c});
   const cam=Math.max(0,cam0-(d-dProd));
   const prod=L.reduce((s,x)=>s+x.fin,0)+cam;
   const auto=envio(R.k.reg,R.k.com,R.k.mod,prod), env=R.envio!=null?R.envio:auto.c;
@@ -37,8 +41,12 @@ function vistaRapido(){
 
     <div class="panel"><h3>1 · Productos</h3>
       <input class="r-buscar" id="rBuscar" type="search" placeholder="Escribe: colo, goku, uc, camiseta…" value="${esc(R.buscar)}" autocomplete="off">
-      ${encontrados.length?`<div class="r-res">${encontrados.map(p=>`<button data-radd="${p.slug}">${img(p)}<span><b>${esc(p.nombre)}</b><small>${esc(p.cat)}</small></span><span>${clp(p.precio)}</span><i>+</i></button>`).join("")}</div>`:q?`<p class="nota">No encontré «${esc(R.buscar)}».</p>`:""}
-      ${R.items.length?R.items.map((x,i)=>{const p=porSlug(x.s);return p?`<div class="item">${img(p)}<div class="n">${esc(p.nombre)}<small>Lista ${clp(p.precio)}</small>
+      ${encontrados.length?`<div class="r-res">${encontrados.map(p=>`<button data-radd="${p.slug}">${img(p)}<span><b>${esc(p.nombre)}</b><small>${esc(p.cat)}</small></span><span>${clp(p.precio)}</span><i>+</i></button>`).join("")}</div>`:q?`<p class="nota">No encontré «${esc(R.buscar)}». Si no está en el catálogo, agrégalo abajo como Personalizado u Otro.</p>`:""}
+      <div class="chips-ded r-libre"><button type="button" data-rlibre="Personalizado">✏️ Personalizado</button><button type="button" data-rlibre="Otro">✏️ Otro producto</button></div>
+      ${R.items.length?R.items.map((x,i)=>{if(x.libre)return `<div class="item r-item-libre"><div class="r-ico">✏️</div><div class="n"><small>${esc(x.libre)} · no está en el catálogo</small>
+        <input class="r-nlibre" id="rLn${i}" maxlength="100" placeholder="${x.libre==="Personalizado"?"Ej.: Escudo Club Deportivo Lota":"Nombre del producto"}" value="${esc(x.n)}" data-rln="${i}">
+        <label class="r-pu">Precio c/u $<input inputmode="numeric" placeholder="0" value="${x.pu||""}" data-rpu="${i}"></label></div>
+        <div class="cant"><button data-rq="${i}" data-d="-1">−</button><span>${x.c}</span><button data-rq="${i}" data-d="1">+</button></div></div>`;const p=porSlug(x.s);return p?`<div class="item">${img(p)}<div class="n">${esc(p.nombre)}<small>Lista ${clp(p.precio)}</small>
         <label class="r-pu">Precio c/u $<input inputmode="numeric" value="${x.pu}" data-rpu="${i}"></label></div>
         <div class="cant"><button data-rq="${i}" data-d="-1">−</button><span>${x.c}</span><button data-rq="${i}" data-d="1">+</button></div></div>`:""}).join(""):`<p class="nota" style="margin:8px 0 0">Busca arriba y toca el producto para agregarlo.</p>`}
     </div>
@@ -73,7 +81,7 @@ function vistaRapido(){
     </div>
 
     <div class="panel"><h3>Resumen</h3>
-      ${X.L.map(x=>`<div class="res"><span>${esc(x.p.nombre)} × ${x.c}</span><span>${clp(x.fin)}</span></div>`).join("")}
+      ${X.L.map(x=>`<div class="res"><span>${esc(x.libre?rNomLibre(x)||x.libre+" (sin nombre)":x.p.nombre)} × ${x.c}</span><span>${clp(x.fin)}</span></div>`).join("")}
       ${R.cams.length?`<div class="res"><span>Camisetas × ${R.cams.length}</span><span>${clp(X.cam)}</span></div>`:""}
       ${R.mini?`<div class="res"><span>🎁 Minifigura de regalo</span><span>$0</span></div>`:""}
       ${X.descReal?`<div class="res"><span>Descuento${R.motivo?` (${esc(R.motivo)})`:""} <small style="color:var(--suave)">ya rebajado arriba</small></span><span style="color:var(--verde)">−${clp(X.descReal)}</span></div>`:""}
@@ -88,6 +96,8 @@ function vistaRapido(){
   v.querySelectorAll("[data-radd]").forEach(x=>x.onclick=()=>{const p=porSlug(x.dataset.radd),i=R.items.find(y=>y.s===p.slug);i?i.c++:R.items.push({s:p.slug,c:1,pu:p.precio});
     if(/camiseta/i.test(p.nombre)&&/con escudo|sola/i.test(p.nombre)){R.items=R.items.filter(y=>y.s!==p.slug);R.cams.push({n:"",d:"",eq:""});toast("Camiseta agregada: escribe nombre y número en «2 · Camisetas»")}
     else toast(p.nombre+" agregado");R.buscar="";re("rBuscar")});
+  v.querySelectorAll("[data-rlibre]").forEach(x=>x.onclick=()=>{const n=encontrados.length?"":R.buscar.trim();R.items.push({libre:x.dataset.rlibre,n,c:1,pu:0});R.buscar="";re("rLn"+(R.items.length-1))});
+  v.querySelectorAll("[data-rln]").forEach(x=>{x.oninput=()=>{R.items[+x.dataset.rln].n=x.value;rGuardar()}});
   v.querySelectorAll("[data-rq]").forEach(x=>x.onclick=()=>{const it=R.items[+x.dataset.rq];it.c+=+x.dataset.d;if(it.c<1)R.items.splice(+x.dataset.rq,1);re()});
   v.querySelectorAll("[data-rpu]").forEach(x=>x.onchange=()=>{R.items[+x.dataset.rpu].pu=num(x.value);re()});
   v.querySelectorAll("[data-rcam]").forEach(x=>x.onclick=()=>{if(+x.dataset.rcam>0)R.cams.push({n:"",d:"",eq:""});else R.cams.pop();R.camTotal=null;re()});
@@ -116,10 +126,12 @@ function rEnviar(btn){
   if(falta.length){toast("Falta: "+falta.join(", "));return}
   if(k.tel.replace(/\D/g,"").length<8){toast("Revisa el teléfono");return}
   if(k.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k.mail.trim())){toast("Revisa el correo");return}
+  if(X.L.some(x=>x.libre&&!String(x.n||"").trim())){toast("Escribe el nombre del producto Personalizado/Otro");return}
+  if(X.L.some(x=>x.libre&&!(x.pu>0))){toast("Escribe el precio del producto Personalizado/Otro");return}
   if(R.cams.some(c=>!c.n||c.d==="")){toast("Escribe nombre y número de cada camiseta");return}
   if(X.descReal&&!R.motivo.trim()){toast("Escribe el motivo del descuento");document.getElementById("rMotivo").focus();return}
   if(R.mini&&!R.series.some(Boolean)){toast("Elige al menos una serie para la mini");return}
-  const resumen=[...X.L.map(x=>`${x.p.nombre} x${x.c}: ${clp(x.fin)}`),...(R.cams.length?[`${R.cams.length} camiseta(s): ${clp(X.cam)}`]:[]),...(R.mini?["Mini de regalo"]:[]),
+  const resumen=[...X.L.map(x=>`${x.libre?rNomLibre(x):x.p.nombre} x${x.c}: ${clp(x.fin)}`),...(R.cams.length?[`${R.cams.length} camiseta(s): ${clp(X.cam)}`]:[]),...(R.mini?["Mini de regalo"]:[]),
     ...(X.descReal?[`Descuento −${clp(X.descReal)} (${R.motivo})`]:[]),`Envío: ${X.env?clp(X.env):"gratis"}`,`TOTAL ${clp(X.total)}`];
   if(!confirm(`¿Guardar el pedido de ${k.nom} en la bandeja?\n\n${resumen.join("\n")}`))return;
   if(!PEDIDOS_URL){toast("La bandeja está apagada");return}
@@ -127,7 +139,7 @@ function rEnviar(btn){
   const eqB=rEqBase();
   const p={tipo:"pedido",id:R.id,
     cliente:{nombre:k.nom.trim(),tel:k.tel.trim(),mail:(k.mail||"").trim(),entrega:k.mod,region:k.reg,comuna:k.com.trim(),dir:k.dir.trim(),necesita:""},
-    items:X.L.map(x=>({n:x.p.nombre,c:x.c,pu:x.puF,escudo:esEscudo(x.p),col:false})),
+    items:X.L.map(x=>({n:x.libre?rNomLibre(x):x.p.nombre,c:x.c,pu:x.puF,escudo:x.libre?false:esEscudo(x.p),col:false})),
     camisetas:R.cams.length?{c:R.cams.length,total:X.cam,detalle:R.cams.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:""}:null,
     mini:null,regaloMini:!!R.mini,series:R.series.filter(Boolean).join(", "),
     empaque:0,dedicatoria:"",descEscudos:0,descCol:0,descInterno:X.descReal||0,motivoDesc:X.descReal?R.motivo.trim():"",
