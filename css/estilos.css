@@ -45,6 +45,9 @@ h2.sec small{font:500 12px Montserrat,sans-serif;color:var(--suave);margin-left:
 .foto img{width:100%;height:100%;object-fit:contain}
 .foto img.ph{width:34%;opacity:.35}
 .etq{position:absolute;top:8px;left:8px;background:var(--negro);color:var(--oro);font:600 10px Montserrat;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:999px}
+.dim{position:absolute;top:8px;right:8px;font:700 11px Montserrat,sans-serif;letter-spacing:.04em;padding:4px 8px;border-radius:8px;border:1.5px solid currentColor;background:#fff}
+.dim-2d{color:#1f5fa8}.dim-3d{color:#b5651d}
+.dato-dim{font-weight:600}
 .info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:3px;flex:1}
 .nombre{font-weight:600;font-size:14px;line-height:1.25}
 .tam{font-size:12px;color:var(--suave)}

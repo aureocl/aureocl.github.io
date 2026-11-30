@@ -15,6 +15,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- W1 · Sello «2D» / «3D» en cada tarjeta (arriba a la derecha de la foto) y dato «🖼️ 2D, para colgar» / «🧊 Figura 3D, de pie» en la ficha; personalizados a pedido sin sello · Áureo · 30-nov-2026
 - W1 + Común · Malleco Unido en una sola ficha con 4 tamaños (`VARIANTES` + `NOMBRE_VARIANTES`) · Áureo · 29-nov-2026
 - W2 · Salto a WhatsApp arreglado: app directa en celular (sin la página «Descargar»), WhatsApp Web en computador, y en «Pedido listo» aviso + botones de respaldo (abrir, otra forma, copiar pedido y número) · Áureo · 27-nov-2026 · **falta probarlo en un celular real desde Instagram**
 - W1 + Común · Home nueva «Arma lo que amas», menú desplegable / ☰ Menú y página por categoría (`#c/…`) · Áureo · 26-nov-2026 · falta: direcciones para Google (`/musica/`), packs por tramos de precio, fotos de clientes y de Javi y Caro
