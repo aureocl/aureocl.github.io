@@ -314,6 +314,8 @@
   #vistas{display:flex;gap:4px}
   #vistas button{border:0;background:none;color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
   #vistas button.on{color:var(--oro);background:#2a2824}
+  #vistas a.ir-colab{color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+  #vistas a.ir-colab:hover{color:#fff}
   #vistas .globo{display:inline-block;min-width:18px;margin-left:5px;padding:1px 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;text-align:center}
   #panel{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
   body:not([data-vista="pedidos"]) .barra,body:not([data-vista="pedidos"]) .layout{display:none}
@@ -380,7 +382,7 @@
   @media (max-width:760px){
     .pnl{grid-template-columns:minmax(0,1fr)}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
     #vistas button{min-height:48px}
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
@@ -487,7 +489,7 @@
 </head>
 <body data-k="" data-vista="inicio">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
+  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
   <div class="barra">
     <button class="tab manual" id="manualBtn" title="Venta cerrada por WhatsApp, Instagram o en persona">+ Manual</button>
     <button class="tab paso on" data-f="Pendiente">Por confirmar <b id="nP">·</b></button>
@@ -542,7 +544,7 @@
     <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: abre el ingreso rápido del catálogo como Javi o como Caro. El pedido llega a «Por confirmar».</div>
     <div><b>Ver todo el pedido</b>Toca el nombre del cliente: se abre ahí mismo con lo que pidió, qué preparar, total, dirección, teléfono y correo. Ahí están Editar, cambiar Paket ⇄ Blue, Volver atrás y Anular.</div>
     <div><b>Pagó a Javi / Caro</b>Revisa el banco y aprieta a quién le llegó la plata. Pasa a «Por armar».</div>
-    <div><b>Por armar, en 3 fases</b>1 Piezas pesadas y echadas · 2 Grilla, cupón y sticker · 3 En la bolsa de envío. Los pedidos se agrupan por fase y cada grupo tiene un botón para marcar todos de una. Al meterlo en la bolsa sale de «Por armar».</div>
+    <div><b>Por armar, en 3 fases</b>1 Piezas pesadas y echadas · 2 Grilla, cupón y sticker · 3 En la bolsa de envío. Cada pedido tiene los 3 botones: aprietas cada uno al terminar esa parte y queda con ✓, sin moverse de su lugar. Arriba hay un botón por fase para marcar todos de una. Al meterlo en la bolsa sale de «Por armar».</div>
     <div><b>Empacados</b>Cajas en su bolsa esperando el día del viaje. Ese día: «Pasar a despachar» de a una o todas las de Paket o de Blue.</div>
     <div><b>Copiar siguiente</b>Para Paket y Blue a sucursal: abre el pedido y copia un dato por toque, en el orden del formulario. Pegas, vuelves y aprietas otra vez.</div>
     <div><b>Excel automático (Blue)</b>1 Descarga el Excel con los de domicilio y súbelo en Blue → Carga masiva. 2 Pega la lista de seguimientos que te devuelve Blue y se reparten solos.</div>
@@ -676,7 +678,7 @@ function clavePago(p) {
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
 const GUIA = {
   Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó.',
-  Armar: 'Por fases, como lo hacemos: 1 pesar y echar las piezas · 2 grilla, cupón y sticker · 3 a la bolsa de envío. Cada grupo tiene su botón para marcar todos de una.',
+  Armar: 'Cada pedido tiene sus 3 fases: 1 pesar y echar las piezas · 2 grilla, cupón y sticker · 3 a la bolsa de envío. Aprieta cada una cuando la termines: queda con ✓ y el pedido no se mueve. Arriba, un botón por fase para marcar todos de una.',
   Empacado: 'Cajas en su bolsa, esperando el viaje. Ya no cuentan en «Por armar». El día del despacho, pásalas a «Para despachar».',
   Despachar: 'Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
@@ -689,7 +691,10 @@ function pintar() {
   const q = norm($('#buscar').value);
   const L = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.seguimiento, p.numero].join(' ')).includes(q)));
   const vacios = { Enviado: 'Todavía no hay pedidos enviados.' };
-  const arriba = tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
+  /* Sin el script versión 20, las fases, «Pasar a despachar» y «Anular» no se pueden guardar: se avisa en vez de fallar callado. */
+  const sinV20 = TODOS.length && !TODOS.some(p => 'extra' in p) && ['Armar', 'Empacado', 'Despachar'].includes(FILTRO)
+    ? '<p class="aviso" style="margin:0;font-size:14px"><b>Falta instalar el script nuevo (versión 20) en Google.</b> Hasta entonces las fases, «Pasar a despachar» y «Anular» no se guardan: al apretarlos, el pedido vuelve a como estaba.</p>' : '';
+  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
   const cuerpo = FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
   $('#lista').innerHTML = `<div class="ped">${arriba}${cuerpo}</div>`;
   pintarResumen();
@@ -783,10 +788,12 @@ function grupoHtml(key, titulo, etq, etqCls, G, acc) {
 }
 function gruposDe(c, G) {
   if (FILTRO === 'Armar') {
-    return [[0, 'Fase 1 · pesar y echar piezas', 'falta pesar', ''], [1, 'Fase 2 · grilla, cupón y sticker', 'falta grilla', ''], [2, 'Listos para la bolsa de envío', 'listos', 'lleno']]
-      .map(([n, t, e, cl]) => { const S = G.filter(p => faseDe(p) === n); if (!S.length) return '';
-        const acc = S.length > 1 ? `<button class="btn-col" data-lote-fase="${n}" data-ids="${idsDe(S)}">${n < 2 ? `Marcar fase ${n + 1} lista en los ${S.length}` : `Meter los ${S.length} en la bolsa de envío`}</button>` : '';
-        return grupoHtml(`A-${c}-${n}`, t, e, cl, S, acc); }).join('');
+    /* Los pedidos quedan fijos en su lugar (orden de pago) y cada uno muestra su ✓ (Áureo, 1-dic: «se salía el pedido»).
+       Arriba, un botón por fase para marcar de una todos los que la tienen pendiente. */
+    const S = n => G.filter(p => faseDe(p) === n);
+    const b = (n, txt) => S(n).length > 1 ? `<button class="btn-col ${n === 2 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S(n))}">${txt(S(n).length)}</button>` : '';
+    const acc = b(0, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, k => `2 · Grilla, cupón y sticker en los ${k} que faltan`) + b(2, k => `3 · Meter los ${k} listos en la bolsa de envío`);
+    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('');
   }
   if (FILTRO === 'Empacado') {
     return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Pasar las ${G.length} a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
