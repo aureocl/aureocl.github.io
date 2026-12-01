@@ -224,6 +224,12 @@
   "producto": "Dortmund",
   "protegida": true
  },
+ "dortmund-grande": {
+  "fecha": "2026-12-01T15:21:13",
+  "origen": "taller",
+  "producto": "Dortmund Grande",
+  "protegida": true
+ },
  "eevee-2d": {
   "fecha": "2026-11-27T14:51:39",
   "origen": "taller",
