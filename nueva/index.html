@@ -477,6 +477,67 @@ body.cel .num-i span{font-size:11px;letter-spacing:.06em}
 .anim .rv-h.in>*:nth-child(4){transition-delay:.24s}.anim .rv-h.in>*:nth-child(5){transition-delay:.32s}
 .anim .rv-h.in>*:nth-child(6){transition-delay:.4s}.anim .rv-h.in>*:nth-child(n+7){transition-delay:.45s}
 .anim .cat:hover,.anim .paso:hover{transform:translateY(-3px)}
+
+/* ================= Pulido de medidas (1-dic, Áureo: «que quede centrado, respeta bordes») ================= */
+/* Encabezado alineado con el contenido (mismo borde izquierdo/derecho que todos los bloques) */
+body.pc header{padding-left:max(20px,calc((100% - 1060px)/2));padding-right:max(20px,calc((100% - 1060px)/2))}
+/* Marcador amarillo: solo la franja de abajo de la letra, sin pisar la línea ni el texto siguiente */
+body.r3 h1 em,body.r3 h2 em{background:linear-gradient(transparent 56%,rgba(240,180,41,.5) 56%,rgba(240,180,41,.5) 92%,transparent 92%)}
+h2{margin-bottom:16px}
+/* Portada: menos aire arriba y abajo */
+body.pc .hero{padding:36px 0 44px}
+body.cel .hero{padding-bottom:20px}
+/* En celular el botón de la portada en una sola línea (el «para regalar» solo en computador) */
+body.cel .hero .b1{display:none}
+.hero .btn{white-space:nowrap}
+/* Tarjetas de producto: precio y botón siempre a la misma altura en toda la fila */
+.cat .pr{margin-top:auto;padding-top:6px}
+/* Paso 4 destacado sin salirse del borde */
+.paso.final,body.cel .paso.final{outline:0;border:2px solid var(--oro);background:#fffaf0;padding-bottom:12px}
+.paso.final>*:not(img){margin-left:12px;margin-right:12px}
+body.cel .paso.final>*:not(img){margin-left:8px;margin-right:8px}
+
+/* ================= Clientes: cuadro rediseñado ================= */
+.cuadro{max-width:none;background:#fbf8f2;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.28)}
+.cuadro .cl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cuadro .ft{position:relative;overflow:hidden}
+.cuadro img.foto{display:block;width:100%;height:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 30%;background:#ece7de}
+.cuadro figcaption{padding:44px 48px;justify-content:center;gap:0}
+.cuadro .comilla{font-family:var(--serif);font-size:96px;line-height:.6;height:44px;color:#F0B429;display:block}
+.cuadro .estrellas{color:#E2A21C;font-size:17px;letter-spacing:.18em;margin-bottom:14px}
+.cuadro p{font-family:var(--sans,inherit);font-variation-settings:normal;font-weight:600;font-size:calc(clamp(20px,2.1vw,26px)*var(--esc));line-height:1.38;color:#1a1714;letter-spacing:-.005em;margin:0 0 18px}
+.cuadro cite{font-size:13px;letter-spacing:.1em;color:#7a7268}
+.cuadro cite b{color:#1a1714}
+.cuadro .compro{display:flex;align-items:center;gap:12px;margin-top:26px;padding:10px 14px 10px 10px;border:1px solid #e6dfd2;border-radius:12px;background:#fff;color:#1a1714;text-decoration:none;transition:border-color .2s,transform .2s;max-width:340px}
+.cuadro .compro:hover{border-color:#c9a24a;transform:translateY(-1px)}
+.cuadro .compro img{width:48px;height:48px;object-fit:contain;background:#f6f2ea;border-radius:8px;flex:0 0 auto}
+.cuadro .compro span{display:flex;flex-direction:column;font-size:15px;line-height:1.3;flex:1}
+.cuadro .compro small{font-size:13px;color:#1F9D55;font-weight:700}
+.cuadro .compro .fl{flex:0 0 auto;font-size:18px;color:#1F9D55}
+.cuadro .contador{position:absolute;left:14px;top:14px;background:rgba(11,11,11,.7);color:#fff;font-size:12px;font-weight:800;letter-spacing:.08em;padding:5px 9px;border-radius:999px}
+/* controles: flechas + puntos */
+.cuadro-nav{display:flex;align-items:center;gap:14px;margin-top:18px}
+.cuadro-nav button.fle{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.cuadro-nav button.fle:hover{background:rgba(255,255,255,.12)}
+.cuadro-nav .dots{margin:0;flex:1;justify-content:center;gap:8px}
+.cuadro-nav .dots i{width:10px;height:10px;cursor:pointer;background:rgba(255,255,255,.28);transition:width .3s,background .3s;border-radius:999px}
+.cuadro-nav .dots i.on{width:28px;background:#F0B429}
+body.cel .cuadro{border-radius:14px}
+body.cel .cuadro .cl{grid-template-columns:1fr;align-content:start}
+body.cel .cuadro figcaption{padding:18px 20px 22px;justify-content:flex-start}
+body.cel .cuadro .comilla{font-size:72px;height:30px}
+body.cel .cuadro .estrellas{font-size:15px;margin-bottom:10px}
+body.cel .cuadro p{font-size:calc(19px*var(--esc));margin-bottom:12px}
+body.cel .cuadro .compro{margin-top:16px;max-width:none}
+body.cel .cuadro-nav .dots{gap:6px}
+body.cel .cuadro-nav .dots i{width:8px;height:8px}
+body.cel .cuadro-nav .dots i.on{width:22px}
+body.pc .hero .wrap{padding-top:0;padding-bottom:0}
+.paso.final>b{display:block}
+body.cel .hero h1{min-height:0}
+/* Tablet y notebook chico (768-1023 px): categorías en 3 columnas y garantías en 2, para que no se aprieten */
+@media (max-width:1023px){body.pc .fila.cats{grid-template-columns:repeat(3,1fr)}body.pc .gars{grid-template-columns:repeat(2,1fr)}
+  body.pc .videos figcaption a{font-size:12.5px;padding:8px 10px}body.pc .cuadro figcaption{padding:28px 28px}}
 </style>
 </head>
 <body class="cel f8 p3 s3 r3 a3 c2 k1">
@@ -606,7 +667,7 @@ body.cel .num-i span{font-size:11px;letter-spacing:.06em}
     <div class="cifra"><span class="grande">+300</span><span class="peq" id="cifraTxt"></span></div>
     <div class="filtro" role="group" aria-label="Elegir fila"><button type="button" data-fila="regalo">🎁 Lo regalaron</button><button type="button" data-fila="propio">🏠 Se lo armaron</button></div>
     <div class="cuadro" id="cuadro" aria-roledescription="carrusel" aria-label="Clientes que ya lo armaron"></div>
-    <div class="dots" id="dots"></div>
+    <div class="cuadro-nav"><button type="button" class="fle" id="resPrev" aria-label="Cliente anterior">‹</button><div class="dots" id="dots"></div><button type="button" class="fle" id="resSig" aria-label="Cliente siguiente">›</button></div>
     <div class="btns" style="margin-top:28px"><a class="btn" href="#mas-vendidos">Ver lo que más se llevan <span class="fl">→</span></a></div>
   </div></section>
 
@@ -704,7 +765,7 @@ const NICHOS=[
     fan:"¿Fanático de verdad? Arma a <em>tu personaje</em> pieza por pieza.",reg:"Regálale a <em>su personaje favorito</em>, pieza por pieza."},
   {k:"camisetas",n:"Camisetas",cam:"colo-colo",cap:"Camiseta con tu nombre",ver:"Ver camisetas",ir:"camisetas",
     fan:"¿Hincha de verdad? Lleva <em>tu nombre</em> en la camiseta.",reg:"Una camiseta con <em>su nombre</em>. Ese regalo no se repite."},
-  {k:"mascota",n:"Mascota",mascota:true,ver:"Ver tu mascota en píxel",ir:"mascotas",
+  {k:"mascota",n:"Mascota",mascota:true,ver:"Ver mascotas",ir:"mascotas",
     fan:"¿Tu mascota es de la familia? <em>Ármala</em> pieza por pieza.",reg:"Regálale <em>su mascota</em> en mini bloques."},
   {k:"basquet",n:"Básquetbol",cat:"Básquetbol",ver:"Ver básquetbol",ir:"basquetbol",
     fan:"¿Fanático de la NBA? <em>Demuéstralo</em> pieza por pieza.",reg:null}];
@@ -762,13 +823,13 @@ function epocaDeHoy(d=new Date()){const md=String(d.getMonth()+1).padStart(2,"0"
 
 /* ---------- Reseñas: solo frases reales. Antes de publicar, pedir permiso ---------- */
 const RESENAS=[  /* cada cliente con su foto y su mensaje real (pantallazos de 7 Tienda web/_crudo, subidos por Áureo el 1-dic) */
-  {slug:"o-higgins",t:"Ya la armamos. ¡A mi pololo le encantó! Nos pareció súper entretenido.",c:"Clienta · O'Higgins",f:"regalo"},
-  {slug:"coquimbo-unido",t:"Le encantó. Muy entrete, muchas gracias!",c:"Cliente · Coquimbo Unido",f:"regalo"},
-  {slug:"coquimbo-unido",t:"Muy bonito para regalo.",c:"Clienta · Coquimbo Unido",f:"regalo"},
-  {slug:"rangers-de-talca",t:"Es entretenido, me quedaba hasta tarde juntando piezas: estuve 3 tardes haciéndolo.",c:"Cliente · Rangers de Talca",f:"propio"},
-  {slug:"deportes-concepcion",t:"Súper, lo armamos con mi pareja y estuvo entretenido. ¡Pronto compraremos más!",c:"Clienta · Deportes Concepción",f:"propio"},
-  {slug:"u-de-chile",t:"Nos demoramos 2 horas ayer y 1 hora hoy.",c:"Cliente · U de Chile",f:"propio",pos:"60% 30%"},
-  {img:"https://aureocl.github.io/landing/colo-colo/cliente2.jpg",t:"Muy entretenido, y eso que soy malo para las manualidades.",c:"Cliente · Colo-Colo",f:"propio",pos:"center 20%"},];
+  {slug:"o-higgins",s:"o-higgins",t:"Ya la armamos. ¡A mi pololo le encantó! Nos pareció súper entretenido.",c:"Clienta · O'Higgins",f:"regalo"},
+  {slug:"coquimbo-unido",s:"coquimbo-unido",t:"Le encantó. Muy entrete, muchas gracias!",c:"Cliente · Coquimbo Unido",f:"regalo"},
+  {slug:"coquimbo-unido",s:"coquimbo-unido",t:"Muy bonito para regalo.",c:"Clienta · Coquimbo Unido",f:"regalo"},
+  {slug:"rangers-de-talca",s:"rangers-de-talca",t:"Es entretenido, me quedaba hasta tarde juntando piezas: estuve 3 tardes haciéndolo.",c:"Cliente · Rangers de Talca",f:"propio"},
+  {slug:"deportes-concepcion",s:"deportes-concepcion",t:"Súper, lo armamos con mi pareja y estuvo entretenido. ¡Pronto compraremos más!",c:"Clienta · Deportes Concepción",f:"propio"},
+  {slug:"u-de-chile",s:"u-de-chile",t:"Nos demoramos 2 horas ayer y 1 hora hoy.",c:"Cliente · U de Chile",f:"propio",pos:"60% 30%"},
+  {img:"https://aureocl.github.io/landing/colo-colo/cliente2.jpg",s:"colo-colo",t:"Muy entretenido, y eso que soy malo para las manualidades.",c:"Cliente · Colo-Colo",f:"propio",pos:"center 20%"},];
 
 /* ---------- Preguntas: las objeciones reales de contexto/faq-ventas.md ---------- */
 const FAQ=[
@@ -882,11 +943,15 @@ pintaFaq();
 let filaRes="regalo",tRes;
 function pintaResenas(fila){filaRes=fila;const R=[...RESENAS.filter(r=>r.f===fila),...RESENAS.filter(r=>r.f!==fila)];
   document.querySelectorAll("[data-fila]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.fila===fila)));
-  $("cuadro").innerHTML=R.map((r,i)=>`<figure class="cl${i?"":" on"}"><img src="${r.img||(porSlug(r.slug)?fotoP(porSlug(r.slug)):"")}" alt="Foto y mensaje de ${r.c.toLowerCase()}" loading="lazy"${r.pos?` style="object-position:${r.pos}"`:""}><figcaption><p>«${r.t}»</p><cite>${r.c}</cite></figcaption></figure>`).join("");
+  const prod=r=>(r.s&&typeof porSlug==="function")?porSlug(r.s):null;
+  const chip=r=>{const x=prod(r);if(!x||!x.precio)return"";
+    return `<a class="compro" href="${BASE}#p/${x.slug}">${r.img?`<img src="${fotoP(x)}" alt="" loading="lazy">`:""}<span>Armó: <b>${x.nombre}</b><small>Ver este ${/escudo/i.test(x.cat||"")?"escudo":"diseño"} · ${clp(x.precio)}</small></span><span class="fl">→</span></a>`};
+  $("cuadro").innerHTML=R.map((r,i)=>{const [q,e]=r.c.split(" · ");return `<figure class="cl${i?"":" on"}"><div class="ft"><img class="foto" src="${r.img||(porSlug(r.slug)?fotoP(porSlug(r.slug)):"")}" alt="Foto y mensaje de ${r.c.toLowerCase()}" loading="lazy"${r.pos?` style="object-position:${r.pos}"`:""}><span class="contador">${i+1} / ${R.length}</span></div><figcaption><span class="comilla" aria-hidden="true">“</span><span class="estrellas" aria-label="5 de 5">★★★★★</span><p>${r.t}</p><cite><b>${q}</b>${e?` · ${e}`:""}</cite>${chip(r)}</figcaption></figure>`}).join("");
   $("dots").innerHTML=R.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
   const qs=[...$("cuadro").children],ds=[...$("dots").children];let k=0,pausa=false,x0=null;clearInterval(tRes);
   const ir=n=>{qs[k].classList.remove("on");ds[k].classList.remove("on");k=(n+qs.length)%qs.length;qs[k].classList.add("on");ds[k].classList.add("on")};
   ds.forEach((d,i)=>d.onclick=()=>{ir(i);pausa=true});
+  const toca=n=>{ir(n);pausa=true;clearTimeout(window.tResV);window.tResV=setTimeout(()=>pausa=false,8000)};$("resPrev").onclick=()=>toca(k-1);$("resSig").onclick=()=>toca(k+1);
   const cu=$("cuadro");cu.onmouseenter=()=>pausa=true;cu.onmouseleave=()=>pausa=false;
   cu.onpointerdown=e=>{x0=e.clientX;pausa=true};cu.onpointerup=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>40)ir(k+(e.clientX<x0?1:-1));x0=null;setTimeout(()=>pausa=false,8000)};
   if(!reducir)tRes=setInterval(()=>{if(!pausa&&!document.hidden)ir(k+1)},5000)}
@@ -913,7 +978,7 @@ function mezcla(m){const F=NICHOS.map(n=>({...n,tipo:"fan",t:n.fan})),R=NICHOS.f
    para todas) y cambian cada 6 s; el precio, el pie de foto y el botón siguen a la foto. */
 const ORDEN_HERO=["futbol","basquet","musica","camisetas","figuras","mascota"];
 const TIT_HERO={
-  fan:["¿Hincha o fan de verdad? <em>Demuéstralo</em> pieza por pieza.","Lo que amas, <em>en tu pared</em>. Armado por ti.",
+  fan:["¿Fan de verdad? <em>Demuéstralo</em> pieza por pieza.","Lo que amas, <em>en tu pared</em>. Armado por ti.",
        "Tu club, tu disco, tu personaje: <em>ármalo</em> pieza por pieza.","Una tarde armando, <em>para siempre</em> en la pared."],
   reg:["El regalo que <em>no van a repetir</em>.","Regálale <em>lo que ama</em>, para armar y colgar.",
        "El regalo para el que <em>lo tiene todo</em>.","Un regalo que se arma <em>y se queda colgado</em>."]};
@@ -936,7 +1001,7 @@ function armaHero(m){
   bt.innerHTML=L.map((s,i)=>`<button type="button">Título ${i+1} · ${s.tipo==="fan"?"fan":"regalo"}</button>`).join("");
   const nF=L.filter(s=>s.tipo==="fan").length;$("mezclaTxt").textContent=`${L.length-nF} de regalo y ${nF} de fan`;
   const bs=[...bt.children];let c=0,pase=0,ti=0,tick=0,cur=null;
-  const boton=()=>{const n=C[c];if(!n)return;$("heroBtn1").innerHTML=`${n.ver}${TIPO[L[ti].tipo].b1} <span class="fl">→</span>`;$("heroBtn1").href=BASE+"#c/"+n.ir};
+  const boton=()=>{const n=C[c];if(!n)return;$("heroBtn1").innerHTML=`<span>${n.ver}<span class="b1">${TIPO[L[ti].tipo].b1}</span></span> <span class="fl">→</span>`;$("heroBtn1").href=BASE+"#c/"+n.ir};
   const verFoto=()=>{const n=C[c];if(!n)return;const lst=capas[c],el=lst[pase%lst.length];
     if(cur)cur.classList.remove("on");cur=el;cur.classList.add("on");cap.textContent=(el.dataset.cap||n.n)+" →";
     [...pts.children].forEach((x,i)=>x.classList.toggle("on",i===c));

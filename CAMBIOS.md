@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: pulido de medidas en teléfono, tablet y computador (encabezado alineado con el contenido, precio y botón parejos en las tarjetas, paso 4 sin salirse del borde, marcador amarillo sin pisar el texto, menos aire en la portada, categorías en 3 columnas en tablet) y cuadro de clientes rediseñado (comillas, estrellas, flechas y botón «Armó: … · Ver este escudo»).
 - 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: fotos de la portada siempre en orden de categorías (fútbol → básquet → música → camisetas → figuras → mascota, una cada 2 s) con títulos generales cada 6 s; en la banda, «100 % piezas completas» pasa a «Ayuda · si te trabas, por WhatsApp».
 - 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: en la portada la foto cambia cada 2 s (3 fotos del mismo tema por título) y el título cada 6 s.
 - 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: banda de garantías = **+300** personas ya lo armaron · **TODO CHILE** envíos con seguimiento · **100 %** piezas completas, garantizado; las tarjetas de categorías cambian de producto cada 2 s.
