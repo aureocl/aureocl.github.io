@@ -21,6 +21,12 @@
   "producto": "Alex mini",
   "protegida": true
  },
+ "alien-mr-burns": {
+  "fecha": "2026-11-30T23:55:50",
+  "origen": "taller",
+  "producto": "Alien Mr. Burns",
+  "protegida": true
+ },
  "arcade-mega-man": {
   "fecha": "2026-11-20T11:53:57",
   "origen": "taller",
