@@ -437,6 +437,12 @@
   "origen": "taller",
   "producto": "mario-y-luigi"
  },
+ "messi": {
+  "fecha": "2026-12-01T11:43:55",
+  "origen": "taller",
+  "producto": "Messi",
+  "protegida": true
+ },
  "miami-heat": {
   "fecha": "2026-11-17T00:02:21",
   "origen": "taller",
