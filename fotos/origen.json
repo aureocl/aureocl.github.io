@@ -379,6 +379,12 @@
   "producto": "Maestro Roshi",
   "protegida": true
  },
+ "maestro-roshi-manos-arriba-grande": {
+  "fecha": "2026-12-01T01:10:39",
+  "origen": "taller",
+  "producto": "Maestro Roshi manos arriba grande",
+  "protegida": true
+ },
  "magallanes": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
