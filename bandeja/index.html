@@ -483,8 +483,34 @@
   .ayuda-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin-top:8px}
   .ayuda-l div{padding:7px 0;border-top:1px solid var(--linea);font-size:13px;color:#444}
   .ayuda-l b{display:block;color:var(--negro);font-size:14px}
-  .manual-op{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-  .manual-op a{display:block;text-align:center;padding:12px;background:var(--negro);color:#fff;text-decoration:none;font-weight:800}
+  /* Pedido manual dentro de la bandeja (1-dic-2026): ventana con todo lo de una venta por chat o en persona */
+  #manCaja{max-width:760px;display:flex;flex-direction:column;gap:12px}
+  #manCaja h3{margin:0;font-size:12px;letter-spacing:.06em;color:var(--gris);text-transform:uppercase}
+  .seg-op{display:flex;flex-wrap:wrap;gap:6px}
+  .seg-op button{min-height:40px;padding:6px 12px;border:1px solid #CFC8BA;background:#fff;color:#444;cursor:pointer;font:inherit;font-size:14px}
+  .seg-op button.on{background:var(--negro);border-color:var(--negro);color:#fff;font-weight:700}
+  .seg-op button.on.pk{background:var(--pk);border-color:var(--pk)}.seg-op button.on.bl{background:var(--bl);border-color:var(--bl)}
+  .seg-op button.on.verde{background:var(--verde);border-color:var(--verde)}
+  .m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}
+  .m-grid label,.m-libre label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444}
+  #manCaja input,#manCaja select{border:1px solid #CFC8BA;padding:8px 10px;font:inherit;font-size:15px;min-height:40px;background:#fff;color:var(--negro);border-radius:0;width:100%;box-sizing:border-box}
+  .m-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .m-res button{min-height:36px;padding:5px 10px;background:var(--crema);border:1px solid #CFC8BA;cursor:pointer;font:inherit;font-size:13px;text-align:left}
+  .m-fila{display:grid;grid-template-columns:minmax(0,1fr) auto 130px 32px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #EEE9DF}
+  .m-fila .n{font-weight:700;font-size:14px}.m-fila .n small{display:block;font-weight:400;color:var(--gris);font-size:12px}
+  .m-cant{display:flex;align-items:center;gap:4px}.m-cant button{width:34px;height:34px;border:1px solid #CFC8BA;background:#fff;cursor:pointer;font-size:16px}
+  .m-cant b{min-width:20px;text-align:center}
+  .m-fila .quitar{border:0;background:none;color:var(--rojo);font-size:20px;cursor:pointer;height:34px}
+  .m-fila .cam{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .m-libre{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;background:var(--crema);border:1px dashed #CFC8BA}
+  .m-libre label{flex:1 1 220px}.m-libre label.chico{flex:0 1 140px}
+  .m-libre button{min-height:40px;padding:6px 14px;background:#fff;border:1px solid var(--negro);font:inherit;font-weight:700;cursor:pointer}
+  .m-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--linea)}
+  .m-total .t{font-size:20px}.m-total small{display:block;font-size:13px;color:var(--gris)}
+  .m-total button{min-height:46px;padding:6px 18px;font:inherit;font-weight:800;cursor:pointer}
+  #manGuardar{background:var(--negro);color:#fff;border:0}#manCerrar{background:#fff;border:1px solid #CFC8BA}
+  .m-err{margin:0;color:var(--rojo);font-weight:700;font-size:14px}
+  @media (max-width:600px){.m-fila{grid-template-columns:minmax(0,1fr) auto;}.m-fila label.pu{grid-column:1/2}.m-fila .cam{grid-template-columns:1fr}}
 </style>
 </head>
 <body data-k="" data-vista="inicio">
@@ -541,7 +567,7 @@
   <div class="ayuda-l">
     <div><b>Los 5 pasos</b>Por confirmar → Por armar → Empacados → Para despachar → Enviados. Cada pedido avanza con un botón. Los que no se concretan van a «Anulados»: nada se borra.</div>
     <div><b>Colores</b>Morado = Paket (Santiago). Azul = Blue Express (regiones y Punto Blue). El más antiguo va arriba; el reloj rojo = lleva más de 24 h esperando.</div>
-    <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: abre el ingreso rápido del catálogo como Javi o como Caro. El pedido llega a «Por confirmar».</div>
+    <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: se abre una ventana aquí mismo con el cliente, la entrega, los productos y a cuánto se vendió cada uno. Si ya pagó, entra directo a «Por armar».</div>
     <div><b>Ver todo el pedido</b>Toca el nombre del cliente: se abre ahí mismo con lo que pidió, qué preparar, total, dirección, teléfono y correo. Ahí están Editar, cambiar Paket ⇄ Blue, Volver atrás y Anular.</div>
     <div><b>Pagó a Javi / Caro</b>Revisa el banco y aprieta a quién le llegó la plata. Pasa a «Por armar».</div>
     <div><b>Por armar, en 2 partes</b>1 Piezas pesadas y echadas: queda con ✓ y el pedido no se mueve. 2 Grilla, cupón y sticker: el pedido ya está armado y sale de «Por armar» a «Empacados». Arriba hay un botón para hacer cada parte con todos de una.</div>
@@ -553,12 +579,7 @@
   </div>
   <div class="botones"><button id="ayudaCerrar">Cerrar</button></div>
 </div></div>
-<div class="modal" id="manual"><div class="caja">
-  <b>Pedido manual</b>
-  <p style="font-size:14px;color:var(--gris);margin:6px 0 0">Para ventas cerradas por chat o en persona. Se abre el ingreso rápido del catálogo en otra pestaña; al guardarlo, llega aquí a «Por confirmar».</p>
-  <div class="manual-op"><a id="manJavi" target="_blank" rel="noopener">Ingresar como Javi</a><a id="manCaro" target="_blank" rel="noopener">Ingresar como Caro</a></div>
-  <div class="botones"><button id="manualCerrar">Cerrar</button></div>
-</div></div>
+<div class="modal" id="manual"><div class="caja ancha" id="manCaja"></div></div>
 <datalist id="cat"></datalist><datalist id="regiones"></datalist>
 <script>
 window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); if (e) e.innerHTML = `<p class="vacio">Error en la página: ${m} (línea ${l})</p>`; };
@@ -1179,10 +1200,7 @@ async function accion(card, fn, ...a) {
 
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.closest('.modal')) return;
-  if (b.id === 'manualBtn') {
-    $('#manJavi').href = 'https:\/\/aureocl.github.io/?equipo=javi#rapido'; $('#manCaro').href = 'https:\/\/aureocl.github.io/?equipo=caro#rapido';
-    $('#manual').style.display = 'flex'; return;
-  }
+  if (b.id === 'manualBtn') { abrirManual(); return; }
   if (b.classList.contains('tab')) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); FILTRO = b.dataset.f; pintar(); return; }
   if (b.dataset.irPaso) { FILTRO = b.dataset.irPaso; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === FILTRO)); pintar(); return; }
   if (b.dataset.grp) { GRP[b.dataset.grp] = GRP[b.dataset.grp] === false; pintar(); return; }
@@ -1410,8 +1428,162 @@ $('#editar').addEventListener('click', async ev => {
 
 $('#aCerrar').onclick = () => { $('#ajustes').style.display = 'none'; };
 $('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
-$('#manualCerrar').onclick = () => { $('#manual').style.display = 'none'; };
-$('#manual').addEventListener('click', ev => { if (ev.target.closest('a')) $('#manual').style.display = 'none'; });
+/* ---------- Pedido manual dentro de la bandeja (Áureo, 1-dic-2026: «que no me redirija al catálogo») ----------
+   Mismo pedido que arma el ingreso rápido del catálogo (tipo «pedido», rapido, ingresadoPor), mandado directo al script:
+   llega «Pendiente» como cualquier pedido. Si ya pagó, se confirma al tiro y queda «Por armar». Cada producto va a lo que se
+   vendió (regla del maestro); si es menos que la lista, la diferencia es «Descuento interno» con su motivo. */
+const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPyf5vG9DKsLMx9tUmnhjs_3ckbSN4UnbKXZhn7Jxz86oyfhc9xVWI7ZMDVq_aleGiCwL/pub?gid=390431306&single=true&output=csv';
+const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
+const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
+let MAN = null, CATP = null;
+const quienGuardado = () => { try { return localStorage.getItem('aureo-quien') || 'Javi'; } catch (e) { return 'Javi'; } };
+const nuevoIdM = () => { const d = ahoraChile(); return `AU-${String(d.getFullYear()).slice(2)}${dd(d.getMonth() + 1)}${dd(d.getDate())}-${Math.floor(100 + Math.random() * 900)}`; };
+const numM = v => Number(String(v ?? '').replace(/\D/g, '')) || 0;
+function parseCSV(t) {
+  const filas = []; let fila = [], v = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',') { fila.push(v); v = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; fila.push(v); filas.push(fila); fila = []; v = ''; }
+    else v += ch;
+  }
+  if (v || fila.length) { fila.push(v); filas.push(fila); }
+  return filas;
+}
+async function cargarCatalogo() {
+  if (CATP) return CATP;
+  const t = await fetch(CSV_CAT + '&t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('no pude leer el catálogo'); return r.text(); });
+  const F = parseCSV(t).filter(f => f.some(x => String(x).trim())), H = F.shift().map(h => norm(h).trim());
+  const col = n => H.findIndex(h => h.startsWith(n)), K = { m: col('mostrar'), c: col('categoria'), n: col('producto'), p: col('precio') };
+  CATP = F.map(f => ({ nombre: String(f[K.n] || '').trim(), precio: numM(f[K.p]), cat: String(f[K.c] || '').replace(/\s+·.*$/, '').trim(), mostrar: norm(f[K.m] || 'si').trim() }))
+    .filter(p => p.nombre && !['no', 'n', '0'].includes(p.mostrar));
+  return CATP;
+}
+function calcManual() {
+  const M = MAN, sub = M.filas.reduce((s, f) => s + f.c * f.pu, 0), lista = M.filas.reduce((s, f) => s + f.c * f.lista, 0), envio = numM(M.envio);
+  return { sub, desc: Math.max(0, lista - sub), envio, total: sub + envio };
+}
+function abrirManual() {
+  if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
+  if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
+  pintarManual(); $('#manual').style.display = 'flex';
+  cargarCatalogo().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarRes(); }).catch(() => { const r = $('#manRes'); if (r) r.innerHTML = '<span class="m-err">No pude leer el catálogo: agrega los productos con «Otra cosa».</span>'; });
+}
+function pintarManual() {
+  const M = MAN, rm = M.reg === 'Metropolitana', T = calcManual();
+  if (!rm && M.emp === 'pk') M.emp = 'auto';
+  const seg = (k, ops) => `<div class="seg-op">${ops.map(([v, t, cl]) => `<button type="button" class="${M[k] === v ? 'on' : ''} ${cl || ''}" data-mset="${k}" data-v="${esc(v)}">${t}</button>`).join('')}</div>`;
+  const campo = (k, t, ph, extra) => `<label>${t}<input data-mk="${k}" value="${esc(M[k])}" placeholder="${esc(ph)}" ${extra || ''}></label>`;
+  const empOps = M.mod === 'Domicilio' && rm ? [['auto', 'Paket (Santiago)', 'pk'], ['bl', 'Blue Express', 'bl']] : [['auto', M.mod === 'Domicilio' ? 'Blue Express' : 'Blue · Punto Blue', 'bl']];
+  $('#manCaja').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:18px">Pedido manual</b><span style="font-size:13px;color:var(--gris)">Venta por chat o en persona · llega a la bandeja al tiro</span></div>
+    <div class="m-grid"><div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}</div><div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
+    <h3>Cliente</h3>
+    <div class="m-grid">${campo('nom', 'Nombre y apellido', 'Josefa Torres', 'autocomplete="off"')}${campo('tel', 'Teléfono', '9 8765 4321', 'inputmode="tel" autocomplete="off"')}${campo('mail', 'Correo (opcional)', 'nombre@correo.cl', 'type="email" autocomplete="off"')}</div>
+    <h3>Entrega</h3>
+    ${seg('mod', [['Domicilio', 'A domicilio'], ['Punto Bluexpress', 'Punto Blue']])}
+    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option ${r === M.reg ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off"')}
+      ${campo('dir', M.mod === 'Domicilio' ? 'Calle y número' : 'Dirección de referencia (para buscar el punto)', 'Av. Matta 1234', 'autocomplete="off"')}
+      ${M.mod === 'Domicilio' ? campo('ref', 'Depto, casa o referencia (opcional)', 'Depto 504', 'autocomplete="off"') : ''}</div>
+    <div><h3>Va por</h3>${seg('emp', empOps)}</div>
+    <h3>Productos</h3>
+    <label style="display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444">Buscar en el catálogo<input data-mk="q" value="${esc(M.q)}" placeholder="Escribe: UC, Colo-Colo, camiseta, Goku…" autocomplete="off"></label>
+    <div class="m-res" id="manRes"><span style="font-size:13px;color:var(--gris)">${CATP ? '' : 'Cargando el catálogo…'}</span></div>
+    <div>${M.filas.map((f, i) => `<div class="m-fila">
+        <span class="n">${esc(f.n)}<small>${f.lista ? 'Lista ' + clp(f.lista) : 'Fuera del catálogo'}</small></span>
+        <span class="m-cant"><button type="button" data-mcant="${i}" data-d="-1" aria-label="Uno menos">−</button><b>${f.c}</b><button type="button" data-mcant="${i}" data-d="1" aria-label="Uno más">+</button></span>
+        <label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido a ($ c/u)<input data-fi="${i}" data-fk="pu" value="${f.pu}" inputmode="numeric"></label>
+        <button type="button" class="quitar" data-mquitar="${i}" aria-label="Quitar">×</button>
+        ${f.cam ? `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Nombre y número de la camiseta<input data-fi="${i}" data-fk="camNom" value="${esc(f.camNom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fk="camEq" value="${esc(f.camEq)}" placeholder="Colo-Colo"></label></div>` : ''}
+      </div>`).join('') || '<p style="margin:4px 0;font-size:13px;color:var(--gris)">Todavía no hay productos: búscalos arriba o agrega «Otra cosa».</p>'}</div>
+    <div class="m-libre"><label>Otra cosa (mini de regalo, canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Mini sorpresa de regalo"></label>
+      <label class="chico">Precio ($, puede ser 0)<input data-mk="libreP" value="${esc(M.libreP)}" inputmode="numeric" placeholder="0"></label><button type="button" data-mlibre>+ Agregar</button></div>
+    <div class="m-grid">${campo('envio', 'Envío cobrado ($, 0 = gratis)', '0', 'inputmode="numeric"')}
+      <label id="manMotL" ${T.desc ? '' : 'hidden'}>Motivo del descuento (<span id="manDesc">${clp(T.desc)}</span>)<input data-mk="motivo" value="${esc(M.motivo)}" placeholder="Canje con creador, cliente antiguo…"></label></div>
+    <div><h3>¿Ya pagó?</h3>${seg('pago', [['no', 'Todavía no'], ['Javi', 'Pagó a Javi', 'verde'], ['Caro', 'Pagó a Caro', 'verde']])}</div>
+    ${M.err ? `<p class="m-err" role="alert">${esc(M.err)}</p>` : ''}
+    <div class="m-total"><div><span class="t">Total <b id="manTot">${clp(T.total)}</b></span><small>Entra a «${M.pago === 'no' ? 'Por confirmar' : 'Por armar'}»</small></div>
+      <div style="display:flex;gap:8px"><button type="button" id="manCerrar">Cerrar</button><button type="button" id="manGuardar">Guardar pedido</button></div></div>`;
+  pintarRes();
+}
+function pintarRes() {
+  const r = $('#manRes'); if (!r || !CATP) return;
+  const q = norm(MAN.q).trim();
+  if (!q) { r.innerHTML = '<span style="font-size:13px;color:var(--gris)">Escribe para buscar.</span>'; return; }
+  const L = CATP.filter(p => norm(p.nombre).includes(q)).slice(0, 10);
+  r.innerHTML = L.length ? L.map(p => `<button type="button" data-madd="${CATP.indexOf(p)}">+ ${esc(p.nombre)} · ${clp(p.precio)}</button>`).join('') : '<span style="font-size:13px;color:var(--gris)">No está en el catálogo: agrégalo con «Otra cosa».</span>';
+}
+function totalesManual() {
+  const T = calcManual(); if ($('#manTot')) $('#manTot').textContent = clp(T.total);
+  const l = $('#manMotL'); if (l) { l.hidden = !T.desc; $('#manDesc').textContent = clp(T.desc); }
+}
+$('#manual').addEventListener('input', ev => {
+  const t = ev.target, M = MAN; if (!M) return;
+  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.fi !== undefined) { const f = M.filas[+t.dataset.fi]; f[t.dataset.fk] = t.dataset.fk === 'pu' ? numM(t.value) : t.value; totalesManual(); }
+});
+$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); } });
+$('#manual').addEventListener('click', async ev => {
+  const b = ev.target.closest('button'); if (!b || !MAN) return;
+  const M = MAN;
+  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
+  if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-quien', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
+  if (b.dataset.madd !== undefined) {
+    const p = CATP[+b.dataset.madd], ya = M.filas.find(f => f.n === p.nombre && !/camiseta/i.test(p.nombre));
+    if (ya) ya.c++; else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), camNom: '', camEq: '' });
+    M.q = ''; M.err = ''; pintarManual(); return;
+  }
+  if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); pintarManual(); return; }
+  if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); pintarManual(); return; }
+  if ('mlibre' in b.dataset) {
+    if (!M.libreN.trim()) { M.err = 'Escribe qué es lo que vas a agregar.'; pintarManual(); return; }
+    M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), escudo: false, cam: /camiseta/i.test(M.libreN), camNom: '', camEq: '' });
+    M.libreN = ''; M.libreP = ''; M.err = ''; pintarManual(); return;
+  }
+  if (b.id === 'manGuardar') guardarManual(b);
+});
+async function guardarManual(btn) {
+  const M = MAN, T = calcManual(), tel = String(M.tel).replace(/\D/g, '');
+  const falta = [['nom', 'el nombre'], ['com', 'la comuna'], ['dir', M.mod === 'Domicilio' ? 'la calle y número' : 'la dirección de referencia']].filter(([k]) => !String(M[k]).trim()).map(x => x[1]);
+  M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length ? 'Agrega al menos un producto.'
+    : M.filas.some(f => f.cam && !String(f.camNom).trim()) ? 'Escribe el nombre y número de cada camiseta.'
+    : T.desc && !M.motivo.trim() ? 'Escribe el motivo del descuento (vendiste bajo el precio de lista).' : '';
+  if (M.err) { pintarManual(); return; }
+  M.id = M.id || nuevoIdM();
+  const cams = M.filas.filter(f => f.cam), its = M.filas.filter(f => !f.cam);
+  const p = { tipo: 'pedido', id: M.id,
+    cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.dir.trim() + (M.mod === 'Domicilio' && M.ref.trim() ? ' · ' + M.ref.trim() : ''), necesita: '' },
+    items: its.map(f => ({ n: f.n, c: f.c, pu: f.pu, escudo: !!f.escudo, col: false })),
+    camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + f.c * f.pu, 0),
+      detalle: cams.flatMap(f => Array(f.c).fill(`${String(f.camNom).trim().toUpperCase()} - ${String(f.camEq).trim() || 'sin equipo'}`)), regalo: '' } : null,
+    mini: null, regaloMini: false, series: '', empaque: 0, dedicatoria: '', descEscudos: 0, descCol: 0,
+    descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: false,
+    pagoDeclarado: M.pago === 'no' ? '' : M.pago, ingresadoPor: M.quien, rapido: true, canal: M.canal, desdeBandeja: true };
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  try { fetch(API_CF_PEDIDOS, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).catch(() => { }); } catch (e) { }
+  try {
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(x => x.json());
+    if (!r || !r.ok) throw new Error((r && r.error) || 'sin respuesta');
+    if (M.emp === 'bl' && M.mod === 'Domicilio' && M.reg === 'Metropolitana') await llamar('cambiarEmpresa', M.id, 'Bluexpress');
+    let pagado = false;
+    if (M.pago !== 'no') {
+      const L = await llamar('listar', true); usarLista(L);
+      const q = TODOS.find(x => x.id === M.id);
+      if (q && q.filas && q.filas.length) { await llamar('confirmar', M.id, M.pago, q.filas); pagado = true; }
+    }
+    const nombre = M.nom.trim();
+    MAN = null; $('#manual').style.display = 'none';
+    FILTRO = pagado ? 'Armar' : 'Pendiente'; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === FILTRO));
+    await cargar(true);
+    toast(pagado ? `✓ Pedido de ${nombre} guardado y pagado: está en «Por armar»` : M.pago !== 'no' ? `✓ Pedido de ${nombre} guardado en «Por confirmar» (confirma el pago ahí)` : `✓ Pedido de ${nombre} guardado en «Por confirmar»`, 6000);
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Reintentar';
+    M.err = 'No se guardó (' + e.message + '). Revisa la señal y aprieta «Reintentar»: no se duplica.'; pintarManual();
+  }
+}
 $('#aGuardar').onclick = async () => {
   try { AJ = await llamar('guardarAjustes', { linkBlue: $('#aBlue').value.trim(), linkPaket: $('#aPaket').value.trim(), mensaje: $('#aMsj').value, recordatorio: $('#aRec').value }); $('#ajustes').style.display = 'none'; toast('✓ Ajustes guardados'); pintar(); }
   catch (e) { toast('No se pudo: ' + e.message, 6000); }
