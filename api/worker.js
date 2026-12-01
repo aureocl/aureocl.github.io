@@ -5,6 +5,7 @@
      POST /api/evento   → visitas anónimas del catálogo (tipo «visita») y «ahora mismo» (tipo «vivo»). Público, sin datos personales.
      POST /api/visitas  → lo que muestra la pestaña Visitas de la bandeja. Pide la clave de la bandeja: se compara su huella SHA-256,
                           guardada en la tabla config de D1 (la clave nunca está en el código).
+     POST /api/colabs   → pestaña Colaboraciones de la bandeja (listar · crear · actualizar). Pide la clave de la bandeja.
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
    Reglas: este repo es público → nunca claves ni datos de clientes en el código (las claves van en los secretos de Cloudflare).
@@ -25,6 +26,7 @@ export default {
       if (url.pathname === '/api/pedidos' && req.method === 'POST') return await guardarPedido(req, env, cors);
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
+      if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
       console.log('Error API', url.pathname, err && err.message);
@@ -144,4 +146,81 @@ async function leerVisitas(req, env, cors) {
   const pedidos = {};
   const { results: vivos } = await env.DB.prepare('SELECT pag, COUNT(*) AS n FROM en_linea WHERE ultimo >= ? GROUP BY pag ORDER BY n DESC').bind(Date.now() - 150e3).all();
   return json({ ok: true, r: { filas, pedidos, vivos: vivos.map(x => [x.pag, x.n]), leido: fecha(ahoraChile()) } }, 200, cors);
+}
+
+/* ---------- Colaboraciones con creadores (1-dic-2026): bandeja/colaboraciones.html ----------
+   Una sola ruta con «accion»: listar · crear · actualizar. Todo pide la clave de la bandeja.
+   Solo se pueden escribir las columnas de estas listas (nada más llega a la base). */
+const ETAPAS_C = ['mira', 'conversando', 'porenviar', 'grabando', 'publicado', 'resultado', 'descartado'];
+const CAMPOS_CR = { cuenta: 60, red: 20, seguidores: 20, equipo: 60, whatsapp: 30, gmail: 120, direccion: 200, notas: 500 };
+const CAMPOS_CO = { etapa: 20, etapa_previa: 20, proxima_accion: 120, proxima_fecha: 10, responsable: 20, producto: 120, valor: 'n',
+  dm_el: 20, seguimiento: 120, pedido_id: 30, recibio: 20, carpeta: 'b', reel: 'b', vistas: 20, pedidos: 'n', monto: 'n', repetir: 60, motivo: 200 };
+const FECHA_C = /^\d{4}-\d{2}-\d{2}$/;
+
+async function colabs(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 20000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  const quien = ['Javi', 'Caro'].includes(p.quien) ? p.quien : 'equipo';
+  const ahora = ahoraChile();
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+
+  if (p.accion === 'listar') return json({ ok: true, colabs: await listarColabs(env) }, 200, cors);
+
+  if (p.accion === 'crear') {
+    const cuenta = '@' + txt(p.cuenta, 60).replace(/^@+/, '').replace(/\s+/g, '');
+    if (cuenta.length < 2) return mal('falta la cuenta');
+    const fecha = FECHA_C.test(String(p.proxima_fecha)) ? p.proxima_fecha : null;
+    const sig = async (tabla, pre) => {
+      const f = await env.DB.prepare(`SELECT id FROM ${tabla} ORDER BY id DESC LIMIT 1`).first();
+      return pre + String((f ? parseInt(f.id.slice(3), 10) : 0) + 1).padStart(3, '0');
+    };
+    const st = [];
+    const ya = await env.DB.prepare('SELECT id FROM creadores WHERE lower(cuenta) = lower(?)').bind(cuenta).first();
+    const crId = ya ? ya.id : await sig('creadores', 'CR-');
+    if (!ya) st.push(env.DB.prepare('INSERT INTO creadores (id, cuenta, red, seguidores, equipo, notas, creado, creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(crId, cuenta, txt(p.red, 20) || null, txt(p.seguidores, 20) || null, txt(p.equipo, 60) || null, txt(p.notas, 500) || null, ahora, quien));
+    const coId = await sig('colaboraciones', 'CO-');
+    st.push(env.DB.prepare(`INSERT INTO colaboraciones (id, creador_id, etapa, proxima_accion, proxima_fecha, responsable, creado, actualizado)
+        VALUES (?, ?, 'mira', ?, ?, ?, ?, ?)`).bind(coId, crId, txt(p.proxima_accion, 120) || null, fecha, quien, ahora, ahora));
+    st.push(env.DB.prepare('INSERT INTO colab_cambios (colab_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
+      .bind(coId, ahora, quien, 'creado', ya ? 'Nueva colaboración (ya estaba como creador)' : 'Lo agregó a «En la mira»'));
+    await env.DB.batch(st);
+    return json({ ok: true, id: coId, colabs: await listarColabs(env) }, 200, cors);
+  }
+
+  if (p.accion === 'actualizar') {
+    const co = await env.DB.prepare('SELECT id, creador_id FROM colaboraciones WHERE id = ?').bind(String(p.id || '')).first();
+    if (!co) return json({ ok: false, error: 'no existe' }, 404, cors);
+    const setCo = [], valCo = [], setCr = [], valCr = [];
+    for (const [k, v] of Object.entries(p.campos || {})) {
+      if (Object.prototype.hasOwnProperty.call(CAMPOS_CO, k)) {
+        const t = CAMPOS_CO[k];
+        let val = t === 'n' ? (v === null || v === '' ? null : num(v)) : t === 'b' ? (v ? 1 : 0) : (txt(v, t) || null);
+        if ((k === 'etapa' || k === 'etapa_previa') && val && !ETAPAS_C.includes(val)) return mal('etapa');
+        if (k === 'proxima_fecha' && val && !FECHA_C.test(val)) return mal('fecha');
+        setCo.push(k + ' = ?'); valCo.push(val);
+      } else if (Object.prototype.hasOwnProperty.call(CAMPOS_CR, k)) {
+        setCr.push(k + ' = ?'); valCr.push(txt(v, CAMPOS_CR[k]) || null);
+      }
+    }
+    setCo.push('actualizado = ?'); valCo.push(ahora);
+    const st = [env.DB.prepare(`UPDATE colaboraciones SET ${setCo.join(', ')} WHERE id = ?`).bind(...valCo, co.id)];
+    if (setCr.length) st.push(env.DB.prepare(`UPDATE creadores SET ${setCr.join(', ')} WHERE id = ?`).bind(...valCr, co.creador_id));
+    if (p.nota) st.push(env.DB.prepare('INSERT INTO colab_cambios (colab_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
+      .bind(co.id, ahora, quien, txt(p.tipo, 30) || 'cambio', txt(p.nota, 300)));
+    await env.DB.batch(st);
+    return json({ ok: true, colabs: p.sinLista ? undefined : await listarColabs(env) }, 200, cors);
+  }
+  return mal('accion');
+}
+
+async function listarColabs(env) {
+  const { results } = await env.DB.prepare(`SELECT co.*, cr.cuenta, cr.red, cr.seguidores, cr.equipo, cr.whatsapp, cr.gmail, cr.direccion, cr.notas
+      FROM colaboraciones co JOIN creadores cr ON cr.id = co.creador_id ORDER BY co.id LIMIT 3000`).all();
+  const { results: ca } = await env.DB.prepare('SELECT colab_id, cuando, quien, detalle FROM colab_cambios ORDER BY id DESC LIMIT 10000').all();
+  const h = {};
+  ca.forEach(x => { (h[x.colab_id] = h[x.colab_id] || []).push([x.cuando, x.quien || '', x.detalle || '']); });
+  return results.map(r => Object.assign(r, { hist: h[r.id] || [] }));
 }

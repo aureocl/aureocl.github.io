@@ -4,7 +4,6 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W3 · Pestaña **Colaboraciones** de la bandeja (creadores por pasos, guardado en Cloudflare D1): página `bandeja/colaboraciones.html` + `/api/colabs` · Áureo · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
@@ -16,6 +15,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- W3 · Pestaña **Colaboraciones** de la bandeja (creadores por pasos, guardado en Cloudflare D1): `bandeja/colaboraciones.html` + `/api/colabs` · Áureo · 1-dic-2026 · falta: «Crear envío» que arme el pedido en Pedidos y «¿Cómo nos conoció?» en cada pedido (fase 2)
 - W1 · Sello «2D» / «3D» en cada tarjeta (arriba a la derecha de la foto) y dato «🖼️ 2D, para colgar» / «🧊 Figura 3D, de pie» en la ficha; personalizados a pedido sin sello · Áureo · 30-nov-2026
 - W1 + Común · Malleco Unido en una sola ficha con 4 tamaños (`VARIANTES` + `NOMBRE_VARIANTES`) · Áureo · 29-nov-2026
 - W2 · Salto a WhatsApp arreglado: app directa en celular (sin la página «Descargar»), WhatsApp Web en computador, y en «Pedido listo» aviso + botones de respaldo (abrir, otra forma, copiar pedido y número) · Áureo · 27-nov-2026 · **falta probarlo en un celular real desde Instagram**

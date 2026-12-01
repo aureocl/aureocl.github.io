@@ -36,3 +36,27 @@ CREATE TABLE IF NOT EXISTS visitas (id TEXT PRIMARY KEY, visitante TEXT NOT NULL
 CREATE INDEX IF NOT EXISTS visitas_inicio ON visitas(inicio);
 CREATE TABLE IF NOT EXISTS en_linea (visitante TEXT PRIMARY KEY, pag TEXT, ultimo INTEGER NOT NULL);  -- «ahora mismo»
 CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT NOT NULL);  -- clave_bandeja_sha256 = huella de la clave, nunca la clave
+
+-- Colaboraciones con creadores (1-dic-2026): pestaña «Colaboraciones» de la bandeja. Datos de los creadores solo en D1.
+CREATE TABLE IF NOT EXISTS creadores (
+  id TEXT PRIMARY KEY,                 -- CR-001…
+  cuenta TEXT NOT NULL, red TEXT, seguidores TEXT, equipo TEXT,
+  whatsapp TEXT, gmail TEXT, direccion TEXT, notas TEXT,
+  creado TEXT NOT NULL, creado_por TEXT
+);
+CREATE TABLE IF NOT EXISTS colaboraciones (
+  id TEXT PRIMARY KEY,                 -- CO-001… (un creador puede tener varias)
+  creador_id TEXT NOT NULL REFERENCES creadores(id),
+  etapa TEXT NOT NULL DEFAULT 'mira',  -- mira | conversando | porenviar | grabando | publicado | resultado | descartado
+  etapa_previa TEXT, proxima_accion TEXT, proxima_fecha TEXT,   -- 'AAAA-MM-DD': con esto sale lo atrasado
+  responsable TEXT, producto TEXT, valor INTEGER DEFAULT 0,
+  dm_el TEXT, seguimiento TEXT, pedido_id TEXT, recibio TEXT, carpeta INTEGER DEFAULT 0, reel INTEGER DEFAULT 0,
+  vistas TEXT, pedidos INTEGER, monto INTEGER, repetir TEXT, motivo TEXT,
+  creado TEXT NOT NULL, actualizado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS colaboraciones_etapa ON colaboraciones(etapa);
+CREATE TABLE IF NOT EXISTS colab_cambios (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  colab_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT
+);
+CREATE INDEX IF NOT EXISTS colab_cambios_colab ON colab_cambios(colab_id);

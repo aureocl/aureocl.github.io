@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Colaboraciones · Aureo</title>
+<!-- Pestaña Colaboraciones de la bandeja (1-dic-2026). Datos en Cloudflare D1 (/api/colabs), con la misma clave de la bandeja.
+     Sin datos de creadores en este archivo: el repo es público. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F7F3EB;color:#1A1A1A;font:15px/1.45 'Inter',-apple-system,'Segoe UI',Roboto,sans-serif}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  a{color:inherit}
+  .oculto{display:none!important}
+  header{background:#141414;color:#fff;padding:12px 20px 18px}
+  .ancho{max-width:1180px;margin:0 auto}
+  .fila-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+  .fila-h h1{margin:0;font-size:17px;font-weight:800}
+  .fila-h h1 span{color:#C9A45C;font-weight:600}
+  .nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+  .nav a{color:#A8A8A8;text-decoration:none;padding:8px 12px}
+  .nav a:hover{color:#fff}
+  .nav .on{background:#262626;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600}
+  .yo{background:transparent;border:1px solid #3A3A3A;border-radius:999px;color:#ddd;padding:6px 14px;min-height:36px}
+  .pasos{display:flex;flex-wrap:wrap;gap:8px}
+  .paso{flex:1 1 150px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:0;text-align:left;background:#232323;color:#EDEDED}
+  .paso .num{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:#333;color:#C9A45C}
+  .paso .lb{display:block;font-size:12px;font-weight:600;white-space:nowrap}
+  .paso .n{font-size:24px;font-weight:800;line-height:1.1}
+  .paso .sub{font-size:12px;font-weight:600;color:#9A9A9A;margin-left:8px}
+  .paso .sub.tarde{color:#FF9A8C}
+  .paso.on{background:#C9A45C;color:#141414}
+  .paso.on .num{background:#141414}
+  .paso.on .sub{color:#4A3A16}.paso.on .sub.tarde{color:#7A1A14}
+  main{padding:26px 20px 80px}
+  .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;margin-bottom:18px}
+  .cab h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .cab p{margin:4px 0 0;color:#5E5A52}
+  .chip{background:#fff;border:1px solid #E4DCCB;border-radius:999px;padding:6px 14px;min-height:36px;color:#3D3A34}
+  .chip.on{background:#141414;color:#fff;border-color:#141414}
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+  .numeros div{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+  .numeros b{display:block;font-size:22px;font-weight:800}
+  .numeros span{font-size:13px;color:#5E5A52}
+  #aviso{position:sticky;top:10px;z-index:5;background:#141414;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);margin-bottom:16px}
+  #aviso button{background:transparent;color:#bbb;border:0;padding:4px 8px}
+  .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .tarjeta{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:178px;box-shadow:0 1px 2px rgba(20,20,20,.05),0 6px 18px rgba(20,20,20,.04)}
+  .tarjeta.tarde{box-shadow:0 1px 2px rgba(20,20,20,.05),0 6px 18px rgba(20,20,20,.04),inset 0 0 0 2px #F0C9C2}
+  .quien{display:flex;align-items:center;gap:12px;background:transparent;border:0;padding:0;text-align:left;width:100%}
+  .ini{flex:none;width:44px;height:44px;border-radius:50%;background:#141414;color:#C9A45C;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .quien .tx{flex:1;min-width:0}
+  .quien b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .quien small{display:block;font-size:13px;color:#6B665C}
+  .pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap;background:#F3EEE4;color:#5E5A52}
+  .pill.hoy{background:#141414;color:#fff}.pill.tarde{background:#FBE4E0;color:#8C1D18}
+  .prox{margin:0;font-weight:500}
+  .checks{display:flex;flex-wrap:wrap;gap:6px}
+  .ck{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 10px 4px 6px;border-radius:999px;background:#fff;color:#8C1D18;box-shadow:inset 0 0 0 1px #F0C9C2}
+  .ck i{width:16px;height:16px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;font-style:normal;box-shadow:inset 0 0 0 1.5px #E0A79D}
+  .ck.ok{background:#F4EEDF;color:#5B4A22;box-shadow:none}
+  .ck.ok i{background:#C9A45C;color:#141414;box-shadow:none}
+  .info{margin:0;font-size:13px;color:#6B665C}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#FAF6EE;border-radius:12px;padding:10px 12px}
+  .stats b{display:block;font-size:18px;font-weight:800}.stats span{font-size:12px;color:#6B665C}
+  .botones{display:flex;gap:8px;margin-top:auto;padding-top:4px}
+  .b2{flex:1;min-height:42px;border-radius:10px;background:#fff;border:1px solid #E4DCCB;font-weight:600}
+  .b1{flex:1.3;min-height:42px;border-radius:10px;border:0;font-weight:700;background:#C9A45C;color:#141414}
+  .b1.negro{background:#141414;color:#fff}
+  .agregar{min-height:210px;border:2px dashed #D8CDB6;border-radius:16px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+  .agregar .mas{width:44px;height:44px;border-radius:50%;background:#C9A45C;color:#141414;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+  .agregar b{font-size:16px}.agregar small{font-size:13px;color:#5E5A52}
+  .form{background:#fff;border-radius:16px;padding:18px;box-shadow:0 0 0 2px #C9A45C;display:flex;flex-direction:column;gap:10px}
+  label.c{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#5E5A52}
+  label.c input,label.c select{border:1px solid #E4DCCB;border-radius:10px;padding:8px 12px;min-height:40px;background:#fff;min-width:0;width:100%}
+  .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .vacio{padding:40px 20px;border-radius:16px;background:#fff;color:#6B665C;text-align:center;grid-column:1/-1}
+  .error{color:#8C1D18;font-size:13px;margin:0}
+  /* Ficha lateral */
+  #fondo{position:fixed;inset:0;background:rgba(20,20,20,.35);border:0;z-index:20}
+  #ficha{position:fixed;top:0;right:0;bottom:0;width:460px;max-width:100%;overflow-y:auto;background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.15);padding:22px;display:flex;flex-direction:column;gap:18px;z-index:21}
+  .f-cab{display:flex;align-items:center;gap:12px}
+  .f-cab .ini{width:52px;height:52px;font-size:18px}
+  .f-cab b{display:block;font-size:19px;font-weight:800}.f-cab small{font-size:13px;color:#6B665C}
+  .cerrar{width:40px;height:40px;border-radius:50%;border:0;background:#F3EEE4;font-size:16px;flex:none}
+  .prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+  .prog div{display:flex;flex-direction:column;gap:4px}
+  .prog i{height:6px;border-radius:3px;background:#ECE6DA}
+  .prog .hecho i{background:#E4D3AE}.prog .aqui i{background:#C9A45C}
+  .prog span{font-size:10px;line-height:1.2;color:#8A857B}.prog .aqui span{color:#1A1A1A;font-weight:700}
+  .msg{margin:0;background:#FAF6EE;border-radius:12px;padding:12px 14px;font-size:14px;white-space:pre-line}
+  .titulo{font-size:12px;font-weight:700;letter-spacing:.06em;color:#6B665C}
+  .grupo{display:flex;flex-direction:column;gap:8px}
+  .marca{display:flex;align-items:center;gap:10px;font-size:14px;min-height:36px;cursor:pointer}
+  .marca input{width:18px;height:18px;accent-color:#8A6A2E}
+  .link{background:transparent;border:0;padding:6px 0;color:#5E5A52;text-decoration:underline;font-size:13px}
+  .link.rojo{color:#8C1D18}
+  .hist{display:grid;grid-template-columns:56px 40px minmax(0,1fr);gap:4px 8px;font-size:13px;color:#3D3A34;margin-top:6px}
+  .hist span:nth-child(3n+1),.hist span:nth-child(3n+2){color:#6B665C}
+  .pie{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #F0EADF}
+  .avanzar{min-height:48px;border-radius:12px;border:0;font-weight:800;font-size:16px;background:#C9A45C;color:#141414}
+  .avanzar:disabled{background:#ECE6DA;color:#6B665C;cursor:not-allowed}
+  .pie .links{display:flex;justify-content:center;gap:18px}
+  /* Entrada con clave */
+  #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(20,20,20,.06)}
+  @media (max-width:600px){ main{padding:18px 14px 80px} header{padding:10px 14px 14px} .paso{flex-basis:46%} .cab h2{font-size:22px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <div class="fila-h">
+      <h1>Aureo <span>· Tienda</span></h1>
+      <nav class="nav" aria-label="Secciones"><a href="./">← Bandeja</a><span class="on" aria-current="page">Colaboraciones</span></nav>
+      <button class="yo" id="yo" title="Quién está usando la bandeja"></button>
+    </div>
+    <nav class="pasos" id="pasos" aria-label="Pasos de la colaboración"></nav>
+  </div>
+</header>
+<main class="ancho" id="principal"></main>
+<div id="entrar" class="oculto">
+  <b style="font-size:17px">Escribe la clave de la bandeja</b>
+  <p id="entrarError" class="error oculto">Esa clave no sirve. Revísala.</p>
+  <label class="c">Clave<input id="clave" type="password" autocomplete="off"></label>
+  <button class="b1 negro" id="entrarBtn" style="flex:none">Entrar</button>
+</div>
+<div id="capaFicha" class="oculto"><button id="fondo" aria-label="Cerrar ficha"></button><aside id="ficha" aria-label="Ficha del creador"></aside></div>
+
+<script>
+const API = 'https://aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/colabs';
+const PASOS = [
+  ['mira', 'En la mira', 'Cuentas que nos gustaron. Escríbeles por DM para invitarlas.'],
+  ['conversando', 'Conversando', 'Ya les escribimos. Esperando que digan que sí.'],
+  ['porenviar', 'Por enviar', 'Dijeron que sí. Junta su WhatsApp, Gmail y dirección, y mándale el escudo.'],
+  ['grabando', 'Grabando', 'Tienen el escudo o va en camino. Esperamos su Reel y sus clips.'],
+  ['publicado', 'Publicado', 'Entregaron el material. A los 7 días se anotan vistas y pedidos.'],
+  ['resultado', 'Resultado', 'Colaboraciones cerradas: cuánto trajo cada una y si repetimos.']
+];
+const IDX = {}, NOMBRE = { descartado: 'Descartados' };
+PASOS.forEach((p, i) => { IDX[p[0]] = i; NOMBRE[p[0]] = p[1]; });
+const SIG = {
+  mira: ['Mandarle el DM de invitación', 2], conversando: ['Insistir si no responde', 3], porenviar: ['Pedirle sus datos y mandarle el escudo', 1],
+  grabando: ['Confirmar que le llegó', 3], publicado: ['Anotar vistas y pedidos a los 7 días', 7], resultado: ['Decidir si repetimos', 14]
+};
+const ACCION = { mira: 'Ya le escribí →', conversando: 'Dijo que sí →', porenviar: 'Ya lo envié →', grabando: 'Llegó el video →', publicado: 'Cerrar →' };
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hoyChile = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
+const fecha = iso => new Date(iso.slice(0, 10) + 'T12:00:00Z');
+const f2 = iso => { const d = fecha(iso); return d.getUTCDate() + '-' + MESES[d.getUTCMonth()]; };
+const masDias = (iso, n) => { const d = fecha(iso); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dif = iso => Math.round((fecha(iso) - fecha(hoyChile())) / 864e5);
+const clp = n => '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const iniciales = c => (c || '').replace(/[^a-zA-Z]/g, '').slice(0, 2).toUpperCase() || '··';
+const cuandoDe = iso => { if (!iso) return ''; const d = dif(iso); return d < 0 ? 'Atrasado ' + (-d) + ' d' : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : f2(iso); };
+const pillDe = iso => { if (!iso) return 'pill'; const d = dif(iso); return d < 0 ? 'pill tarde' : d === 0 ? 'pill hoy' : 'pill'; };
+
+let K = leer('aureo-bandeja'), YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
+let C = [], PASO = 'porenviar', FICHA = null, HIST = false, NUMEROS = false, NUEVO = false, MSG = '', NV_ERR = '';
+function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
+
+async function api(accion, datos) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion, clave: K, quien: YO }, datos || {})) });
+  const j = await r.json().catch(() => ({ ok: false, error: 'respuesta' }));
+  if (r.status === 401) { pedirClave(true); throw new Error('clave'); }
+  if (!j.ok) throw new Error(j.error || 'error');
+  if (j.colabs) C = j.colabs;
+  return j;
+}
+function avisar(t) { MSG = t; pintarMain(); }
+async function guardarCambio(x, campos, nota, tipo, despues) {
+  Object.assign(x, campos);  // se ve al tiro; después llega la lista desde Cloudflare
+  if (despues) despues();
+  pintar();
+  try { await api('actualizar', { id: x.id, campos, nota, tipo }); pintar(); }
+  catch (e) { if (e.message !== 'clave') avisar('No se pudo guardar (' + e.message + '). Revisa la conexión y vuelve a intentar.'); }
+}
+
+/* ---------- Acciones ---------- */
+const canalDe = x => ['mira', 'conversando', 'descartado'].includes(x.etapa) ? 'DM' : 'WhatsApp';
+const faltanDe = x => [!x.whatsapp && 'WhatsApp', !x.gmail && 'Gmail', !x.direccion && 'dirección'].filter(Boolean);
+function avanzar(x) {
+  const sig = PASOS[IDX[x.etapa] + 1][0];
+  const c = { etapa: sig, proxima_accion: SIG[sig][0], proxima_fecha: masDias(hoyChile(), SIG[sig][1]) };
+  if (sig === 'conversando') c.dm_el = f2(hoyChile());
+  if (sig === 'publicado') { c.carpeta = 1; c.recibio = x.recibio || f2(hoyChile()); c.proxima_accion = 'Revisar sus clips y armar el anuncio'; }
+  if (sig === 'resultado') c.reel = 1;
+  guardarCambio(x, c, 'Pasó a «' + NOMBRE[sig] + '»', 'etapa', () => { PASO = sig; MSG = x.cuenta + ' pasó a «' + NOMBRE[sig] + '».'; });
+}
+function volver(x) {
+  const ant = PASOS[IDX[x.etapa] - 1][0];
+  guardarCambio(x, { etapa: ant, proxima_accion: SIG[ant][0], proxima_fecha: masDias(hoyChile(), 1) }, 'Volvió a «' + NOMBRE[ant] + '»', 'etapa', () => { PASO = ant; MSG = x.cuenta + ' volvió a «' + NOMBRE[ant] + '».'; });
+}
+function hable(x, como) {
+  const f = masDias(hoyChile(), (SIG[x.etapa] || ['', 3])[1]);
+  guardarCambio(x, { proxima_fecha: f }, como || 'Le habló por ' + canalDe(x), 'hablo', () => { MSG = 'Anotado. Te vuelvo a avisar el ' + f2(f) + '.'; });
+}
+function descartar(x) {
+  if (!confirm('¿Descartar a ' + x.cuenta + '? Se puede recuperar después.')) return;
+  guardarCambio(x, { etapa: 'descartado', etapa_previa: x.etapa, motivo: 'Lo descartó ' + YO + ' el ' + f2(hoyChile()), proxima_fecha: '' }, 'Descartado', 'etapa', () => { FICHA = null; MSG = x.cuenta + ' pasó a Descartados.'; });
+}
+function recuperar(x) {
+  const e = x.etapa_previa || 'mira';
+  guardarCambio(x, { etapa: e, proxima_accion: SIG[e][0], proxima_fecha: masDias(hoyChile(), 1) }, 'Recuperado', 'etapa', () => { PASO = e; MSG = x.cuenta + ' volvió a «' + NOMBRE[e] + '».'; });
+}
+function mensaje(x) {
+  const n = x.cuenta, eq = x.equipo || 'tu equipo';
+  switch (x.etapa) {
+    case 'mira': return 'Hola ' + n + ', ¿cómo estás? Somos Áureo, hacemos escudos armables pieza por pieza. Nos encanta lo que subes de ' + eq + ' y queríamos invitarte a una colaboración: te regalamos el escudo de tu equipo y lo armas en un Reel con nosotros. ¿Te tinca?';
+    case 'conversando': return 'Hola ' + n + ', te escribimos hace unos días por la colaboración con el escudo de ' + eq + '. ¿Lo alcanzaste a ver? Sin apuro, cuéntanos si te tinca.';
+    case 'porenviar': return 'Hola ' + n + ', soy ' + YO + ' de Áureo. ¡Qué bueno que te sumas! Para mandarte el escudo, ¿me pasas tu dirección y tu Gmail? Con el Gmail te compartimos tu carpeta de Drive para subir el material.';
+    case 'grabando': return x.recibio ? 'Hola ' + n + ', ¿cómo va el armado? Si tienes dudas con las tomas o con la frase del precio, aquí estamos.' : 'Hola ' + n + ', tu escudo ya va en camino' + (x.seguimiento ? '. El seguimiento es ' + x.seguimiento : '') + '. ¿Nos avisas cuando te llegue?';
+    case 'publicado': return '¡Quedó muy bueno, ' + n + '! Gracias por la buena onda. En unos días te contamos cómo le fue.';
+    case 'resultado': return 'Hola ' + n + ', te cuento: tu Reel trajo ' + (x.pedidos || 0) + ' pedidos. ¿Te gustaría repetir con otro escudo?';
+    default: return '';
+  }
+}
+async function escribir(x) {
+  const texto = mensaje(x), canal = canalDe(x);
+  if (canal === 'WhatsApp' && x.whatsapp) {
+    let d = String(x.whatsapp).replace(/\D/g, '');
+    if (d.length === 9) d = '56' + d;
+    window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+  } else {
+    try { await navigator.clipboard.writeText(texto); } catch (e) { }
+    const u = (x.cuenta || '').replace(/^@/, '');
+    const perfil = /tiktok/i.test(x.red || '') ? 'https://www.tiktok.com/@' + u : /youtube/i.test(x.red || '') ? 'https://www.youtube.com/@' + u : 'https://www.instagram.com/' + u + '/';
+    window.open(perfil, '_blank', 'noopener');
+  }
+  hable(x, 'Le escribió por ' + canal);
+  if (canal !== 'WhatsApp' || !x.whatsapp) MSG = 'Copié el mensaje: pégalo en el ' + (canal === 'DM' ? 'DM' : 'chat') + '. Te vuelvo a avisar en unos días.';
+}
+
+/* ---------- Pintar ---------- */
+function pintar() { pintarPasos(); pintarMain(); pintarFicha(); }
+function pintarPasos() {
+  $('#yo').textContent = YO + ' ⇄';
+  $('#pasos').innerHTML = PASOS.map(([k, t], i) => {
+    const de = C.filter(x => x.etapa === k);
+    const tarde = de.filter(x => x.proxima_fecha && dif(x.proxima_fecha) < 0).length;
+    const hoy = de.filter(x => x.proxima_fecha && dif(x.proxima_fecha) <= 0).length;
+    const sub = tarde ? tarde + ' atrasado' + (tarde > 1 ? 's' : '') : hoy ? hoy + ' para hoy' : '';
+    return `<button class="paso${PASO === k ? ' on' : ''}" data-paso="${k}" aria-pressed="${PASO === k}"><span class="num">${i + 1}</span><span><span class="lb">${t}</span><span class="n">${de.length}</span>${sub ? `<span class="sub${tarde ? ' tarde' : ''}">${sub}</span>` : ''}</span></button>`;
+  }).join('');
+}
+function checksDe(x) {
+  const ck = (t, ok) => `<span class="ck${ok ? ' ok' : ''}"><i aria-hidden="true">${ok ? '✓' : ''}</i>${t}</span>`;
+  if (x.etapa === 'porenviar') return [ck('WhatsApp', x.whatsapp), ck('Gmail', x.gmail), ck('Dirección', x.direccion)];
+  if (x.etapa === 'grabando') return [ck('Enviado', true), ck('Le llegó', x.recibio), ck('Material', x.carpeta)];
+  if (x.etapa === 'publicado') return [ck('Material en Drive', x.carpeta), ck('Reel publicado', x.reel), ck('Vistas', x.vistas)];
+  return [];
+}
+const statsDe = x => `<div class="stats"><div><b>${x.pedidos || 0}</b><span>pedidos</span></div><div><b>${clp(x.monto)}</b><span>en ventas</span></div><div><b>${esc(x.vistas || '—')}</b><span>vistas</span></div></div>`;
+function infoDe(x) {
+  if (x.etapa === 'mira') return [x.red, x.seguidores && x.seguidores + ' seguidores', x.notas].filter(Boolean).join(' · ');
+  if (x.etapa === 'conversando') return 'DM enviado el ' + (x.dm_el || '—');
+  if (x.etapa === 'descartado') return x.motivo || '';
+  return '';
+}
+function tarjeta(x) {
+  const esDesc = x.etapa === 'descartado', bloq = x.etapa === 'porenviar' && faltanDe(x).length > 0;
+  const tarde = x.proxima_fecha && dif(x.proxima_fecha) < 0, checks = checksDe(x), info = infoDe(x);
+  return `<article class="tarjeta${tarde ? ' tarde' : ''}">
+    <button class="quien" data-abrir="${x.id}"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><span class="tx"><b>${esc(x.cuenta)}</b><small>${esc(x.equipo || 'Sin equipo')}</small></span><span class="${esDesc ? 'pill' : pillDe(x.proxima_fecha)}">${esDesc ? 'Descartado' : esc(cuandoDe(x.proxima_fecha))}</span></button>
+    ${esDesc ? '' : `<p class="prox">${esc(x.proxima_accion || '')}</p>`}
+    ${checks.length ? `<div class="checks">${checks.join('')}</div>` : ''}
+    ${info ? `<p class="info">${esc(info)}</p>` : ''}
+    ${x.etapa === 'resultado' ? statsDe(x) : ''}
+    <div class="botones">${esDesc ? `<button class="b2" data-recuperar="${x.id}">Recuperar</button>`
+      : `<button class="b2" data-abrir="${x.id}">Escribir</button>${ACCION[x.etapa] ? `<button class="b1${bloq ? ' negro' : ''}" ${bloq ? `data-abrir="${x.id}"` : `data-avanzar="${x.id}"`}>${bloq ? 'Completar datos' : ACCION[x.etapa]}</button>` : ''}`}</div>
+  </article>`;
+}
+function pintarMain() {
+  const esDesc = PASO === 'descartado';
+  const lista = C.filter(x => x.etapa === PASO).sort((a, b) => (a.proxima_fecha || '9') < (b.proxima_fecha || '9') ? -1 : 1);
+  const activos = C.filter(x => x.etapa !== 'descartado');
+  const nDesc = C.length - activos.length;
+  const numeros = [
+    [activos.filter(x => x.proxima_fecha && dif(x.proxima_fecha) <= 0).length, 'para hoy en todos los pasos'],
+    [activos.filter(x => IDX[x.etapa] >= 1 && IDX[x.etapa] <= 4).length, 'colaboraciones en curso'],
+    [activos.filter(x => IDX[x.etapa] >= 3).length, 'escudos regalados'],
+    [activos.reduce((s, x) => s + (x.pedidos || 0), 0) + ' · ' + clp(activos.reduce((s, x) => s + (x.monto || 0), 0)), 'pedidos que trajeron']
+  ];
+  let tarjetas = lista.map(tarjeta).join('');
+  if (PASO === 'mira') {
+    tarjetas = (NUEVO ? `<div class="form">
+      <b>Nuevo creador</b>
+      <label class="c">Cuenta<input id="nvCta" placeholder="@cuenta" autocomplete="off"></label>
+      <div class="dos"><label class="c">Equipo<input id="nvEq" placeholder="Everton"></label>
+      <label class="c">Red<select id="nvRed"><option>Instagram</option><option>TikTok</option><option>YouTube</option></select></label></div>
+      <label class="c">Seguidores (opcional)<input id="nvSeg" placeholder="12.000"></label>
+      <label class="c">¿Por qué nos sirve? (opcional)<input id="nvNotas" placeholder="Sube videos de la hinchada…"></label>
+      ${NV_ERR ? `<p class="error">${esc(NV_ERR)}</p>` : ''}
+      <div style="display:flex;gap:8px"><button class="b1 negro" id="nvGuardar" style="flex:1">Guardar</button><button class="link" id="nvCancelar" style="padding:0 12px">Cancelar</button></div>
+    </div>` : `<button class="agregar" id="nvAbrir"><span class="mas">+</span><b>Agregar creador</b><small>Lo viste en redes y te gustó</small></button>`) + tarjetas;
+  }
+  $('#principal').innerHTML = `
+    <div class="cab"><div><h2>${esDesc ? 'Descartados' : NOMBRE[PASO]}</h2><p>${esDesc ? 'Los que no resultaron. Se pueden recuperar.' : PASOS[IDX[PASO]][2]}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip${NUMEROS ? ' on' : ''}" id="numerosBtn" aria-expanded="${NUMEROS}">Números</button><button class="chip${esDesc ? ' on' : ''}" id="descBtn">Descartados · ${nDesc}</button></div></div>
+    ${NUMEROS ? `<div class="numeros">${numeros.map(n => `<div><b>${esc(n[0])}</b><span>${n[1]}</span></div>`).join('')}</div>` : ''}
+    ${MSG ? `<div id="aviso" role="status"><span>${esc(MSG)}</span><button id="avisoX" aria-label="Cerrar aviso">✕</button></div>` : ''}
+    <section class="grilla" aria-label="${esDesc ? 'Descartados' : NOMBRE[PASO]}">${tarjetas || '<p class="vacio">Nadie en este paso por ahora.</p>'}</section>`;
+}
+function pintarFicha() {
+  const x = FICHA && C.find(c => c.id === FICHA);
+  $('#capaFicha').classList.toggle('oculto', !x);
+  if (!x) return;
+  const esDesc = x.etapa === 'descartado', i = IDX[x.etapa], faltan = faltanDe(x), bloq = x.etapa === 'porenviar' && faltan.length > 0;
+  const campo = (k, t, ph, extra) => `<label class="c">${t}<input data-campo="${k}" value="${esc(x[k] || '')}" placeholder="${ph}" ${extra || ''}></label>`;
+  const marca = (k, t) => `<label class="marca"><input type="checkbox" data-marca="${k}" ${x[k] ? 'checked' : ''}>${t}</label>`;
+  const hist = (x.hist || []).map(h => `<span>${esc(f2(h[0]))}</span><span>${esc(h[1])}</span><span>${esc(h[2])}</span>`).join('');
+  $('#ficha').innerHTML = `
+    <div class="f-cab"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><div style="flex:1;min-width:0"><b>${esc(x.cuenta)}</b><small>${esc([x.equipo, x.red, x.seguidores && x.seguidores + ' seguidores'].filter(Boolean).join(' · '))}</small></div><button class="cerrar" id="fichaX" aria-label="Cerrar">✕</button></div>
+    <div class="prog" role="img" aria-label="${esDesc ? 'Descartado' : 'Paso ' + (i + 1) + ' de 6: ' + NOMBRE[x.etapa]}">${PASOS.map((p, k) => `<div class="${esDesc ? '' : k < i ? 'hecho' : k === i ? 'aqui' : ''}"><i></i><span>${p[1]}</span></div>`).join('')}</div>
+    ${esDesc ? `<p class="msg">${esc(x.motivo || 'Descartado')}</p>` : `<div class="grupo">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.proxima_accion || '')}</b><span class="${pillDe(x.proxima_fecha)}">${esc(cuandoDe(x.proxima_fecha))}</span></div>
+      <p class="msg">${esc(mensaje(x))}</p>
+      ${canalDe(x) === 'WhatsApp' && !x.whatsapp ? '<p class="error">Falta su WhatsApp: por ahora el mensaje se copia para mandarlo por DM.</p>' : ''}
+      <div style="display:flex;gap:8px"><button class="b1 negro" id="escribirBtn" style="flex:1">${canalDe(x) === 'WhatsApp' && x.whatsapp ? 'Abrir WhatsApp' : 'Copiar y abrir su perfil'}</button><button class="b2" id="hableBtn">Le hablé hoy</button></div>
+    </div>`}
+    <div class="grupo"><div class="titulo">SUS DATOS</div>
+      ${campo('whatsapp', 'WhatsApp', '9 1234 5678', 'inputmode="tel"')}
+      ${campo('gmail', 'Gmail (para su carpeta de Drive)', 'nombre@gmail.com', 'inputmode="email"')}
+      ${campo('direccion', 'Dirección', 'Calle 123, comuna, región')}
+      <div class="dos">${campo('equipo', 'Equipo', 'Everton')}${campo('seguidores', 'Seguidores', '12.000')}</div>
+      ${campo('notas', 'Notas', 'Lo que haya que recordar')}
+    </div>
+    ${i >= 2 && !esDesc ? `<div class="grupo"><div class="titulo">EL ENVÍO</div>
+      ${campo('producto', 'Qué le mandamos', 'Escudo de su equipo')}
+      ${campo('seguimiento', 'Seguimiento (Blue o Paket)', 'Blue · 99 1234 5678')}
+      ${i >= 3 ? marca('recibio', 'Le llegó el escudo') + marca('carpeta', 'Subió el material a su carpeta') : ''}
+    </div>` : ''}
+    ${i >= 4 && !esDesc ? `<div class="grupo"><div class="titulo">RESULTADO</div>
+      ${marca('reel', 'Publicó el Reel')}
+      <div class="dos">${campo('vistas', 'Vistas', '41.300')}${campo('pedidos', 'Pedidos que trajo', '0', 'inputmode="numeric"')}</div>
+      <div class="dos">${campo('monto', 'Ventas ($)', '0', 'inputmode="numeric"')}${campo('repetir', '¿Repetimos?', 'Sí / No')}</div>
+    </div>` : ''}
+    <div><button class="link" id="histBtn" aria-expanded="${HIST}">Historial · ${(x.hist || []).length}</button>${HIST ? `<div class="hist">${hist}</div>` : ''}</div>
+    <div class="pie">
+      ${!esDesc && ACCION[x.etapa] ? `<button class="avanzar" id="avanzarBtn" ${bloq ? 'disabled' : ''}>${ACCION[x.etapa]}</button>${bloq ? `<p class="error" style="text-align:center">Falta: ${faltan.join(', ')}</p>` : ''}` : ''}
+      ${esDesc ? `<button class="avanzar" id="recuperarBtn">Recuperar</button>` : ''}
+      <div class="links">${!esDesc && i > 0 ? `<button class="link" id="volverBtn">← Volver a «${NOMBRE[PASOS[i - 1][0]]}»</button>` : ''}${esDesc ? '' : '<button class="link rojo" id="descartarBtn">Descartar</button>'}</div>
+    </div>`;
+}
+
+/* ---------- Eventos ---------- */
+const porId = id => C.find(x => x.id === id);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.paso) { PASO = b.dataset.paso; MSG = ''; NUEVO = false; return pintar(); }
+  if (b.dataset.abrir) { FICHA = b.dataset.abrir; HIST = false; return pintarFicha(); }
+  if (b.dataset.avanzar) return avanzar(porId(b.dataset.avanzar));
+  if (b.dataset.recuperar) return recuperar(porId(b.dataset.recuperar));
+  const x = FICHA && porId(FICHA);
+  switch (b.id) {
+    case 'yo': YO = YO === 'Javi' ? 'Caro' : 'Javi'; guardar('aureo-yo', YO); return pintar();
+    case 'numerosBtn': NUMEROS = !NUMEROS; return pintarMain();
+    case 'descBtn': PASO = PASO === 'descartado' ? 'mira' : 'descartado'; return pintar();
+    case 'avisoX': MSG = ''; return pintarMain();
+    case 'nvAbrir': NUEVO = true; NV_ERR = ''; pintarMain(); return $('#nvCta').focus();
+    case 'nvCancelar': NUEVO = false; return pintarMain();
+    case 'nvGuardar': return crear();
+    case 'fondo': case 'fichaX': FICHA = null; return pintarFicha();
+    case 'histBtn': HIST = !HIST; return pintarFicha();
+    case 'escribirBtn': return escribir(x);
+    case 'hableBtn': return hable(x);
+    case 'avanzarBtn': return avanzar(x);
+    case 'volverBtn': return volver(x);
+    case 'descartarBtn': return descartar(x);
+    case 'recuperarBtn': return recuperar(x);
+    case 'entrarBtn': return entrar();
+  }
+});
+// Datos de la ficha: se guardan al salir del campo (sin repintar la ficha, para no perder dónde estás escribiendo).
+document.addEventListener('change', async ev => {
+  const x = FICHA && porId(FICHA); if (!x) return;
+  const el = ev.target, k = el.dataset.campo || el.dataset.marca; if (!k) return;
+  let v = el.dataset.marca ? (el.checked ? (k === 'recibio' ? f2(hoyChile()) : 1) : (k === 'recibio' ? '' : 0)) : el.value.trim();
+  if (k === 'pedidos' || k === 'monto') v = v === '' ? null : Number(String(v).replace(/\D/g, '')) || 0;
+  if (k === 'cuenta' && v && v[0] !== '@') v = '@' + v;
+  x[k] = v; pintarPasos(); pintarMain();
+  const bloq = x.etapa === 'porenviar' && faltanDe(x).length > 0, btn = $('#avanzarBtn');
+  if (btn && x.etapa === 'porenviar') { btn.disabled = bloq; const p = btn.nextElementSibling; if (p && p.classList.contains('error')) p.textContent = bloq ? 'Falta: ' + faltanDe(x).join(', ') : ''; }
+  try { await api('actualizar', { id: x.id, campos: { [k]: v }, sinLista: true }); }
+  catch (e) { if (e.message !== 'clave') avisar('No se pudo guardar ' + k + '. Revisa la conexión.'); }
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FICHA) { FICHA = null; pintarFicha(); } if (ev.key === 'Enter' && ev.target.id === 'clave') entrar(); });
+
+async function crear() {
+  const cuenta = $('#nvCta').value.trim();
+  if (!cuenta) { NV_ERR = 'Falta el @ de la cuenta.'; pintarMain(); return; }
+  const datos = { cuenta, equipo: $('#nvEq').value.trim(), red: $('#nvRed').value, seguidores: $('#nvSeg').value.trim(), notas: $('#nvNotas').value.trim(),
+    proxima_accion: SIG.mira[0], proxima_fecha: masDias(hoyChile(), SIG.mira[1]) };
+  $('#nvGuardar').disabled = true;
+  try { await api('crear', datos); NUEVO = false; MSG = '@' + cuenta.replace(/^@+/, '') + ' quedó en «En la mira».'; pintar(); }
+  catch (e) { if (e.message !== 'clave') { NV_ERR = 'No se pudo guardar (' + e.message + ').'; pintarMain(); } }
+}
+
+/* ---------- Clave y arranque ---------- */
+function pedirClave(error) {
+  $('#principal').classList.add('oculto'); $('#entrar').classList.remove('oculto');
+  $('#entrarError').classList.toggle('oculto', !error); $('#clave').focus();
+}
+async function entrar() { const k = $('#clave').value.trim(); if (!k) return; K = k; guardar('aureo-bandeja', k); $('#entrar').classList.add('oculto'); $('#principal').classList.remove('oculto'); await cargar(); }
+async function cargar() {
+  if (!K) return pedirClave(false);
+  $('#principal').innerHTML = '<p class="vacio">Cargando…</p>';
+  try {
+    await api('listar');
+    // Abre en el paso con algo para hoy (el primero), o en el que tenga más gente.
+    const urg = PASOS.find(([k]) => C.some(x => x.etapa === k && x.proxima_fecha && dif(x.proxima_fecha) <= 0));
+    PASO = urg ? urg[0] : (PASOS.slice().sort((a, b) => C.filter(x => x.etapa === b[0]).length - C.filter(x => x.etapa === a[0]).length)[0][0]);
+    pintar();
+  } catch (e) { if (e.message !== 'clave') $('#principal').innerHTML = '<p class="vacio">No pude cargar las colaboraciones. Revisa la conexión y recarga la página.</p>'; }
+}
+pintarPasos();
+cargar();
+</script>
+</body>
+</html>

@@ -314,6 +314,8 @@
   #vistas{display:flex;gap:4px}
   #vistas button{border:0;background:none;color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
   #vistas button.on{color:var(--oro);background:#2a2824}
+  #vistas a.ir-colab{color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+  #vistas a.ir-colab:hover{color:#fff}
   #vistas .globo{display:inline-block;min-width:18px;margin-left:5px;padding:1px 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;text-align:center}
   #panel{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
   body:not([data-vista="pedidos"]) .barra,body:not([data-vista="pedidos"]) .layout{display:none}
@@ -380,7 +382,7 @@
   @media (max-width:760px){
     .pnl{grid-template-columns:minmax(0,1fr)}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
     #vistas button{min-height:48px}
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
@@ -393,7 +395,7 @@
 </head>
 <body data-k="" data-vista="inicio">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button></nav><button id="ajustesBtn">⚙︎ Ajustes</button></div>
+  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><button id="ajustesBtn">⚙︎ Ajustes</button></div>
   <div class="barra">
     <button class="tab on" data-f="Pendiente">Pendientes <b id="nP">·</b></button>
     <button class="tab" data-f="Pagado">Por armar <b id="nG">·</b></button>
