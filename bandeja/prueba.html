@@ -544,8 +544,8 @@
     <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: abre el ingreso rápido del catálogo como Javi o como Caro. El pedido llega a «Por confirmar».</div>
     <div><b>Ver todo el pedido</b>Toca el nombre del cliente: se abre ahí mismo con lo que pidió, qué preparar, total, dirección, teléfono y correo. Ahí están Editar, cambiar Paket ⇄ Blue, Volver atrás y Anular.</div>
     <div><b>Pagó a Javi / Caro</b>Revisa el banco y aprieta a quién le llegó la plata. Pasa a «Por armar».</div>
-    <div><b>Por armar, en 3 fases</b>1 Piezas pesadas y echadas · 2 Grilla, cupón y sticker · 3 En la bolsa de envío. Cada pedido tiene los 3 botones: aprietas cada uno al terminar esa parte y queda con ✓, sin moverse de su lugar. Arriba hay un botón por fase para marcar todos de una. Al meterlo en la bolsa sale de «Por armar».</div>
-    <div><b>Empacados</b>Cajas en su bolsa esperando el día del viaje. Ese día: «Pasar a despachar» de a una o todas las de Paket o de Blue.</div>
+    <div><b>Por armar, en 2 partes</b>1 Piezas pesadas y echadas: queda con ✓ y el pedido no se mueve. 2 Grilla, cupón y sticker: el pedido ya está armado y sale de «Por armar» a «Empacados». Arriba hay un botón para hacer cada parte con todos de una.</div>
+    <div><b>Empacados</b>Pedidos ya armados esperando el día del viaje. Ese día se meten en la bolsa de envío: «Meter en bolsa de envío y pasar a despachar», de a uno o todos los de Paket o de Blue.</div>
     <div><b>Copiar siguiente</b>Para Paket y Blue a sucursal: abre el pedido y copia un dato por toque, en el orden del formulario. Pegas, vuelves y aprietas otra vez.</div>
     <div><b>Excel automático (Blue)</b>1 Descarga el Excel con los de domicilio y súbelo en Blue → Carga masiva. 2 Pega la lista de seguimientos que te devuelve Blue y se reparten solos.</div>
     <div><b>Enviado</b>Con el N° de seguimiento guardado: queda en VENTAS del maestro y al cliente le llega el correo. Después, avisar por WhatsApp.</div>
@@ -678,8 +678,8 @@ function clavePago(p) {
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
 const GUIA = {
   Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó.',
-  Armar: 'Cada pedido tiene sus 3 fases: 1 pesar y echar las piezas · 2 grilla, cupón y sticker · 3 a la bolsa de envío. Aprieta cada una cuando la termines: queda con ✓ y el pedido no se mueve. Arriba, un botón por fase para marcar todos de una.',
-  Empacado: 'Cajas en su bolsa, esperando el viaje. Ya no cuentan en «Por armar». El día del despacho, pásalas a «Para despachar».',
+  Armar: 'Lo que falta armar. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
+  Empacado: 'Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
   Despachar: 'Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
   Descartado: 'Pedidos que no se concretaron, con su motivo. Nada se borra: «Volver a por confirmar» los recupera.',
@@ -709,7 +709,7 @@ function pintarResumen() {
     E.forEach(p => (p.armar || []).forEach(x => { tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0); }));
     const filas = Object.entries(tot).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const abiertoE = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
-    $('#resumen').innerHTML = `<details class="res-movil" ${abiertoE ? 'open' : ''}><summary><h2 style="display:inline">📦 Listo en bolsa de envío</h2> · ${plural(E.length, 'caja', 'cajas')}</summary>
+    $('#resumen').innerHTML = `<details class="res-movil" ${abiertoE ? 'open' : ''}><summary><h2 style="display:inline">📦 Armado, esperando el viaje</h2> · ${plural(E.length, 'caja', 'cajas')}</summary>
       <div class="sub">Ya no cuentan en «Por armar». Paket: ${E.filter(p => p.empresa === 'Paket').length} · Blue: ${E.filter(p => p.empresa !== 'Paket').length}</div>
       ${E.length ? `<table>${filas.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>` : '<p class="sub" style="margin:0">Cuando metan una caja en la bolsa, aparece aquí.</p>'}</details>`;
     return;
@@ -733,8 +733,8 @@ function pintarResumen() {
   const abierto = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
   const nf = n => P.filter(p => faseDe(p) === n).length;
   $('#resumen').innerHTML = `<details class="res-movil" ${abierto ? 'open' : ''}><summary><h2 style="display:inline">📋 Lo que falta armar</h2> · ${P.length} pedido${P.length === 1 ? '' : 's'} pagado${P.length === 1 ? '' : 's'}</summary>
-    <div class="fases-res">Falta pesar: ${nf(0)} · falta grilla: ${nf(1)} · listos para la bolsa: ${nf(2)}</div>
-    <div class="sub">Lo que ya está en la bolsa de envío no cuenta aquí.${K ? ` Empacados esperando despacho: ${K}.` : ''}</div>${cuerpo}</details>`;
+    <div class="fases-res">Falta pesar: ${nf(0)} · falta grilla, cupón y sticker: ${P.length - nf(0)}</div>
+    <div class="sub">Lo ya armado (en «Empacados») no cuenta aquí.${K ? ` Armados esperando el viaje: ${K}.` : ''}</div>${cuerpo}</details>`;
 }
 
 /* ---------- Bandeja nueva (1-dic-2026): columnas Paket / Blue, grupos y tarjetas que se abren ---------- */
@@ -762,8 +762,8 @@ function tilesHtml() {
     t('LLEGARON HOY', hoy, 'web + manuales', 'Pendiente'),
     t('POR COBRAR', clp(vendido(pen)), plural(pen.length, 'esperando el pago', 'esperando el pago'), 'Pendiente'),
     t('ATRASADOS +24 H', atras, 'ya pagaron y no salen', 'Armar', atras > 0),
-    t('POR ARMAR', arm.length, `pesar ${f(0)} · grilla ${f(1)} · bolsa ${f(2)}`, 'Armar'),
-    t('EMPACADOS', emp.length, 'en bolsa, esperan el viaje', 'Empacado'),
+    t('POR ARMAR', arm.length, `falta pesar ${f(0)} · falta grilla ${arm.length - f(0)}`, 'Armar'),
+    t('EMPACADOS', emp.length, 'armados, esperan el viaje', 'Empacado'),
     t('PARA DESPACHAR', des.length, `Paket ${des.filter(p => p.empresa === 'Paket').length} · Blue ${des.filter(p => p.empresa !== 'Paket' && !esPunto(p)).length} dom. + ${des.filter(esPunto).length} suc.`, 'Despachar'),
     t('PAGO → ENVÍO', med == null ? '—' : duracion(med), 'mediana de los últimos 30 días', 'Enviado'),
     nav >= 0 ? t('CORTE NAVIDAD', plural(nav, 'día', 'días'), 'último despacho 10-dic', 'Armar', nav <= 7) : '',
@@ -790,13 +790,15 @@ function gruposDe(c, G) {
   if (FILTRO === 'Armar') {
     /* Los pedidos quedan fijos en su lugar (orden de pago) y cada uno muestra su ✓ (Áureo, 1-dic: «se salía el pedido»).
        Arriba, un botón por fase para marcar de una todos los que la tienen pendiente. */
-    const S = n => G.filter(p => faseDe(p) === n);
-    const b = (n, txt) => S(n).length > 1 ? `<button class="btn-col ${n === 2 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S(n))}">${txt(S(n).length)}</button>` : '';
-    const acc = b(0, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, k => `2 · Grilla, cupón y sticker en los ${k} que faltan`) + b(2, k => `3 · Meter los ${k} listos en la bolsa de envío`);
+    /* 1-dic (Áureo): con piezas + grilla, cupón y sticker el pedido YA ESTÁ ARMADO y sale de aquí a «Empacados»;
+       la bolsa de envío se pone después, el día del viaje. */
+    const sinPiezas = G.filter(p => faseDe(p) === 0), conPiezas = G.filter(p => faseDe(p) >= 1);
+    const b = (n, S, txt) => S.length > 1 ? `<button class="btn-col ${n === 1 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S)}">${txt(S.length)}</button>` : '';
+    const acc = b(0, sinPiezas, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, conPiezas, k => `2 · Grilla, cupón y sticker listos en los ${k} con piezas (salen de Por armar)`);
     return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('');
   }
   if (FILTRO === 'Empacado') {
-    return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Pasar las ${G.length} a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
+    return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Meter las ${G.length} en bolsa de envío y pasar a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
   }
   if (FILTRO === 'Despachar' && c === 'blue') {
     const dom = G.filter(p => !esPunto(p)), suc = G.filter(esPunto);
@@ -858,11 +860,11 @@ function tarjetaPaso(p) {
     const fz = faseDe(p), fb = (n, t, d) => `<button class="fase ${fz >= n ? 'hecha' : ''}" data-fase="${n}" aria-pressed="${fz >= n}"><b>${fz >= n ? '✓' : '○'} ${t}</b><small>${d}</small></button>`;
     const piezas = (p.armar || []).filter(a => a.mano !== 'quitado' && !/Minifigura|Mini sorpresa|Empaque de regalo/.test(a.n)).map(a => a.n === 'Camiseta con escudo' ? 'camiseta' : a.n).join(' + ');
     const extras = ['Grilla', 'cupón', 'sticker'].concat((p.armar || []).some(a => /Minifigura|Mini sorpresa/.test(a.n)) ? ['mini'] : []).concat((p.armar || []).some(a => a.n === 'Empaque de regalo') ? ['empaque de regalo'] : []);
-    paso = `<div class="fases">${fb(1, '1 · Piezas pesadas y echadas', 'Piezas de: ' + esc(piezas || 'lo que pidió'))}${fb(2, '2 · Grilla, cupón y sticker', extras.join(' + '))}</div>
-      <button class="btn-paso ${fz >= 2 ? 'listo' : ''}" data-empacar>3 · En la bolsa de envío → Empacado</button>`;
+    paso = `<div class="fases">${fb(1, '1 · Piezas pesadas y echadas', 'Piezas de: ' + esc(piezas || 'lo que pidió'))}</div>
+      <button class="btn-paso ${fz >= 1 ? 'listo' : ''}" data-armado><b>2 · Grilla, cupón y sticker → Armado</b><small style="display:block;font-weight:400;font-size:12px">${extras.join(' + ')} · sale de «Por armar»</small></button>`;
   } else if (e === 'Empacado') {
-    paso = `<p style="margin:8px 0 0;font-size:13px;color:var(--verde);font-weight:700">✓ En la bolsa desde ${esc(String(p.empacadoEl).replace(/^'/, ''))}</p>
-      <button class="btn-paso listo" data-desp="1">Pasar a despachar</button>`;
+    paso = `<p style="margin:8px 0 0;font-size:13px;color:var(--verde);font-weight:700">✓ Armado desde ${esc(String(p.empacadoEl).replace(/^'/, ''))}</p>
+      <button class="btn-paso listo" data-desp="1">Meter en bolsa de envío y pasar a despachar</button>`;
   } else if (e === 'Despachar') {
     const copia = p.empresa === 'Paket' || esPunto(p);
     paso = (copia ? (ab ? copiador(p) : '<p class="nota-excel" style="color:#555;font-weight:400">Ábrelo para copiar los datos uno por uno.</p>') : '<p class="nota-excel">Va en el Excel automático.</p>') + `
@@ -1189,8 +1191,8 @@ document.addEventListener('click', async ev => {
   if ('repartir' in b.dataset) { repartirSeguimientos(b.dataset.ids.split(',').filter(Boolean)); return; }
   if (b.dataset.loteFase !== undefined) {
     const n = Number(b.dataset.loteFase), ids = b.dataset.ids.split(',').filter(Boolean);
-    if (n < 2) await enLote(ids, () => llamar('marcarExtra', ids, { fase: n + 1 }), p => ({ extra: { ...(p.extra || {}), fase: n + 1 } }), `Fase ${n + 1} lista en ${plural(ids.length, 'pedido', 'pedidos')}`);
-    else await enLote(ids, async () => { for (const id of ids) await llamar('marcarEmpacado', id, true); }, () => ({ empacadoEl: ahoraTxt() }), `${plural(ids.length, 'caja', 'cajas')} en la bolsa: pasaron a «Empacados»`);
+    if (n === 0) await enLote(ids, () => llamar('marcarExtra', ids, { fase: 1 }), p => ({ extra: { ...(p.extra || {}), fase: 1 } }), `Piezas listas en ${plural(ids.length, 'pedido', 'pedidos')}`);
+    else await enLote(ids, async () => { for (const id of ids) await llamar('marcarEmpacado', id, true); }, () => ({ empacadoEl: ahoraTxt() }), `${plural(ids.length, 'pedido armado', 'pedidos armados')}: salieron de «Por armar» y están en «Empacados»`);
     return;
   }
   if ('loteDesp' in b.dataset) {
@@ -1224,10 +1226,15 @@ document.addEventListener('click', async ev => {
     await accion(card, 'marcarExtra', id, { fase: nueva });
     return;
   }
+  if ('armado' in b.dataset) {
+    const r = await accion(card, 'marcarEmpacado', id, true);
+    if (r) toast(`✓ ${p.cliente.split(' ')[0]}: armado. Salió de «Por armar» y está en «Empacados»`);
+    return;
+  }
   if (b.dataset.desp) {
     const si = b.dataset.desp === '1';
     const r = await accion(card, 'marcarExtra', id, { desp: si });
-    if (r) toast(si ? '✓ Pasó a «Para despachar»' : 'Volvió a «Empacados»');
+    if (r) toast(si ? '✓ En bolsa: pasó a «Para despachar»' : 'Volvió a «Empacados»');
     return;
   }
   if ('anular' in b.dataset) {
