@@ -526,7 +526,7 @@ body.cel .num-i span{font-size:11px;letter-spacing:.06em}
       <div class="gat"><div class="top"><span>Portada:</span><span class="ok">Variante 2 · fan + regalo · rota por nicho</span></div>
         <span class="obj"><b>Rompe:</b> «¿Qué es esto? ¿Es para mí?»</span>
         <div class="top" id="heroBtns"></div>
-        <div><span class="tag">Llamar al comprador</span>Los títulos alternan dos públicos: el fan («¿Hincha de verdad?») y el que regala («El regalo para el hincha que lo tiene todo»). Cuántos de cada uno sale según la época: <b id="mezclaTxt"></b>. El botón dice adónde lleva y cambia con la foto: «Ver escudos», «Ver cuadros de música», «Ver camisetas»… (y «… para regalar» en los títulos de regalo). Nada de «Quiero el mío»: el que recién nos conoce todavía no sabe qué es «el mío».</div>
+        <div><span class="tag">Llamar al comprador</span>Las fotos van siempre en orden: fútbol → básquet → música → camisetas → figuras → mascota (una cada 2 s). Los títulos son generales y alternan dos públicos: el fan («Lo que amas, en tu pared») y el que regala («El regalo que no van a repetir»). Cuántos de cada uno sale según la época: <b id="mezclaTxt"></b>. El botón dice adónde lleva y cambia con la foto: «Ver escudos», «Ver cuadros de música», «Ver camisetas»… (y «… para regalar» en los títulos de regalo). Nada de «Quiero el mío»: el que recién nos conoce todavía no sabe qué es «el mío».</div>
         <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. El «300» hay que confirmarlo con el maestro (clientes distintos; va en el pedido 391) antes de publicar.</span></div>
       <div class="tit-h" id="titH"><span class="ceja" id="heroCeja">Mini bloques para armar</span>
       <h1 id="h1">Escudos de fútbol y figuras en mini bloques para armar</h1></div>
@@ -564,7 +564,7 @@ body.cel .num-i span{font-size:11px;letter-spacing:.06em}
   <section class="numeros"><div class="wrap" data-sec="banda">
     <div class="num-i"><b><small class="mas">+</small>300</b><span>personas ya<br>lo armaron</span></div>
     <div class="num-i"><b class="txt">Todo Chile</b><span>envíos con<br>seguimiento</span></div>
-    <div class="num-i"><b>100<small class="u">%</small></b><span>piezas completas,<br>garantizado</span></div>
+    <div class="num-i"><b class="txt">Ayuda</b><span>si te trabas,<br>por WhatsApp</span></div>
   </div></section>
   <!-- 4b · Así se arma: videos (la experiencia) -->
   <section class="osc"><div class="wrap" data-sec="videos" data-obj="«¿Es entretenido armarlo? ¿Cómo es?» (la experiencia, y es satisfactorio de mirar)">
@@ -908,45 +908,59 @@ function mezcla(m){const F=NICHOS.map(n=>({...n,tipo:"fan",t:n.fan})),R=NICHOS.f
   const f=F.slice(0,nF),r=R.slice(0,nR),out=[];let i=0,j=0,rs=0;
   while(i<f.length||j<r.length){if(j<r.length&&(rs<m*(out.length+1)||i>=f.length)){out.push(r[j++]);rs++}else out.push(f[i++])}
   return out}
+/* Portada (Áureo, 1-dic): las fotos van SIEMPRE en este orden de categorías, una cada 2 s; al dar la vuelta, cada
+   categoría muestra su siguiente foto. Como la foto cambia de categoría cada 2 s, los títulos son generales (sirven
+   para todas) y cambian cada 6 s; el precio, el pie de foto y el botón siguen a la foto. */
+const ORDEN_HERO=["futbol","basquet","musica","camisetas","figuras","mascota"];
+const TIT_HERO={
+  fan:["¿Hincha o fan de verdad? <em>Demuéstralo</em> pieza por pieza.","Lo que amas, <em>en tu pared</em>. Armado por ti.",
+       "Tu club, tu disco, tu personaje: <em>ármalo</em> pieza por pieza.","Una tarde armando, <em>para siempre</em> en la pared."],
+  reg:["El regalo que <em>no van a repetir</em>.","Regálale <em>lo que ama</em>, para armar y colgar.",
+       "El regalo para el que <em>lo tiene todo</em>.","Un regalo que se arma <em>y se queda colgado</em>."]};
+function mezclaTit(m){const nR=Math.max(1,Math.round(6*m)),nF=Math.max(1,6-nR),out=[];let i=0,j=0,rs=0;
+  while(i<nF||j<nR){if(j<nR&&(rs<m*(out.length+1)||i>=nF)){out.push({tipo:"reg",t:TIT_HERO.reg[j++%TIT_HERO.reg.length]});rs++}
+    else out.push({tipo:"fan",t:TIT_HERO.fan[i++%TIT_HERO.fan.length]})}
+  return out}
 function armaHero(m){
-  /* Portada (Áureo, 1-dic): la FOTO cambia cada 2 s y el TÍTULO cada 6 s. Cada título (nicho fan o regalo) trae hasta
-     3 fotos de su mismo nicho, así foto y título siempre calzan y se ve la variedad de productos. */
-  const L=mezcla(m),fig=$("heroFoto"),cap=$("heroCap"),pts=$("heroPuntos"),bt=$("heroBtns");
+  const L=mezclaTit(m),fig=$("heroFoto"),cap=$("heroCap"),pts=$("heroPuntos"),bt=$("heroBtns");
   fig.querySelectorAll(":scope>img,:scope>.collage").forEach(i=>i.remove());clearInterval(tHero);
-  const capas=L.map(s=>{const f=FOTOS[s.k]||{};
+  const C=ORDEN_HERO.map(k=>NICHOS.find(n=>n.k===k)).filter(n=>n&&FOTOS[n.k]&&FOTOS[n.k].src);
+  const capas=C.map(n=>{const f=FOTOS[n.k];
     if(f.collage&&f.collage.length>=4){const el=document.createElement("div");el.className="collage";el.setAttribute("role","img");el.setAttribute("aria-label","Camisetas en mini bloques con los nombres que nos han pedido");
       el.innerHTML=f.collage.slice(0,4).map(c=>`<div class="cam"><img class="on" src="${c.src}" alt=""><span>${c.eq}</span></div>`).join("");
-      armaCollage(el,f.collage);el.dataset.cap=f.cap||s.n;return [el]}
-    const fotos=[(s.tipo==="reg"&&s.imgReg)?{src:s.imgReg,cap:s.capReg,pos:"35% 50%"}:{src:f.src,cap:f.cap},...(f.extra||[])].filter(x=>x.src).slice(0,3);
-    return (fotos.length?fotos:[{src:"",cap:s.n}]).map(fo=>{const el=new Image();el.alt=fo.cap||s.n;if(fo.src)el.src=fo.src;if(fo.pos)el.style.objectPosition=fo.pos;el.dataset.cap=fo.cap||s.n;return el})});
+      armaCollage(el,f.collage);el.dataset.cap=f.cap||n.n;return [el]}
+    const fotos=[{src:f.src,cap:f.cap},...(n.imgReg?[{src:n.imgReg,cap:n.capReg,pos:"35% 50%"}]:[]),...(f.extra||[])].filter(x=>x.src).slice(0,3);
+    return fotos.map(fo=>{const el=new Image();el.alt=fo.cap||n.n;el.src=fo.src;if(fo.pos)el.style.objectPosition=fo.pos;el.dataset.cap=fo.cap||n.n;return el})});
   capas.flat().forEach(el=>fig.insertBefore(el,cap));
-  pts.innerHTML=L.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
-  bt.innerHTML=L.map(s=>`<button type="button">${s.n} · ${s.tipo==="fan"?"fan":"regalo"}</button>`).join("");
+  pts.innerHTML=C.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
+  bt.innerHTML=L.map((s,i)=>`<button type="button">Título ${i+1} · ${s.tipo==="fan"?"fan":"regalo"}</button>`).join("");
   const nF=L.filter(s=>s.tipo==="fan").length;$("mezclaTxt").textContent=`${L.length-nF} de regalo y ${nF} de fan`;
-  const bs=[...bt.children];let k=0,j=0,tick=0,cur=capas[0][0];
-  const verFoto=(nk,nj)=>{cur.classList.remove("on");cur=capas[nk][nj];cur.classList.add("on");cap.textContent=(cur.dataset.cap||L[nk].n)+" →"};
-  const pinta=(animar)=>{const s=L[k],T=TIPO[s.tipo];
-    bs.forEach((x,i)=>x.setAttribute("aria-pressed",String(i===k)));
-    const set=()=>{$("h1").innerHTML=s.t;$("heroPrecio").innerHTML=s.desde?`${s.etq} desde <b class="num">${clp(s.desde)}</b>`:"";$("heroCeja").textContent=T.ceja;$("heroBaj").textContent=T.baj;
-      $("heroBtn1").innerHTML=`${s.ver}${T.b1} <span class="fl">→</span>`;$("heroBtn1").href=BASE+"#c/"+s.ir;
-      $("heroMicro").innerHTML=T.micro.map(x=>`<span>${x}</span>`).join("")};
+  const bs=[...bt.children];let c=0,pase=0,ti=0,tick=0,cur=null;
+  const boton=()=>{const n=C[c];if(!n)return;$("heroBtn1").innerHTML=`${n.ver}${TIPO[L[ti].tipo].b1} <span class="fl">→</span>`;$("heroBtn1").href=BASE+"#c/"+n.ir};
+  const verFoto=()=>{const n=C[c];if(!n)return;const lst=capas[c],el=lst[pase%lst.length];
+    if(cur)cur.classList.remove("on");cur=el;cur.classList.add("on");cap.textContent=(el.dataset.cap||n.n)+" →";
+    [...pts.children].forEach((x,i)=>x.classList.toggle("on",i===c));
+    $("heroPrecio").innerHTML=n.desde?`${n.etq} desde <b class="num">${clp(n.desde)}</b>`:"";boton()};
+  const pintaT=(animar)=>{const s=L[ti],T=TIPO[s.tipo];
+    bs.forEach((x,i)=>x.setAttribute("aria-pressed",String(i===ti)));
+    const set=()=>{$("h1").innerHTML=s.t;$("heroCeja").textContent=T.ceja;$("heroBaj").textContent=T.baj;
+      $("heroMicro").innerHTML=T.micro.map(x=>`<span>${x}</span>`).join("");boton()};
     if(!animar){set();return}
-    const els=[$("h1"),$("heroCeja"),$("heroBaj"),$("heroPrecio")];els.forEach(e=>e.classList.add("sale"));setTimeout(()=>{set();els.forEach(e=>e.classList.remove("sale"))},300)};
-  const ir=n=>{pts.children[k].classList.remove("on");k=n;j=0;tick=0;pts.children[k].classList.add("on");verFoto(k,0);pinta(true)};
+    const els=[$("h1"),$("heroCeja"),$("heroBaj")];els.forEach(e=>e.classList.add("sale"));setTimeout(()=>{set();els.forEach(e=>e.classList.remove("sale"))},300)};
+  const sigFoto=d=>{c+=d;if(c>=C.length){c=0;pase++}else if(c<0){c=C.length-1;pase=Math.max(0,pase-1)}verFoto()};
   window.medirH1=()=>{const h=$("h1"),w=$("heroTxt");w.style.minHeight="0";const g=h.innerHTML;let mx=0;L.forEach(s=>{h.innerHTML=s.t;mx=Math.max(mx,w.offsetHeight)});h.innerHTML=g;w.style.minHeight=mx+"px"};
-  cur.classList.add("on");cap.textContent=(cur.dataset.cap||L[0].n)+" →";pinta(false);medirH1();
+  verFoto();pintaT(false);medirH1();
   let pausa=false,tVuelve,x0=null,y0=0;
-  /* cada 2 s: siguiente foto del mismo título; a los 3 pasos (6 s), siguiente título */
-  const auto=()=>{clearInterval(tHero);if(!reducir)tHero=setInterval(()=>{if(document.hidden||pausa)return;tick++;
-    if(tick>=3){ir((k+1)%L.length);return}
-    if(capas[k].length>1){j=(j+1)%capas[k].length;verFoto(k,j)}},2000)};
+  /* cada 2 s: siguiente categoría; cada 3 pasos (6 s): siguiente título */
+  const auto=()=>{clearInterval(tHero);if(!reducir)tHero=setInterval(()=>{if(document.hidden||pausa)return;
+    sigFoto(1);if(++tick%3===0){ti=(ti+1)%L.length;pintaT(true)}},2000)};
   const frena=()=>{pausa=true;clearTimeout(tVuelve);tVuelve=setTimeout(()=>{pausa=false},9000)};
-  bs.forEach((x,i)=>x.onclick=()=>{ir(i);frena()});
-  [...pts.children].forEach((x,i)=>x.onclick=()=>{ir(i);frena()});
+  bs.forEach((x,i)=>x.onclick=()=>{ti=i;tick=0;pintaT(true);frena()});
+  [...pts.children].forEach((x,i)=>x.onclick=()=>{c=i;verFoto();frena()});
   fig.onmouseenter=()=>{pausa=true};fig.onmouseleave=()=>{pausa=false};
   fig.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;frena()};
   fig.onpointerup=e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))ir((k+(dx<0?1:L.length-1))%L.length)};
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))sigFoto(dx<0?1:-1)};
   auto()}
 
 /* Aplica la época: barra, portada, regalos, reseñas y cierre */
@@ -1000,9 +1014,9 @@ function conDatos(ok){
       if(p){src=fotoP(p);cap=p.nombre}}
     FOTOS[n.k]={src,cap,collage}});
   {const MV=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[],pos=x=>{const i=MV.indexOf(x.slug);return i<0?999:i};
-   const de=f=>vis.filter(f).sort((a,b)=>pos(a)-pos(b)),EX={futbol:de(x=>x.cat==="Escudos de fútbol"),musica:de(x=>x.cat==="Música"),
+   const de=f=>vis.filter(f).sort((a,b)=>pos(a)-pos(b)),EX={futbol:de(x=>x.cat==="Escudos de fútbol"&&!/colo-colo/.test(x.slug)),musica:de(x=>x.cat==="Música"),
      figuras:[...de(x=>x.cat==="Figuras 3D mini").slice(0,1),...de(x=>x.cat==="Figuras 2D")],basquet:de(x=>x.cat==="Básquetbol"),mascota:[]};
-   NICHOS.forEach(n=>{const f=FOTOS[n.k];if(!f||f.collage)return;f.extra=(EX[n.k]||[]).map(x=>({src:fotoP(x),cap:x.nombre})).filter(x=>x.src!==f.src).slice(0,2)})}
+   NICHOS.forEach(n=>{const f=FOTOS[n.k];if(!f||f.collage)return;const ya=new Set([(f.cap||"").split("·")[0].trim()]);f.extra=(EX[n.k]||[]).map(x=>({src:fotoP(x),cap:x.nombre})).filter(x=>{const a=x.cap.split("·")[0].trim();if(x.src===f.src||ya.has(a))return false;ya.add(a);return true}).slice(0,2)})}
   const minDe=f=>{const ps=vis.filter(f).map(x=>x.precio);return ps.length?Math.min(...ps):0};
   const PRE={futbol:["Escudos",x=>x.cat==="Escudos de fútbol"],musica:["Cuadros de música",x=>x.cat==="Música"],figuras:["Figuras",x=>/^Figuras/.test(x.cat)],
     camisetas:["Camisetas con tu nombre",x=>x.cat==="Camisetas personalizadas"],mascota:["Tu mascota en píxel",x=>/mascota/i.test(x.nombre)],basquet:["Escudos NBA",x=>x.cat==="Básquetbol"]};

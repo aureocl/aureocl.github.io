@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: fotos de la portada siempre en orden de categorías (fútbol → básquet → música → camisetas → figuras → mascota, una cada 2 s) con títulos generales cada 6 s; en la banda, «100 % piezas completas» pasa a «Ayuda · si te trabas, por WhatsApp».
 - 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: en la portada la foto cambia cada 2 s (3 fotos del mismo tema por título) y el título cada 6 s.
 - 1-dic-2026 · Windows (Áureo) · W1 · `/nueva/`: banda de garantías = **+300** personas ya lo armaron · **TODO CHILE** envíos con seguimiento · **100 %** piezas completas, garantizado; las tarjetas de categorías cambian de producto cada 2 s.
 - 1-dic-2026 · Windows (Áureo) · W1 · **Home v2 en prueba: aureocl.github.io/nueva/** (Áureo aprobó el mockup el 1-dic). Carpeta propia `nueva/` (index + 4 videos sin audio + 1 foto), con `noindex`; no toca `index.html` ni `js/` (usa `../js/config.js` y `../js/base.js`). Se genera desde el mockup del repo Aureo (`web/04-diseno/mockup-copy/_a_nueva.py`): no editar a mano. Sin fotos privadas de clientes (repo público): el cuadro de clientes usa la foto del escudo de cada uno. Falta: revisión en celulares de Áureo y Caro (también desde Instagram) antes de reemplazar la home; medición (`medicion.js`) se suma al reemplazar.
