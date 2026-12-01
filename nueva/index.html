@@ -909,30 +909,37 @@ function mezcla(m){const F=NICHOS.map(n=>({...n,tipo:"fan",t:n.fan})),R=NICHOS.f
   while(i<f.length||j<r.length){if(j<r.length&&(rs<m*(out.length+1)||i>=f.length)){out.push(r[j++]);rs++}else out.push(f[i++])}
   return out}
 function armaHero(m){
+  /* Portada (Áureo, 1-dic): la FOTO cambia cada 2 s y el TÍTULO cada 6 s. Cada título (nicho fan o regalo) trae hasta
+     3 fotos de su mismo nicho, así foto y título siempre calzan y se ve la variedad de productos. */
   const L=mezcla(m),fig=$("heroFoto"),cap=$("heroCap"),pts=$("heroPuntos"),bt=$("heroBtns");
   fig.querySelectorAll(":scope>img,:scope>.collage").forEach(i=>i.remove());clearInterval(tHero);
-  L.forEach((s,i)=>{let f=FOTOS[s.k]||{};if(s.tipo==="reg"&&s.imgReg)f={src:s.imgReg,cap:s.capReg};let el;
-    if(f.collage&&f.collage.length>=4){el=document.createElement("div");el.className="collage";el.setAttribute("role","img");el.setAttribute("aria-label","Camisetas en mini bloques con los nombres que nos han pedido");
+  const capas=L.map(s=>{const f=FOTOS[s.k]||{};
+    if(f.collage&&f.collage.length>=4){const el=document.createElement("div");el.className="collage";el.setAttribute("role","img");el.setAttribute("aria-label","Camisetas en mini bloques con los nombres que nos han pedido");
       el.innerHTML=f.collage.slice(0,4).map(c=>`<div class="cam"><img class="on" src="${c.src}" alt=""><span>${c.eq}</span></div>`).join("");
-      armaCollage(el,f.collage)}
-    else{el=new Image();el.alt=f.cap||s.n;if(f.src)el.src=f.src;if(s.tipo==="reg"&&s.imgReg)el.style.objectPosition="35% 50%"}
-    if(!i)el.classList.add("on");fig.insertBefore(el,cap)});
+      armaCollage(el,f.collage);el.dataset.cap=f.cap||s.n;return [el]}
+    const fotos=[(s.tipo==="reg"&&s.imgReg)?{src:s.imgReg,cap:s.capReg,pos:"35% 50%"}:{src:f.src,cap:f.cap},...(f.extra||[])].filter(x=>x.src).slice(0,3);
+    return (fotos.length?fotos:[{src:"",cap:s.n}]).map(fo=>{const el=new Image();el.alt=fo.cap||s.n;if(fo.src)el.src=fo.src;if(fo.pos)el.style.objectPosition=fo.pos;el.dataset.cap=fo.cap||s.n;return el})});
+  capas.flat().forEach(el=>fig.insertBefore(el,cap));
   pts.innerHTML=L.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
   bt.innerHTML=L.map(s=>`<button type="button">${s.n} · ${s.tipo==="fan"?"fan":"regalo"}</button>`).join("");
   const nF=L.filter(s=>s.tipo==="fan").length;$("mezclaTxt").textContent=`${L.length-nF} de regalo y ${nF} de fan`;
-  const ims=[...fig.querySelectorAll(":scope>img,:scope>.collage")],bs=[...bt.children];let k=0;
-  const pinta=(animar)=>{const s=L[k],T=TIPO[s.tipo],f=(s.tipo==="reg"&&s.imgReg)?{src:s.imgReg,cap:s.capReg}:(FOTOS[s.k]||{});
-    bs.forEach((x,i)=>x.setAttribute("aria-pressed",String(i===k)));cap.textContent=(f.cap||s.n)+" →";
+  const bs=[...bt.children];let k=0,j=0,tick=0,cur=capas[0][0];
+  const verFoto=(nk,nj)=>{cur.classList.remove("on");cur=capas[nk][nj];cur.classList.add("on");cap.textContent=(cur.dataset.cap||L[nk].n)+" →"};
+  const pinta=(animar)=>{const s=L[k],T=TIPO[s.tipo];
+    bs.forEach((x,i)=>x.setAttribute("aria-pressed",String(i===k)));
     const set=()=>{$("h1").innerHTML=s.t;$("heroPrecio").innerHTML=s.desde?`${s.etq} desde <b class="num">${clp(s.desde)}</b>`:"";$("heroCeja").textContent=T.ceja;$("heroBaj").textContent=T.baj;
       $("heroBtn1").innerHTML=`${s.ver}${T.b1} <span class="fl">→</span>`;$("heroBtn1").href=BASE+"#c/"+s.ir;
       $("heroMicro").innerHTML=T.micro.map(x=>`<span>${x}</span>`).join("")};
     if(!animar){set();return}
     const els=[$("h1"),$("heroCeja"),$("heroBaj"),$("heroPrecio")];els.forEach(e=>e.classList.add("sale"));setTimeout(()=>{set();els.forEach(e=>e.classList.remove("sale"))},300)};
-  const ir=n=>{ims[k].classList.remove("on");pts.children[k].classList.remove("on");k=n;ims[k].classList.add("on");pts.children[k].classList.add("on");pinta(true)};
+  const ir=n=>{pts.children[k].classList.remove("on");k=n;j=0;tick=0;pts.children[k].classList.add("on");verFoto(k,0);pinta(true)};
   window.medirH1=()=>{const h=$("h1"),w=$("heroTxt");w.style.minHeight="0";const g=h.innerHTML;let mx=0;L.forEach(s=>{h.innerHTML=s.t;mx=Math.max(mx,w.offsetHeight)});h.innerHTML=g;w.style.minHeight=mx+"px"};
-  pinta(false);medirH1();
+  cur.classList.add("on");cap.textContent=(cur.dataset.cap||L[0].n)+" →";pinta(false);medirH1();
   let pausa=false,tVuelve,x0=null,y0=0;
-  const auto=()=>{clearInterval(tHero);if(!reducir)tHero=setInterval(()=>{if(!document.hidden&&!pausa)ir((k+1)%L.length)},6500)};
+  /* cada 2 s: siguiente foto del mismo título; a los 3 pasos (6 s), siguiente título */
+  const auto=()=>{clearInterval(tHero);if(!reducir)tHero=setInterval(()=>{if(document.hidden||pausa)return;tick++;
+    if(tick>=3){ir((k+1)%L.length);return}
+    if(capas[k].length>1){j=(j+1)%capas[k].length;verFoto(k,j)}},2000)};
   const frena=()=>{pausa=true;clearTimeout(tVuelve);tVuelve=setTimeout(()=>{pausa=false},9000)};
   bs.forEach((x,i)=>x.onclick=()=>{ir(i);frena()});
   [...pts.children].forEach((x,i)=>x.onclick=()=>{ir(i);frena()});
@@ -992,6 +999,10 @@ function conDatos(ok){
       if(!src&&n.slug)p=porSlug(n.slug);if(!src&&!p&&n.mascota)p=vis.find(x=>/mascota/i.test(x.nombre));if(!src&&!p&&n.cat)p=vis.find(x=>x.cat===n.cat);
       if(p){src=fotoP(p);cap=p.nombre}}
     FOTOS[n.k]={src,cap,collage}});
+  {const MV=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[],pos=x=>{const i=MV.indexOf(x.slug);return i<0?999:i};
+   const de=f=>vis.filter(f).sort((a,b)=>pos(a)-pos(b)),EX={futbol:de(x=>x.cat==="Escudos de fútbol"),musica:de(x=>x.cat==="Música"),
+     figuras:[...de(x=>x.cat==="Figuras 3D mini").slice(0,1),...de(x=>x.cat==="Figuras 2D")],basquet:de(x=>x.cat==="Básquetbol"),mascota:[]};
+   NICHOS.forEach(n=>{const f=FOTOS[n.k];if(!f||f.collage)return;f.extra=(EX[n.k]||[]).map(x=>({src:fotoP(x),cap:x.nombre})).filter(x=>x.src!==f.src).slice(0,2)})}
   const minDe=f=>{const ps=vis.filter(f).map(x=>x.precio);return ps.length?Math.min(...ps):0};
   const PRE={futbol:["Escudos",x=>x.cat==="Escudos de fútbol"],musica:["Cuadros de música",x=>x.cat==="Música"],figuras:["Figuras",x=>/^Figuras/.test(x.cat)],
     camisetas:["Camisetas con tu nombre",x=>x.cat==="Camisetas personalizadas"],mascota:["Tu mascota en píxel",x=>/mascota/i.test(x.nombre)],basquet:["Escudos NBA",x=>x.cat==="Básquetbol"]};
