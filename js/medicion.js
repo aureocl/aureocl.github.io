@@ -1,5 +1,5 @@
 /* Medición: eventos al píxel de Meta + registro anónimo de visitas para la pestaña «Visitas» de la bandeja.
-   Parte de: W4 · Tráfico y medición. Lo carga index.html en este orden: config → medicion → base → vitrina → pedido → interno → app.
+   Parte de: W4 · Tráfico y medición. Lo carga index.html en este orden: config → medicion → base → vitrina → pedido → interno → app. También la home (inicio/).
    Todos comparten las mismas variables globales (scripts clásicos, sin módulos). */
 
 /* Medición: si la página tiene el píxel de Meta (fbq), manda el evento; si no, solo lo anota en la consola.
@@ -17,6 +17,7 @@ function medir(ev,d={}){try{if(window.fbq){["ViewContent","AddToCart","InitiateC
    Pasos: 1 entró · 2 vio un producto · 3 agregó · 4 empezó el pedido · 5 envió el pedido. «Pagó» lo cruza la bandeja.
    Links con origen: agregar ?o=agente, ?o=qr, ?o=bio, ?o=anuncio (o utm_source/utm_medium) para saber de dónde llegan. */
 const VISITA=(()=>{
+  if(window.AUREO_REDIRIGE)return{evento(){},enviar(){}};  /* la raíz solo redirige a /inicio/: la visita se anota allá */
   const ses=(()=>{try{return sessionStorage}catch(e){return null}})(),loc=(()=>{try{return localStorage}catch(e){return null}})();
   const azar=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
   const leer=(s,k)=>{try{return JSON.parse(s&&s.getItem(k)||"null")}catch(e){return null}};
@@ -31,7 +32,8 @@ const VISITA=(()=>{
 
   function origen(){
     const q=new URLSearchParams(location.search),o=(q.get("o")||"").toLowerCase(),src=(q.get("utm_source")||"").toLowerCase(),med=(q.get("utm_medium")||"").toLowerCase();
-    const ua=navigator.userAgent,ref=document.referrer||"";
+    const ua=navigator.userAgent;let ref=document.referrer||"";
+    try{const r=ses&&ses.getItem("aureo-ref");if(r!==null){ref=r;ses.removeItem("aureo-ref")}}catch(e){}  /* de dónde venía antes de pasar por la raíz */
     const O={agente:"Agente de WhatsApp",wsp:"WhatsApp",whatsapp:"WhatsApp",qr:"QR de la tarjeta",bio:"Instagram",ig:"Instagram",instagram:"Instagram",
       anuncio:"Anuncio de Meta",ads:"Anuncio de Meta",fb:"Facebook",tiktok:"TikTok",correo:"Correo"};
     if(o)return O[o]||corto(o,30);
@@ -65,7 +67,7 @@ const VISITA=(()=>{
 
   /* Velocidad: segundos hasta que se ve la primera foto del catálogo (solo en la primera carga de la visita). */
   if(V.carga===null){let n=0;const mirar=()=>{
-    const im=document.querySelector("#vista img");
+    const im=document.querySelector("#vista img, #heroFoto img.on");
     if(im&&im.complete&&im.naturalWidth>0){V.carga=Math.round(performance.now()/100)/10;guardar();return}
     if(++n<300)setTimeout(mirar,100)};setTimeout(mirar,100)}
 
@@ -113,7 +115,7 @@ const VISITA=(()=>{
   addEventListener("pagehide",enviar);
 
   /* «Ahora mismo»: un aviso corto al entrar, al cambiar de pantalla y cada 60 s mientras se ve (máximo 30 min por visita). */
-  function lugar(){const h=location.hash;
+  function lugar(){const h=location.hash;if(/\/inicio\//.test(location.pathname))return"Inicio";
     if(h.startsWith("#p/")){try{const p=typeof porSlug==="function"&&porSlug(decodeURIComponent(h.slice(3)));if(p)return p.nombre+" (ficha)"}catch(e){}return"Ficha de producto"}
     if(h==="#pedido")return"Pedido";if(h==="#listo")return"Pedido listo";return"Catálogo"}
   let ultimoVivo=0;
