@@ -391,17 +391,113 @@
     #buscar{flex:0 0 220px}
     .hero .grande{font-size:36px}
   }
+
+  /* ---------- Bandeja nueva (1-dic-2026): 5 pasos, Paket morado y Blue azul, tarjetas que se abren ---------- */
+  :root{--pk:#4B2FA6;--pk-suave:#EEEAFB;--pk-txt:#3A2384;--bl:#1565C0;--bl-suave:#E6F0FB;--bl-txt:#0D4A8F}
+  .tag.tp{background:var(--pk);color:#fff;border-color:var(--pk)}
+  .tag.tb{background:var(--bl);color:#fff;border-color:var(--bl)}
+  .tag.tbp{background:#fff;color:var(--bl);border-color:var(--bl)}
+  .tabla-env tr.paket td:first-child{box-shadow:inset 5px 0 var(--pk)}
+  .tabla-env tr.blue td:first-child{box-shadow:inset 5px 0 var(--bl)}
+  .barra .tab.paso{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;padding:6px 12px;min-height:48px}
+  .barra .tab.paso b{font-size:18px}
+  .barra .tab.manual{border:2px solid var(--oro);color:#fff;font-weight:700}
+  #ayudaBtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--oro);background:transparent;color:#fff;font-weight:800;font-size:16px;cursor:pointer;margin-left:6px}
+  .fila-h>div.der{display:flex;align-items:center}
+  .ped{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  .tile{text-align:left;background:#fff;border:1px solid var(--linea);padding:9px 11px;cursor:pointer;font:inherit;color:var(--negro);min-height:78px}
+  .tile .l{display:block;font-size:11px;letter-spacing:.05em;color:var(--gris);font-weight:700}
+  .tile .v{display:block;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;margin:1px 0}
+  .tile .s{display:block;font-size:12px;color:var(--gris)}
+  .tile.rojo{border-color:#E3A29C}.tile.rojo .v{color:var(--rojo)}
+  .ped #resumen{order:0}
+  @media (max-width:760px){
+    .tiles{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+    .tile{flex:0 0 138px;min-height:70px}
+    .tile .v{font-size:19px}
+  }
+  .guia{margin:0;padding:9px 12px;background:#fff;border:1px solid var(--linea);font-size:14px;color:#444}
+  .guia b{color:var(--negro)}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
+  .col{background:#fff;border:1px solid var(--linea);min-width:0}
+  .col-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.05em}
+  .col.paket .col-h{background:var(--pk)}.col.blue .col-h{background:var(--bl)}
+  .col .nada{margin:0;padding:16px 14px;color:var(--gris);font-size:14px}
+  .grp-h{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:8px 14px;border:0;border-bottom:1px solid var(--linea);font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+  .col.paket .grp-h{background:var(--pk-suave);color:var(--pk-txt);box-shadow:inset 6px 0 var(--pk)}
+  .col.blue .grp-h{background:var(--bl-suave);color:var(--bl-txt);box-shadow:inset 6px 0 var(--bl)}
+  .etq{font-size:11px;font-weight:800;padding:3px 9px;letter-spacing:.03em;white-space:nowrap}
+  .col.paket .etq{background:#fff;color:var(--pk);border:1px solid var(--pk)}.col.blue .etq{background:#fff;color:var(--bl);border:1px solid var(--bl)}
+  .col .etq.lleno{color:#fff}.col.paket .etq.lleno{background:var(--pk)}.col.blue .etq.lleno{background:var(--bl)}
+  .etq.mano{background:var(--rojo)!important;color:#fff!important;border-color:var(--rojo)!important}
+  .grp-acc{padding:8px 14px;border-bottom:1px solid var(--linea);background:var(--crema);display:flex;flex-direction:column;gap:8px}
+  .btn-col{width:100%;min-height:44px;font:inherit;font-weight:800;cursor:pointer;background:#fff;border:1px solid}
+  .col.paket .btn-col{color:var(--pk-txt);border-color:var(--pk)}.col.blue .btn-col{color:var(--bl-txt);border-color:var(--bl)}
+  .btn-col.lleno{color:#fff!important}.col.paket .btn-col.lleno{background:var(--pk)}.col.blue .btn-col.lleno{background:var(--bl)}
+  .pc.card{border:0;border-left:6px solid;border-bottom:1px solid var(--linea);margin:0;padding:11px 14px;background:#fff!important;border-radius:0}
+  .col.paket .pc.card{border-left-color:var(--pk)}.col.blue .pc.card{border-left-color:var(--bl)}
+  .pc-cab{display:block;width:100%;background:none;border:0;padding:0;text-align:left;cursor:pointer;font:inherit;color:var(--negro)}
+  .pc-cab .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .pc-cab .nom{font-weight:800;font-size:16px}
+  .pc-cab .l2{display:block;font-size:13px;color:#555;margin-top:2px}
+  .reloj{font-size:12px;padding:2px 8px;background:#F1EDE4;color:#555;white-space:nowrap}
+  .reloj.tarde{background:#FBE9E7;color:#8C1D18;font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .chip{font-size:12px;padding:3px 8px;background:#F1EDE4;color:#444}
+  .chip.verde{background:#E6F3EB;color:#155C37}.chip.rojo{background:#FBE9E7;color:#8C1D18}.chip.amarillo{background:#FFF4D6;color:#6B4E00}
+  .pc-det{margin-top:10px;padding:10px 12px}
+  .col.paket .pc-det{background:var(--pk-suave)}.col.blue .pc-det{background:var(--bl-suave)}
+  .pc-det .r{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(0,0,0,.07);font-size:13px}
+  .pc-det .r span:first-child{color:#555;flex:none}
+  .pc-det .r span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+  .pc-det .r a{color:var(--negro)}
+  .mini-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .mini-acc button{background:#fff;border:1px solid #CFC8BA;padding:6px 12px;min-height:36px;cursor:pointer;font:inherit;font-size:13px;color:var(--negro);border-radius:0}
+  .mini-acc .anular{border-color:var(--rojo);color:var(--rojo);margin-left:auto}
+  .pc .acciones{margin-top:10px}
+  .pc .acciones button{border-radius:0}
+  .fases{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .fase{width:100%;text-align:left;min-height:46px;padding:6px 12px;cursor:pointer;font:inherit;background:#fff;border:1px solid #CFC8BA;color:#444}
+  .fase b{display:block;font-size:14px}.fase small{display:block;font-size:12px}
+  .col.paket .fase.hecha{background:var(--pk-suave);color:var(--pk-txt);border-color:var(--pk)}
+  .col.blue .fase.hecha{background:var(--bl-suave);color:var(--bl-txt);border-color:var(--bl)}
+  .btn-paso{width:100%;min-height:46px;margin-top:8px;border:0;font:inherit;font-weight:800;font-size:14px;cursor:pointer;background:#E6E0D4;color:#444}
+  .col.paket .btn-paso.listo{background:var(--pk);color:#fff}.col.blue .btn-paso.listo{background:var(--bl);color:#fff}
+  .copiador{margin-top:10px}
+  .copiador .tit{font-size:11px;font-weight:800;letter-spacing:.06em;color:#555;margin-bottom:4px}
+  .cp{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #EEE9DF}
+  .cp .n{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:#F1EDE4;color:#444}
+  .col.paket .cp.hecho .n{background:var(--pk);color:#fff}.col.blue .cp.hecho .n{background:var(--bl);color:#fff}
+  .cp .v{flex:1;min-width:0}.cp .v span{display:block;font-size:11px;color:var(--gris)}.cp .v b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+  .cp .copiar{border-radius:0}
+  .nota-excel{margin:8px 0 0;font-size:13px;color:var(--bl-txt);font-weight:600}
+  .lote textarea{width:100%;min-height:90px;border:1px solid #CFC8BA;padding:8px;font:inherit;font-size:14px}
+  .modal .caja:has(.prev-xl){max-width:820px}
+  .prev-xl{overflow-x:auto;margin-top:8px}
+  .prev-xl table{width:100%;border-collapse:collapse;font-size:12px;min-width:460px}
+  .prev-xl td,.prev-xl th{border:1px solid #D3E2F5;padding:4px 6px;text-align:left}
+  .prev-xl th{background:var(--bl-suave);color:var(--bl-txt)}
+  .prev-xl td.mal{background:#FBE9E7;color:#8C1D18;font-weight:700}
+  #resumen .fases-res{font-size:13px;color:var(--gris);margin:2px 0 8px}
+  .ayuda-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 20px;margin-top:8px}
+  .ayuda-l div{padding:7px 0;border-top:1px solid var(--linea);font-size:13px;color:#444}
+  .ayuda-l b{display:block;color:var(--negro);font-size:14px}
+  .manual-op{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .manual-op a{display:block;text-align:center;padding:12px;background:var(--negro);color:#fff;text-decoration:none;font-weight:800}
 </style>
 </head>
 <body data-k="" data-vista="inicio">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><button id="ajustesBtn">⚙︎ Ajustes</button></div>
+  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
   <div class="barra">
-    <button class="tab on" data-f="Pendiente">Pendientes <b id="nP">·</b></button>
-    <button class="tab" data-f="Pagado">Por armar <b id="nG">·</b></button>
-    <button class="tab" data-f="Empacado">📦 Empacados <b id="nK">·</b></button>
-    <button class="tab" data-f="Enviado">Enviados <b id="nE">·</b></button>
-    <button class="tab" data-f="Descartado">Descartados <b id="nD">·</b></button>
+    <button class="tab manual" id="manualBtn" title="Venta cerrada por WhatsApp, Instagram o en persona">+ Manual</button>
+    <button class="tab paso on" data-f="Pendiente">Por confirmar <b id="nP">·</b></button>
+    <button class="tab paso" data-f="Armar">Por armar <b id="nG">·</b></button>
+    <button class="tab paso" data-f="Empacado">Empacados <b id="nK">·</b></button>
+    <button class="tab paso" data-f="Despachar">Para despachar <b id="nX">·</b></button>
+    <button class="tab paso" data-f="Enviado">Enviados <b id="nE">·</b></button>
+    <button class="tab" data-f="Descartado">Anulados <b id="nD">·</b></button>
     <input id="buscar" placeholder="Buscar nombre, teléfono, AU-… o seguimiento">
     <button id="refrescar">Actualizar</button>
   </div>
@@ -440,6 +536,29 @@
   <div id="eAviso"></div>
   <div class="botones"><button id="eNo">Cancelar</button><button id="eSi">Guardar cambios</button></div>
 </div></div>
+<div class="modal" id="ayuda"><div class="caja ancha">
+  <b style="font-size:17px">Cómo funciona la bandeja</b>
+  <div class="ayuda-l">
+    <div><b>Los 5 pasos</b>Por confirmar → Por armar → Empacados → Para despachar → Enviados. Cada pedido avanza con un botón. Los que no se concretan van a «Anulados»: nada se borra.</div>
+    <div><b>Colores</b>Morado = Paket (Santiago). Azul = Blue Express (regiones y Punto Blue). El más antiguo va arriba; el reloj rojo = lleva más de 24 h esperando.</div>
+    <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: abre el ingreso rápido del catálogo como Javi o como Caro. El pedido llega a «Por confirmar».</div>
+    <div><b>Ver todo el pedido</b>Toca el nombre del cliente: se abre ahí mismo con lo que pidió, qué preparar, total, dirección, teléfono y correo. Ahí están Editar, cambiar Paket ⇄ Blue, Volver atrás y Anular.</div>
+    <div><b>Pagó a Javi / Caro</b>Revisa el banco y aprieta a quién le llegó la plata. Pasa a «Por armar».</div>
+    <div><b>Por armar, en 2 partes</b>1 Piezas pesadas y echadas: queda con ✓ y el pedido no se mueve. 2 Grilla, cupón y sticker: el pedido ya está armado y sale de «Por armar» a «Empacados». Arriba hay un botón para hacer cada parte con todos de una.</div>
+    <div><b>Empacados</b>Pedidos ya armados esperando el día del viaje. Ese día se meten en la bolsa de envío: «Meter en bolsa de envío y pasar a despachar», de a uno o todos los de Paket o de Blue.</div>
+    <div><b>Copiar siguiente</b>Para Paket y Blue a sucursal: abre el pedido y copia un dato por toque, en el orden del formulario. Pegas, vuelves y aprietas otra vez.</div>
+    <div><b>Excel automático (Blue)</b>1 Descarga el Excel con los de domicilio y súbelo en Blue → Carga masiva. 2 Pega la lista de seguimientos que te devuelve Blue y se reparten solos.</div>
+    <div><b>Enviado</b>Con el N° de seguimiento guardado: queda en VENTAS del maestro y al cliente le llega el correo. Después, avisar por WhatsApp.</div>
+    <div><b>Anular</b>En cualquier paso antes de enviar, con su motivo. Si ya había pagado, queda anotado a quién, para devolverle la plata. Se recupera con «Volver a por confirmar».</div>
+  </div>
+  <div class="botones"><button id="ayudaCerrar">Cerrar</button></div>
+</div></div>
+<div class="modal" id="manual"><div class="caja">
+  <b>Pedido manual</b>
+  <p style="font-size:14px;color:var(--gris);margin:6px 0 0">Para ventas cerradas por chat o en persona. Se abre el ingreso rápido del catálogo en otra pestaña; al guardarlo, llega aquí a «Por confirmar».</p>
+  <div class="manual-op"><a id="manJavi" target="_blank" rel="noopener">Ingresar como Javi</a><a id="manCaro" target="_blank" rel="noopener">Ingresar como Caro</a></div>
+  <div class="botones"><button id="manualCerrar">Cerrar</button></div>
+</div></div>
 <datalist id="cat"></datalist><datalist id="regiones"></datalist>
 <script>
 window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); if (e) e.innerHTML = `<p class="vacio">Error en la página: ${m} (línea ${l})</p>`; };
@@ -447,7 +566,11 @@ window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); i
 <script>
 /* Ojo: Google corta lo que viene después de dos barras seguidas dentro de este código. Por eso los links se arman con 'https:\/\/'. */
 function leerClave() { try { return localStorage.getItem('aureo-bandeja') || ''; } catch (e) { return ''; } }
-function guardarClave(k) { try { localStorage.setItem('aureo-bandeja', k); } catch (e) { } }
+function guardarClave(k) { try { localStorage.setItem('aureo-bandeja', k); if (!k) { localStorage.removeItem('aureo-bandeja-datos'); localStorage.removeItem('aureo-bandeja-hist'); } } catch (e) { } }
+/* Rápida (27-nov-2026): lo último que vio este navegador se muestra al abrir, mientras se actualiza por detrás.
+   Solo en los celulares/computadores de Javi y Caro (los mismos que ya guardan la clave). Más de 7 días = no se usa. */
+function guardarLocal(k, r) { try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), r })); } catch (e) { } }
+function leerLocal(k) { try { const x = JSON.parse(localStorage.getItem(k) || 'null'); return x && Date.now() - x.t < 7 * 864e5 ? x : null; } catch (e) { return null; } }
 let K = document.body.dataset.k || leerClave();
 if (document.body.dataset.k) guardarClave(document.body.dataset.k);
 let TODOS = [], FILTRO = 'Pendiente', editando = false, AJ = { linkBlue: '', linkPaket: '', mensaje: '' }, ABIERTOS = new Set();
@@ -478,21 +601,30 @@ const llamarCon = (clave, fn, ...a) => API_URL
 const llamar = (fn, ...a) => llamarCon(K, fn, ...a);
 const telWa = t => { const d = String(t).replace(/\D/g, ''); return d.length === 9 ? '56' + d : d; };
 
-async function cargar() {
+let RECARGA = 0;  // cada lista pedida lleva un número: si llega una vieja después de un cambio, se ignora
+function usarLista(r) {
+  TODOS = r.pedidos; AJ = r.ajustes || AJ; CARGADO = true;
+  $('#cat').innerHTML = r.catalogo.map(c => `<option value="${esc(c)}">`).join('');
+  pintar();
+}
+async function cargar(fresco) {
+  const mia = ++RECARGA;
   try {
-    const r = await llamar('listar');
-    TODOS = r.pedidos; AJ = r.ajustes || AJ; CARGADO = true;
-    $('#cat').innerHTML = r.catalogo.map(c => `<option value="${esc(c)}">`).join('');
-    pintar();
+    const r = await llamar('listar', !!fresco);
+    if (mia !== RECARGA) return;
+    usarLista(r); guardarLocal('aureo-bandeja-datos', r);
   } catch (e) {
+    if (mia !== RECARGA) return;
     if (/Clave incorrecta/.test(e.message)) { guardarClave(''); K = ''; pedirClave(true); return; }
     $('#lista').innerHTML = `<p class="vacio">No pude leer los pedidos: ${esc(e.message)}</p>`;
     if (!CARGADO) $('#panel').innerHTML = `<p class="vacio">No pude leer los pedidos: ${esc(e.message)}</p>`;
   }
 }
 
-/* «Empacado» no es un estado en la planilla: es un pagado con «Empacado el». Sale del resumen y espera el despacho. */
-const etapa = p => p.estado === 'Pagado' && p.empacadoEl ? 'Empacado' : p.estado;
+/* Bandeja nueva (1-dic-2026): 5 pasos. En la planilla solo hay Pendiente / Pagado / Enviado / Descartado; el resto sale de
+   «Empacado el» y de la columna «Extra» (fase y desp). Pagado sin empacar = Por armar · empacado = Empacados · empacado y
+   «Pasar a despachar» = Para despachar. Descartado se muestra como «Anulados». */
+const etapa = p => p.estado !== 'Pagado' ? p.estado : !p.empacadoEl ? 'Armar' : (p.extra && p.extra.desp ? 'Despachar' : 'Empacado');
 
 /* Empacados: todos juntos (primero Paket, después Blue) o filtrados por empresa, para despachar de a una. */
 let EMP = 'todos';
@@ -543,25 +675,46 @@ function clavePago(p) {
   return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00:00'}` : '9999';
 }
 
+const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
+const GUIA = {
+  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó.',
+  Armar: 'Lo que falta armar. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
+  Empacado: 'Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
+  Despachar: 'Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
+  Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
+  Descartado: 'Pedidos que no se concretaron, con su motivo. Nada se borra: «Volver a por confirmar» los recupera.',
+};
 function pintar() {
   pintarPanel();
   const cuenta = s => TODOS.filter(p => etapa(p) === s).length;
-  $('#nP').textContent = cuenta('Pendiente'); $('#nG').textContent = cuenta('Pagado'); $('#nK').textContent = cuenta('Empacado'); $('#nE').textContent = cuenta('Enviado'); $('#nD').textContent = cuenta('Descartado');
+  $('#nP').textContent = cuenta('Pendiente'); $('#nG').textContent = cuenta('Armar'); $('#nK').textContent = cuenta('Empacado'); $('#nX').textContent = cuenta('Despachar'); $('#nE').textContent = cuenta('Enviado'); $('#nD').textContent = cuenta('Descartado');
   const q = norm($('#buscar').value);
   const L = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.seguimiento, p.numero].join(' ')).includes(q)));
-  // Por armar y Empacados: primero el que pagó antes (Áureo, 24-nov). La fecha que cuenta es «Pagado el», no cuándo hizo el pedido.
-  if (FILTRO === 'Pagado' || FILTRO === 'Empacado') L.sort((a, b) => clavePago(a).localeCompare(clavePago(b)));
-  const vacios = { Pendiente: 'No hay pedidos esperando pago.', Pagado: 'No hay pedidos pagados por armar.', Empacado: 'No hay pedidos empacados esperando despacho.', Enviado: 'Todavía no hay pedidos enviados.', Descartado: 'Nada por aquí.' };
-  const arriba = FILTRO === 'Pagado' ? '<aside id="resumen" class="arriba"></aside>' : '';
-  $('#lista').innerHTML = arriba + (FILTRO === 'Enviado' && L.length ? tablaEnviados(L) : FILTRO === 'Empacado' && L.length ? listaEmpacados(L) : L.length ? maestroDetalle(L) : `<p class="vacio">${vacios[FILTRO]}</p>`);
+  const vacios = { Enviado: 'Todavía no hay pedidos enviados.' };
+  /* Sin el script versión 20, las fases, «Pasar a despachar» y «Anular» no se pueden guardar: se avisa en vez de fallar callado. */
+  const sinV20 = TODOS.length && !TODOS.some(p => 'extra' in p) && ['Armar', 'Empacado', 'Despachar'].includes(FILTRO)
+    ? '<p class="aviso" style="margin:0;font-size:14px"><b>Falta instalar el script nuevo (versión 20) en Google.</b> Hasta entonces las fases, «Pasar a despachar» y «Anular» no se guardan: al apretarlos, el pedido vuelve a como estaba.</p>' : '';
+  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
+  const cuerpo = FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
+  $('#lista').innerHTML = `<div class="ped">${arriba}${cuerpo}</div>`;
   pintarResumen();
   editando = false;
 }
 
-/* ---------- Resumen: lo que hay que armar (solo pagados sin enviar) ---------- */
+/* ---------- Resumen: lo que falta armar (Por armar) o lo que ya está en bolsa (Empacados) ---------- */
 function pintarResumen() {
   if (!$('#resumen')) return;
-  const P = TODOS.filter(p => etapa(p) === 'Pagado'), K = TODOS.filter(p => etapa(p) === 'Empacado').length;
+  if (FILTRO === 'Empacado') {
+    const E = TODOS.filter(p => etapa(p) === 'Empacado'), tot = {};
+    E.forEach(p => (p.armar || []).forEach(x => { tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0); }));
+    const filas = Object.entries(tot).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const abiertoE = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
+    $('#resumen').innerHTML = `<details class="res-movil" ${abiertoE ? 'open' : ''}><summary><h2 style="display:inline">📦 Armado, esperando el viaje</h2> · ${plural(E.length, 'caja', 'cajas')}</summary>
+      <div class="sub">Ya no cuentan en «Por armar». Paket: ${E.filter(p => p.empresa === 'Paket').length} · Blue: ${E.filter(p => p.empresa !== 'Paket').length}</div>
+      ${E.length ? `<table>${filas.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>` : '<p class="sub" style="margin:0">Cuando metan una caja en la bolsa, aparece aquí.</p>'}</details>`;
+    return;
+  }
+  const P = TODOS.filter(p => etapa(p) === 'Armar'), K = TODOS.filter(p => etapa(p) === 'Empacado').length;
   const paket = P.filter(p => p.empresa === 'Paket').length, blue = P.length - paket;
   const tot = {}, camisetas = [], regalos = [], empaques = [];
   P.forEach(p => (p.armar || []).forEach(x => {
@@ -578,8 +731,257 @@ function pintarResumen() {
     ${regalos.length ? `<h3>Mini sorpresa de regalo (${regalos.length})</h3><ul>${regalos.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
     ${empaques.length ? `<h3>Empaque de regalo (${empaques.length})</h3><ul>${empaques.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}`;
   const abierto = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
-  $('#resumen').innerHTML = `<details class="res-movil" ${abierto ? 'open' : ''}><summary><h2 style="display:inline">📋 Por armar</h2> · ${P.length} pedido${P.length === 1 ? '' : 's'} pagado${P.length === 1 ? '' : 's'}</summary>
-    <div class="sub">Solo pedidos pagados que todavía no se empacan.${K ? ` Empacados esperando despacho: ${K}.` : ''}</div>${cuerpo}</details>`;
+  const nf = n => P.filter(p => faseDe(p) === n).length;
+  $('#resumen').innerHTML = `<details class="res-movil" ${abierto ? 'open' : ''}><summary><h2 style="display:inline">📋 Lo que falta armar</h2> · ${P.length} pedido${P.length === 1 ? '' : 's'} pagado${P.length === 1 ? '' : 's'}</summary>
+    <div class="fases-res">Falta pesar: ${nf(0)} · falta grilla, cupón y sticker: ${P.length - nf(0)}</div>
+    <div class="sub">Lo ya armado (en «Empacados») no cuenta aquí.${K ? ` Armados esperando el viaje: ${K}.` : ''}</div>${cuerpo}</details>`;
+}
+
+/* ---------- Bandeja nueva (1-dic-2026): columnas Paket / Blue, grupos y tarjetas que se abren ---------- */
+const faseDe = p => Number((p.extra || {}).fase) || 0;
+const horasDesde = t => { const d = aFecha(t); return d ? Math.max(0, (ahoraChile() - d) / HORA) : null; };
+const OPEN = new Set(), CP = {}, GRP = {};
+let LOTE = false;
+const MOTIVOS = ['No pagó', 'Se arrepintió', 'Pedido repetido', 'Sin stock', 'Otro'];
+const CORTE_NAVIDAD = new Date(2026, 11, 10);
+const esPunto = p => p.empresa !== 'Paket' && p.entrega !== 'Domicilio';
+
+function tilesHtml() {
+  const ya = ahoraChile(), de = e => TODOS.filter(p => etapa(p) === e);
+  const pen = de('Pendiente'), arm = de('Armar'), emp = de('Empacado'), des = de('Despachar');
+  const hoy = TODOS.filter(p => { const d = aFecha(p.recibido); return d && +dia0(d) === +dia0(ya); }).length;
+  const atras = [...arm, ...emp, ...des].filter(p => (horasDesde(p.pagadoEl) || 0) > 24).length;
+  const f = n => arm.filter(p => faseDe(p) === n).length;
+  const env = TODOS.filter(p => p.estado === 'Enviado' && !p.porFuera).map(p => {
+    const a = aFecha(p.pagadoEl), b = aFecha(p.enviadoEl);
+    return a && b && b > a && ya - b < 30 * 864e5 ? (b - a) / HORA : null;
+  }).filter(x => x != null);
+  const med = mediana(env), nav = Math.ceil((CORTE_NAVIDAD - dia0(ya)) / 864e5);
+  const t = (l, v, s, ir, rojo) => `<button class="tile ${rojo ? 'rojo' : ''}" data-ir-paso="${ir}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
+  return `<div class="tiles">${[
+    t('LLEGARON HOY', hoy, 'web + manuales', 'Pendiente'),
+    t('POR COBRAR', clp(vendido(pen)), plural(pen.length, 'esperando el pago', 'esperando el pago'), 'Pendiente'),
+    t('ATRASADOS +24 H', atras, 'ya pagaron y no salen', 'Armar', atras > 0),
+    t('POR ARMAR', arm.length, `falta pesar ${f(0)} · falta grilla ${arm.length - f(0)}`, 'Armar'),
+    t('EMPACADOS', emp.length, 'armados, esperan el viaje', 'Empacado'),
+    t('PARA DESPACHAR', des.length, `Paket ${des.filter(p => p.empresa === 'Paket').length} · Blue ${des.filter(p => p.empresa !== 'Paket' && !esPunto(p)).length} dom. + ${des.filter(esPunto).length} suc.`, 'Despachar'),
+    t('PAGO → ENVÍO', med == null ? '—' : duracion(med), 'mediana de los últimos 30 días', 'Enviado'),
+    nav >= 0 ? t('CORTE NAVIDAD', plural(nav, 'día', 'días'), 'último despacho 10-dic', 'Armar', nav <= 7) : '',
+  ].join('')}</div>`;
+}
+
+function ordenPaso(f) {
+  if (f === 'Pendiente') return (a, b) => (!!(b.panel && b.panel.declarado) - !!(a.panel && a.panel.declarado)) || claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));
+  if (f === 'Descartado') return (a, b) => claveFecha((b.extra || {}).anuladoEl || b.recibido).localeCompare(claveFecha((a.extra || {}).anuladoEl || a.recibido));
+  return (a, b) => clavePago(a).localeCompare(clavePago(b));   // el que pagó primero, arriba
+}
+function columnasPaso(L) {
+  L = L.slice().sort(ordenPaso(FILTRO));
+  const cols = [['paket', 'PAKET · SANTIAGO', L.filter(p => p.empresa === 'Paket')], ['blue', 'BLUE EXPRESS · REGIONES Y PUNTO BLUE', L.filter(p => p.empresa !== 'Paket')]];
+  return `<div class="cols">${cols.map(([c, t, G]) => `<section class="col ${c}"><div class="col-h"><span>${t}</span><span>${G.length}</span></div>${G.length ? gruposDe(c, G) : '<p class="nada">Nada por aquí.</p>'}</section>`).join('')}</div>`;
+}
+const idsDe = G => esc(G.map(p => p.id).join(','));
+function grupoHtml(key, titulo, etq, etqCls, G, acc) {
+  const ab = GRP[key] !== false;
+  return `<button class="grp-h" data-grp="${key}" aria-expanded="${ab}"><span>${ab ? '▾' : '▸'} ${titulo} · ${G.length}</span><span class="etq ${etqCls}">${etq}</span></button>
+    ${ab ? (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('') : ''}`;
+}
+function gruposDe(c, G) {
+  if (FILTRO === 'Armar') {
+    /* Los pedidos quedan fijos en su lugar (orden de pago) y cada uno muestra su ✓ (Áureo, 1-dic: «se salía el pedido»).
+       Arriba, un botón por fase para marcar de una todos los que la tienen pendiente. */
+    /* 1-dic (Áureo): con piezas + grilla, cupón y sticker el pedido YA ESTÁ ARMADO y sale de aquí a «Empacados»;
+       la bolsa de envío se pone después, el día del viaje. */
+    const sinPiezas = G.filter(p => faseDe(p) === 0), conPiezas = G.filter(p => faseDe(p) >= 1);
+    const b = (n, S, txt) => S.length > 1 ? `<button class="btn-col ${n === 1 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S)}">${txt(S.length)}</button>` : '';
+    const acc = b(0, sinPiezas, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, conPiezas, k => `2 · Grilla, cupón y sticker listos en los ${k} con piezas (salen de Por armar)`);
+    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('');
+  }
+  if (FILTRO === 'Empacado') {
+    return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Meter las ${G.length} en bolsa de envío y pasar a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
+  }
+  if (FILTRO === 'Despachar' && c === 'blue') {
+    const dom = G.filter(p => !esPunto(p)), suc = G.filter(esPunto);
+    const accDom = `<button class="btn-col lleno" data-excel data-ids="${idsDe(dom)}">1 · Descargar Excel automático (${dom.length})</button>
+      <button class="btn-col" data-lote-seg>2 · Pegar los seguimientos que te dio Blue</button>
+      ${LOTE ? `<div class="lote"><label class="lbl" for="loteTxt">Pega la lista o las filas del Excel que te devuelve Blue (nombre y N° de seguimiento)</label>
+        <textarea id="loteTxt" placeholder="Fernanda Lagos 99448812001&#10;Tomás Araya 99448812002"></textarea>
+        <button class="btn-col lleno" data-repartir data-ids="${idsDe(G)}">Repartir en cada pedido</button></div>` : ''}`;
+    return (dom.length ? grupoHtml('D-dom', 'A domicilio', 'EXCEL AUTOMÁTICO', 'lleno', dom, accDom) : '') + (suc.length ? grupoHtml('D-suc', 'A sucursal (Punto Blue)', 'A MANO', 'mano', suc, '') : '');
+  }
+  return G.map(tarjetaPaso).join('');
+}
+
+function resumenCorto(p) {
+  const L = (p.armar || []).filter(x => x.mano !== 'quitado').map(x => x.n.replace(/^Minifigura sorpresa de regalo$/, 'mini de regalo') + (Number(x.c) > 1 ? ' ×' + x.c : ''));
+  return L.length ? L.join(' + ') : String(p.resumen || '').split('\n')[0];
+}
+function tarjetaPaso(p) {
+  const e = etapa(p), ab = OPEN.has(p.id), x = p.extra || {};
+  const tel = String(p.tel).replace(/\D/g, ''), wa = tel ? WA + telWa(tel) : '';
+  const h = e === 'Descartado' ? null : horasDesde(e === 'Pendiente' ? p.recibido : p.pagadoEl);
+  const reloj = h == null ? '' : `<span class="reloj ${h > 24 ? 'tarde' : ''}">◷ ${duracion(h)}</span>`;
+  const l2 = (e === 'Descartado' ? `Anulado: ${x.motivo || 'no pagó'} · ` : '') + (esPunto(p) ? 'Punto Blue · ' : '') + `${p.comuna || p.region} · ${resumenCorto(p)} · ${clp(p.total)}`;
+  const ch = [];
+  const chip = (t, c) => ch.push(`<span class="chip ${c || ''}">${esc(t)}</span>`);
+  if (e === 'Pendiente' && p.panel && p.panel.declarado) chip('Dice que transfirió a ' + p.panel.declarado + ': míralo en el banco', 'verde');
+  if (e === 'Pendiente' && (p.avisos || []).length) chip('⚠ ' + plural(p.avisos.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
+  if (e === 'Pendiente' && h > 72) chip('Más de 3 días sin pagar', 'rojo');
+  if (p.panel && p.panel.origen === 'Equipo') chip('Ingresado a mano');
+  if (p.previo) chip('↺ ' + p.previo);
+  if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
+  if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
+  if (p.cambiada) chip('Empresa cambiada a mano');
+  if (e === 'Descartado' && x.antes === 'Pagado') chip(`Había pagado a ${x.cuenta || p.cuenta}: devolver ${clp(p.total)}`, 'rojo');
+  let det = '';
+  if (ab) {
+    const filas = [
+      ['Pedido', `${p.id}${p.numero ? ' · N° ' + p.numero : ''} · llegó ${p.recibido}`],
+      ['Pidió', `${p.resumen}\nEnvío: ${p.envio ? clp(p.envio) : 'gratis'}`],
+      ['Total', clp(p.total) + (p.cuenta && e !== 'Pendiente' ? ' · pagó a ' + p.cuenta : '')],
+      ['Entrega', empresaTxt(p)],
+      ['Dirección', `${p.dir}, ${p.comuna}, ${p.region}`],
+      ['Correo', p.mail || '—'],
+    ];
+    const atras = e === 'Armar' ? '<button data-volver>Volver a por confirmar</button>' : e === 'Empacado' ? '<button data-desempacar>Volver a por armar</button>' : e === 'Despachar' ? '<button data-desp="0">Volver a empacados</button>' : '';
+    det = `<div class="pc-det">${filas.map(([k, v]) => `<div class="r"><span>${k}</span><span style="white-space:pre-line">${esc(v)}</span></div>`).join('')}
+      <div class="r"><span>Teléfono</span><span>${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)} · WhatsApp</a>` : esc(p.tel)}</span></div>
+      ${e !== 'Descartado' ? quePreparar(p) : ''}
+      ${e === 'Pendiente' ? (p.avisos || []).map(a => `<div class="aviso">⚠ ${esc(a)}</div>`).join('') : ''}
+      <div class="mini-acc"><button data-editar>✏️ Editar</button>${btnEmpresa(p)}${atras}${e === 'Pendiente' || p.estado === 'Pagado' ? '<button class="anular" data-anular>Anular pedido</button>' : ''}</div></div>`;
+  }
+  let paso = '';
+  if (e === 'Pendiente') {
+    const sin = p.filas.some(f => !f.enCatalogo);
+    paso = `<details ${sin ? 'open' : ''}><summary>Cómo queda en el maestro (VENTAS)${sin ? ' · hay productos sin costo en CATALOGO' : ''}</summary>
+      <div class="filas">${p.filas.map((f, i) => fila(f, i)).join('')}</div><button class="mas" data-mas>+ agregar fila</button></details>
+      <div class="acciones"><button class="javi" data-pago="Javi">Pagó a Javi</button><button class="caro" data-pago="Caro">Pagó a Caro</button><button class="descartar" data-anular>Anular</button></div>`;
+  } else if (e === 'Armar') {
+    const fz = faseDe(p), fb = (n, t, d) => `<button class="fase ${fz >= n ? 'hecha' : ''}" data-fase="${n}" aria-pressed="${fz >= n}"><b>${fz >= n ? '✓' : '○'} ${t}</b><small>${d}</small></button>`;
+    const piezas = (p.armar || []).filter(a => a.mano !== 'quitado' && !/Minifigura|Mini sorpresa|Empaque de regalo/.test(a.n)).map(a => a.n === 'Camiseta con escudo' ? 'camiseta' : a.n).join(' + ');
+    const extras = ['Grilla', 'cupón', 'sticker'].concat((p.armar || []).some(a => /Minifigura|Mini sorpresa/.test(a.n)) ? ['mini'] : []).concat((p.armar || []).some(a => a.n === 'Empaque de regalo') ? ['empaque de regalo'] : []);
+    paso = `<div class="fases">${fb(1, '1 · Piezas pesadas y echadas', 'Piezas de: ' + esc(piezas || 'lo que pidió'))}</div>
+      <button class="btn-paso ${fz >= 1 ? 'listo' : ''}" data-armado><b>2 · Grilla, cupón y sticker → Armado</b><small style="display:block;font-weight:400;font-size:12px">${extras.join(' + ')} · sale de «Por armar»</small></button>`;
+  } else if (e === 'Empacado') {
+    paso = `<p style="margin:8px 0 0;font-size:13px;color:var(--verde);font-weight:700">✓ Armado desde ${esc(String(p.empacadoEl).replace(/^'/, ''))}</p>
+      <button class="btn-paso listo" data-desp="1">Meter en bolsa de envío y pasar a despachar</button>`;
+  } else if (e === 'Despachar') {
+    const copia = p.empresa === 'Paket' || esPunto(p);
+    paso = (copia ? (ab ? copiador(p) : '<p class="nota-excel" style="color:#555;font-weight:400">Ábrelo para copiar los datos uno por uno.</p>') : '<p class="nota-excel">Va en el Excel automático.</p>') + `
+      <div class="envio">
+        <div><div class="lbl">N° de seguimiento</div><div class="seg"><input data-seg value="${esc(p.seguimiento)}" placeholder="Número de ${p.empresa === 'Paket' ? 'Paket' : 'Blue'}" inputmode="text"><button data-guardar-seg>Guardar</button></div>
+          ${p.seguimiento ? `<div class="ok" style="font-size:13px;margin-top:4px">✓ Guardado: ${esc(p.seguimiento)}</div>` : ''}</div>
+        <div><div class="lbl">Foto del paquete</div><div class="foto"><label class="subir">📷 ${p.foto ? 'Cambiar foto' : 'Subir foto'}<input type="file" accept="image/*" data-foto></label>
+          ${p.foto ? `<a href="${esc(p.foto)}" target="_blank">✓ Ver foto</a>` : '<span style="color:var(--gris);font-size:13px">Opcional: va en el correo</span>'}</div></div>
+      </div>
+      <div class="acciones"><button class="enviar" data-enviado ${p.seguimiento ? '' : 'disabled title="Primero guarda el N° de seguimiento"'}>✓ Enviado</button><button class="suave" data-por-fuera title="Lo llevamos nosotros, un conocido o lo retiró">🤝 Entregado por fuera</button></div>`;
+  } else if (e === 'Descartado') {
+    paso = `<div class="estado gris">Anulado${x.anuladoEl ? ' el ' + esc(x.anuladoEl) : ''}${x.motivo ? ' · ' + esc(x.motivo) : ''} <button data-reabrir>Volver a por confirmar</button></div>`;
+  }
+  return `<div class="card pc" data-id="${esc(p.id)}">
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${esc(p.cliente)}</span>${reloj}</span><span class="l2">${esc(l2)}</span></button>
+    ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
+}
+
+/* Copia al portapapeles; si el navegador no deja (algunos celulares o vistas), prueba a la antigua. */
+async function copiarTexto(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { }
+  try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+}
+/* Copiar siguiente: los datos en el orden del formulario de cada empresa (el mismo orden de «Para copiar», 24-nov-2026). */
+function camposEnvio(p) {
+  const [nom, ape] = partirNombre(p.cliente), tel = telEnvio(p.tel);
+  if (p.empresa === 'Paket') return [['Nombre', p.cliente], ['Teléfono', tel], ['Dirección', p.dir], ['Comuna', p.comuna]];
+  if (p.entrega === 'Domicilio') return [['Nombre', nom], ['Apellido', ape], ['Teléfono', tel], ['Correo', p.mail], ['Dirección', p.dir], ['Comuna', p.comuna], ['Región', p.region]];
+  return [['Nombre', nom], ['Apellido', ape], ['Teléfono', tel], ['Correo', p.mail], ['Región', p.region], ['Comuna', p.comuna], ['Punto Blue (el más cercano a)', p.dir]];
+}
+function copiador(p) {
+  const D = camposEnvio(p).filter(d => d[1]), i = CP[p.id] || 0, fin = i >= D.length;
+  return `<div class="copiador"><div class="tit">${p.empresa === 'Paket' ? 'PARA PAKET' : 'PARA BLUE A SUCURSAL'} · EN EL ORDEN DEL FORMULARIO</div>
+    ${D.map(([k, v], j) => `<div class="cp ${j < i ? 'hecho' : ''}"><span class="n">${j < i ? '✓' : j + 1}</span><span class="v"><span>${esc(k)}</span><b>${esc(v)}</b></span><button class="copiar" data-copiar="${esc(v)}" data-cpj="${j + 1}">Copiar</button></div>`).join('')}</div>
+    <button class="btn-paso ${fin ? '' : 'listo'}" data-sig>${fin ? 'Listo · empezar de nuevo' : 'Copiar siguiente: ' + esc(D[i][0])}</button>`;
+}
+
+/* Excel automático de Blue (carga masiva): la plantilla oficial (bandeja/plantilla-bx.xlsx, la misma de /envios) con los pedidos
+   a domicilio desde la fila 6, columnas C a R, igual que envios.py. Región y comuna con los nombres de Blue (hoja BBDD). */
+function partirDir(dir) {
+  const [base, ...resto] = String(dir || '').split(/\s+·\s+/);
+  const [princ, ...coma] = base.split(',');
+  const t = princ.trim().split(/\s+/).filter(Boolean);
+  let i = -1; for (let k = t.length - 1; k >= 0; k--) if (/\d/.test(t[k])) { i = k; break; }
+  const dep = xs => xs.map(s => String(s).trim()).filter(Boolean).join(', ');
+  if (i <= 0) return { calle: princ.trim(), num: '', dep: dep([...coma, ...resto]) };
+  return { calle: t.slice(0, i).join(' ').replace(/\s+(n[°º.]?|#|n[uú]mero)$/i, '').trim(), num: t[i].replace(/^(n[°º.]?|#)/i, '').replace(/[^0-9A-Za-z\-]/g, ''), dep: dep([t.slice(i + 1).join(' '), ...coma, ...resto]) };
+}
+function telBlue(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length === 8) d = '569' + d; return d; }
+const llaveComuna = s => norm(s).replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+function filaBlue(p, mapa) {
+  const [nom, ape] = partirNombre(p.cliente), d = partirDir(p.dir), m = mapa[llaveComuna(p.comuna)];
+  return { v: [nom, ape, telBlue(p.tel), p.mail || '', 'Domicilio', m ? m[1] : p.region, m ? m[0] : p.comuna, d.calle, d.num, d.dep, '', 'Minifiguras', 50000, 'No', '', 'XS'],
+    mal: { ape: !ape, mail: !p.mail, com: !m, num: !d.num, calle: !d.calle || /\d|s\/n/i.test(d.calle) } };
+}
+const cargarScript = src => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('no pude cargar el armador de Excel (¿sin internet?)')); document.head.appendChild(s); });
+async function excelBlue(ids) {
+  const L = ids.map(id => TODOS.find(p => p.id === id)).filter(Boolean).slice(0, 50);
+  if (!L.length) { toast('No hay pedidos a domicilio por Blue'); return; }
+  toast('Armando el Excel…', 20000);
+  try {
+    if (!window.ExcelJS) await cargarScript('https:\/\/cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js');
+    const r = await fetch('plantilla-bx.xlsx', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no encontré la plantilla de Blue junto a la bandeja');
+    const wb = new ExcelJS.Workbook(); await wb.xlsx.load(await r.arrayBuffer());
+    const bd = wb.getWorksheet('BBDD'), ws = wb.getWorksheet('Carga Masiva'), mapa = {};
+    for (let c = 11; c <= 26; c++) {
+      const reg = String(bd.getCell(3, c).value || '');
+      for (let f = 4; bd.getCell(f, c).value; f++) { const com = String(bd.getCell(f, c).value); if (!(llaveComuna(com) in mapa)) mapa[llaveComuna(com)] = [com, reg]; }
+    }
+    const F = L.map(p => filaBlue(p, mapa)), malas = F.filter(f => Object.values(f.mal).some(Boolean)).length;
+    const td = (v, mal, txt) => `<td class="${mal ? 'mal' : ''}">${esc(mal ? (v || txt) : v)}</td>`;
+    const extra = `<div class="prev-xl"><table><tr><th>Nombre</th><th>Apellido</th><th>Correo</th><th>Comuna</th><th>Calle</th><th>N°</th><th>Depto</th></tr>
+      ${F.map(f => `<tr>${td(f.v[0])}${td(f.v[1], f.mal.ape, 'falta')}${td(f.v[3], f.mal.mail, 'falta')}${td(f.v[6], f.mal.com, '')}${td(f.v[7], f.mal.calle, 'falta')}${td(f.v[8], f.mal.num, 'falta')}${td(f.v[9])}</tr>`).join('')}</table></div>
+      ${malas ? '<p class="aviso">Lo marcado en rojo hay que revisarlo: corrígelo con ✏️ Editar en el pedido, o directo en el Excel antes de subirlo. Una comuna en rojo no está escrita como la escribe Blue; una calle en rojo trae números o «s/n» y puede estar mal separada del número.</p>' : '<p style="font-size:13px;color:var(--verde);font-weight:600">✓ Todo calza con la plantilla de Blue.</p>'}
+      ${ids.length > 50 ? '<p class="aviso">Blue acepta 50 por archivo: van los primeros 50.</p>' : ''}
+      <p style="font-size:13px;color:var(--gris)">Además van el teléfono, la región y lo fijo: Minifiguras · $50.000 · sin garantía · XS.</p>`;
+    toast('', 1);
+    if (!await preguntar(`Excel de carga masiva de Blue · ${plural(F.length, 'pedido', 'pedidos')} a domicilio`, extra)) return;
+    F.forEach((f, i) => f.v.forEach((v, j) => { ws.getCell(6 + i, 3 + j).value = v === '' ? null : v; }));
+    const blob = new Blob([await wb.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const d = ahoraChile(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `blue-carga-masiva-${dd(d.getDate())}-${dd(d.getMonth() + 1)}.xlsx`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('✓ Excel descargado: súbelo en Blue → Carga masiva. Los de sucursal van a mano.', 7000);
+  } catch (e) { toast('No se pudo armar el Excel: ' + e.message, 8000); }
+}
+
+/* Seguimientos en lote: se pega la lista que devuelve Blue; cada número va al pedido cuyo nombre calza (solo si hay uno). */
+async function repartirSeguimientos(ids) {
+  const L = ids.map(id => TODOS.find(p => p.id === id)).filter(Boolean);
+  const lineas = String(($('#loteTxt') || {}).value || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+  if (!lineas.length) { toast('Pega primero la lista de Blue'); return; }
+  const ok = [], sin = [];
+  lineas.forEach(l => {
+    const nums = l.match(/\d{8,}/g); if (!nums) { sin.push(l); return; }
+    const num = nums.sort((a, b) => b.length - a.length)[0];
+    const pal = norm(l.replace(num, ' ')).replace(/[^a-zñ ]/g, ' ').split(/\s+/).filter(w => w.length > 1);
+    const C = pal.length ? L.filter(p => { const n = norm(p.cliente).split(/\s+/); return pal.every(w => n.includes(w)); }) : [];
+    if (C.length === 1 && !ok.some(o => o.p === C[0])) ok.push({ p: C[0], num }); else sin.push(l);
+  });
+  if (!ok.length) { toast('No calzó ningún nombre: revisa la lista o guárdalos de a uno', 7000); return; }
+  const extra = `<div class="prev-xl"><table><tr><th>Cliente</th><th>N° de seguimiento</th></tr>${ok.map(o => `<tr><td>${esc(o.p.cliente)}</td><td>${esc(o.num)}</td></tr>`).join('')}</table></div>
+    ${sin.length ? `<p class="aviso">Sin calzar (guárdalos a mano): ${sin.map(esc).join(' · ')}</p>` : ''}`;
+  if (!await preguntar(`¿Guardar ${plural(ok.length, 'número', 'números')} de seguimiento?`, extra)) return;
+  await enLote(ok.map(o => o.p.id), async () => { for (const o of ok) await llamar('guardarSeguimiento', o.p.id, o.num); },
+    p => ({ seguimiento: ok.find(o => o.p.id === p.id).num }), `${plural(ok.length, 'seguimiento guardado', 'seguimientos guardados')}. Revisa y aprieta «Enviado» en cada uno`);
+  LOTE = false; pintar();
+}
+
+/* Varias a la vez (botón por grupo): la pantalla cambia al tiro y se guarda por detrás; si falla, vuelven como estaban. */
+async function enLote(ids, hacer, parche, txt) {
+  const P = ids.map(id => TODOS.find(p => p.id === id)).filter(Boolean), antes = P.map(p => ({ ...p }));
+  RECARGA++; P.forEach(p => Object.assign(p, parche(p))); pintar(); toast('Guardando…', 60000);
+  try { await hacer(); toast('✓ ' + txt, 4000); }
+  catch (e) { P.forEach((p, i) => Object.assign(p, antes[i])); pintar(); toast('No se pudo guardar: ' + e.message + '. Quedaron como estaban.', 8000); }
+  cargar();
 }
 
 /* ---------- Tarjetas ---------- */
@@ -668,7 +1070,7 @@ function quePreparar(p) {
   return `<div class="preparar"><div class="tit">📦 Qué preparar</div><ul>${L.map(([c, t, cl]) => `<li class="${cl || ''}"><span class="cant">${c}×</span><span>${t}</span></li>`).join('')}</ul></div>`;
 }
 
-/* Cuadrito por pedido con lo que pide cada empresa, en su orden (Áureo, 24-nov-2026):
+/* Cuadrito por pedido con lo que pide cada empresa/* Cuadrito por pedido con lo que pide cada empresa, en su orden (Áureo, 24-nov-2026):
    Blue domicilio: nombre, apellido, teléfono, correo, dirección (+ comuna y región).
    Punto Blue: nombre, apellido, teléfono, correo, región, comuna y el punto (el cliente da una dirección de referencia).
    Paket: nombre, teléfono, dirección y comuna. */
@@ -749,18 +1151,66 @@ function achicar(file) {
   });
 }
 
+/* Botones instantáneos (27-nov-2026): la pantalla cambia al tiro y el guardado sigue por detrás.
+   Si Google responde con error, el pedido vuelve a como estaba y se avisa en rojo. */
+const ahoraTxt = () => { const d = ahoraChile(); return `${dd(d.getDate())}-${dd(d.getMonth() + 1)}-${d.getFullYear()} ${dd(d.getHours())}:${dd(d.getMinutes())}`; };
+const PARCHE = {
+  confirmar: (p, cuenta, filas) => ({ estado: 'Pagado', cuenta, filas, pagadoEl: ahoraTxt() }),
+  volverPendiente: p => ({ estado: 'Pendiente', pagadoEl: '', empacadoEl: '', extra: { ...(p.extra || {}), fase: 0, desp: false } }),
+  guardarSeguimiento: (p, v) => ({ seguimiento: v }),
+  marcarEmpacado: (p, si) => ({ empacadoEl: si ? ahoraTxt() : '', extra: si ? p.extra : { ...(p.extra || {}), desp: false } }),
+  marcarExtra: (p, c) => ({ extra: { ...(p.extra || {}), ...c } }),
+  anular: (p, m) => ({ estado: 'Descartado', extra: { ...(p.extra || {}), motivo: m, antes: p.estado, cuenta: p.estado === 'Pagado' ? p.cuenta : '', anuladoEl: ahoraTxt() } }),
+  marcarEnviado: () => ({ estado: 'Enviado', enviadoEl: ahoraTxt() }),
+  marcarPorFuera: () => ({ estado: 'Enviado', enviadoEl: ahoraTxt(), porFuera: true }),
+  descartar: () => ({ estado: 'Descartado' }),
+  reabrir: () => ({ estado: 'Pendiente' }),
+};
 async function accion(card, fn, ...a) {
-  card.classList.add('cargando');
-  try { const r = await llamar(fn, ...a); await cargar(); return r; }
-  catch (e) { card.classList.remove('cargando'); toast('No se pudo: ' + e.message, 6000); return null; }
+  const p = TODOS.find(x => x.id === a[0]), parche = p && PARCHE[fn] ? PARCHE[fn](p, ...a.slice(1)) : null, antes = p ? { ...p } : null;
+  RECARGA++;  // una lista que venía en camino ya no sirve
+  if (parche) { Object.assign(p, parche); pintar(); toast('Guardando…', 30000); } else card.classList.add('cargando');
+  try { const r = await llamar(fn, ...a); toast('✓ Guardado', 1500); cargar(); return r; }
+  catch (e) {
+    if (parche) { Object.assign(p, antes); pintar(); } else card.classList.remove('cargando');
+    toast('No se pudo guardar: ' + e.message + '. El pedido quedó como estaba.', 8000); cargar(); return null;
+  }
 }
 
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.closest('.modal')) return;
+  if (b.id === 'manualBtn') {
+    $('#manJavi').href = 'https:\/\/aureocl.github.io/?equipo=javi#rapido'; $('#manCaro').href = 'https:\/\/aureocl.github.io/?equipo=caro#rapido';
+    $('#manual').style.display = 'flex'; return;
+  }
   if (b.classList.contains('tab')) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); FILTRO = b.dataset.f; pintar(); return; }
+  if (b.dataset.irPaso) { FILTRO = b.dataset.irPaso; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === FILTRO)); pintar(); return; }
+  if (b.dataset.grp) { GRP[b.dataset.grp] = GRP[b.dataset.grp] === false; pintar(); return; }
+  if ('loteSeg' in b.dataset) { LOTE = !LOTE; pintar(); if (LOTE && $('#loteTxt')) $('#loteTxt').focus(); return; }
+  if ('excel' in b.dataset) { excelBlue(b.dataset.ids.split(',').filter(Boolean)); return; }
+  if ('repartir' in b.dataset) { repartirSeguimientos(b.dataset.ids.split(',').filter(Boolean)); return; }
+  if (b.dataset.loteFase !== undefined) {
+    const n = Number(b.dataset.loteFase), ids = b.dataset.ids.split(',').filter(Boolean);
+    if (n === 0) await enLote(ids, () => llamar('marcarExtra', ids, { fase: 1 }), p => ({ extra: { ...(p.extra || {}), fase: 1 } }), `Piezas listas en ${plural(ids.length, 'pedido', 'pedidos')}`);
+    else await enLote(ids, async () => { for (const id of ids) await llamar('marcarEmpacado', id, true); }, () => ({ empacadoEl: ahoraTxt() }), `${plural(ids.length, 'pedido armado', 'pedidos armados')}: salieron de «Por armar» y están en «Empacados»`);
+    return;
+  }
+  if ('loteDesp' in b.dataset) {
+    const ids = b.dataset.ids.split(',').filter(Boolean);
+    await enLote(ids, () => llamar('marcarExtra', ids, { desp: true }), p => ({ extra: { ...(p.extra || {}), desp: true } }), `${plural(ids.length, 'caja pasó', 'cajas pasaron')} a «Para despachar»`);
+    return;
+  }
   if (b.dataset.emp) { EMP = b.dataset.emp; pintar(); return; }
-  if (b.id === 'refrescar') { toast('Actualizando…', 1200); cargar(); return; }
+  if (b.id === 'refrescar') { toast('Actualizando…', 1200); cargar(true); return; }
   if (b.id === 'ajustesBtn') { $('#aBlue').value = AJ.linkBlue; $('#aPaket').value = AJ.linkPaket; $('#aMsj').value = AJ.mensaje; $('#aRec').value = AJ.recordatorio || ''; $('#ajustes').style.display = 'flex'; return; }
+  if (b.id === 'ayudaBtn') { $('#ayuda').style.display = 'flex'; return; }
+  if ('sig' in b.dataset) {
+    const c = b.closest('.card'), p = TODOS.find(x => x.id === c.dataset.id), D = camposEnvio(p).filter(d => d[1]), i = CP[p.id] || 0;
+    if (i >= D.length) { CP[p.id] = 0; pintar(); return; }
+    if (!await copiarTexto(D[i][1])) { toast('No pude copiar: mantén apretado el texto para copiarlo'); return; }
+    CP[p.id] = i + 1; pintar(); toast(`Copiado ${D[i][0]}: pégalo en ${p.empresa === 'Paket' ? 'Paket' : 'Blue'} y vuelve`, 2500); return;
+  }
+  if ('cpj' in b.dataset) { const c = b.closest('.card'); if (c) CP[c.dataset.id] = Math.max(CP[c.dataset.id] || 0, Number(b.dataset.cpj)); }
   if ('copiar' in b.dataset) { try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = '✓ Copiado'; } catch (e) { toast('Mantén apretado el texto para copiarlo'); } setTimeout(() => { b.textContent = b.classList.contains('copiar-todo') ? 'Copiar todo' : 'Copiar'; }, 1500); return; }
   if (b.dataset.sel) {
     SEL = b.dataset.sel; pintar();
@@ -770,6 +1220,34 @@ document.addEventListener('click', async ev => {
   const card = b.closest('.card, tr[data-id]'); if (!card) return;
   const id = card.dataset.id, p = TODOS.find(x => x.id === id);
   if ('editar' in b.dataset) { abrirEditar(p); return; }
+  if ('abrir' in b.dataset) { OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); pintar(); return; }
+  if (b.dataset.fase) {
+    const n = Number(b.dataset.fase), nueva = faseDe(p) >= n ? n - 1 : n;
+    await accion(card, 'marcarExtra', id, { fase: nueva });
+    return;
+  }
+  if ('armado' in b.dataset) {
+    const r = await accion(card, 'marcarEmpacado', id, true);
+    if (r) toast(`✓ ${p.cliente.split(' ')[0]}: armado. Salió de «Por armar» y está en «Empacados»`);
+    return;
+  }
+  if (b.dataset.desp) {
+    const si = b.dataset.desp === '1';
+    const r = await accion(card, 'marcarExtra', id, { desp: si });
+    if (r) toast(si ? '✓ En bolsa: pasó a «Para despachar»' : 'Volvió a «Empacados»');
+    return;
+  }
+  if ('anular' in b.dataset) {
+    const extra = `<label class="campo">¿Por qué no se concretó?<select id="aMot">${MOTIVOS.map(m => `<option>${m}</option>`).join('')}</select></label>
+      ${p.estado === 'Pagado' ? `<p class="aviso">Ya pagó ${clp(p.total)} a ${esc(p.cuenta)}: queda anotado para devolverle la plata.</p>` : ''}
+      <p style="font-size:13px;color:var(--gris)">Nada se borra: queda en «Anulados» y se puede recuperar con «Volver a por confirmar».</p>`;
+    const pedir = preguntar(`¿Anular el pedido de ${p.cliente}?`, extra);
+    $('#aMot').value = p.estado === 'Pendiente' ? 'No pagó' : 'Se arrepintió';
+    if (!await pedir) return;
+    const r = await accion(card, 'anular', id, $('#aMot').value);
+    if (r) toast('✓ Anulado: está en «Anulados»');
+    return;
+  }
   if ('quitar' in b.dataset) {
     const fs = card.querySelector('.filas'), x = b.closest('.fl'), env = x.querySelector('.env');
     x.remove();
@@ -931,6 +1409,9 @@ $('#editar').addEventListener('click', async ev => {
 });
 
 $('#aCerrar').onclick = () => { $('#ajustes').style.display = 'none'; };
+$('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
+$('#manualCerrar').onclick = () => { $('#manual').style.display = 'none'; };
+$('#manual').addEventListener('click', ev => { if (ev.target.closest('a')) $('#manual').style.display = 'none'; });
 $('#aGuardar').onclick = async () => {
   try { AJ = await llamar('guardarAjustes', { linkBlue: $('#aBlue').value.trim(), linkPaket: $('#aPaket').value.trim(), mensaje: $('#aMsj').value, recordatorio: $('#aRec').value }); $('#ajustes').style.display = 'none'; toast('✓ Ajustes guardados'); pintar(); }
   catch (e) { toast('No se pudo: ' + e.message, 6000); }
@@ -1065,7 +1546,7 @@ function htmlInicio() {
   const ya = ahoraChile(), hoy = rango('hoy', ya), sem = rango('7', ya);
   const H = ventasEntre(hoy.ini, ya), A = ventasEntre(hoy.antIni, hoy.antFin), S = ventasEntre(sem.ini, ya);
   const de = e => TODOS.filter(p => etapa(p) === e);
-  const pen = de('Pendiente'), arm = de('Pagado'), emp = de('Empacado');
+  const pen = de('Pendiente'), arm = de('Armar'), emp = de('Empacado').concat(de('Despachar'));
   const espera = (L, f) => Math.max(0, ...L.map(p => { const d = f(p); return d ? (ya - d) / HORA : 0; }));
   const declaran = pen.filter(p => p.panel && p.panel.declarado).length;
   const precios = pen.filter(p => (p.avisos || []).some(a => /catálogo|pack vale|permitido|20 %|descuento interno|Dice que lo ingresó/.test(a)));
@@ -1075,15 +1556,15 @@ function htmlInicio() {
   };
   const tareas = [
     tarea('Pendiente', pen, 'Confirmar pagos', `${clp(vendido(pen))} por cobrar${declaran ? ` · ${plural(declaran, 'dice que ya transfirió', 'dicen que ya transfirieron')}` : ''}`, espera(pen, p => aFecha(p.recibido))),
-    tarea('Pagado', arm, 'Armar', `${clp(vendido(arm))} ya pagados`, espera(arm, cuandoPago)),
-    tarea('Empacado', emp, 'Despachar', `Paket ${emp.filter(p => p.empresa === 'Paket').length} · Blue ${emp.filter(p => p.empresa !== 'Paket').length}`, espera(emp, p => aFecha(p.empacadoEl))),
+    tarea('Armar', arm, 'Armar', `${clp(vendido(arm))} ya pagados`, espera(arm, cuandoPago)),
+    tarea('Despachar', emp, 'Despachar', `Paket ${emp.filter(p => p.empresa === 'Paket').length} · Blue ${emp.filter(p => p.empresa !== 'Paket').length}`, espera(emp, p => aFecha(p.empacadoEl))),
   ];
   if (precios.length) tareas.push(`<button class="tarea urge" data-ir-pedidos="Pendiente"><span class="num">!</span><span class="tx"><b>Revisar antes de confirmar</b><small>${plural(precios.length, 'pedido trae', 'pedidos traen')} un precio o descuento que revisar</small></span><span aria-hidden="true">›</span></button>`);
   const semana = Array.from({ length: 7 }, (_, i) => {
     const d = masDias(dia0(ya), i - 6), L = ventasEntre(d, new Date(+masDias(d, 1) - 1));
     return { v: vendido(L), n: L.length, corto: DIAS[d.getDay()], largo: etiquetaDia(d) };
   });
-  const NOMBRE = { Pendiente: 'Esperando pago', Pagado: 'Por armar', Empacado: 'Por despachar', Enviado: 'Enviado', Descartado: 'Descartado' };
+  const NOMBRE = { Pendiente: 'Esperando pago', Armar: 'Por armar', Empacado: 'Empacado', Despachar: 'Para despachar', Enviado: 'Enviado', Descartado: 'Anulado' };
   const ult = TODOS.slice(0, 5).map(p => `<button class="ultimo" data-ir-pedidos="${esc(etapa(p))}" data-buscar="${esc(p.id)}"><span class="tx"><b>${esc(p.cliente)}</b><small>${esc(p.recibido)} · ${esc(NOMBRE[etapa(p)] || etapa(p))}</small></span><span class="der">${clp(p.total)}</span></button>`).join('');
   return `<div class="pnl">
     <section class="pz hero"><div class="et">Vendido hoy · ${etiquetaDia(ya)}</div><div class="grande">${clp(vendido(H))}</div>${variacion(vendido(H), vendido(A), hoy.vs)}
@@ -1187,18 +1668,21 @@ function htmlVentas() {
 let FUENTE = 'web', PERIODO_T = 'mes', HIST = null;
 const REPOSICION = 'Reposición piezas faltantes';
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+let HIST_VIEJO = false, HIST_PIDIENDO = false;  // HIST_VIEJO = lo guardado en este navegador: se muestra mientras llega lo nuevo
 function pedirHistorial(forzar) {
-  if (HIST === 'cargando' || (HIST && !HIST.error && !forzar)) return;
-  HIST = 'cargando';
+  if (HIST_PIDIENDO || (HIST && HIST !== 'cargando' && !HIST.error && !forzar && !HIST_VIEJO)) return;
+  HIST_PIDIENDO = true;
+  if (!HIST || HIST.error) HIST = 'cargando';
   llamar('historial')
-    .then(r => { HIST = r; })
-    .catch(e => { HIST = { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; })
-    .then(() => { if (VISTA === 'ventas' && FUENTE === 'todo') pintarPanel(); });
+    .then(r => { HIST = r; HIST_VIEJO = false; guardarLocal('aureo-bandeja-hist', r); })
+    .catch(e => { if (!HIST_VIEJO) HIST = { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; HIST_VIEJO = false; })
+    .then(() => { HIST_PIDIENDO = false; if (VISTA === 'ventas' && FUENTE === 'todo') pintarPanel(); });
 }
 function selectorFuente() {
   return `<div class="periodo fuente ancho">${[['web', 'Solo web'], ['todo', 'Todo el negocio']].map(([k, n]) => `<button class="${FUENTE === k ? 'on' : ''}" data-fuente="${k}">${n}</button>`).join('')}</div>`;
 }
 function htmlTodo() {
+  if (HIST_VIEJO) pedirHistorial();
   if (HIST === null || HIST === 'cargando') { pedirHistorial(); return `<div class="pnl">${selectorFuente()}<p class="vacio ancho">Leyendo el maestro de ventas…</p></div>`; }
   if (HIST.error) return `<div class="pnl">${selectorFuente()}<section class="pz ancho"><h2>No pude leer el maestro</h2><p class="nota">${HIST.error === 'falta-script'
     ? 'Falta instalar en Google la versión 11 del script «Aureo · Pedidos web». Los pasos están en el README de clientes-pedidos/pedidos-web.'
@@ -1384,10 +1868,11 @@ function bloqueGanando({ R, hoy, en, ing, conC, mg, ADS, llave, signo, kpi }) {
 }
 
 /* ---------- Visitas (W4, script versión 13, 25-nov-2026) ----------
-   Lee la hoja VISITAS del maestro: una fila ANÓNIMA por visita al catálogo (js/medicion.js del repo aureocl.github.io).
+   Lee las visitas de Cloudflare (antes la hoja VISITAS del maestro): una fila ANÓNIMA por visita al catálogo (js/medicion.js del repo aureocl.github.io).
    Pasos: 1 entró · 2 vio un producto · 3 agregó · 4 empezó el pedido · 5 envió el pedido; «Pagó» = su AU-… está Pagado o Enviado. */
 let VIS = null, VIS_T = 0, PEND_WEB = null;
-/* Desde el 27-nov-2026 las visitas viven en Cloudflare (D1), no en la hoja VISITAS. */
+/* Desde el 27-nov-2026 las visitas viven en Cloudflare (D1), no en la hoja VISITAS: la planilla de ventas no se carga con el tráfico.
+   Misma clave de la bandeja (Cloudflare compara su huella). Ojo: los links van con 'https:\/\/' por la trampa de Google. */
 const VIS_URL = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/visitas';
 const leerVisitasCF = () => fetch(VIS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ clave: K }) })
   .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.r; });
@@ -1611,7 +2096,13 @@ function pedirClave(error) {
   };
   $('#entrar').onclick = ir; $('#clave').onkeydown = ev => { if (ev.key === 'Enter') ir(); };
 }
-if (K) cargar(); else pedirClave(false);
+if (K) {
+  const guardada = leerLocal('aureo-bandeja-datos');
+  if (guardada) { usarLista(guardada.r); toast('Actualizando…', 4000); }
+  const h = leerLocal('aureo-bandeja-hist');
+  if (h) { HIST = h.r; HIST_VIEJO = true; }
+  cargar();
+} else pedirClave(false);
 </script>
 </body>
 </html>
