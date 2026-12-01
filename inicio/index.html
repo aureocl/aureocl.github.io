@@ -757,7 +757,7 @@ body.cel .hero h1{min-height:0}
 <script>
 /* ---------- Portada: un título para el fan y otro para el que regala, por nicho ---------- */
 const NICHOS=[
-  {k:"futbol",n:"Fútbol",img:"landing/colo-colo/cliente1.jpg",cap:"Un cliente colgando su escudo de Colo-Colo",imgReg:"fotos/pared-limpia.jpg",capReg:"Escudo de Colo-Colo en la pared",ver:"Ver escudos",ir:"escudos-chilenos",
+  {k:"futbol",n:"Fútbol",img:"inicio/fotos/pared-limpia.jpg",cap:"Colo-Colo colgado en la pared",pos:"35% 50%",ver:"Ver escudos",ir:"escudos-chilenos",
     fan:"¿Hincha de verdad? <em>Demuéstralo</em> pieza por pieza.",reg:"El regalo para el <em>hincha</em> que lo tiene todo."},
   {k:"musica",n:"Música",cat:"Música",ver:"Ver cuadros de música",ir:"musica",
     fan:"¿Fan de verdad? Arma tu <em>disco favorito</em> pieza por pieza.",reg:"Regálale su <em>disco favorito</em>, para armar y colgar."},
@@ -994,7 +994,7 @@ function armaHero(m){
     if(f.collage&&f.collage.length>=4){const el=document.createElement("div");el.className="collage";el.setAttribute("role","img");el.setAttribute("aria-label","Camisetas en mini bloques con los nombres que nos han pedido");
       el.innerHTML=f.collage.slice(0,4).map(c=>`<div class="cam"><img class="on" src="${c.src}" alt=""><span>${c.eq}</span></div>`).join("");
       armaCollage(el,f.collage);el.dataset.cap=f.cap||n.n;return [el]}
-    const fotos=[{src:f.src,cap:f.cap},...(n.imgReg?[{src:n.imgReg,cap:n.capReg,pos:"35% 50%"}]:[]),...(f.extra||[])].filter(x=>x.src).slice(0,3);
+    const fotos=[{src:f.src,cap:f.cap,pos:n.pos},...(f.extra||[])].filter(x=>x.src).slice(0,3);
     return fotos.map(fo=>{const el=new Image();el.alt=fo.cap||n.n;el.src=fo.src;if(fo.pos)el.style.objectPosition=fo.pos;el.dataset.cap=fo.cap||n.n;return el})});
   capas.flat().forEach(el=>fig.insertBefore(el,cap));
   pts.innerHTML=C.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
