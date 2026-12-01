@@ -4,7 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W1 · **Home v2 en dirección de prueba `/nueva/`** (mockup aprobado por Áureo el 1-dic, del repo Aureo `web/04-diseno/mockup-copy`): carpeta propia, no toca `index.html` ni `js/`; con `noindex` · Áureo (Windows) · en curso
+- W1 · **Home v2 en dirección de prueba `/nueva/`** (mockup aprobado por Áureo el 1-dic, del repo Aureo `web/04-diseno/mockup-copy`): carpeta propia, no toca `index.html` ni `js/`; con `noindex`. Subida: aureocl.github.io/nueva/ · Áureo (Windows) · espera a Áureo (revisar en celulares de Áureo y Caro antes de reemplazar la home)
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
