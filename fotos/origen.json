@@ -344,6 +344,12 @@
   "origen": "taller",
   "producto": "huachipato"
  },
+ "inter": {
+  "fecha": "2026-12-01T15:21:49",
+  "origen": "taller",
+  "producto": "Inter",
+  "protegida": true
+ },
  "iron-man-mini": {
   "fecha": "2026-11-20T11:55:32",
   "origen": "taller",
