@@ -540,6 +540,20 @@ body.cel .hero h1{min-height:0}
 /* Tablet y notebook chico (768-1023 px): categorías en 3 columnas y garantías en 2, para que no se aprieten */
 @media (max-width:1023px){body.pc .fila.cats{grid-template-columns:repeat(3,1fr)}body.pc .gars{grid-template-columns:repeat(2,1fr)}
   body.pc .videos figcaption a{font-size:12.5px;padding:8px 10px}body.pc .cuadro figcaption{padding:28px 28px}}
+/* Categorías nuevas (Áureo, 2-dic-2026): sin pestañas ni links sueltos, el botón dice «Categorías» también en celular */
+.menu-btn .t{display:inline!important}
+.cat .ft{position:relative}
+.dm{position:absolute;top:8px;right:8px;z-index:2;font:800 13px/1 var(--sans,system-ui),sans-serif;letter-spacing:.03em;padding:6px 9px;border-radius:8px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.dm.d2{background:#1f5fa8}.dm.d3{background:#b5651d}
+.menu-cat .dm{position:static;box-shadow:none;font-size:11px;padding:4px 6px;margin-right:10px;color:#fff}
+.menu-cat .tm{display:grid;grid-template-columns:1fr 1fr}
+.menu-cat .tm a{font-size:15px}
+.menu-cat details.ayuda summary{background:#fbf3df}
+.menu-cat details.ayuda summary small{display:block;font-weight:400;font-size:13px;color:#6b5a30}
+.menu-cat .gt{padding:12px 18px 2px 30px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);font-weight:700;border-top:1px solid var(--linea)}
+.menu-cat a small{display:block;color:var(--suave);font-size:12.5px}
+.menu-cat a .l{display:flex;align-items:center;color:inherit;font-size:16px}
+.menu-cat a .l span{color:inherit;font-size:inherit}
 </style>
 </head>
 <body class="cel f8 p3 s3 r3 a3 c2 k1">
@@ -568,21 +582,7 @@ body.cel .hero h1{min-height:0}
 <div class="marco">
   <!-- 0 · Barra de la época -->
   <div class="barra" id="barra"></div>
-  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo"><div class="busca"><input id="busca" type="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><nav><a href="https://aureocl.github.io/#c/escudos-chilenos">Fútbol</a><a href="https://aureocl.github.io/#c/musica">Música</a><a href="#regalo">Regalos</a></nav><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
-  <!-- Pestañas de categorías (celular): llevan directo a la página de cada categoría del catálogo en vivo -->
-  <nav class="chips" aria-label="Ir a una categoría">
-    <a class="reg" href="#regalo">Regalos</a>
-    <a href="https://aureocl.github.io/#c/escudos-chilenos">Escudos chilenos</a>
-    <a href="https://aureocl.github.io/#c/escudos-internacionales">Internacionales</a>
-    <a href="https://aureocl.github.io/#c/camisetas">Camisetas</a>
-    <a href="https://aureocl.github.io/#c/musica">Música</a>
-    <a href="https://aureocl.github.io/#c/figuras-3d-mini">Figuras 3D</a>
-    <a href="https://aureocl.github.io/#c/figuras-2d">Figuras 2D</a>
-    <a href="https://aureocl.github.io/#c/basquetbol">Básquetbol</a>
-    <a href="https://aureocl.github.io/#c/mascotas">Tu mascota</a>
-    <a href="https://aureocl.github.io/#c/a-pedido">A pedido</a>
-  </nav>
-
+  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo"><div class="busca"><input id="busca" type="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
   <!-- 1 · Portada: fan y regalo -->
   <section class="hero"><div class="wrap">
     <div id="heroTxt">
@@ -1071,7 +1071,7 @@ function pintaIdeas(){
 function conDatos(ok){
   const vis=ok?P.filter(p=>p.precio):[];VIS=vis;
   fotoP=p=>{const u=fotoDe(p);return /^https?:/.test(u)?u:BASE+u};
-  tarj=p=>`<div class="cat"><div class="ft"><img src="${fotoP(p)}" alt="" loading="lazy"></div><div class="tx"><b>${p.nombre}</b>${p.tam?`<span class="med">${p.tam}</span>`:""}<div class="pr num">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}</div><a class="btn mini" href="${BASE}#p/${p.slug}">Lo quiero</a></div></div>`;
+  tarj=p=>`<div class="cat"><div class="ft"><img src="${fotoP(p)}" alt="" loading="lazy">${/^Figuras/.test(p.cat)?`<span class="dm d${dimM(p)[0]}">${dimM(p)}</span>`:""}</div><div class="tx"><b>${p.nombre}</b>${p.tam?`<span class="med">${p.tam}</span>`:""}<div class="pr num">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}</div><a class="btn mini" href="${BASE}#p/${p.slug}">Lo quiero</a></div></div>`;
   /* Camisetas: los nombres reales que nos han pedido (CAMISETAS de config.js: archivo, nombre, equipo) */
   const camList=ok&&typeof CAMISETAS!=="undefined"?CAMISETAS.map(([f,n,eq])=>({src:BASE+CAM_BASE+f,n,eq})):[];
   const camis=camList.map(c=>c.src);
@@ -1112,17 +1112,31 @@ function conDatos(ok){
 (typeof cargar==="function"?cargar():Promise.reject()).then(()=>conDatos(true)).catch(()=>conDatos(false));
 
 /* ---------- Menú desplegable de categorías (toggle list) y buscador ---------- */
-const MENU=[
-  ["Fútbol",[["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas con tu nombre","camisetas","Camisetas personalizadas"]]],
-  ["Básquetbol",[["Básquetbol","basquetbol","Básquetbol"]]],
-  ["Música",[["Cuadros de música","musica","Música"]]],
-  ["Figuras",[["Figuras 3D mini","figuras-3d-mini","Figuras 3D mini"],["Figuras 3D grandes","figuras-3d-grandes","Figuras 3D grandes"],["Figuras 2D","figuras-2d","Figuras 2D"]]],
-  ["Personalizados",[["Tu mascota en píxel","mascotas"],["Diseño a pedido","a-pedido"]]],
-  ["Regalos",[["Buscar regalo por persona","#regalo"]]]];
-function pintaMenu(){const n=c=>c?VIS.filter(p=>p.cat===c).length:0,url=s=>s.startsWith("#")?s:BASE+"#c/"+s;
-  $("menuCat").innerHTML=MENU.map(([g,L])=>L.length===1&&L[0][0]===g?`<a class="solo" href="${url(L[0][1])}">${g}${n(L[0][2])?` <span>${n(L[0][2])}</span>`:""}</a>`
-    :L.length===1?`<a class="solo" href="${url(L[0][1])}">${g}</a>`
-    :`<details><summary>${g}</summary>${L.map(([t,s,c])=>`<a href="${url(s)}">${t}${n(c)?`<span>${n(c)}</span>`:""}</a>`).join("")}</details>`).join("")}
+/* Menú (Áureo, 2-dic-2026): Fútbol · Básquetbol · Música · Temáticas (por serie) · ¿No sabes qué elegir? · Personalizados.
+   Las series salen de la planilla («Figuras 3D mini · Pokémon»); el orden y los íconos son los mismos de js/vitrina.js. */
+const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
+const esFigM=p=>/^Figuras/.test(p.cat),dimM=p=>/3d/i.test(p.cat+" "+p.nombre)?"3D":"2D";
+const temaM=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
+/* id de la página de una serie en el catálogo (igual que js/vitrina.js: si choca con una categoría, va «tema-…») */
+const idTemaM=t=>["futbol","basquetbol","musica","tematicas","elegir","personalizados","camisetas","mascotas","a-pedido","todo"].includes(slug(t))?"tema-"+slug(t):slug(t);
+let MENU=[];
+function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]),F=T0.filter(esFigM),pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
+  const T=[...new Set(F.map(temaM))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
+  const sec=p=>typeof VARIANTES!=="undefined"&&VARIANTES.some(g=>g.some(([x])=>x===p.slug)&&g[0][0]!==p.slug);
+  const n=t=>F.filter(p=>temaM(p)===t&&!sec(p)).length+(t==="Fútbol"?T0.filter(p=>/^(Escudos de fútbol|Camisetas personalizadas)$/.test(p.cat)&&!sec(p)).length:0);
+  const n3=F.filter(p=>dimM(p)==="3D"&&!sec(p)).length,n2=F.filter(p=>dimM(p)==="2D"&&!sec(p)).length,c=s=>BASE+"#c/"+s;
+  MENU=[["Categorías",[["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas con tu nombre","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],["Temáticas","tematicas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros").map(t=>[t,idTemaM(t)])]]];
+  $("menuCat").innerHTML=`<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas con tu nombre</a></details>
+  <a class="solo" href="${c("basquetbol")}">🏀 Básquetbol</a><a class="solo" href="${c("musica")}">🎵 Música</a>
+  <details><summary>🎬 Temáticas</summary><div class="tm">${T.map(t=>`<a href="${c(idTemaM(t))}">${TEMAS_ICO[t]||"🎬"} ${t}<span>${n(t)||""}</span></a>`).join("")}</div><a href="${c("tematicas")}"><b>Ver todas las temáticas →</b></a></details>
+  <details class="ayuda"><summary><span>💡 ¿No sabes qué elegir?<small>Ideas para regalar y todo lo que hacemos</small></span></summary>
+    <div class="gt">Para regalar</div><a href="#regalo"><span>🎁 Ideas por persona<small>Papá, pareja, niños, amigo fan…</small></span></a><a href="${c("elegir")}"><span>💸 Por presupuesto<small>Desde $4.000</small></span></a>
+    <div class="gt">Mira todo</div><a href="#mas-vendidos">⭐ Los más vendidos</a>
+    <a href="${c("figuras-3d")}"><span class="l"><span class="dm d3">3D</span><span>Figuras 3D<small>De pie, para la repisa o el escritorio</small></span></span><span>${n3||""}</span></a>
+    <a href="${c("figuras-2d")}"><span class="l"><span class="dm d2">2D</span><span>Figuras 2D<small>Planas, como cuadro para colgar</small></span></span><span>${n2||""}</span></a>
+    <a href="${c("elegir")}">💡 Todas las ideas para elegir</a><a href="${c("todo")}">🧩 Todo el catálogo</a></details>
+  <details><summary>✨ Personalizados</summary><a href="${c("mascotas")}">🐶 Tu mascota en píxel</a><a href="${c("a-pedido")}">✏️ Diseño a pedido</a></details>`}
 pintaMenu();
 const abreMenu=(on)=>{const m=$("menuCat"),bt=$("menuBtn");if(on==null)on=m.hidden;m.hidden=!on;bt.setAttribute("aria-expanded",String(on));if(on){$("buscaRes").hidden=true;m.scrollTop=0}};
 $("menuBtn").onclick=()=>abreMenu();
@@ -1136,7 +1150,7 @@ let tBus;
 $("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>{const q=plano($("busca").value),R=$("buscaRes");
   if(q.length<2){R.hidden=true;return}abreMenu(false);
   const cats=MENU.flatMap(([g,L])=>L).filter(([t])=>plano(t).includes(q));
-  const ps=VIS.filter(p=>plano(p.nombre+" "+p.cat).includes(q)).slice(0,6);
+  const ps=VIS.filter(p=>plano(p.nombre+" "+p.cat+" "+(p.tema||"")).includes(q)).slice(0,6);
   R.innerHTML=(cats.length?`<div class="tit">Categorías</div>`+cats.map(([t,s])=>`<a href="${s.startsWith("#")?s:BASE+"#c/"+s}"><b>${t}</b></a>`).join(""):"")
     +(ps.length?`<div class="tit">Diseños</div>`+ps.map(p=>`<a href="${BASE}#p/${p.slug}"><img src="${fotoP(p)}" alt=""><div><b>${p.nombre}</b><span>${p.tam?p.tam+" · ":""}${clp(p.precio)}</span></div></a>`).join(""):"")
     +(!cats.length&&!ps.length?`<div class="nada">No tenemos «${$("busca").value.trim()}» todavía. <a href="${BASE}#c/a-pedido">Te lo diseñamos a pedido →</a></div>`:"");

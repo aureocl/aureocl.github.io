@@ -62,18 +62,23 @@ const esIntl=p=>INTL.some(s=>p.slug===s||p.slug.startsWith(s+"-"));
 const esEsc=p=>p.cat==="Escudos de fútbol";
 const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
-const TEMAS_ORDEN=["Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
+const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
 const visibles=()=>P.filter(p=>!esVarSec(p));
+/* Serie de una figura (planilla: «Figuras 3D mini · Pokémon»). La Pelota de fútbol va en Fútbol aunque la planilla no lo diga. */
+const temaDe=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
+/* 2D o 3D para filtrar y agrupar figuras (mismo criterio que el sello) */
+const esFig3=p=>esFigura(p)&&dimension(p)==="3D",esFig2=p=>esFigura(p)&&dimension(p)==="2D";
 const PAGS={
   "escudos-chilenos":{nom:"Escudos chilenos",ico:"🏟️",frase:"Tu club chileno, pieza por pieza.",f:p=>esEsc(p)&&!esIntl(p),rep:"colo-colo"},
   "escudos-internacionales":{nom:"Escudos internacionales",ico:"🌎",frase:"Los grandes del mundo, en tu pared.",f:p=>esEsc(p)&&esIntl(p),rep:"boca-juniors"},
   "camisetas":{nom:"Camisetas con tu nombre",ico:"👕",frase:"Con tu nombre y tu número, en mini bloques.",f:p=>p.cat==="Camisetas personalizadas",img:()=>parCam(porSlug("colo-colo"))[0]},
   "basquetbol":{nom:"Básquetbol",ico:"🏀",frase:"Tu equipo de la NBA, en tu pared.",f:p=>p.cat==="Básquetbol"},
   "musica":{nom:"Cuadros de música",ico:"🎵",frase:"Tu disco favorito, en tu pared.",f:p=>p.cat==="Música"},
-  "figuras-3d-mini":{nom:"Figuras 3D mini",ico:"🧸",frase:"Tus personajes, chiquititos y para la repisa.",f:p=>p.cat==="Figuras 3D mini"},
-  "figuras-3d-grandes":{nom:"Figuras 3D grandes",ico:"🎮",frase:"Para el escritorio o la repisa.",f:p=>p.cat==="Figuras 3D grandes"},
-  "figuras-2d":{nom:"Figuras 2D",ico:"🖼️",frase:"Cuadros para colgar o regalar.",f:p=>p.cat==="Figuras 2D"},
+  "figuras-3d":{nom:"Figuras 3D",ico:"🧸",corto:"Figuras 3D (de pie)",frase:"Figuras de pie, para la repisa o el escritorio.",f:esFig3,porTema:1},
+  "figuras-3d-mini":{nom:"Figuras 3D mini",ico:"🧸",frase:"Tus personajes, chiquititos y para la repisa.",f:p=>p.cat==="Figuras 3D mini",porTema:1},
+  "figuras-3d-grandes":{nom:"Figuras 3D grandes",ico:"🎮",frase:"Para el escritorio o la repisa.",f:p=>p.cat==="Figuras 3D grandes",porTema:1},
+  "figuras-2d":{nom:"Figuras 2D",ico:"🖼️",corto:"Figuras 2D (planas)",frase:"Planas, como cuadro para colgar en la pared.",f:esFig2,porTema:1},
   "mascotas":{nom:"Tu mascota en píxel",ico:"🐶",frase:"Nos mandas la foto y la armamos en mini bloques.",f:esMascota},
   "a-pedido":{nom:"Diseño a pedido",ico:"✨",frase:"¿No está el tuyo? Lo diseñamos para ti.",f:p=>p.cat==="Personalizados"&&!esMascota(p)}};
 const PERSONAS=[["regalo-papa","⚽","Para el papá hincha","Papá hincha",p=>esEsc(p)||p.cat==="Básquetbol"],["regalo-pareja","❤️","Para tu pareja","Tu pareja",p=>["Música","Figuras 2D"].includes(p.cat)||esMascota(p)],["regalo-ninos","🧒","Para los niños","Los niños",p=>p.cat==="Figuras 3D mini"],["regalo-fan","🎮","Para el amigo fan","El amigo fan",p=>["Figuras 3D grandes","Figuras 3D mini","Figuras 2D"].includes(p.cat)],["regalo-mascota","🐶","Para quien tiene mascota","Quien tiene mascota",esMascota]];
@@ -85,21 +90,29 @@ const GRUPOS=[
   {id:"basquetbol",nom:"Básquetbol",ico:"🏀",subs:["basquetbol"]},
   {id:"musica",nom:"Música",ico:"🎵",subs:["musica"]},
   {id:"tematicas",nom:"Temáticas",ico:"🎬",frase:"Tus series, películas y videojuegos favoritos, en 3D y en 2D.",subs:[],carpeta:1},
-  {id:"personalizados",nom:"Personalizados",ico:"✨",frase:"Tu mascota o el diseño que quieras.",subs:["mascotas","a-pedido"]},
-  {id:"regalos",nom:"Regalos",ico:"🎁",frase:"Te ayudamos a elegir: por persona o por presupuesto.",subs:[...PERSONAS.map(x=>x[0]),...TRAMOS.map(x=>x[0])]}];
+  /* Áureo, 2-dic-2026: para el que no viene a buscar algo puntual (el 80 % compra para regalar). Reemplaza a «Regalos». */
+  {id:"elegir",nom:"¿No sabes qué elegir?",ico:"💡",frase:"Ideas para regalar y todo lo que hacemos.",subs:[...PERSONAS.map(x=>x[0]),...TRAMOS.map(x=>x[0]),"figuras-3d","figuras-2d"],ayuda:1},
+  {id:"personalizados",nom:"Personalizados",ico:"✨",frase:"Tu mascota o el diseño que quieras.",subs:["mascotas","a-pedido"]}];
+const SECCIONES_TEMA={"Fútbol":["escudos-chilenos","escudos-internacionales","camisetas"]};
 let paginasListas=false;
 function armarPaginas(){
   if(paginasListas)return;paginasListas=true;
   /* Temáticas (antes «Figuras»): una carpeta por serie o personaje. La serie va en la planilla después de « · » en la
      categoría (ej. «Figuras 3D mini · Pokémon»); las figuras sin serie quedan en «Otros». */
-  const temaDe=p=>p.tema||"Otros",pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
+  const pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
-  const ids=temas.map(t=>{const id=PAGS[slug(t)]?"tema-"+slug(t):slug(t);PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:t==="Otros"?"Más figuras para armar.":`Figuras de ${t} para armar.`,f:p=>esFigura(p)&&temaDe(p)===t};return id});
+  const ids=temas.map(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t),fig=p=>esFigura(p)&&temaDe(p)===t;
+    PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:t==="Otros"?"Más figuras para armar.":`Figuras de ${t} para armar.`,f:fig,tema:1};
+    /* Temática que también es categoría (Fútbol): sus figuras + todo lo de esa categoría, por secciones (Áureo, 2-dic-2026) */
+    const extra=SECCIONES_TEMA[t];if(extra){PAGS[id].frase="Figuras, escudos de tu club y camisetas con tu nombre.";PAGS[id].rep="colo-colo";
+      PAGS[id].secciones=[["🧩 Figuras",null,fig],...extra.map(s=>[PAGS[s].ico+" "+PAGS[s].nom,s,PAGS[s].f])];PAGS[id].f=p=>PAGS[id].secciones.some(x=>x[2](p))}
+    return id});
   GRUPOS.find(g=>g.id==="tematicas").subs=ids;
-  const base=Object.keys(PAGS).filter(k=>!PAGS[k].regalo);
+  const base=Object.keys(PAGS).filter(k=>!PAGS[k].regalo&&!PAGS[k].porTema);
   [...new Set(visibles().filter(p=>!base.some(k=>PAGS[k].f(p))).map(p=>p.cat))].forEach(c=>{const id=slug(c);
     PAGS[id]={nom:c,ico:"🧩",frase:"Lo nuevo de Áureo.",f:p=>p.cat===c,nueva:1};GRUPOS.splice(GRUPOS.length-1,0,{id,nom:c,ico:"🧩",subs:[id]})});
   GRUPOS.forEach(g=>{if((g.subs.length>1||g.carpeta)&&!PAGS[g.id])PAGS[g.id]={nom:g.nom,ico:g.ico,frase:g.frase,f:p=>g.subs.some(s=>PAGS[s].f(p)),grupo:1}});
+  if(PAGS.elegir)PAGS.elegir.f=()=>true;
   PAGS.todo={nom:"Todo el catálogo",ico:"🧩",frase:"Todo lo que puedes armar con Áureo.",f:()=>true};
 }
 const grupoDePag=id=>GRUPOS.find(g=>g.id===id||g.subs.includes(id));
@@ -117,14 +130,14 @@ function armarMenu(){
   top.insertAdjacentHTML("beforeend",`<nav class="mg-menu" aria-label="Categorías"><div class="mg-fila">`+
     `<div class="mg-grupo"><a href="#c/todo">Todo</a></div>`+gs.map(g=>{const ss=subsCon(g);
     if(ss.length===1&&!g.frase)return `<div class="mg-grupo" data-g="${g.id}"><a href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a></div>`;
-    const ver=PAGS[g.id]&&g.id!=="regalos"?`<a class="mg-ver" href="#c/${g.id}">Ver todo ${esc(g.nom)} →</a>`:"";
+    const ver=!PAGS[g.id]?"":g.ayuda?`<a class="mg-ver" href="#c/${g.id}">Ver todas las ideas →</a>`:`<a class="mg-ver" href="#c/${g.id}">Ver todo ${esc(g.nom)} →</a>`;
     return `<div class="mg-grupo" data-g="${g.id}"><button type="button" aria-expanded="false">${g.ico} ${esc(g.nom)}</button>
       <div class="mg-panel"><div class="mg-panel-in"><div class="mg-lista">${ss.map(s=>`<a href="#c/${s}"><b>${PAGS[s].ico} ${esc(PAGS[s].corto||PAGS[s].nom)}</b><small>${prods(s).length}${desdeDe(s)?" · desde "+clp(desdeDe(s)):""}</small></a>`).join("")}</div>${ver}
       <a class="mg-foto" href="#c/${ss[0]}"><img src="${esc(fotoPag(ss[0]))}" alt="" loading="lazy"><span>${esc(g.frase||PAGS[ss[0]].frase)}</span></a></div></div></div>`}).join("")+`</div></nav>`);
   document.body.insertAdjacentHTML("beforeend",`<div class="mg-fondo" id="mgFondo" hidden></div><aside class="mg-cajon" id="mgCajon" aria-label="Menú" hidden><div class="mg-cajon-top"><b>Categorías</b><button type="button" id="mgX" aria-label="Cerrar menú">✕</button></div>
     <a class="mg-solo" href="#">🏠 Inicio</a><a class="mg-solo" href="#c/todo">🧩 Todo el catálogo</a>`+gs.map(g=>{const ss=subsCon(g);
     if(ss.length===1&&!g.frase)return `<a class="mg-solo" href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a>`;
-    return `<details><summary>${g.ico} ${esc(g.nom)}</summary><div class="mg-sub">${ss.map(s=>`<a href="#c/${s}">${esc(PAGS[s].corto||PAGS[s].nom)}<small>${prods(s).length}</small></a>`).join("")}${PAGS[g.id]&&g.id!=="regalos"?`<a class="mg-sub-ver" href="#c/${g.id}">Ver todo ${esc(g.nom)}</a>`:""}</div></details>`}).join("")+`</aside>`);
+    return `<details><summary>${g.ico} ${esc(g.nom)}</summary><div class="mg-sub">${ss.map(s=>`<a href="#c/${s}">${esc(PAGS[s].corto||PAGS[s].nom)}<small>${prods(s).length}</small></a>`).join("")}${PAGS[g.id]?`<a class="mg-sub-ver" href="#c/${g.id}">${g.ayuda?"Ver todas las ideas":"Ver todo "+esc(g.nom)}</a>`:""}</div></details>`}).join("")+`</aside>`);
   top.querySelectorAll(".mg-grupo").forEach(gr=>{const b=gr.querySelector("button");if(!b)return;
     const abrir=v=>{if(v)top.querySelectorAll(".mg-grupo.abierto").forEach(x=>{if(x!==gr){x.classList.remove("abierto");x.querySelector("button").setAttribute("aria-expanded",false)}});gr.classList.toggle("abierto",v);b.setAttribute("aria-expanded",v)};
     let t;gr.addEventListener("mouseenter",()=>{clearTimeout(t);abrir(true)});gr.addEventListener("mouseleave",()=>{t=setTimeout(()=>abrir(false),150)});
@@ -258,7 +271,30 @@ function vistaInicio(){
 }
 
 /* Página de cada categoría (#c/<id>), también «Todo el catálogo» y los resultados del buscador. */
-let ordenCat="destacados";
+let ordenCat="destacados",dimCat="";
+const posTema=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
+const idTema=t=>(GRUPOS.find(g=>g.id==="tematicas").subs||[]).find(s=>PAGS[s]&&PAGS[s].nom===t)||"";
+/* «¿No sabes qué elegir?» (Áureo, 2-dic-2026): primero para quién y cuánto (el que regala), después 3D/2D y lo que más se llevan. */
+function vistaElegir(){
+  armarMenu();cat="elegir";modo("en-catalogo");document.getElementById("cab").style.display="none";marcarMenu("elegir");
+  const caja=(href,ico,t,s)=>`<a class="el-op" href="${href}"><i>${ico}</i><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</a>`;
+  const tipo=(id,dim,txt)=>{const n=prods(id).length,f=prods(id).find(p=>/goku|pikachu|mario|stitch/i.test(p.nombre))||prods(id)[0];
+    return `<a class="h-cat el-tipo" href="#c/${id}"><div class="h-cat-ft"><img src="${esc(f?fotoDe(f):"isotipo.svg")}" alt="" loading="lazy"><span class="dim dim-${dim.toLowerCase()}">${dim}</span></div><div class="h-cat-tx"><b>Figuras ${dim}</b><small>${txt}</small><span>${n} figuras${desdeDe(id)?" · desde "+clp(desdeDe(id)):""}</span></div></a>`};
+  const mv=masVendidos(),nuevos=visibles().filter(p=>p.precio&&/nuevo|lanzamiento/i.test(p.etq||"")&&!mv.includes(p)),top=[...mv,...nuevos].slice(0,8);
+  document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
+  <div class="pc-top"><div class="h-wrap pc-top-in"><div><div class="pc-migas"><a href="#">Inicio</a> › ¿No sabes qué elegir?</div>
+    <h1>💡 ¿No sabes qué elegir?</h1><p>Te ayudamos. Y si es regalo, se lo mandamos directo a quien lo recibe.</p></div></div></div>
+  <section class="h-bloque h-pt0"><div class="h-wrap">
+    <h2 class="pc-sec-t el-t">🎁 ¿Para quién es?</h2><div class="el-ops">${PERSONAS.map(([id,ico,,corto])=>caja("#c/"+id,ico,corto,prods(id).length+" ideas")).join("")}${caja("#c/todo","🙋","Para mí","Mira todo")}</div>
+    <h2 class="pc-sec-t el-t">💸 ¿Cuánto quieres gastar?</h2><div class="el-ops el-tramos">${TRAMOS.map(([id,nom])=>caja("#c/"+id,"",nom,prods(id).length+" ideas")).join("")}</div>
+    <h2 class="pc-sec-t el-t">🧩 Mira por tipo de figura</h2><div class="el-tipos">${tipo("figuras-3d","3D","De pie, para la repisa o el escritorio")}${tipo("figuras-2d","2D","Planas, como cuadro para colgar")}</div>
+    <div class="pc-sec"><h2 class="pc-sec-t">⭐ Lo que más se llevan</h2><a class="pc-sec-ver" href="#c/todo">Ver todo el catálogo →</a></div>
+    <div class="grilla">${top.map(tarjeta).join("")}</div>
+    <div class="h-garantias pc-gar">${GARANTIAS}</div>
+  </div></section>
+  <footer><a class="avisame" target="_blank" href="${waLink("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a><br><br>Precios en pesos chilenos · Pago por transferencia, coordinado por WhatsApp.</footer>`;
+  window.scrollTo({top:0,behavior:"instant"});transiciones();
+}
 function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[];
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
@@ -266,16 +302,29 @@ function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=t
   return[...L].sort((a,b)=>((mv.indexOf(a.slug)+1||99)-(mv.indexOf(b.slug)+1||99))||((b.antes>b.precio)-(a.antes>a.precio)))}
 function vistaCategoria(id){
   armarMenu();
+  if(id==="regalos")id="elegir"; /* links viejos */
   const q=document.getElementById("buscar").value.trim();let pg=PAGS[id],L;
+  if(id==="elegir"&&pg)return vistaElegir();
   if(id==="buscar"){pg={nom:`Resultados para «${q}»`,ico:"🔎",frase:"Lo que encontramos en el catálogo."};L=visibles().filter(p=>coincide(p.nombre+" "+p.cat+" "+(p.tema||"")+" "+textoVar(p),q))}
   else if(!pg){location.hash="";return}else L=prods(id);
-  if(cat!==id)ordenCat="destacados";cat=id;
+  if(cat!==id){ordenCat="destacados";dimCat=""}cat=id;
   modo("en-catalogo");document.getElementById("cab").style.display="none";marcarMenu(id==="buscar"||id==="todo"?null:id);
   const g=id==="buscar"||id==="todo"?null:grupoDePag(id),herm=g?subsCon(g):[],esGrupo=!!g&&g.id===id&&(g.subs.length>1||g.carpeta);
   const migas=`<a href="#">Inicio</a> › `+(!g||(g.subs.length===1&&!g.carpeta)?esc(pg.nom):g.id===id?esc(g.nom):`${PAGS[g.id]?`<a href="#c/${g.id}">${esc(g.nom)}</a>`:esc(g.nom)} › ${esc(pg.nom)}`);
-  const chips=id==="todo"?GRUPOS.filter(x=>subsCon(x).length&&x.id!=="regalos").map(x=>`<a class="h-chip" href="#c/${PAGS[x.id]&&(x.subs.length>1||x.carpeta)?x.id:subsCon(x)[0]}">${x.ico} ${esc(x.nom)}</a>`).join("")
-    :(herm.length>1||(g&&g.carpeta))?(PAGS[g.id]&&g.id!=="regalos"?`<a class="h-chip" href="#c/${g.id}" aria-current="${esGrupo}">Todo ${esc(g.nom)}</a>`:"")+herm.map(s=>`<a class="h-chip" href="#c/${s}" aria-current="${s===id}">${esc(PAGS[s].corto||PAGS[s].nom)}</a>`).join(""):"";
-  const lista=ordenar(L),d=id==="buscar"?0:desdeDe(id);
+  const chips=id==="todo"?GRUPOS.filter(x=>subsCon(x).length&&!x.ayuda).map(x=>`<a class="h-chip" href="#c/${PAGS[x.id]&&(x.subs.length>1||x.carpeta)?x.id:subsCon(x)[0]}">${x.ico} ${esc(x.nom)}</a>`).join("")
+    :(herm.length>1||(g&&g.carpeta))?(PAGS[g.id]&&!g.ayuda?`<a class="h-chip" href="#c/${g.id}" aria-current="${esGrupo}">Todo ${esc(g.nom)}</a>`:"")+herm.map(s=>`<a class="h-chip" href="#c/${s}" aria-current="${s===id}">${esc(PAGS[s].corto||PAGS[s].nom)}</a>`).join(""):"";
+  /* Sello 2D/3D explicado + filtro 3D/2D en cada serie que tenga de los dos (Áureo, 2-dic-2026) */
+  const figs=L.filter(esFigura),n3=figs.filter(esFig3).length,n2=figs.length-n3,conFiltro=!!pg.tema&&n3>0&&n2>0;
+  if(!conFiltro)dimCat="";
+  const leyenda=figs.length&&!(esGrupo&&g.carpeta)?`<div class="pc-leyenda"><span><span class="dim dim-3d">3D</span> Figura de pie, para la repisa</span><span><span class="dim dim-2d">2D</span> Plana, como cuadro para colgar</span></div>`:"";
+  const filtro=conFiltro?`<div class="h-chips pc-dim">${[["","Todas",figs.length],["3D","3D",n3],["2D","2D",n2]].map(([v,t,n])=>`<button type="button" class="h-chip" data-dim="${v}" aria-current="${dimCat===v}">${t} (${n})</button>`).join("")}</div>`:"";
+  const lista=ordenar(dimCat?L.filter(p=>!esFigura(p)||dimension(p)===dimCat):L),d=id==="buscar"?0:desdeDe(id);
+  const enGrilla=M=>`<div class="grilla">${M.map(tarjeta).join("")}</div>`;
+  const cuerpo=pg.secciones?pg.secciones.map(([t,s,f])=>{const M=lista.filter(f);if(!M.length)return"";const muchos=s&&M.length>8;
+      return `<div class="pc-sec"><h2 class="pc-sec-t">${esc(t)} <small>(${M.length})</small></h2>${s?`<a class="pc-sec-ver" href="#c/${s}">Ver todos →</a>`:""}</div>${enGrilla(muchos?M.slice(0,8):M)}${muchos?`<a class="pc-ver-mas" href="#c/${s}">Ver los ${M.length} ${esc(PAGS[s].nom.toLowerCase())} →</a>`:""}`}).join("")
+    :pg.porTema?(()=>{const T=[...new Set(lista.map(temaDe))].sort((a,b)=>posTema(a)-posTema(b));
+      return T.map(t=>{const M=lista.filter(p=>temaDe(p)===t),tid=idTema(t);return `<div class="pc-sec"><h2 class="pc-sec-t">${TEMAS_ICO[t]||"🎬"} ${esc(t)} <small>(${M.length})</small></h2>${tid?`<a class="pc-sec-ver" href="#c/${tid}">Ver todo ${esc(t)} →</a>`:""}</div>${enGrilla(M)}`}).join("")})()
+    :enGrilla(lista);
   document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
   <div class="pc-top"><div class="h-wrap pc-top-in"><div><div class="pc-migas">${migas}</div>
     <h1>${pg.ico} ${esc(pg.nom)}</h1><p>${esc(pg.frase||"")}</p><span class="pc-cuenta">${esGrupo&&g.carpeta?`${herm.length} ${herm.length===1?"colección":"colecciones"}`:`${L.length} ${L.length===1?"producto":"productos"}`}${d?" · desde "+clp(d):""}</span></div>
@@ -283,13 +332,14 @@ function vistaCategoria(id){
   <section class="h-bloque h-pt0"><div class="h-wrap">
     <div class="pc-barra"><div class="h-chips">${chips}</div>
       <label class="pc-orden"${esGrupo&&g.carpeta?` style="display:none"`:""}>Ordenar <select id="pcOrden"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="nuevo">Lo nuevo</option></select></label></div>
-    ${esGrupo&&g.carpeta?`<div class="pc-temas">${herm.map(s=>{const d=desdeDe(s);return `<a class="h-cat" href="#c/${s}"><div class="h-cat-ft"><img src="${esc(fotoPag(s))}" alt="" loading="lazy"></div><div class="h-cat-tx"><b>${PAGS[s].ico} ${esc(PAGS[s].nom)}</b><small>${prods(s).length} ${prods(s).length===1?"producto":"productos"}</small>${d?`<span>Desde ${clp(d)}</span>`:""}</div></a>`}).join("")}</div>`:lista.length?`<div class="grilla">${lista.map(tarjeta).join("")}</div>`:`<div class="a-pedido"><p class="serif" style="font-size:26px;margin:0">¿No está «${esc(q)}»?</p><p>Lo diseñamos a pedido: nos mandas la imagen, te decimos si se puede y te damos el precio.</p><a class="btn-grande wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink("Hola Áureo! Quiero un diseño a pedido de: "+q)}">Pedir el mío por WhatsApp</a></div>`}
+    ${esGrupo&&g.carpeta?`<div class="pc-temas">${herm.map(s=>{const d=desdeDe(s);return `<a class="h-cat" href="#c/${s}"><div class="h-cat-ft"><img src="${esc(fotoPag(s))}" alt="" loading="lazy"></div><div class="h-cat-tx"><b>${PAGS[s].ico} ${esc(PAGS[s].nom)}</b><small>${prods(s).length} ${prods(s).length===1?"producto":"productos"}</small>${d?`<span>Desde ${clp(d)}</span>`:""}</div></a>`}).join("")}</div>`:lista.length?filtro+leyenda+cuerpo:`<div class="a-pedido"><p class="serif" style="font-size:26px;margin:0">¿No está «${esc(q)}»?</p><p>Lo diseñamos a pedido: nos mandas la imagen, te decimos si se puede y te damos el precio.</p><a class="btn-grande wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink("Hola Áureo! Quiero un diseño a pedido de: "+q)}">Pedir el mío por WhatsApp</a></div>`}
     ${lista.length?`<div class="h-pedido pc-pedido"><div><h2 class="h-t">¿No está el tuyo?</h2><p>Lo diseñamos para ti. Nos mandas la imagen, te decimos si se puede y te damos el precio.</p></div>
       <a class="h-btn wa" target="_blank" rel="noopener" href="${waLink("Hola Áureo! Quiero un diseño a pedido de: ")}">Pedir el mío por WhatsApp</a></div>`:""}
     <div class="h-garantias pc-gar">${GARANTIAS}</div>
   </div></section>
   <footer><a class="avisame" target="_blank" href="${waLink("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a><br><br>Precios en pesos chilenos · Pago por transferencia, coordinado por WhatsApp.</footer>`;
   const sel=document.getElementById("pcOrden");sel.value=ordenCat;sel.onchange=()=>{ordenCat=sel.value;vistaCategoria(id)};
+  document.querySelectorAll(".pc-dim [data-dim]").forEach(b=>b.onclick=()=>{dimCat=b.dataset.dim;const y=scrollY;vistaCategoria(id);scrollTo({top:y,behavior:"instant"})});
   if(retorno&&retorno.cat===id)restaurar();else window.scrollTo({top:0,behavior:"instant"});
   transiciones();
 }

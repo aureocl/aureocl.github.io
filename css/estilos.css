@@ -585,3 +585,21 @@ body.final .quienes:has(>.placeholder){display:block}
 .wa-copia{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:13px;color:var(--suave)}
 .wa-copia button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600}
 .wa-box.fallo .wa-tit{display:none}
+
+/* Categorías nuevas (2-dic-2026): leyenda y filtro 2D/3D, secciones por serie y «¿No sabes qué elegir?» */
+.pc-leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--suave);margin:14px 0 4px}
+.pc-leyenda>span{display:flex;align-items:center;gap:7px}
+.pc-leyenda .dim,.el-op .dim{position:static}
+.pc-dim{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}.pc-dim button{cursor:pointer;font:inherit;font-size:13px}
+.pc-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 0;border-top:1px solid var(--linea);padding-top:16px}
+.pc-sec-t{font-size:19px;margin:0;font-weight:700}.pc-sec-t small{font-weight:400;color:var(--suave);font-size:14px}
+.pc-sec-ver{font-size:13px;color:var(--suave);white-space:nowrap}
+.pc-ver-mas{display:block;text-align:center;margin-top:12px;padding:12px;border:1px solid var(--linea);border-radius:12px;background:#fff;font-weight:600;text-decoration:none;color:var(--texto)}
+.el-t{margin:24px 0 10px}
+.el-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.el-op{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:12px 6px;text-decoration:none;color:var(--texto)}
+.el-op i{font-style:normal;font-size:26px}.el-op b{font-size:13.5px}.el-op small{font-size:11.5px;color:var(--suave)}
+.el-tramos{grid-template-columns:repeat(2,1fr)}.el-tramos .el-op{padding:14px 6px}
+.el-tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.el-tipos .h-cat{width:auto}
+.el-tipo .h-cat-ft{position:relative}.el-tipo .dim{font-size:14px;padding:6px 9px}
+@media(min-width:700px){.el-ops{grid-template-columns:repeat(6,1fr)}.el-tramos{grid-template-columns:repeat(4,1fr)}.el-tipos{grid-template-columns:repeat(2,minmax(0,320px))}}
