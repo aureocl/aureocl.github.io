@@ -479,6 +479,12 @@
   "producto": "Messi",
   "protegida": true
  },
+ "metro-de-santiago": {
+  "fecha": "2026-12-02T00:33:06",
+  "origen": "taller",
+  "producto": "Metro de Santiago",
+  "protegida": true
+ },
  "miami-heat": {
   "fecha": "2026-11-17T00:02:21",
   "origen": "taller",
