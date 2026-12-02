@@ -143,6 +143,12 @@
   "producto": "Chelsea",
   "protegida": true
  },
+ "chelsea-grande": {
+  "fecha": "2026-12-02T00:09:31",
+  "origen": "taller",
+  "producto": "Chelsea Grande",
+  "protegida": true
+ },
  "chicken-jockey-mini": {
   "fecha": "2026-11-24T12:35:29",
   "origen": "taller",
