@@ -80,6 +80,7 @@ const VARIANTES = [
   [["deportes-concepcion","Actual"],["deportes-concepcion-leon","León","2.100"]],
   [["san-marcos-de-arica","Mediano","2.700"],["san-marcos-de-arica-grande","Grande","4.700"]],
   [["barcelona-borde-amarillo","Borde amarillo","2.400"],["barcelona","Borde café","2.400"]],
+  [["chelsea","Chico","1.900"],["chelsea-grande","Grande","2.800"]],
   [["malleco-unido-mini","Mini","2.200"],["malleco-unido-chico","Chico","2.800"],["malleco-unido-mediano","Mediano","5.000"],["malleco-unido","Grande","8.400"]],
 ];
 /* Nombre del grupo en la tarjeta y en el título de la ficha cuando el primero del grupo tiene otro nombre en la planilla
