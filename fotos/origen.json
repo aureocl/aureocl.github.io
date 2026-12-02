@@ -38,6 +38,12 @@
   "origen": "taller",
   "producto": "Arctic Monkeys · AM"
  },
+ "as-roma": {
+  "fecha": "2026-12-02T00:33:10",
+  "origen": "taller",
+  "producto": "AS Roma",
+  "protegida": true
+ },
  "audax-italiano": {
   "fecha": "2026-11-03T20:06:47",
   "origen": "laboratorio",
