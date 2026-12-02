@@ -236,6 +236,12 @@
   "origen": "laboratorio",
   "producto": "deportes-temuco"
  },
+ "deportivo-tachira": {
+  "fecha": "2026-12-02T00:33:14",
+  "origen": "taller",
+  "producto": "Deportivo Táchira",
+  "protegida": true
+ },
  "derpy-el-tigre": {
   "fecha": "2026-11-26T22:54:09",
   "origen": "taller",
