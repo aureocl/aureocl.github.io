@@ -75,7 +75,10 @@ const INSTAGRAM = "https://www.instagram.com/aureo.cl/";
    en el catálogo; los demás se eligen dentro de su ficha (cambian foto, medida y precio). Cada uno sigue siendo su propia
    fila en la planilla. El slug es el nombre del producto en minúsculas, sin tildes y con guiones. */
 const VARIANTES = [
-  [["boca-juniors","Chico"],["boca-juniors-mediano","Mediano","1.900"]],
+  [["boca-juniors","Chico"],["boca-juniors-mediano","Mediano","1.900"],["boca-juniors-grande","Grande","2.500"],["boca-juniors-gigante","Gigante","2.900"]],
+  [["as-roma","Mediano","2.500"],["as-roma-grande","Grande","3.000"]],
+  [["deportivo-tachira","Sin borde","2.300"],["deportivo-tachira-borde-negro","Borde negro","2.800"]],
+  [["metro-de-santiago","Solo logo","1.400"],["metro-de-santiago-con-texto","Con texto","2.100"]],
   [["deportes-iquique","Actual"],["deportes-iquique-clasico","Clásico","3.000"]],
   [["deportes-concepcion","Actual"],["deportes-concepcion-leon","León","2.100"]],
   [["san-marcos-de-arica","Mediano","2.700"],["san-marcos-de-arica-grande","Grande","4.700"]],
