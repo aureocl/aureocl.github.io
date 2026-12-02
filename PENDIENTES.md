@@ -4,6 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
+- W1 + Comunes · **Categorías nuevas**: menú Fútbol · Básquetbol · Música · Temáticas · «¿No sabes qué elegir?» · Personalizados; temática Fútbol con escudos y camisetas; Figuras 3D/2D por serie con sello y leyenda; home solo con ☰ Categorías (prueba aprobada en /prueba-categorias/) · Áureo (Windows) · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
