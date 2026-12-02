@@ -1121,9 +1121,11 @@ function conDatos(ok){
 /* MOCKUP: menú nuevo (Fútbol · Básquetbol · Música · Temáticas · ¿No sabes qué elegir? · Personalizados) */
 const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
 const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
+let MENU=[];
 const esFigM=p=>/^Figuras/.test(p.cat),dimM=p=>/3d/i.test(p.cat+" "+p.nombre)?"3D":"2D";
 function pintaMenu(){const F=(typeof P!=="undefined"?P:[]).filter(esFigM),pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const tm=p=>/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":(p.tema||"Otros");const T=[...new Set(F.map(tm))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
+  MENU=[["Categorías",[["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas con tu nombre","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],["Temáticas","tematicas"],["Figuras 3D","figuras-3d-mini"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],["Regalos","regalos"],...T.filter(t=>t!=="Otros").map(t=>[t,slug(t)])]]];
   const n=t=>F.filter(p=>tm(p)===t).length+(t==="Fútbol"?(typeof P!=="undefined"?P:[]).filter(p=>/^(Escudos de fútbol|Camisetas personalizadas)$/.test(p.cat)&&!(typeof VARIANTES!=="undefined"&&VARIANTES.some(g=>g.some(([x])=>x===p.slug)&&g[0][0]!==p.slug))).length:0),n3=F.filter(p=>dimM(p)==="3D").length,n2=F.length-n3;
   $("menuCat").innerHTML=`<details><summary>⚽ Fútbol</summary><a href="${BASE}#c/escudos-chilenos">Escudos chilenos</a><a href="${BASE}#c/escudos-internacionales">Escudos internacionales</a><a href="${BASE}#c/camisetas">Camisetas con tu nombre</a></details>
   <a class="solo" href="${BASE}#c/basquetbol">🏀 Básquetbol</a><a class="solo" href="${BASE}#c/musica">🎵 Música</a>
@@ -1146,7 +1148,7 @@ let tBus;
 $("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>{const q=sinTilde($("busca").value.trim()),R=$("buscaRes");
   if(q.length<2){R.hidden=true;return}abreMenu(false);
   const cats=MENU.flatMap(([g,L])=>L).filter(([t])=>sinTilde(t).includes(q));
-  const ps=VIS.filter(p=>sinTilde(p.nombre+" "+p.cat).includes(q)).slice(0,6);
+  const ps=VIS.filter(p=>sinTilde(p.nombre+" "+p.cat+" "+(p.tema||"")).includes(q)).slice(0,6);
   R.innerHTML=(cats.length?`<div class="tit">Categorías</div>`+cats.map(([t,s])=>`<a href="${s.startsWith("#")?s:BASE+"#c/"+s}"><b>${t}</b></a>`).join(""):"")
     +(ps.length?`<div class="tit">Diseños</div>`+ps.map(p=>`<a href="${BASE}#p/${p.slug}"><img src="${fotoP(p)}" alt=""><div><b>${p.nombre}</b><span>${p.tam?p.tam+" · ":""}${clp(p.precio)}</span></div></a>`).join(""):"")
     +(!cats.length&&!ps.length?`<div class="nada">No tenemos «${$("busca").value.trim()}» todavía. <a href="${BASE}#c/a-pedido">Te lo diseñamos a pedido →</a></div>`:"");
