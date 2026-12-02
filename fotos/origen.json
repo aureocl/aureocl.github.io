@@ -38,6 +38,12 @@
   "origen": "taller",
   "producto": "Arctic Monkeys · AM"
  },
+ "argentina": {
+  "fecha": "2026-12-02T00:36:47",
+  "origen": "taller",
+  "producto": "Argentina",
+  "protegida": true
+ },
  "as-roma": {
   "fecha": "2026-12-02T00:33:10",
   "origen": "taller",
