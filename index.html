@@ -8,10 +8,18 @@
 (function(){var eq=/[?&]equipo=/.test(location.search);try{eq=eq||!!localStorage.getItem("aureo-equipo")}catch(e){}
   if(location.hash.replace(/^#/,"")||eq)return;window.AUREO_REDIRIGE=true;document.documentElement.style.visibility="hidden";
   try{sessionStorage.setItem("aureo-ref",document.referrer||"")}catch(e){}location.replace("/inicio/"+location.search)})();</script>
-<title>Catálogo Áureo</title>
+<title>Áureo · Escudos de fútbol y figuras en mini bloques para armar</title>
 <meta name="description" content="Escudos de fútbol, camisetas con nombre y figuras en mini bloques para armar y colgar. Tu equipo, armado por ti.">
-<meta property="og:title" content="Catálogo Áureo">
-<meta property="og:description" content="Escudos, camisetas y figuras en mini bloques. Tu equipo, armado por ti.">
+<!-- Vista previa del link (WhatsApp, Instagram, Facebook). Imagen: Aureo/catalogo-web/vista-previa/vista-previa.py -->
+<meta property="og:site_name" content="Áureo">
+<meta property="og:title" content="Áureo · Tu equipo, armado por ti">
+<meta property="og:description" content="Escudos, camisetas con tu nombre y figuras en mini bloques para armar y colgar. Envío a todo Chile.">
+<meta property="og:url" content="https://aureocl.github.io/">
+<meta property="og:image" content="https://aureocl.github.io/img/vista-previa.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Escudos de fútbol armados con mini bloques">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_CL">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="isotipo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
