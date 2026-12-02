@@ -44,6 +44,12 @@
   "producto": "AS Roma",
   "protegida": true
  },
+ "as-roma-grande": {
+  "fecha": "2026-12-02T00:33:12",
+  "origen": "taller",
+  "producto": "AS Roma Grande",
+  "protegida": true
+ },
  "audax-italiano": {
   "fecha": "2026-11-03T20:06:47",
   "origen": "laboratorio",
