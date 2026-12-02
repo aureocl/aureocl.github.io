@@ -485,6 +485,12 @@
   "producto": "Metro de Santiago",
   "protegida": true
  },
+ "metro-de-santiago-con-texto": {
+  "fecha": "2026-12-02T00:33:08",
+  "origen": "taller",
+  "producto": "Metro de Santiago con texto",
+  "protegida": true
+ },
  "miami-heat": {
   "fecha": "2026-11-17T00:02:21",
   "origen": "taller",
