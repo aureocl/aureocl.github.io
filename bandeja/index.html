@@ -1481,7 +1481,33 @@ const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPy
 const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
 const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
 let MAN = null, CATP = null;
-const quienGuardado = () => { try { return localStorage.getItem('aureo-quien') || 'Javi'; } catch (e) { return 'Javi'; } };
+/* Quién ingresa (2-dic, Áureo: «que no pregunte»): sale del link ?equipo=javi|caro, recordado en el equipo (mismo dato que el catálogo). */
+const quienGuardado = () => {
+  try {
+    const q = (new URLSearchParams(location.search).get('equipo') || '').toLowerCase();
+    if (q === 'javi' || q === 'caro') localStorage.setItem('aureo-equipo', q === 'javi' ? 'Javi' : 'Caro');
+    return localStorage.getItem('aureo-equipo') || localStorage.getItem('aureo-quien') || '';
+  } catch (e) { return ''; }
+};
+/* Búsqueda sin tildes ni signos: «ohiggins» y «o higgins» encuentran O'Higgins. */
+const planoM = x => norm(x).replace(/[^a-z0-9]/g, '');
+const coincideM = (nombre, q) => { const h = planoM(nombre); return norm(q).split(/[^a-z0-9]+/).filter(Boolean).every(w => h.includes(w)) || h.includes(planoM(q)); };
+/* Camisetas a precio de pack: los tramos salen del «Detalle» del catálogo (2 = $18.000 · 3 = $25.000 · desde la 4.ª, +$7.000 c/u). */
+function tramoCam(f) {
+  const m = (String(f.det || '').match(/\$[\d.]+/g) || []).map(numM), u = f.lista, n = f.c;
+  if (!u || !m.length) return u * n;
+  const T = { 1: u, 2: m[0] || u * 2, 3: m[1] || u * 3 };
+  return n <= 3 ? T[n] : T[3] + (n - 3) * (m[2] || u);
+}
+const listaFila = f => f.cam && f.det ? tramoCam(f) : f.c * f.lista;
+const ventaFila = f => f.cam ? (f.totMan != null ? f.totMan : listaFila(f)) : f.c * f.pu;
+const DESC_ESCUDO = 2000;   // por cada escudo desde el 2.º (igual que la web: config.js descPorEscudo)
+const nEscudosM = () => MAN.filas.filter(f => f.escudo).reduce((s, f) => s + f.c, 0);
+/* Una línea de nombre y número por cada camiseta. El equipo parte con el del escudo del pedido (2-dic, Áureo); se cambia a mano. */
+const eqDefM = () => String((MAN.filas.find(x => x.escudo) || {}).n || '').replace(/\s*\(.*?\)/g, '')
+  .replace(/\s+(borde|grande|mini|chico|versi[oó]n|con|sin|dorado|plateado|nuevo|antiguo|cl[aá]sico|retro|hist[oó]rico)\b.*$/i, '').trim();   // «Barcelona borde amarillo» → «Barcelona»
+const ajustarCams = f => { if (!f.cam) return; f.cams = f.cams || []; while (f.cams.length < f.c) f.cams.push({ nom: '', eq: null }); f.cams.length = f.c; };
+const eqCam = k => k.eq != null ? k.eq : eqDefM();
 const nuevoIdM = () => { const d = ahoraChile(); return `AU-${String(d.getFullYear()).slice(2)}${dd(d.getMonth() + 1)}${dd(d.getDate())}-${Math.floor(100 + Math.random() * 900)}`; };
 const numM = v => Number(String(v ?? '').replace(/\D/g, '')) || 0;
 function parseCSV(t) {
@@ -1501,14 +1527,15 @@ async function cargarCatalogo() {
   if (CATP) return CATP;
   const t = await fetch(CSV_CAT + '&t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('no pude leer el catálogo'); return r.text(); });
   const F = parseCSV(t).filter(f => f.some(x => String(x).trim())), H = F.shift().map(h => norm(h).trim());
-  const col = n => H.findIndex(h => h.startsWith(n)), K = { m: col('mostrar'), c: col('categoria'), n: col('producto'), p: col('precio') };
-  CATP = F.map(f => ({ nombre: String(f[K.n] || '').trim(), precio: numM(f[K.p]), cat: String(f[K.c] || '').replace(/\s+·.*$/, '').trim(), mostrar: norm(f[K.m] || 'si').trim() }))
+  const col = n => H.findIndex(h => h.startsWith(n)), K = { m: col('mostrar'), c: col('categoria'), n: col('producto'), p: col('precio'), d: col('detalle') };
+  CATP = F.map(f => ({ nombre: String(f[K.n] || '').trim(), precio: numM(f[K.p]), det: K.d >= 0 ? String(f[K.d] || '') : '', cat: String(f[K.c] || '').replace(/\s+·.*$/, '').trim(), mostrar: norm(f[K.m] || 'si').trim() }))
     .filter(p => p.nombre && !['no', 'n', '0'].includes(p.mostrar));
   return CATP;
 }
 function calcManual() {
-  const M = MAN, sub = M.filas.reduce((s, f) => s + f.c * f.pu, 0), lista = M.filas.reduce((s, f) => s + f.c * f.lista, 0), envio = numM(M.envio);
-  return { sub, desc: Math.max(0, lista - sub), envio, total: sub + envio };
+  const M = MAN, sub = M.filas.reduce((s, f) => s + ventaFila(f), 0), lista = M.filas.reduce((s, f) => s + listaFila(f), 0), envio = numM(M.envio);
+  const nE = nEscudosM(), descEsc = nE >= 2 ? (nE - 1) * DESC_ESCUDO : 0;
+  return { sub, desc: Math.max(0, lista - sub), nE, descEsc, envio, total: sub - descEsc + envio };
 }
 function abrirManual() {
   if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
@@ -1523,8 +1550,8 @@ function pintarManual() {
   const campo = (k, t, ph, extra) => `<label>${t}<input data-mk="${k}" value="${esc(M[k])}" placeholder="${esc(ph)}" ${extra || ''}></label>`;
   const empOps = M.mod === 'Domicilio' && rm ? [['auto', 'Paket (Santiago)', 'pk'], ['bl', 'Blue Express', 'bl']] : [['auto', M.mod === 'Domicilio' ? 'Blue Express' : 'Blue · Punto Blue', 'bl']];
   $('#manCaja').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:18px">Pedido manual</b><span style="font-size:13px;color:var(--gris)">Venta por chat o en persona · llega a la bandeja al tiro</span></div>
-    <div class="m-grid"><div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}</div><div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:18px">Pedido manual</b><span style="font-size:13px;color:var(--gris)">Venta por chat o en persona${M.quien ? ' · lo ingresa ' + esc(M.quien) : ''}</span></div>
+    <div class="m-grid">${M.quien ? '' : `<div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}<small style="color:var(--gris)">Se pregunta una sola vez en este equipo.</small></div>`}<div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
     <h3>Cliente</h3>
     <div class="m-grid">${campo('nom', 'Nombre y apellido', 'Josefa Torres', 'autocomplete="off"')}${campo('tel', 'Teléfono', '9 8765 4321', 'inputmode="tel" autocomplete="off"')}${campo('mail', 'Correo (opcional)', 'nombre@correo.cl', 'type="email" autocomplete="off"')}</div>
     <h3>Entrega</h3>
@@ -1540,9 +1567,11 @@ function pintarManual() {
     <div>${M.filas.map((f, i) => `<div class="m-fila">
         <span class="n">${esc(f.n)}<small>${f.lista ? 'Lista ' + clp(f.lista) : 'Fuera del catálogo'}</small></span>
         <span class="m-cant"><button type="button" data-mcant="${i}" data-d="-1" aria-label="Uno menos">−</button><b>${f.c}</b><button type="button" data-mcant="${i}" data-d="1" aria-label="Uno más">+</button></span>
-        <label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido a ($ c/u)<input data-fi="${i}" data-fk="pu" value="${f.pu}" inputmode="numeric"></label>
+        ${f.cam ? `<label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido en total ($)<input data-fi="${i}" data-fk="tot" value="${ventaFila(f)}" inputmode="numeric"></label>`
+          : `<label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido a ($ c/u)<input data-fi="${i}" data-fk="pu" value="${f.pu}" inputmode="numeric"></label>`}
         <button type="button" class="quitar" data-mquitar="${i}" aria-label="Quitar">×</button>
-        ${f.cam ? `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Nombre y número de la camiseta<input data-fi="${i}" data-fk="camNom" value="${esc(f.camNom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fk="camEq" value="${esc(f.camEq)}" placeholder="Colo-Colo"></label></div>` : ''}
+        ${f.cam && f.c > 1 && f.det ? `<small style="flex-basis:100%;color:var(--verde);font-weight:700">Precio de pack: ${f.c} por ${clp(listaFila(f))} (sueltas ${clp(f.c * f.lista)})</small>` : ''}
+        ${f.cam ? (ajustarCams(f), f.cams).map((k, j) => `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Camiseta ${j + 1}: nombre y número<input data-fi="${i}" data-fj="${j}" data-fk="nom" value="${esc(k.nom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fj="${j}" data-fk="eq" value="${esc(eqCam(k))}" placeholder="Colo-Colo"></label></div>`).join('') : ''}
       </div>`).join('') || '<p style="margin:4px 0;font-size:13px;color:var(--gris)">Todavía no hay productos: búscalos arriba o agrega «Otra cosa».</p>'}</div>
     <div class="m-libre"><label>Otra cosa (mini de regalo, canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Mini sorpresa de regalo"></label>
       <label class="chico">Precio ($, puede ser 0)<input data-mk="libreP" value="${esc(M.libreP)}" inputmode="numeric" placeholder="0"></label><button type="button" data-mlibre>+ Agregar</button></div>
@@ -1550,6 +1579,7 @@ function pintarManual() {
       <label id="manMotL" ${T.desc ? '' : 'hidden'}>Motivo del descuento (<span id="manDesc">${clp(T.desc)}</span>)<input data-mk="motivo" value="${esc(M.motivo)}" placeholder="Canje con creador, cliente antiguo…"></label></div>
     <div><h3>¿Ya pagó?</h3>${seg('pago', [['no', 'Todavía no'], ['Javi', 'Pagó a Javi', 'verde'], ['Caro', 'Pagó a Caro', 'verde']])}</div>
     ${M.err ? `<p class="m-err" role="alert">${esc(M.err)}</p>` : ''}
+    <p id="manDescEsc" style="margin:0;font-size:14px;color:var(--verde);font-weight:700" ${T.descEsc ? '' : 'hidden'}>Descuento por ${T.nE} escudos: −${clp(T.descEsc)} (automático)</p>
     <div class="m-total"><div><span class="t">Total <b id="manTot">${clp(T.total)}</b></span><small>Entra a «${M.pago === 'no' ? 'Por confirmar' : 'Por armar'}»</small></div>
       <div style="display:flex;gap:8px"><button type="button" id="manCerrar">Cerrar</button><button type="button" id="manGuardar">Guardar pedido</button></div></div>`;
   pintarRes();
@@ -1558,34 +1588,40 @@ function pintarRes() {
   const r = $('#manRes'); if (!r || !CATP) return;
   const q = norm(MAN.q).trim();
   if (!q) { r.innerHTML = '<span style="font-size:13px;color:var(--gris)">Escribe para buscar.</span>'; return; }
-  const L = CATP.filter(p => norm(p.nombre).includes(q)).slice(0, 10);
+  const L = CATP.filter(p => coincideM(p.nombre, q)).slice(0, 10);
   r.innerHTML = L.length ? L.map(p => `<button type="button" data-madd="${CATP.indexOf(p)}">+ ${esc(p.nombre)} · ${clp(p.precio)}</button>`).join('') : '<span style="font-size:13px;color:var(--gris)">No está en el catálogo: agrégalo con «Otra cosa».</span>';
 }
 function totalesManual() {
   const T = calcManual(); if ($('#manTot')) $('#manTot').textContent = clp(T.total);
+  const de = $('#manDescEsc'); if (de) { de.hidden = !T.descEsc; de.textContent = `Descuento por ${T.nE} escudos: −${clp(T.descEsc)} (automático)`; }
   const l = $('#manMotL'); if (l) { l.hidden = !T.desc; $('#manDesc').textContent = clp(T.desc); }
 }
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
   if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
-  if (t.dataset.fi !== undefined) { const f = M.filas[+t.dataset.fi]; f[t.dataset.fk] = t.dataset.fk === 'pu' ? numM(t.value) : t.value; totalesManual(); }
+  if (t.dataset.fi !== undefined) {
+    const f = M.filas[+t.dataset.fi];
+    if (t.dataset.fj !== undefined) { ajustarCams(f); f.cams[+t.dataset.fj][t.dataset.fk] = t.value; return; }
+    if (t.dataset.fk === 'tot') f.totMan = numM(t.value); else f[t.dataset.fk] = t.dataset.fk === 'pu' ? numM(t.value) : t.value;
+    totalesManual();
+  }
 });
 $('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); } });
 $('#manual').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || !MAN) return;
   const M = MAN;
   if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
-  if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-quien', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
+  if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-equipo', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
   if (b.dataset.madd !== undefined) {
-    const p = CATP[+b.dataset.madd], ya = M.filas.find(f => f.n === p.nombre && !/camiseta/i.test(p.nombre));
-    if (ya) ya.c++; else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), camNom: '', camEq: '' });
+    const p = CATP[+b.dataset.madd], ya = M.filas.find(f => f.n === p.nombre);
+    if (ya) { ya.c++; ya.totMan = null; } else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, det: p.det || '', escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), cams: [], totMan: null });
     M.q = ''; M.err = ''; pintarManual(); return;
   }
-  if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); pintarManual(); return; }
+  if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); f.totMan = null; pintarManual(); return; }
   if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); pintarManual(); return; }
   if ('mlibre' in b.dataset) {
     if (!M.libreN.trim()) { M.err = 'Escribe qué es lo que vas a agregar.'; pintarManual(); return; }
-    M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), escudo: false, cam: /camiseta/i.test(M.libreN), camNom: '', camEq: '' });
+    M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), det: '', escudo: false, cam: /camiseta/i.test(M.libreN), cams: [], totMan: null });
     M.libreN = ''; M.libreP = ''; M.err = ''; pintarManual(); return;
   }
   if (b.id === 'manGuardar') guardarManual(b);
@@ -1594,7 +1630,8 @@ async function guardarManual(btn) {
   const M = MAN, T = calcManual(), tel = String(M.tel).replace(/\D/g, '');
   const falta = [['nom', 'el nombre'], ['com', 'la comuna'], ['dir', M.mod === 'Domicilio' ? 'la calle y número' : 'la dirección de referencia']].filter(([k]) => !String(M[k]).trim()).map(x => x[1]);
   M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length ? 'Agrega al menos un producto.'
-    : M.filas.some(f => f.cam && !String(f.camNom).trim()) ? 'Escribe el nombre y número de cada camiseta.'
+    : !M.quien ? 'Elige quién lo ingresa (Javi o Caro).'
+    : M.filas.some(f => f.cam && (ajustarCams(f), f.cams).some(k => !String(k.nom).trim())) ? 'Escribe el nombre y número de cada camiseta.'
     : T.desc && !M.motivo.trim() ? 'Escribe el motivo del descuento (vendiste bajo el precio de lista).' : '';
   if (M.err) { pintarManual(); return; }
   M.id = M.id || nuevoIdM();
@@ -1602,9 +1639,9 @@ async function guardarManual(btn) {
   const p = { tipo: 'pedido', id: M.id,
     cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.dir.trim() + (M.mod === 'Domicilio' && M.ref.trim() ? ' · ' + M.ref.trim() : ''), necesita: '' },
     items: its.map(f => ({ n: f.n, c: f.c, pu: f.pu, escudo: !!f.escudo, col: false })),
-    camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + f.c * f.pu, 0),
-      detalle: cams.flatMap(f => Array(f.c).fill(`${String(f.camNom).trim().toUpperCase()} - ${String(f.camEq).trim() || 'sin equipo'}`)), regalo: '' } : null,
-    mini: null, regaloMini: false, series: '', empaque: 0, dedicatoria: '', descEscudos: 0, descCol: 0,
+    camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + ventaFila(f), 0),
+      detalle: cams.flatMap(f => f.cams.map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)), regalo: '' } : null,
+    mini: null, regaloMini: false, series: '', empaque: 0, dedicatoria: '', descEscudos: T.descEsc, descCol: 0,
     descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: false,
     pagoDeclarado: M.pago === 'no' ? '' : M.pago, ingresadoPor: M.quien, rapido: true, canal: M.canal, desdeBandeja: true };
   btn.disabled = true; btn.textContent = 'Guardando…';
