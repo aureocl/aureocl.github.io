@@ -1130,11 +1130,13 @@ document.querySelectorAll("[data-menu]").forEach(a=>a.onclick=e=>{e.preventDefau
 $("menuCat").addEventListener("click",e=>{if(e.target.closest("a"))abreMenu(false)});
 /* Buscador: escribe tu equipo, banda o personaje y salen los productos al tiro, con foto y precio */
 const sinTilde=s=>(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+/* Para buscar: sin tildes, sin apóstrofos, puntos ni espacios («ohiggins» encuentra «O'Higgins», «colocolo» a «Colo-Colo») */
+const plano=s=>sinTilde(s).replace(/[^a-z0-9]+/g,"");
 let tBus;
-$("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>{const q=sinTilde($("busca").value.trim()),R=$("buscaRes");
+$("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>{const q=plano($("busca").value),R=$("buscaRes");
   if(q.length<2){R.hidden=true;return}abreMenu(false);
-  const cats=MENU.flatMap(([g,L])=>L).filter(([t])=>sinTilde(t).includes(q));
-  const ps=VIS.filter(p=>sinTilde(p.nombre+" "+p.cat).includes(q)).slice(0,6);
+  const cats=MENU.flatMap(([g,L])=>L).filter(([t])=>plano(t).includes(q));
+  const ps=VIS.filter(p=>plano(p.nombre+" "+p.cat).includes(q)).slice(0,6);
   R.innerHTML=(cats.length?`<div class="tit">Categorías</div>`+cats.map(([t,s])=>`<a href="${s.startsWith("#")?s:BASE+"#c/"+s}"><b>${t}</b></a>`).join(""):"")
     +(ps.length?`<div class="tit">Diseños</div>`+ps.map(p=>`<a href="${BASE}#p/${p.slug}"><img src="${fotoP(p)}" alt=""><div><b>${p.nombre}</b><span>${p.tam?p.tam+" · ":""}${clp(p.precio)}</span></div></a>`).join(""):"")
     +(!cats.length&&!ps.length?`<div class="nada">No tenemos «${$("busca").value.trim()}» todavía. <a href="${BASE}#c/a-pedido">Te lo diseñamos a pedido →</a></div>`:"");
