@@ -220,6 +220,11 @@
   .tabla-env .acc a,.tabla-env .acc button{border-radius:0}
   .tabla-env .acc a.wsp{background:#fff;border-color:var(--linea);color:var(--negro)}
   .tabla-env .acc a.wsp.rec{background:#fff;border-color:var(--oro);color:var(--negro)}
+  /* 1-dic (Áureo): 🔔 y 💬 ya apretados quedan tachados y apagados, pero se pueden volver a apretar */
+  .tabla-env .acc a.wsp{position:relative}
+  .tabla-env .acc a.wsp.hecho{opacity:.45;background:#F1EDE4}
+  .tabla-env .acc a.wsp.hecho::after{content:'';position:absolute;left:4px;right:4px;top:50%;border-top:2px solid var(--rojo);transform:rotate(-25deg)}
+  .tabla-env tr.wa-ok td{background:#F7F4EC}
   .tabla-env .vio{color:var(--negro)}
   .modal .caja,.modal .botones button,.modal label.campo input,.modal label.campo textarea{border-radius:0}
   #mSi,#aGuardar,#eSi{background:var(--negro);color:#fff}#eNo{background:#eee;color:#333}
@@ -412,6 +417,18 @@
   .tile .s{display:block;font-size:12px;color:var(--gris)}
   .tile.rojo{border-color:#E3A29C}.tile.rojo .v{color:var(--rojo)}
   .ped #resumen{order:0}
+  /* Por armar en UNA lista (1-dic, Áureo): del que pagó primero al último; cada tarjeta lleva su color Paket/Blue */
+  .col.unica{max-width:860px;width:100%}
+  .col.unica .col-h{background:var(--negro)}
+  .col.unica .cuenta{display:flex;gap:6px;align-items:center;font-size:12px;letter-spacing:0}
+  .col.unica .cuenta .tag{margin:0}
+  .col.unica .btn-col{color:var(--negro);border-color:var(--negro)}.col.unica .btn-col.lleno{background:var(--negro);color:#fff!important}
+  .col.uno{border:0;background:none}
+  .pago-el{display:block;font-size:12px;font-weight:700;color:var(--negro);text-align:right;font-variant-numeric:tabular-nums}
+  .pc-cab .der{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+  .pc-cab .num{font-size:12px;color:var(--gris);font-weight:400}
+  .anotar{background:none;border:0;padding:4px 0 0;font:inherit;font-size:12px;color:var(--gris);text-decoration:underline;cursor:pointer}
+  .marca-papel{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#FFF4D6;color:#6B4E00;font-size:13px;font-weight:700;border-bottom:1px solid #E8D49A}
   @media (max-width:760px){
     .tiles{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
     .tile{flex:0 0 138px;min-height:70px}
@@ -668,11 +685,12 @@ function tablaEnviados(L) {
       : p.porFuera ? '<span class="novio" title="Entregado en mano: no lleva correo">🤝 En mano</span>'
       : !p.mail ? '<span class="novio" title="No dejó correo">— Sin correo</span>'
       : conLinkArmar(p) ? '<span class="novio">Aún no</span>' : '<span class="novio" title="Enviado antes del 25-nov: el correo no traía el link">— Sin dato</span>';
-    const rec = !p.abrio && !p.porFuera && wa ? `<a class="wsp rec" target="_blank" href="${waTexto(wa, recordatorio(p))}" title="Recordar por WhatsApp (lleva su link de instrucciones: al abrirlo queda 👀 Sí)">🔔</a>` : '';
+    const hR = waHecho(p.id + ':rec'), hM = waHecho(p.id + ':msg');
+    const rec = !p.abrio && !p.porFuera && wa ? `<a class="wsp rec ${hR ? 'hecho' : ''}" data-wa="${esc(p.id)}:rec" target="_blank" href="${waTexto(wa, recordatorio(p))}" title="${hR ? 'Ya lo mandaste (' + hR + '). Puedes apretarlo otra vez.' : 'Recordar por WhatsApp (lleva su link de instrucciones: al abrirlo queda 👀 Sí)'}">🔔</a>` : '';
     const emp = tagEmp(p);
     const link = !p.porFuera && p.seguimiento ? linkSeg(p) : '';
     const seg = p.porFuera ? `<span class="chico">${esc(p.aviso.replace(/^Entregado por fuera: /, ''))}</span>` : link ? `<a href="${esc(link)}" target="_blank">${esc(p.seguimiento)}</a>` : esc(p.seguimiento || '—');
-    return `<tr class="${claseEmp(p)}" data-id="${esc(p.id)}">
+    return `<tr class="${claseEmp(p)} ${hR || hM ? 'wa-ok' : ''}" data-id="${esc(p.id)}">
       <td>${visto}</td>
       <td style="white-space:nowrap">${esc(p.enviadoEl.replace(/^'/, '').slice(0, 10))}</td>
       <td><b>${esc(p.numero)}</b><span class="chico">${esc(p.id)}</span></td>
@@ -681,7 +699,7 @@ function tablaEnviados(L) {
       <td style="white-space:nowrap">${emp}</td>
       <td>${seg}</td>
       <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">pagó a ${esc(p.cuenta)}</span></td>
-      <td><div class="acc">${rec}${!p.porFuera && wa ? `<a class="wsp" target="_blank" href="${waTexto(wa, mensaje(p))}" title="Avisar por WhatsApp">💬</a>` : ''}${!p.porFuera && p.mail ? '<button data-reenviar title="Reenviar correo">✉️</button>' : ''}${p.foto ? `<a href="${esc(p.foto)}" target="_blank" title="Ver foto del paquete">📷</a>` : ''}<button data-editar title="Editar datos, productos o total">✏️</button></div></td>
+      <td><div class="acc">${rec}${!p.porFuera && wa ? `<a class="wsp ${hM ? 'hecho' : ''}" data-wa="${esc(p.id)}:msg" target="_blank" href="${waTexto(wa, mensaje(p))}" title="${hM ? 'Ya lo mandaste (' + hM + '). Puedes apretarlo otra vez.' : 'Avisar por WhatsApp'}">💬</a>` : ''}${!p.porFuera && p.mail ? '<button data-reenviar title="Reenviar correo">✉️</button>' : ''}${p.foto ? `<a href="${esc(p.foto)}" target="_blank" title="Ver foto del paquete">📷</a>` : ''}<button data-editar title="Editar datos, productos o total">✏️</button></div></td>
     </tr>`;
   };
   const vistos = L.filter(p => p.abrio).length;
@@ -689,6 +707,21 @@ function tablaEnviados(L) {
     <div class="tabla-env"><table><thead><tr><th>👀 Vio</th><th>Enviado</th><th>Pedido</th><th>Cliente</th><th>Comuna</th><th>Empresa</th><th>Seguimiento</th><th style="text-align:right">Total</th><th></th></tr></thead>
     <tbody>${L.map(fila).join('')}</tbody></table></div>`;
 }
+
+/* WhatsApp ya enviado desde Enviados (🔔 / 💬): se recuerda en este equipo (1-dic, Áureo: «me confundía con cuál había enviado»). */
+const WA_HECHOS = (() => { try { return JSON.parse(localStorage.getItem('aureo-wa-hechos') || '{}'); } catch (e) { return {}; } })();
+const waHecho = k => WA_HECHOS[k];
+function marcarWa(k) {
+  WA_HECHOS[k] = new Date().toLocaleString('es-CL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  try { localStorage.setItem('aureo-wa-hechos', JSON.stringify(WA_HECHOS)); } catch (e) { }
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('.tabla-env a.wsp[data-wa]');
+  if (!a) return;
+  marcarWa(a.dataset.wa);
+  a.classList.add('hecho'); a.title = 'Ya lo mandaste (' + WA_HECHOS[a.dataset.wa] + '). Puedes apretarlo otra vez.';
+  const tr = a.closest('tr'); if (tr) tr.classList.add('wa-ok');
+});
 
 /* «'dd-MM-yyyy HH:mm» → «yyyy-MM-dd HH:mm» para ordenar; sin fecha de pago, al final. */
 function clavePago(p) {
@@ -699,7 +732,7 @@ function clavePago(p) {
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
 const GUIA = {
   Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó.',
-  Armar: 'Lo que falta armar. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
+  Armar: 'Todos en una lista: arriba el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
   Empacado: 'Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
   Despachar: 'Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
@@ -796,8 +829,15 @@ function ordenPaso(f) {
   if (f === 'Descartado') return (a, b) => claveFecha((b.extra || {}).anuladoEl || b.recibido).localeCompare(claveFecha((a.extra || {}).anuladoEl || a.recibido));
   return (a, b) => clavePago(a).localeCompare(clavePago(b));   // el que pagó primero, arriba
 }
+/* «Hasta aquí anoté» en el papel: se recuerda en este equipo. */
+let MARCA_PAPEL = (() => { try { return localStorage.getItem('aureo-marca-papel') || ''; } catch (e) { return ''; } })();
 function columnasPaso(L) {
   L = L.slice().sort(ordenPaso(FILTRO));
+  if (FILTRO === 'Armar') {
+    const pk = L.filter(p => p.empresa === 'Paket').length;
+    const cab = `<span>TODOS · DEL QUE PAGÓ PRIMERO AL ÚLTIMO</span><span class="cuenta"><span class="tag tp">PAKET ${pk}</span><span class="tag tb">BLUE ${L.length - pk}</span>· ${L.length}</span>`;
+    return `<section class="col unica"><div class="col-h">${cab}</div>${L.length ? gruposDe('unica', L) : '<p class="nada">Nada por armar.</p>'}</section>`;
+  }
   const cols = [['paket', 'PAKET · SANTIAGO', L.filter(p => p.empresa === 'Paket')], ['blue', 'BLUE EXPRESS · REGIONES Y PUNTO BLUE', L.filter(p => p.empresa !== 'Paket')]];
   return `<div class="cols">${cols.map(([c, t, G]) => `<section class="col ${c}"><div class="col-h"><span>${t}</span><span>${G.length}</span></div>${G.length ? gruposDe(c, G) : '<p class="nada">Nada por aquí.</p>'}</section>`).join('')}</div>`;
 }
@@ -816,7 +856,8 @@ function gruposDe(c, G) {
     const sinPiezas = G.filter(p => faseDe(p) === 0), conPiezas = G.filter(p => faseDe(p) >= 1);
     const b = (n, S, txt) => S.length > 1 ? `<button class="btn-col ${n === 1 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S)}">${txt(S.length)}</button>` : '';
     const acc = b(0, sinPiezas, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, conPiezas, k => `2 · Grilla, cupón y sticker listos en los ${k} con piezas (salen de Por armar)`);
-    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('');
+    const marca = p => MARCA_PAPEL === p.id ? '<div class="marca-papel">📝 Hasta aquí anotado en el papel · lo de abajo es nuevo</div>' : '';
+    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(p => `<div class="col uno ${claseEmp(p)}">${tarjetaPaso(p)}</div>${marca(p)}`).join('');
   }
   if (FILTRO === 'Empacado') {
     return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Meter las ${G.length} en bolsa de envío y pasar a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
@@ -899,8 +940,11 @@ function tarjetaPaso(p) {
   } else if (e === 'Descartado') {
     paso = `<div class="estado gris">Anulado${x.anuladoEl ? ' el ' + esc(x.anuladoEl) : ''}${x.motivo ? ' · ' + esc(x.motivo) : ''} <button data-reabrir>Volver a por confirmar</button></div>`;
   }
+  const arm = e === 'Armar';
+  const der = arm ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
   return `<div class="card pc" data-id="${esc(p.id)}">
-    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${esc(p.cliente)}</span>${reloj}</span><span class="l2">${esc(l2)}</span></button>
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
+    ${arm ? `<button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button>` : ''}
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
 
@@ -1239,6 +1283,7 @@ document.addEventListener('click', async ev => {
   const id = card.dataset.id, p = TODOS.find(x => x.id === id);
   if ('editar' in b.dataset) { abrirEditar(p); return; }
   if ('abrir' in b.dataset) { OPEN.has(id) ? OPEN.delete(id) : OPEN.add(id); pintar(); return; }
+  if ('anotar' in b.dataset) { MARCA_PAPEL = MARCA_PAPEL === id ? '' : id; try { localStorage.setItem('aureo-marca-papel', MARCA_PAPEL); } catch (e) { } pintar(); return; }
   if (b.dataset.fase) {
     const n = Number(b.dataset.fase), nueva = faseDe(p) >= n ? n - 1 : n;
     await accion(card, 'marcarExtra', id, { fase: nueva });
