@@ -109,6 +109,12 @@
   "origen": "taller",
   "producto": "boca-juniors"
  },
+ "boca-juniors-gigante": {
+  "fecha": "2026-12-02T00:33:20",
+  "origen": "taller",
+  "producto": "Boca Juniors Gigante",
+  "protegida": true
+ },
  "boca-juniors-grande": {
   "fecha": "2026-12-02T00:33:18",
   "origen": "taller",
