@@ -19,7 +19,9 @@ function totales(){
   const cam=precioCamsTot(camisetas.length), mini=minis*5000;
   const desc=descEscudos(nEscudos()), emp=bumps.empaque?PROP.empaque:0;
   const descCol=Math.round(items().filter(x=>coleccion.has(x.s)).reduce((s,x)=>s+x.p.precio*PROP.coleccionDesc,0)/10)*10;
-  return {cam,mini,desc,emp,descCol,base:subtotal()+cam+mini+emp-desc-descCol};
+  /* prod = solo productos (sin empaque): es lo que cuenta para el envío gratis (Áureo, 3-dic-2026: el empaque no da envío gratis). */
+  const prod=subtotal()+cam+mini-desc-descCol;
+  return {cam,mini,desc,emp,descCol,prod,base:prod+emp};
 }
 function complementos(){const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
@@ -67,7 +69,7 @@ function vistaPedido(){
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>`).join("")}
       ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
-      <button class="op" style="margin-top:8px" data-mirar>${mirando?"Cerrar":"+ Seguir mirando"}</button>${mirando?mirar():""}</div>${barra(T.base)}`;
+      <button class="op" style="margin-top:8px" data-mirar>${mirando?"Cerrar":"+ Seguir mirando"}</button>${mirando?mirar():""}</div>${barra(T.prod)}`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
   }
 
@@ -147,7 +149,7 @@ function vistaPedido(){
   if(etapa==="minis"){
     const M=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&x.precio<=7000&&!carro.some(c=>c.s===x.slug)).slice(0,9);
     html=`<div class="oferta">${tag("1 de 1")}<div class="t1">Antes de terminar</div>
-      <h2>Agrégale una mini por poco</h2><p style="margin:0">Van en el mismo envío. ${T.base<GRATIS_DESDE?`Con ${clp(GRATIS_DESDE-T.base)} más, el envío es gratis ${dondeGratis()}.`:""}</p>
+      <h2>Agrégale una mini por poco</h2><p style="margin:0">Van en el mismo envío. ${T.prod<GRATIS_DESDE?`Con ${clp(GRATIS_DESDE-T.prod)} más, el envío es gratis ${dondeGratis()}.`:""}</p>
       <div class="elige">${M.map(x=>`<button data-mas="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(x.precio)}</button>`).join("")}</div></div>
       <button class="no-gracias" data-nogracias="minis">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
@@ -254,7 +256,7 @@ function vistaPedido(){
   v.querySelectorAll("[data-ded]").forEach(b=>b.onclick=()=>{datos.ded=b.dataset.ded;de.value=datos.ded;document.getElementById("dedCuenta").textContent=datos.ded.length+"/50"});
   v.querySelectorAll("[data-mini]").forEach(b=>b.onclick=ev=>{ev.preventDefault();datos.miniSi=b.dataset.mini==="si";const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value});
-  var calc=()=>{const reg=document.getElementById("fReg").value,com=document.getElementById("fCom").value,mod=datos.mod||"Domicilio",e=envio(reg,com,mod,base);
+  var calc=()=>{const reg=document.getElementById("fReg").value,com=document.getElementById("fCom").value,mod=datos.mod||"Domicilio",e=envio(reg,com,mod,T.prod);
     const dias=diasEnvio(reg);
     const donde=mod==="Domicilio"?`a domicilio${com?" en "+com:""}`:`a tu Punto Blue${com?" en "+com:""}`;
     document.getElementById("envioLinea").innerHTML=`<b>Envío ${donde}: ${e.c?clp(e.c):"Gratis"}</b>${e.porque?e.porque+" · ":""}llega en ${dias}`;
@@ -291,7 +293,7 @@ function vistaPedido(){
 
 /* ---------- Pago y envío por WhatsApp ---------- */
 function cuentasListas(){return (typeof CUENTAS==="undefined"?[]:CUENTAS).filter(c=>c&&c.datos&&c.datos.length&&c.datos.every(([,v])=>v&&!String(v).startsWith("(")))}
-function totalFinal(){const T=totales(),mod=datos.mod||"Domicilio",e=envio(datos.reg||"Metropolitana",datos.com||"",mod,T.base),tot=e.c+(datos.prio?PROP.prioridad:0);return{T,e,mod,tot,total:T.base+tot}}
+function totalFinal(){const T=totales(),mod=datos.mod||"Domicilio",e=envio(datos.reg||"Metropolitana",datos.com||"",mod,T.prod),tot=e.c+(datos.prio?PROP.prioridad:0);return{T,e,mod,tot,total:T.base+tot}}
 const eqBase=()=>{const e=escudosEn()[0];return e?(EQUIPOS_CAM.find(x=>norm(x[0])===norm(e.p.nombre))||[e.p.nombre])[0]:""};
 /* Líneas cortas del pedido: las usa la pantalla de pago y el mensaje de WhatsApp. */
 function resumenCorto(F){

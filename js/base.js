@@ -10,7 +10,7 @@ const SERIES = ["Anime","Pokémon","Harry Potter","Marvel","Mario Bros","Sonic",
    4. Bajo eso, clubes extranjeros y el resto del catálogo: fuera de Santiago el envío se paga.
    Los clubes de Santiago no van en esta lista (ya los cubre la regla 1). Al sumar un escudo chileno de regiones, agregarlo aquí.
    Cobreloa: solo Calama. */
-const REGION_CLUB = {"santiago-wanderers":"Valparaíso","everton":"Valparaíso","san-luis-de-quillota":"Valparaíso","union-la-calera":"Valparaíso","deportes-iquique":"Tarapacá","deportes-iquique-clasico":"Tarapacá","nublense":"Ñuble","huachipato":"Biobío","deportes-concepcion":"Biobío","deportes-concepcion-leon":"Biobío","universidad-de-concepcion":"Biobío","fernandez-vial":"Biobío","lota-schwager":"Biobío","rangers-de-talca":"Maule","curico-unido":"Maule","o-higgins":"O'Higgins","coquimbo-unido":"Coquimbo","deportes-la-serena":"Coquimbo","deportes-temuco":"Araucanía","cobreloa":"Antofagasta|calama","deportes-puerto-montt":"Los Lagos","san-marcos-de-arica":"Arica y Parinacota"};
+const REGION_CLUB = {"santiago-wanderers":"Valparaíso","everton":"Valparaíso","san-luis-de-quillota":"Valparaíso","union-la-calera":"Valparaíso","deportes-iquique":"Tarapacá","deportes-iquique-clasico":"Tarapacá","nublense":"Ñuble","huachipato":"Biobío","deportes-concepcion":"Biobío","deportes-concepcion-leon":"Biobío","universidad-de-concepcion":"Biobío","fernandez-vial":"Biobío","lota-schwager":"Biobío","rangers-de-talca":"Maule","curico-unido":"Maule","o-higgins":"O'Higgins","coquimbo-unido":"Coquimbo","deportes-la-serena":"Coquimbo","deportes-temuco":"Araucanía","cobreloa":"Antofagasta|calama","deportes-puerto-montt":"Los Lagos","san-marcos-de-arica":"Arica y Parinacota","deportes-antofagasta":"Antofagasta","malleco-unido-mini":"Araucanía"};
 const GRATIS_DESDE = 20000, GRATIS_CHILE = 40000;
 /* Región (y comuna) de envío gratis del primer escudo chileno de regiones del pedido, o null. */
 function clubRegional(){const x=items().find(x=>esEscudo(x.p)&&REGION_CLUB[ALIAS[x.p.slug]||x.p.slug]);if(!x)return null;const[reg,com]=REGION_CLUB[ALIAS[x.p.slug]||x.p.slug].split("|");return{p:x.p,reg,com}}
@@ -58,11 +58,12 @@ let carro=[];try{carro=JSON.parse(localStorage.getItem("aureo-pedido")||"[]")}ca
 let camisetas=[];try{camisetas=JSON.parse(localStorage.getItem("aureo-cams")||"[]");if(!Array.isArray(camisetas))camisetas=[]}catch(e){camisetas=[]}
 let minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
 function regionClub(s,reg,com){const r=REGION_CLUB[ALIAS[s]||s];if(!r)return false;const[rr,cc]=r.split("|");return rr===reg&&(!cc||norm(com)===cc)}
-function envio(reg,com,mod,base){
-  const I=items(); /* UC y Wanderers ($19.000) pagan envío si el pedido no llega a $20.000 (Áureo, 16-nov-2026) */
+/* ctx (3-dic-2026): el ingreso rápido manda SUS productos y camisetas; sin ctx se usa el carro de la web. */
+function envio(reg,com,mod,base,ctx){
+  const I=ctx?ctx.items:items(), nCams=ctx?ctx.nCams:camisetas.length; /* UC y Wanderers ($19.000) pagan envío si el pedido no llega a $20.000 (Áureo, 16-nov-2026) */
   const pago={c:mod==="Domicilio"?3000:2000};
   /* Camisetas sin escudo (planilla: «envío gratis desde 2»): con 2 o más, el envío va gratis a todo Chile (3-dic-2026). */
-  if(!I.some(x=>esEscudo(x.p))&&camisetas.length>=2)return{c:0,porque:"Envío gratis llevando 2 o más camisetas"};
+  if(!I.some(x=>esEscudo(x.p))&&nCams>=2)return{c:0,porque:"Envío gratis llevando 2 o más camisetas"};
   if(reg==="Metropolitana"){if(base>=GRATIS_DESDE)return{c:0,porque:"Envío gratis en Santiago (pedido desde $20.000)"};return{...pago,porque:"Bajo $20.000 el envío se paga"}}
   const club=I.find(x=>esEscudo(x.p)&&regionClub(x.p.slug,reg,com));
   if(club&&base>=GRATIS_DESDE){return mod==="Punto Bluexpress"?{c:0,porque:`Tu ${club.p.nombre} viaja gratis a punto Blue en ${reg}`}:{c:3000,porque:`Gratis a punto Blue en ${reg}; a domicilio $3.000`}}

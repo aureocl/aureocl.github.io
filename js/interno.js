@@ -25,7 +25,7 @@ function rCuentas(){
   L.forEach((x,i)=>{const q=i===L.length-1?resto:Math.min(resto,(bruto?Math.round(dProd*x.fin/bruto/10)*10:0));x.puF=Math.max(0,Math.round((x.fin-q)/x.c));resto-=x.fin-x.puF*x.c;x.fin=x.puF*x.c});
   const cam=Math.max(0,cam0-(d-dProd));
   const prod=L.reduce((s,x)=>s+x.fin,0)+cam;
-  const auto=envio(R.k.reg,R.k.com,R.k.mod,prod), env=R.envio!=null?R.envio:auto.c;
+  const auto=envio(R.k.reg,R.k.com,R.k.mod,prod,{items:L.filter(x=>x.p&&!x.p.libre).map(x=>({p:x.p})),nCams:R.cams.length}), env=R.envio!=null?R.envio:auto.c;
   return{L,cam,prod,env,auto,total:prod+env,descReal:bruto+cam0-prod};
 }
 
