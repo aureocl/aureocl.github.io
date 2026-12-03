@@ -88,7 +88,7 @@ TRAMOS.forEach(([id,nom,a,b])=>PAGS[id]={nom:"Regalos: "+nom.toLowerCase(),ico:"
 const GRUPOS=[
   {id:"futbol",nom:"Fútbol",ico:"⚽",frase:"Escudos de tu club y camisetas con tu nombre.",subs:["escudos-chilenos","escudos-internacionales","camisetas"]},
   {id:"basquetbol",nom:"Básquetbol",ico:"🏀",subs:["basquetbol"]},
-  {id:"musica",nom:"Música",ico:"🎵",subs:["musica"]},
+  {id:"musica",nom:"Música",ico:"🎵",frase:"Tus artistas favoritos, en tu pared.",subs:[]},
   {id:"tematicas",nom:"Temáticas",ico:"🎬",frase:"Tus series, películas y videojuegos favoritos, en 3D y en 2D.",subs:[],carpeta:1},
   /* Áureo, 2-dic-2026: para el que no viene a buscar algo puntual (el 80 % compra para regalar). Reemplaza a «Regalos». */
   {id:"elegir",nom:"¿No sabes qué elegir?",ico:"💡",frase:"Ideas para regalar y todo lo que hacemos.",subs:[...PERSONAS.map(x=>x[0]),...TRAMOS.map(x=>x[0]),"figuras-3d","figuras-2d"],ayuda:1},
@@ -108,6 +108,14 @@ function armarPaginas(){
       PAGS[id].secciones=[["🧩 Figuras",null,fig],...extra.map(s=>[PAGS[s].ico+" "+PAGS[s].nom,s,PAGS[s].f])];PAGS[id].f=p=>PAGS[id].secciones.some(x=>x[2](p))}
     return id});
   GRUPOS.find(g=>g.id==="tematicas").subs=ids;
+  /* Música por artista (Áureo, 2-dic-2026): el artista es lo que va antes de « · » en el nombre («Bad Bunny · X 100pre»);
+     sin « · », el nombre entero (Michael Jackson). Primero los que tienen más discos. */
+  const artistaDe=p=>p.nombre.split(" · ")[0].trim(),esMus=PAGS.musica.f;
+  const arts=[...new Set(visibles().filter(esMus).map(artistaDe))],nArt=a=>visibles().filter(p=>esMus(p)&&artistaDe(p)===a).length;
+  arts.sort((a,b)=>nArt(b)-nArt(a)||a.localeCompare(b,"es"));
+  const idsMus=arts.map(a=>{const id="musica-"+slug(a);PAGS[id]={nom:a,ico:"🎤",frase:`Los discos de ${a}, para armar y colgar.`,f:p=>esMus(p)&&artistaDe(p)===a};return id});
+  GRUPOS.find(g=>g.id==="musica").subs=idsMus.length?idsMus:["musica"];
+  if(idsMus.length>1)PAGS.musica.secciones=idsMus.map(id=>["🎤 "+PAGS[id].nom,id,PAGS[id].f]);
   const base=Object.keys(PAGS).filter(k=>!PAGS[k].regalo&&!PAGS[k].porTema);
   [...new Set(visibles().filter(p=>!base.some(k=>PAGS[k].f(p))).map(p=>p.cat))].forEach(c=>{const id=slug(c);
     PAGS[id]={nom:c,ico:"🧩",frase:"Lo nuevo de Áureo.",f:p=>p.cat===c,nueva:1};GRUPOS.splice(GRUPOS.length-1,0,{id,nom:c,ico:"🧩",subs:[id]})});
