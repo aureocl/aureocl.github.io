@@ -405,10 +405,15 @@
   /* 3-dic (Áureo): los pedidos ingresados a mano se ven sin abrirlos */
   .tag.tm{background:#FFF4D6;color:#6B4E00;border:1px solid #C9A227}
   /* 3-dic (Áureo): «Urgente» = pagó prioridad o pidió que salga antes: sube al primer lugar */
+  /* 3-dic v2 (Áureo: «muy exagerado»): cuadrito blanco casi invisible en la esquina; marcado, la tarjeta entera en rojo */
   .tag.tu{background:#C62828;color:#fff;border:1px solid #C62828}
-  .card.pc.urgente{box-shadow:inset 0 0 0 2px #C62828}
+  .card.pc.urgente,.pc.card.urgente{box-shadow:inset 0 0 0 2px #C62828;background:#FDECEA !important}
+  .card.pc.urgente .fases .fase,.card.pc.urgente .btn-paso{background-color:#FBDCD8}
+  .card.pc.urgente .pc-cab .l2{color:#8C1D18}
   .fila-mini{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-  .urg{background:none;border:0;padding:4px 0 0;font:inherit;font-size:12px;font-weight:700;color:#C62828;text-decoration:underline;cursor:pointer}
+  .urg{margin-left:auto;flex:none;width:16px;height:16px;padding:0;border:1px solid #DDD8CE;background:#fff;border-radius:3px;cursor:pointer;opacity:.7;font-size:11px;line-height:14px;color:#fff;font-weight:800}
+  .urg:hover{opacity:1;border-color:#C62828}
+  .card.pc.urgente .urg{background:#C62828;border-color:#C62828;opacity:1}
   .tabla-env tr.paket td:first-child{box-shadow:inset 5px 0 var(--pk)}
   .tabla-env tr.blue td:first-child{box-shadow:inset 5px 0 var(--bl)}
   .barra .tab.paso{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;padding:6px 12px;min-height:48px}
@@ -738,8 +743,8 @@ function clavePago(p) {
 
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
 const GUIA = {
-  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó. MANUAL = lo ingresaron ustedes (+ Manual). 🚨 Urgente = pagó prioridad o pidió que salga antes: sube al primer lugar.',
-  Armar: 'Todos en una lista: arriba los 🚨 urgentes y después el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
+  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó. MANUAL = lo ingresaron ustedes (+ Manual). El cuadrito de la esquina marca urgente (pagó prioridad o pidió que salga antes): queda en rojo y sube al primer lugar.',
+  Armar: 'Todos en una lista: arriba los urgentes (en rojo) y después el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
   Empacado: 'Arriba el que pagó primero. Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
   Despachar: 'Arriba el que pagó primero. Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
@@ -957,9 +962,9 @@ function tarjetaPaso(p) {
   }
   const arm = e === 'Armar', conPago = arm || e === 'Empacado' || e === 'Despachar';
   const der = conPago ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
-  const urgBtn = ['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<button class="urg" data-urgente title="Pagó prioridad o pidió que salga antes: pasa al primer lugar">${esUrgente(p) ? 'Quitar urgente' : '🚨 Urgente'}</button>` : '';
+  const urgBtn = ['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<button class="urg" data-urgente aria-pressed="${esUrgente(p)}" aria-label="Urgente" title="${esUrgente(p) ? 'Urgente: toca para quitarlo' : 'Marcar urgente (pagó prioridad o pidió que salga antes): pasa al primer lugar'}">${esUrgente(p) ? '✓' : ''}</button>` : '';
   return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''}" data-id="${esc(p.id)}">
-    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">🚨 URGENTE</span>' : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     <div class="fila-mini">${arm ? `<button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button>` : ''}${urgBtn}</div>
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
@@ -1311,7 +1316,7 @@ document.addEventListener('click', async ev => {
   if ('urgente' in b.dataset) {
     const si = !esUrgente(p);
     const r = await accion(card, 'marcarExtra', id, si ? { urgente: true, urgenteEl: ahoraTxt() } : { urgente: false });
-    if (r && si) toast('🚨 Urgente: quedó en el primer lugar', 2500);
+    if (r && si) toast('Urgente: quedó en el primer lugar', 2500);
     return;
   }
   if ('anotar' in b.dataset) { MARCA_PAPEL = MARCA_PAPEL === id ? '' : id; try { localStorage.setItem('aureo-marca-papel', MARCA_PAPEL); } catch (e) { } pintar(); return; }
