@@ -412,9 +412,10 @@
   .card.pc.urgente .pc-cab .l2{color:#8C1D18}
   .fila-mini{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
   /* 3-dic v3 (Áureo): la casilla «Urgente» solo aparece con el pedido ABIERTO, para no marcarla sin querer */
-  .urg{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 10px;border:1px solid #CFC8BA;background:#fff;font:inherit;font-size:13px;font-weight:700;color:#444;cursor:pointer}
-  .urg .caja-u{width:16px;height:16px;border:1.5px solid #8A8478;background:#fff;color:#fff;font-size:12px;line-height:13px;text-align:center}
-  .card.pc.urgente .urg{border-color:#C62828;color:#C62828;background:#fff}
+  /* Sin marcar pasa piola: texto chico gris, sin recuadro. El rojo aparece SOLO al marcarla. */
+  .urg{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:2px 0;border:0;background:none;font:inherit;font-size:12px;font-weight:400;color:#9A948A;cursor:pointer}
+  .urg .caja-u{width:13px;height:13px;border:1px solid #BDB7AC;background:#fff;color:#fff;font-size:10px;line-height:11px;text-align:center}
+  .card.pc.urgente .urg{color:#C62828;font-weight:700}
   .card.pc.urgente .urg .caja-u{background:#C62828;border-color:#C62828}
   .tabla-env tr.paket td:first-child{box-shadow:inset 5px 0 var(--pk)}
   .tabla-env tr.blue td:first-child{box-shadow:inset 5px 0 var(--bl)}
@@ -932,7 +933,7 @@ function tarjetaPaso(p) {
       <div class="r"><span>Teléfono</span><span>${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)} · WhatsApp</a>` : esc(p.tel)}</span></div>
       ${e !== 'Descartado' ? quePreparar(p) : ''}
       ${e === 'Pendiente' ? (p.avisos || []).map(a => `<div class="aviso">⚠ ${esc(a)}</div>`).join('') : ''}
-      ${['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<div><button class="urg" data-urgente aria-pressed="${esUrgente(p)}" title="Pagó prioridad o pidió que salga antes: pasa al primer lugar"><span class="caja-u">${esUrgente(p) ? '✓' : ''}</span>Urgente · sale antes que el resto</button></div>` : ''}
+      ${['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<div><button class="urg" data-urgente aria-pressed="${esUrgente(p)}" title="Pagó prioridad o pidió que salga antes: pasa al primer lugar"><span class="caja-u">${esUrgente(p) ? '✓' : ''}</span>urgente</button></div>` : ''}
       <div class="mini-acc"><button data-editar>✏️ Editar</button>${btnEmpresa(p)}${atras}${e === 'Pendiente' || p.estado === 'Pagado' ? '<button class="anular" data-anular>Anular pedido</button>' : ''}</div></div>`;
   }
   let paso = '';
