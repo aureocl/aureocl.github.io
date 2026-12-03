@@ -407,6 +407,8 @@ const lugar=()=>({cat,q:document.getElementById("buscar").value,y:window.scrollY
 function restaurar(){const r=retorno;retorno=null;if(!r||r.cat!==cat||r.q!==document.getElementById("buscar").value)return;
   document.querySelectorAll(".franja").forEach((f,i)=>{if(r.fr[i]!=null)f.scrollLeft=r.fr[i]});
   window.scrollTo({top:r.y,behavior:"instant"});requestAnimationFrame(()=>window.scrollTo({top:r.y,behavior:"instant"}))}
+/* Camisetas: el botón muestra el precio de pack (2 = $22.000…), no el unitario por la cantidad (3-dic-2026). */
+const precioFicha=(p,n)=>esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if(!p){location.hash="";return}
@@ -490,9 +492,9 @@ function vistaFicha(s){
   if(sv!=null)window.scrollTo(0,sv);
   document.querySelectorAll("[data-gal]").forEach(m=>m.onclick=()=>{document.getElementById("fotoP").src=m.dataset.gal;document.querySelectorAll("[data-gal]").forEach(x=>x.classList.toggle("sel",x===m))});
   if(p.precio){
-    const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(p.precio*cant)}`};
+    const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(precioFicha(p,cant))}`};
     document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
-    document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});
+    document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p))upd();
     document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
   }

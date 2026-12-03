@@ -54,11 +54,15 @@ const porSlug=s=>P.find(p=>p.slug===s);
    ?equipo=salir lo apaga. No da ningún permiso: solo cambia el último paso. */
 let EQUIPO="";try{const q=(new URLSearchParams(location.search).get("equipo")||"").toLowerCase();if(q==="salir")localStorage.removeItem("aureo-equipo");else if(q==="javi"||q==="caro")localStorage.setItem("aureo-equipo",q==="javi"?"Javi":"Caro");EQUIPO=localStorage.getItem("aureo-equipo")||""}catch(e){}
 let carro=[];try{carro=JSON.parse(localStorage.getItem("aureo-pedido")||"[]")}catch(e){}
-let camisetas=[], minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
+/* Camisetas (Áureo, 3-dic-2026): se guardan en el navegador igual que el carro, para que no se pierdan al recargar. */
+let camisetas=[];try{camisetas=JSON.parse(localStorage.getItem("aureo-cams")||"[]");if(!Array.isArray(camisetas))camisetas=[]}catch(e){camisetas=[]}
+let minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
 function regionClub(s,reg,com){const r=REGION_CLUB[ALIAS[s]||s];if(!r)return false;const[rr,cc]=r.split("|");return rr===reg&&(!cc||norm(com)===cc)}
 function envio(reg,com,mod,base){
   const I=items(); /* UC y Wanderers ($19.000) pagan envío si el pedido no llega a $20.000 (Áureo, 16-nov-2026) */
   const pago={c:mod==="Domicilio"?3000:2000};
+  /* Camisetas sin escudo (planilla: «envío gratis desde 2»): con 2 o más, el envío va gratis a todo Chile (3-dic-2026). */
+  if(!I.some(x=>esEscudo(x.p))&&camisetas.length>=2)return{c:0,porque:"Envío gratis llevando 2 o más camisetas"};
   if(reg==="Metropolitana"){if(base>=GRATIS_DESDE)return{c:0,porque:"Envío gratis en Santiago (pedido desde $20.000)"};return{...pago,porque:"Bajo $20.000 el envío se paga"}}
   const club=I.find(x=>esEscudo(x.p)&&regionClub(x.p.slug,reg,com));
   if(club&&base>=GRATIS_DESDE){return mod==="Punto Bluexpress"?{c:0,porque:`Tu ${club.p.nombre} viaja gratis a punto Blue en ${reg}`}:{c:3000,porque:`Gratis a punto Blue en ${reg}; a domicilio $3.000`}}
@@ -66,10 +70,20 @@ function envio(reg,com,mod,base){
   if(base>=GRATIS_CHILE)return mod==="Punto Bluexpress"?{c:0,porque:"Desde $40.000 el envío es gratis a punto Blue en todo Chile"}:{c:3000,porque:"Desde $40.000 es gratis a punto Blue en todo Chile; a domicilio $3.000"};
   return{...pago,porque:"Desde $40.000 el envío es gratis a punto Blue en todo Chile"};
 }
-function guardar(){try{localStorage.setItem("aureo-pedido",JSON.stringify(carro))}catch(e){}pintarFlot()}
-function agregar(s,c=1,silencio){const i=carro.find(x=>x.s===s);i?i.c+=c:carro.push({s,c});guardar();const p=porSlug(s);medir("AddToCart",{content_name:p.nombre,value:p.precio*c,currency:"CLP"});if(!silencio)toast(`${p.nombre} agregado a tu pedido`)}
+function guardar(){try{localStorage.setItem("aureo-pedido",JSON.stringify(carro));localStorage.setItem("aureo-cams",JSON.stringify(camisetas))}catch(e){}pintarFlot()}
+/* Las filas «Camiseta personalizada (sola)» y «(con escudo)» de la planilla NO van al carro como producto suelto (3-dic-2026:
+   el pedido AU-261203-957 se cobró 4 camisetas a precio unitario y sin nombre ni número). Cada una entra a «camisetas»:
+   con escudo en el pedido se cobra el pack con escudo; sin escudo, el pack de camisetas solas. Igual que el ingreso rápido. */
+const esCamisa=p=>!!p&&/camiseta/i.test(p.nombre)&&/con escudo|sola/i.test(p.nombre);
+function pasarCamisetas(){let n=0;carro=carro.filter(x=>{const p=porSlug(x.s);if(esCamisa(p)){n+=x.c;return false}return true});
+  if(n){for(let i=0;i<n;i++)camisetas.push({n:"",d:""});guardar()}return n}
+function agregar(s,c=1,silencio){const p0=porSlug(s);
+  if(esCamisa(p0)){for(let i=0;i<c;i++)camisetas.push({n:"",d:""});guardar();medir("AddToCart",{content_name:p0.nombre,value:p0.precio*c,currency:"CLP"});
+    if(!silencio)toast(`Camiseta agregada: llevas ${camisetas.length}. El nombre y el número los escribes en tu pedido`);return}
+  const i=carro.find(x=>x.s===s);i?i.c+=c:carro.push({s,c});guardar();const p=porSlug(s);medir("AddToCart",{content_name:p.nombre,value:p.precio*c,currency:"CLP"});if(!silencio)toast(`${p.nombre} agregado a tu pedido`)}
 const items=()=>carro.map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
 const subtotal=()=>items().reduce((a,x)=>a+(x.p.precio||0)*x.c,0);
-function pintarFlot(){const n=items().reduce((a,x)=>a+x.c,0);const b=document.getElementById("carroFlot");b.classList.toggle("ver",n>0);b.textContent=`Mi pedido · ${n} · ${clp(subtotal())}`}
+function pintarFlot(){const nc=camisetas.length,n=items().reduce((a,x)=>a+x.c,0)+nc;const cam=nc&&typeof precioCamsTot==="function"?precioCamsTot(nc):0;
+  const b=document.getElementById("carroFlot");b.classList.toggle("ver",n>0);b.textContent=`Mi pedido · ${n} · ${clp(subtotal()+cam)}`}
 let tt;function toast(t){document.getElementById("toastTxt").textContent=t;const el=document.getElementById("toast");el.classList.add("ver");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("ver"),3500)}
 

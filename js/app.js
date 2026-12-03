@@ -29,4 +29,4 @@ function revisarVersion(){if(!FIRMA_V||Date.now()-ultRev<30000)return;ultRev=Dat
   fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const f=firmaV(t);if(!f||f===FIRMA_V)return;hayNueva=true;if(seguro())recargar()}).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")revisarVersion()});
 setTimeout(revisarVersion,3000);
-cargar().then(()=>{pintarFlot();ruta()}).catch(()=>{document.getElementById("vista").innerHTML='<p class="vacio">No se pudo cargar el catálogo.</p>'});
+cargar().then(()=>{pasarCamisetas();pintarFlot();ruta()}).catch(()=>{document.getElementById("vista").innerHTML='<p class="vacio">No se pudo cargar el catálogo.</p>'});

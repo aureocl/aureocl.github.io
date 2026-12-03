@@ -9,20 +9,25 @@ const nEscudos=()=>escudosEn().reduce((a,x)=>a+x.c,0);
 const descEscudos=n=>PROP.descPorEscudo&&n>=2?(n-1)*PROP.descPorEscudo:0;
 function solasPrecio(n){const s=solaFila();if(!s||!n)return 0;const m=(s.det.match(/\$[\d.]+/g)||[]).map(num);const T3={1:s.precio,2:m[0]||s.precio*2,3:m[1]||s.precio*3};return n<=3?T3[n]:T3[3]+(n-3)*(m[2]||s.precio)}
 function precioCams(n){const tc=tramosCombo();if(!n||!tc)return 0;return n<=3?tc[n]:tc[3]+(n-3)*(tc.extra||tc[1])}
+/* Precio de las camisetas del pedido (3-dic-2026): con escudo, el pack con escudo; sin escudo, el pack de solas (nunca sueltas). */
+const conEscudo=()=>escudosEn().length>0;
+const precioCamsTot=n=>n?(conEscudo()?precioCams(n):solasPrecio(n)):0;
+/* Lo que costarían sin oferta: con escudo, como solas; sin escudo, una por una a precio de lista. */
+const camsSinOferta=n=>n?(conEscudo()?solasPrecio(n):(solaFila()?solaFila().precio*n:0)):0;
 const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
 function totales(){
-  const tc=tramosCombo(), cam=precioCams(camisetas.length), mini=minis*5000;
+  const cam=precioCamsTot(camisetas.length), mini=minis*5000;
   const desc=descEscudos(nEscudos()), emp=bumps.empaque?PROP.empaque:0;
   const descCol=Math.round(items().filter(x=>coleccion.has(x.s)).reduce((s,x)=>s+x.p.precio*PROP.coleccionDesc,0)/10)*10;
   return {cam,mini,desc,emp,descCol,base:subtotal()+cam+mini+emp-desc-descCol};
 }
 function complementos(){const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
-function pasos(){const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:["minis"]),"entrega","pago"]}
+function pasos(){const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
 let metaRegalo=0;
 const sumaRegalo=p=>p&&(p.precio||0)>=PROP.regaloMinProducto;
-const baseRegalo=()=>items().filter(x=>sumaRegalo(x.p)).reduce((a,x)=>a+x.p.precio*x.c,0)+precioCams(camisetas.length);
+const baseRegalo=()=>items().filter(x=>sumaRegalo(x.p)).reduce((a,x)=>a+x.p.precio*x.c,0)+precioCamsTot(camisetas.length);
 function fijarMeta(){if(!metaRegalo)metaRegalo=Math.max(baseRegalo(),PROP.regaloMinProducto)+PROP.regaloMas}
 const ganaRegalo=()=>!!(PROP.barra&&metaRegalo&&baseRegalo()>=metaRegalo);
 /* La mini de regalo ya no se agrega sola (Áureo, 21-nov-2026): se desbloquea y la persona dice «Sí, la quiero» y elige series.
@@ -48,8 +53,8 @@ function siguiente(){const S=pasos();paso=Math.min(paso+1,S.length-1);vistaPedid
 function vistaPedido(){
   modo("en-pedido","Tu pedido");window.scrollTo(0,0);
   const v=document.getElementById("vista"), I=items(), S=pasos();
-  if(!I.length){paso=0;metaRegalo=0;v.innerHTML=`<div class="wrap vacio-carro"><p class="serif" style="font-size:26px">Tu pedido está vacío</p><p class="nota">Elige tu escudo y vuelve aquí.</p><button class="btn-grande" style="max-width:280px;margin-top:10px" onclick="location.hash=''">Ver catálogo</button></div>`;return}
-  if(!escudosEn().length)camisetas=[];
+  pasarCamisetas();try{localStorage.setItem("aureo-cams",JSON.stringify(camisetas))}catch(e){}pintarFlot();
+  if(!I.length&&!camisetas.length){paso=0;metaRegalo=0;v.innerHTML=`<div class="wrap vacio-carro"><p class="serif" style="font-size:26px">Tu pedido está vacío</p><p class="nota">Elige tu escudo y vuelve aquí.</p><button class="btn-grande" style="max-width:280px;margin-top:10px" onclick="location.hash=''">Ver catálogo</button></div>`;return}
   if(paso>=S.length)paso=S.length-1;
   fijarMeta();
   const etapa=S[paso], T=totales(), tc=tramosCombo(), sola=solaFila();
@@ -66,7 +71,27 @@ function vistaPedido(){
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
   }
 
-  if(etapa==="camisetas"){
+  if(etapa==="camisetas"&&!e0){
+    /* Camisetas sin escudo (3-dic-2026): pack de camisetas solas, con equipo, nombre y número de cada una. */
+    const k=camisetas.length, R=PROP.camRegaloCada, falta=R&&k?R-k:0;
+    const opsEq=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...EQUIPOS_CAM.map(x=>x[0]),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
+    const fila=(c,i,reg)=>`<div class="cam-fila${reg?" regalo":""}"><img src="${fotoEq(c.eq||"")}" alt="" data-fimg="${reg?"r":i}">
+      <div><div class="et">${reg?"🎁 DE REGALO":"Camiseta "+(i+1)}</div><select data-ceq="${reg?"r":i}">${opsEq(c.eq||"")}</select>
+      <div class="nn"><input maxlength="5" placeholder="Nombre (máx. 5)" value="${esc(c.n)}" data-cn="${reg?"r":i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-cd="${reg?"r":i}"></div></div></div>`;
+    const ops=[...new Set([1,2,3,4,5,k])].filter(Boolean).sort((a,b)=>a-b);
+    html=`<div class="oferta"><div class="t1">Camisetas personalizadas</div>
+      <h2>Tus camisetas</h2>
+      <p style="margin:0">Cada una con el equipo, el nombre y el número que quieras. Mientras más llevas, más baratas. Desde 2, el envío es gratis.</p>
+      <div class="opciones">${ops.map(n=>`<button class="op${k===n?" sel":""}" data-cam="${n}"><b>${n===R?`${n} + 1 🎁`:n}</b>${camsSinOferta(n)>solasPrecio(n)?`<s style="color:var(--suave)">${clp(camsSinOferta(n))}</s> `:""}${clp(solasPrecio(n))}</button>`).join("")}</div>
+      ${k?`<div class="precios">${camsSinOferta(k)>solasPrecio(k)?`<s>${clp(camsSinOferta(k))}</s>`:""}<b>${clp(solasPrecio(k))}</b>${camsSinOferta(k)>solasPrecio(k)?`<span>Ahorras ${clp(camsSinOferta(k)-solasPrecio(k))}</span>`:""}</div>
+        ${camisetas.map((c,i)=>fila(c,i,false)).join("")}
+        ${camRegalo()?fila(datos.camReg||{},0,true):R?`<div class="meta-cam">🎁 Si llevas ${R}, te regalamos la ${R+1}.ª. ${falta>0?`Te ${falta===1?"falta 1":`faltan ${falta}`}.`:""}</div>`:""}`:""}
+      </div>`;
+    pie=`<button class="btn-grande oro" data-sig>Continuar · ${clp(T.base)}</button>`;
+    html+=`<button class="no-gracias" data-nogracias="camisetas">Quitar las camisetas</button>`;
+  }
+
+  if(etapa==="camisetas"&&e0){
     const solas=(()=>{const s=sola;if(!s)return n=>0;const m=(s.det.match(/\$[\d.]+/g)||[]).map(num);const T3={1:s.precio,2:m[0]||s.precio*2,3:m[1]||s.precio*3};return n=>n<=3?T3[n]:T3[3]+(n-3)*(m[2]||s.precio)})();
     const eqBase=(EQUIPOS_CAM.find(x=>norm(x[0])===norm(e0.p.nombre))||[e0.p.nombre])[0];
     /* Solo camisetas del mismo equipo del escudo (Áureo, 21-nov-2026): el par de config.js (parCam). Si el equipo no tiene,
@@ -197,8 +222,8 @@ function vistaPedido(){
   v.innerHTML=`<div class="wrap pedido">${puntos()}${html}</div><div class="barra-fija">${pie}</div>`;
 
   // Eventos comunes
-  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");return}siguiente()});
-  v.querySelectorAll("[data-nogracias]").forEach(b=>b.onclick=()=>{if(b.dataset.nogracias==="camisetas")camisetas=[];siguiente()});
+  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&!e0&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.eq)){toast("Elige el equipo de cada camiseta");return}siguiente()});
+  v.querySelectorAll("[data-nogracias]").forEach(b=>b.onclick=()=>{if(b.dataset.nogracias==="camisetas"){camisetas=[];guardar();if(!e0){vistaPedido();return}}siguiente()});
   v.querySelectorAll("[data-nuevo]").forEach(a=>a.onclick=ev=>{ev.preventDefault();pedidoNuevo()});
   v.querySelectorAll("[data-mirar]").forEach(b=>b.onclick=()=>{mirando=!mirando;vistaPedido()});
   v.querySelectorAll("[data-mcat]").forEach(b=>b.onclick=()=>{mirarCat=b.dataset.mcat;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
@@ -239,7 +264,7 @@ function vistaPedido(){
     const tot=e.c+(datos.prio?PROP.prioridad:0);
     document.getElementById("totalTxt").textContent=clp(base+tot);
     const A=[];
-    if(camisetas.length){const d=solasPrecio(camisetas.length)-precioCams(camisetas.length);if(d>0)A.push(["Camisetas del pack (vs. sueltas)",d])}
+    if(camisetas.length){const d=camsSinOferta(camisetas.length)-precioCamsTot(camisetas.length);if(d>0)A.push(["Camisetas del pack (vs. sueltas)",d])}
     if(camRegalo())A.push(["Camiseta de regalo",solaFila()?solaFila().precio:0]);
     if(T.desc)A.push([`Descuento por ${nEscudos()} escudos`,T.desc]);
     if(T.descCol)A.push(["Oferta de la colección",T.descCol]);
@@ -322,7 +347,7 @@ function copiaCloudflare(p){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS)re
 function guardarPedido({id,e,mod,base,g,pagoA},esperar){
   if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
   try{
-    const T=totales(),eqB=camisetas.length?(EQUIPOS_CAM.find(x=>norm(x[0])===norm(escudosEn()[0].p.nombre))||[escudosEn()[0].p.nombre])[0]:"";
+    const T=totales(),eqB=eqBase();
     const r=camRegalo()?(datos.camReg||{}):null;
     const p={tipo:"pedido",id,
       cliente:{nombre:g("fNom"),tel:g("fTel"),mail:g("fMail"),entrega:mod,region:g("fReg"),comuna:g("fCom"),dir:g("fDir"),necesita:""},
@@ -360,7 +385,7 @@ function abrirWhatsApp(texto){
 }
 function avisoWA(){const a=document.getElementById("waAviso");if(!a)return;a.classList.add("fallo");const f=a.querySelector("[data-falla]");if(f)f.hidden=false;a.scrollIntoView({behavior:"smooth",block:"center"})}
 function enviadoReciente(){try{const x=JSON.parse(localStorage.getItem("aureo-enviado")||"null");return x&&Date.now()-x.t<2*864e5?x:null}catch(e){return null}}
-function pedidoNuevo(){carro=[];guardar();camisetas=[];coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
+function pedidoNuevo(){carro=[];camisetas=[];guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
 
 function vistaListo(){
   modo("en-pedido","Pedido listo");window.scrollTo(0,0);

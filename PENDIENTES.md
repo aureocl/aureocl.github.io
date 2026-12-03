@@ -4,7 +4,6 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W2 · Camisetas agregadas desde el catálogo (sin escudo) se cobraban sueltas y sin pedir nombre/número: aplicar siempre los packs y el envío gratis desde 2 · Áureo · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
@@ -16,6 +15,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- W2 · **Camisetas siempre a precio de pack**: las agregadas desde el catálogo ya no se cobran sueltas; sin escudo, pack de solas con envío gratis desde 2 y paso «Tus camisetas» con equipo, nombre y número · Áureo · 3-dic-2026 · falta: que la bandeja (Apps Script) no las rotule «Camiseta con escudo» cuando no hay escudo
 - W1 · **Música por artista**: menú Música con Bad Bunny, Harry Styles, Arctic Monkeys, Michael Jackson; página por artista (`#c/musica-bad-bunny`…) y `#c/musica` con una sección por artista · Áureo · 2-dic-2026
 - W1 + Comunes · **Categorías nuevas**: menú Fútbol · Básquetbol · Música · Temáticas · «¿No sabes qué elegir?» (reemplaza a Regalos) · Personalizados; temática Fútbol (`#c/tema-futbol`) con figuras + escudos + camisetas; `#c/elegir`; Figuras 3D/2D por serie con leyenda; filtro 3D/2D en cada serie; home solo con ☰ Categorías y buscador por serie · Áureo · 2-dic-2026 · falta: Pelota de fútbol con « · Fútbol» en la planilla (hoy va por código)
 - W1 (+ Comunes y W4) · **Home v2 oficial** en `/inicio/` (la raíz redirige si no hay `#…`; fichas, categorías, carrito y modo equipo igual) · Áureo · 1-dic-2026 · falta: Quiénes somos (foto de Javi y Caro), pack hincha, confirmar el +300, píxel de Meta
