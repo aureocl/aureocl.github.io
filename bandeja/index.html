@@ -1535,9 +1535,9 @@ async function cargarReglas() {
   if (REGLAS) return REGLAS;
   const [cfg, base] = await Promise.all(['../js/config.js', '../js/base.js'].map(u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return r.text(); })));
   const club = JSON.parse((base.match(/const REGION_CLUB\s*=\s*(\{[^;]*\});/) || [])[1]);
-  const g = base.match(/const GRATIS_DESDE\s*=\s*(\d+),\s*GRATIS_CHILE\s*=\s*(\d+)/);
+  const g = base.match(/const GRATIS_DESDE\s*=\s*(\d+),\s*GRATIS_CHILE\s*=\s*(\d+)(?:,\s*SANTIAGO_2000\s*=\s*(\d+))?/);
   const c = new Function(cfg + '\n;return { ALIAS, PROP };')();
-  REGLAS = { club, alias: c.ALIAS, prop: c.PROP, desde: +g[1], chile: +g[2] };
+  REGLAS = { club, alias: c.ALIAS, prop: c.PROP, desde: +g[1], chile: +g[2], stgo2000: +(g[3] || g[1]) };
   return REGLAS;
 }
 const slugM = x => norm(x).trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -1612,13 +1612,13 @@ async function cargarCatalogo() {
 }
 /* Envío automático con la regla de la web (base.js, envio()): con 2+ camisetas y sin escudo, gratis; Santiago gratis desde
    $20.000; escudo de club de regiones gratis a punto Blue en su región desde $20.000; desde $40.000 gratis a punto Blue en todo
-   Chile; a domicilio fuera de Santiago $3.000; bajo eso $3.000 domicilio / $2.000 punto. Se puede escribir otro monto a mano. */
+   Chile; a domicilio fuera de Santiago $3.000; Santiago desde $18.000, $2.000; bajo eso $3.000 domicilio / $2.000 punto. Se puede escribir otro monto a mano. */
 function envioAutoM(base) {
   const R = REGLAS, M = MAN; if (!R) return null;
   const dom = M.mod === 'Domicilio', pago = { c: dom ? 3000 : 2000 };
   const escs = M.filas.filter(f => f.escudo), nCam = M.filas.filter(f => f.cam).reduce((s, f) => s + f.c, 0);
   if (!escs.length && nCam >= 2) return { c: 0, porque: '2 o más camisetas: envío gratis' };
-  if (M.reg === 'Metropolitana') return base >= R.desde ? { c: 0, porque: 'Santiago desde ' + clp(R.desde) } : { ...pago, porque: 'Santiago bajo ' + clp(R.desde) };
+  if (M.reg === 'Metropolitana') return base >= R.desde ? { c: 0, porque: 'Santiago desde ' + clp(R.desde) } : base >= R.stgo2000 ? { c: 2000, porque: 'Santiago desde ' + clp(R.stgo2000) + ': $2.000' } : { ...pago, porque: 'Santiago bajo ' + clp(R.stgo2000) };
   const club = escs.find(f => { const s = slugM(f.n), r = R.club[R.alias[s] || s]; if (!r) return false; const [rr, cc] = r.split('|'); return rr === M.reg && (!cc || norm(M.com).trim() === cc); });
   if (club && base >= R.desde) return dom ? { c: 3000, porque: `${club.n}: gratis a punto Blue en ${M.reg}; a domicilio $3.000` } : { c: 0, porque: `${club.n}: gratis a punto Blue en ${M.reg}` };
   if (base >= R.chile) return dom ? { c: 3000, porque: `Desde ${clp(R.chile)}: gratis a punto Blue; a domicilio $3.000` } : { c: 0, porque: `Desde ${clp(R.chile)}: gratis a punto Blue en todo Chile` };
