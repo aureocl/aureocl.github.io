@@ -4,6 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
+- W1 · Música por artista (Bad Bunny, Harry Styles…): secciones y página por artista · Áureo · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
