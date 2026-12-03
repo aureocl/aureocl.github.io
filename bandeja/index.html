@@ -402,6 +402,8 @@
   .tag.tp{background:var(--pk);color:#fff;border-color:var(--pk)}
   .tag.tb{background:var(--bl);color:#fff;border-color:var(--bl)}
   .tag.tbp{background:#fff;color:var(--bl);border-color:var(--bl)}
+  /* 3-dic (Áureo): los pedidos ingresados a mano se ven sin abrirlos */
+  .tag.tm{background:#FFF4D6;color:#6B4E00;border:1px solid #C9A227}
   .tabla-env tr.paket td:first-child{box-shadow:inset 5px 0 var(--pk)}
   .tabla-env tr.blue td:first-child{box-shadow:inset 5px 0 var(--bl)}
   .barra .tab.paso{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;padding:6px 12px;min-height:48px}
@@ -731,10 +733,10 @@ function clavePago(p) {
 
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
 const GUIA = {
-  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó.',
+  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó. MANUAL = lo ingresaron ustedes (+ Manual).',
   Armar: 'Todos en una lista: arriba el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
-  Empacado: 'Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
-  Despachar: 'Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
+  Empacado: 'Arriba el que pagó primero. Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
+  Despachar: 'Arriba el que pagó primero. Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
   Descartado: 'Pedidos que no se concretaron, con su motivo. Nada se borra: «Volver a por confirmar» los recupera.',
 };
@@ -827,7 +829,9 @@ function tilesHtml() {
 function ordenPaso(f) {
   if (f === 'Pendiente') return (a, b) => (!!(b.panel && b.panel.declarado) - !!(a.panel && a.panel.declarado)) || claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));
   if (f === 'Descartado') return (a, b) => claveFecha((b.extra || {}).anuladoEl || b.recibido).localeCompare(claveFecha((a.extra || {}).anuladoEl || a.recibido));
-  return (a, b) => clavePago(a).localeCompare(clavePago(b));   // el que pagó primero, arriba
+  /* Siempre por FECHA DE PAGO, nunca por cuándo llegó (3-dic, Áureo): el que llegó hace 5 días y pagó recién va después
+     del que llegó y pagó antes. Mismo minuto: el que llegó primero. */
+  return (a, b) => clavePago(a).localeCompare(clavePago(b)) || claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));   // el que pagó primero, arriba
 }
 /* «Hasta aquí anoté» en el papel: se recuerda en este equipo. */
 let MARCA_PAPEL = (() => { try { return localStorage.getItem('aureo-marca-papel') || ''; } catch (e) { return ''; } })();
@@ -887,9 +891,10 @@ function tarjetaPaso(p) {
   const ch = [];
   const chip = (t, c) => ch.push(`<span class="chip ${c || ''}">${esc(t)}</span>`);
   if (e === 'Pendiente' && p.panel && p.panel.declarado) chip('Dice que transfirió a ' + p.panel.declarado + ': míralo en el banco', 'verde');
-  if (e === 'Pendiente' && (p.avisos || []).length) chip('⚠ ' + plural(p.avisos.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
+  /* «Dice que lo ingresó…» ya se ve en la etiqueta MANUAL: no cuenta como aviso para abrir. */
+  const avisosVer = (p.avisos || []).filter(a => !/lo ingresó (Javi|Caro)/.test(a));
+  if (e === 'Pendiente' && avisosVer.length) chip('⚠ ' + plural(avisosVer.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
   if (e === 'Pendiente' && h > 72) chip('Más de 3 días sin pagar', 'rojo');
-  if (p.panel && p.panel.origen === 'Equipo') chip('Ingresado a mano');
   if (p.previo) chip('↺ ' + p.previo);
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
@@ -940,10 +945,10 @@ function tarjetaPaso(p) {
   } else if (e === 'Descartado') {
     paso = `<div class="estado gris">Anulado${x.anuladoEl ? ' el ' + esc(x.anuladoEl) : ''}${x.motivo ? ' · ' + esc(x.motivo) : ''} <button data-reabrir>Volver a por confirmar</button></div>`;
   }
-  const arm = e === 'Armar';
-  const der = arm ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
+  const arm = e === 'Armar', conPago = arm || e === 'Empacado' || e === 'Despachar';
+  const der = conPago ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
   return `<div class="card pc" data-id="${esc(p.id)}">
-    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     ${arm ? `<button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button>` : ''}
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
@@ -1055,6 +1060,13 @@ const empresaTxt = p => p.empresa === 'Paket' ? 'Santiago · Paket' : p.entrega 
 const btnEmpresa = p => p.cambiable && (p.estado === 'Pendiente' || p.estado === 'Pagado')
   ? `<button class="cambiar-emp" data-empresa="${p.empresa === 'Paket' ? 'Bluexpress' : 'Paket'}">⇄ Mandar por ${p.empresa === 'Paket' ? 'Blue' : 'Paket'}</button>` : '';
 const claseEmp = p => p.empresa === 'Paket' ? 'paket' : 'blue';
+/* Ingresado a mano (+ Manual o modo equipo): etiqueta MANUAL con quién lo ingresó (3-dic, Áureo: «que no lo tenga que abrir»). */
+const esManual = p => !!(p.panel && p.panel.origen === 'Equipo');
+function tagManual(p) {
+  if (!esManual(p)) return '';
+  const m = (p.avisos || []).map(a => /lo ingresó (Javi|Caro)/.exec(a)).find(Boolean);
+  return `<span class="tag tm" title="Ingresado a mano por el equipo">MANUAL${m ? ' · ' + m[1].toUpperCase() : ''}</span>`;
+}
 
 /* Lista a la izquierda (orden de la pestaña) y el pedido elegido a la derecha. */
 let SEL = '';
@@ -1063,7 +1075,7 @@ const tagEmp = p => p.porFuera ? '<span class="tag tf">EN MANO</span>' : p.empre
 const diaMes = v => String(v || '').replace(/^'/, '').slice(0, 5);
 function itemLista(p) {
   const cuando = p.pagadoEl ? 'pagó ' + diaMes(p.pagadoEl) : 'llegó ' + diaMes(p.recibido);
-  return `<button class="it ${p.id === SEL ? 'on' : ''}" data-sel="${esc(p.id)}">${tagEmp(p)}<b>${esc(p.cliente)}</b>
+  return `<button class="it ${p.id === SEL ? 'on' : ''}" data-sel="${esc(p.id)}">${tagEmp(p)}${tagManual(p)}<b>${esc(p.cliente)}</b>
     <span class="it-s">${esc(p.comuna || p.region)} · ${cuando}<span>${clp(p.total)}</span></span></button>`;
 }
 function maestroDetalle(L) {
@@ -1075,7 +1087,7 @@ function tarjeta(p) {
   const tel = String(p.tel).replace(/\D/g, '');
   const wa = tel ? WA + telWa(tel) : '';
   let h = `<div class="card det ${p.estado.toLowerCase()}" data-id="${esc(p.id)}">
-    <div class="det-cab"><div>${tagEmp(p)}<b class="det-nom">${esc(p.cliente)}</b>
+    <div class="det-cab"><div>${tagEmp(p)}${tagManual(p)}<b class="det-nom">${esc(p.cliente)}</b>
       <div class="det-sub">${esc(p.id)}${p.numero ? ' · N° ' + esc(p.numero) : ''} · llegó ${esc(p.recibido)}${wa ? ` · <a href="${wa}" target="_blank">WhatsApp ${esc(p.tel)}</a>` : ''}${p.cambiada ? ' · empresa cambiada a mano' : ''}</div></div>
       <div class="det-der"><div class="total">${clp(p.total)}</div><button class="suave" data-editar>✏️ Editar</button>${btnEmpresa(p)}</div></div>
     <div class="det-cols"><div class="det-copiar">${datosEnvio(p)}${p.estado !== 'Descartado' ? quePreparar(p) : ''}</div><div class="det-pedido">
