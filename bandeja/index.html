@@ -527,7 +527,15 @@
   .m-grid label,.m-libre label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444}
   #manCaja input,#manCaja select{border:1px solid #CFC8BA;padding:8px 10px;font:inherit;font-size:15px;min-height:40px;background:#fff;color:var(--negro);border-radius:0;width:100%;box-sizing:border-box}
   .m-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .m-res button{min-height:36px;padding:5px 10px;background:var(--crema);border:1px solid #CFC8BA;cursor:pointer;font:inherit;font-size:13px;text-align:left}
+  .m-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  .m-res button{display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border:1px solid #CFC8BA;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.25;text-align:left}
+  .m-res button:hover{border-color:var(--oro)}
+  .m-res img,.m-fila img.ft{width:100%;aspect-ratio:1;object-fit:contain;background:var(--crema)}
+  .m-res button b{font-size:13px}
+  .m-res .m-aviso{grid-column:1/-1}
+  .m-fila img.ft{width:44px;height:44px;flex:none}
+  .m-fila .n{display:flex;gap:8px;align-items:center}
+  .m-env{font-size:12.5px;color:var(--gris);margin-top:2px}
   .m-fila{display:grid;grid-template-columns:minmax(0,1fr) auto 130px 32px;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid #EEE9DF}
   .m-fila .n{font-weight:700;font-size:14px}.m-fila .n small{display:block;font-weight:400;color:var(--gris);font-size:12px}
   .m-cant{display:flex;align-items:center;gap:4px}.m-cant button{width:34px;height:34px;border:1px solid #CFC8BA;background:#fff;cursor:pointer;font-size:16px}
@@ -1519,7 +1527,27 @@ $('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
 const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPyf5vG9DKsLMx9tUmnhjs_3ckbSN4UnbKXZhn7Jxz86oyfhc9xVWI7ZMDVq_aleGiCwL/pub?gid=390431306&single=true&output=csv';
 const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
 const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
-let MAN = null, CATP = null;
+let MAN = null, CATP = null, REGLAS = null;
+/* Reglas de la web en el pedido manual (Caro, 3-dic-2026: «que se haga todo esto automático»). Se leen de los mismos archivos
+   de la página (../js/config.js y ../js/base.js), así un club o una oferta nueva queda igual en los dos lados sin copiarla:
+   clubes de regiones (REGION_CLUB + ALIAS), montos del envío gratis ($20.000 / $40.000) y la camiseta de regalo (PROP). */
+async function cargarReglas() {
+  if (REGLAS) return REGLAS;
+  const [cfg, base] = await Promise.all(['../js/config.js', '../js/base.js'].map(u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return r.text(); })));
+  const club = JSON.parse((base.match(/const REGION_CLUB\s*=\s*(\{[^;]*\});/) || [])[1]);
+  const g = base.match(/const GRATIS_DESDE\s*=\s*(\d+),\s*GRATIS_CHILE\s*=\s*(\d+)/);
+  const c = new Function(cfg + '\n;return { ALIAS, PROP };')();
+  REGLAS = { club, alias: c.ALIAS, prop: c.PROP, desde: +g[1], chile: +g[2] };
+  return REGLAS;
+}
+const slugM = x => norm(x).trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* Foto del producto: la misma de la página (link de la planilla o fotos/<slug>.jpg del repo de la web). */
+function fotoM(p) {
+  const u = String(p.foto || '').trim();
+  if (u) { const m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/); return m && /google/.test(u) ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=w400' : u; }
+  return '../fotos/' + slugM(p.nombre) + '.jpg';
+}
+const imgM = (src, cls) => src ? `<img class="${cls || ''}" src="${esc(src)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='../isotipo.svg'">` : '';
 /* Quién ingresa (2-dic, Áureo: «que no pregunte»): sale del link ?equipo=javi|caro, recordado en el equipo (mismo dato que el catálogo). */
 const quienGuardado = () => {
   try {
@@ -1538,14 +1566,25 @@ function tramoCam(f) {
   const T = { 1: u, 2: m[0] || u * 2, 3: m[1] || u * 3 };
   return n <= 3 ? T[n] : T[3] + (n - 3) * (m[2] || u);
 }
-const listaFila = f => f.cam && f.det ? tramoCam(f) : f.c * f.lista;
+/* Camisetas del catálogo (sola / con escudo) van todas a UNA fila de pack (3-dic-2026, como la web): con escudo en el pedido
+   se cobra el pack con escudo; sin escudo, el pack de solas. Da lo mismo cuál se busque o en qué orden se agregue. */
+const filaCatM = re => (CATP || []).find(p => /camiseta/i.test(p.nombre) && re.test(p.nombre));
+const esCamCatM = p => /camiseta/i.test(p.nombre) && /con escudo|sola/i.test(p.nombre);
+function packM(n) {
+  const p = filaCatM(nEscudosM() > 0 ? /con escudo/i : /sola/i); if (!p || !n) return 0;
+  return tramoCam({ det: p.det, lista: p.precio, c: n });
+}
+const sueltasM = n => { const p = filaCatM(/sola/i); return p ? p.precio * n : 0; };
+const regaloCadaM = () => (REGLAS && REGLAS.prop && REGLAS.prop.camRegaloCada) || 5;
+const camRegaloM = f => !!f.pack && f.c >= regaloCadaM();
+const listaFila = f => f.pack ? packM(f.c) : f.cam && f.det ? tramoCam(f) : f.c * f.lista;
 const ventaFila = f => f.cam ? (f.totMan != null ? f.totMan : listaFila(f)) : f.c * f.pu;
 const DESC_ESCUDO = 2000;   // por cada escudo desde el 2.º (igual que la web: config.js descPorEscudo)
 const nEscudosM = () => MAN.filas.filter(f => f.escudo).reduce((s, f) => s + f.c, 0);
 /* Una línea de nombre y número por cada camiseta. El equipo parte con el del escudo del pedido (2-dic, Áureo); se cambia a mano. */
 const eqDefM = () => String((MAN.filas.find(x => x.escudo) || {}).n || '').replace(/\s*\(.*?\)/g, '')
   .replace(/\s+(borde|grande|mini|chico|versi[oó]n|con|sin|dorado|plateado|nuevo|antiguo|cl[aá]sico|retro|hist[oó]rico)\b.*$/i, '').trim();   // «Barcelona borde amarillo» → «Barcelona»
-const ajustarCams = f => { if (!f.cam) return; f.cams = f.cams || []; while (f.cams.length < f.c) f.cams.push({ nom: '', eq: null }); f.cams.length = f.c; };
+const ajustarCams = f => { if (!f.cam) return; const n = f.c + (camRegaloM(f) ? 1 : 0); f.cams = f.cams || []; while (f.cams.length < n) f.cams.push({ nom: '', eq: null }); f.cams.length = n; };
 const eqCam = k => k.eq != null ? k.eq : eqDefM();
 const nuevoIdM = () => { const d = ahoraChile(); return `AU-${String(d.getFullYear()).slice(2)}${dd(d.getMonth() + 1)}${dd(d.getDate())}-${Math.floor(100 + Math.random() * 900)}`; };
 const numM = v => Number(String(v ?? '').replace(/\D/g, '')) || 0;
@@ -1566,21 +1605,40 @@ async function cargarCatalogo() {
   if (CATP) return CATP;
   const t = await fetch(CSV_CAT + '&t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('no pude leer el catálogo'); return r.text(); });
   const F = parseCSV(t).filter(f => f.some(x => String(x).trim())), H = F.shift().map(h => norm(h).trim());
-  const col = n => H.findIndex(h => h.startsWith(n)), K = { m: col('mostrar'), c: col('categoria'), n: col('producto'), p: col('precio'), d: col('detalle') };
-  CATP = F.map(f => ({ nombre: String(f[K.n] || '').trim(), precio: numM(f[K.p]), det: K.d >= 0 ? String(f[K.d] || '') : '', cat: String(f[K.c] || '').replace(/\s+·.*$/, '').trim(), mostrar: norm(f[K.m] || 'si').trim() }))
+  const col = n => H.findIndex(h => h.startsWith(n)), K = { m: col('mostrar'), c: col('categoria'), n: col('producto'), p: col('precio'), d: col('detalle'), f: col('foto') };
+  CATP = F.map(f => ({ nombre: String(f[K.n] || '').trim(), precio: numM(f[K.p]), det: K.d >= 0 ? String(f[K.d] || '') : '', cat: String(f[K.c] || '').replace(/\s+·.*$/, '').trim(), mostrar: norm(f[K.m] || 'si').trim(), foto: K.f >= 0 ? String(f[K.f] || '').trim() : '' }))
     .filter(p => p.nombre && !['no', 'n', '0'].includes(p.mostrar));
   return CATP;
 }
-function calcManual() {
-  const M = MAN, sub = M.filas.reduce((s, f) => s + ventaFila(f), 0), lista = M.filas.reduce((s, f) => s + listaFila(f), 0), envio = numM(M.envio);
-  const nE = nEscudosM(), descEsc = nE >= 2 ? (nE - 1) * DESC_ESCUDO : 0;
-  return { sub, desc: Math.max(0, lista - sub), nE, descEsc, envio, total: sub - descEsc + envio };
+/* Envío automático con la regla de la web (base.js, envio()): con 2+ camisetas y sin escudo, gratis; Santiago gratis desde
+   $20.000; escudo de club de regiones gratis a punto Blue en su región desde $20.000; desde $40.000 gratis a punto Blue en todo
+   Chile; a domicilio fuera de Santiago $3.000; bajo eso $3.000 domicilio / $2.000 punto. Se puede escribir otro monto a mano. */
+function envioAutoM(base) {
+  const R = REGLAS, M = MAN; if (!R) return null;
+  const dom = M.mod === 'Domicilio', pago = { c: dom ? 3000 : 2000 };
+  const escs = M.filas.filter(f => f.escudo), nCam = M.filas.filter(f => f.cam).reduce((s, f) => s + f.c, 0);
+  if (!escs.length && nCam >= 2) return { c: 0, porque: '2 o más camisetas: envío gratis' };
+  if (M.reg === 'Metropolitana') return base >= R.desde ? { c: 0, porque: 'Santiago desde ' + clp(R.desde) } : { ...pago, porque: 'Santiago bajo ' + clp(R.desde) };
+  const club = escs.find(f => { const s = slugM(f.n), r = R.club[R.alias[s] || s]; if (!r) return false; const [rr, cc] = r.split('|'); return rr === M.reg && (!cc || norm(M.com).trim() === cc); });
+  if (club && base >= R.desde) return dom ? { c: 3000, porque: `${club.n}: gratis a punto Blue en ${M.reg}; a domicilio $3.000` } : { c: 0, porque: `${club.n}: gratis a punto Blue en ${M.reg}` };
+  if (base >= R.chile) return dom ? { c: 3000, porque: `Desde ${clp(R.chile)}: gratis a punto Blue; a domicilio $3.000` } : { c: 0, porque: `Desde ${clp(R.chile)}: gratis a punto Blue en todo Chile` };
+  return { ...pago, porque: `Fuera de Santiago bajo ${clp(R.chile)}` };
 }
+function calcManual() {
+  const M = MAN, sub = M.filas.reduce((s, f) => s + ventaFila(f), 0), lista = M.filas.reduce((s, f) => s + listaFila(f), 0);
+  const nE = nEscudosM(), descEsc = nE >= 2 ? (nE - 1) * DESC_ESCUDO : 0;
+  const auto = envioAutoM(sub - descEsc), aMano = String(M.envio ?? '').trim() !== '';
+  const envio = aMano ? numM(M.envio) : auto ? auto.c : 0;
+  return { sub, desc: Math.max(0, lista - sub), nE, descEsc, envio, auto, aMano, total: sub - descEsc + envio };
+}
+const envioTxtM = T => T.aMano ? (T.auto ? `Escrito a mano. Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} (${T.auto.porque}). Bórralo para usar el automático.` : 'Escrito a mano.')
+  : T.auto ? `Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} · ${T.auto.porque}` : 'Calculando el envío…';
 function abrirManual() {
   if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
   if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
   pintarManual(); $('#manual').style.display = 'flex';
-  cargarCatalogo().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarRes(); }).catch(() => { const r = $('#manRes'); if (r) r.innerHTML = '<span class="m-err">No pude leer el catálogo: agrega los productos con «Otra cosa».</span>'; });
+  cargarReglas().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarManual(); }).catch(() => { REGLAS = null; const e = $('#manEnv'); if (e) e.textContent = 'No pude leer las reglas de envío: escribe el monto a mano.'; });
+  cargarCatalogo().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarManual(); }).catch(() => { const r = $('#manRes'); if (r) r.innerHTML = '<span class="m-err">No pude leer el catálogo: agrega los productos con «Otra cosa».</span>'; });
 }
 function pintarManual() {
   const M = MAN, rm = M.reg === 'Metropolitana', T = calcManual();
@@ -1604,17 +1662,17 @@ function pintarManual() {
     <label style="display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444">Buscar en el catálogo<input data-mk="q" value="${esc(M.q)}" placeholder="Escribe: UC, Colo-Colo, camiseta, Goku…" autocomplete="off"></label>
     <div class="m-res" id="manRes"><span style="font-size:13px;color:var(--gris)">${CATP ? '' : 'Cargando el catálogo…'}</span></div>
     <div>${M.filas.map((f, i) => `<div class="m-fila">
-        <span class="n">${esc(f.n)}<small>${f.lista ? 'Lista ' + clp(f.lista) : 'Fuera del catálogo'}</small></span>
+        <span class="n">${imgM(f.foto, 'ft')}<span>${esc(f.pack ? `Camisetas personalizadas (${nEscudosM() ? 'con escudo' : 'sin escudo'})` : f.n)}<small>${f.pack ? `Pack: ${f.c} por ${clp(listaFila(f))}${sueltasM(f.c) > listaFila(f) ? ` · sueltas ${clp(sueltasM(f.c))}` : ''}${camRegaloM(f) ? ' · 🎁 +1 de regalo' : ''}` : f.lista ? 'Lista ' + clp(f.lista) : 'Fuera del catálogo'}</small></span></span>
         <span class="m-cant"><button type="button" data-mcant="${i}" data-d="-1" aria-label="Uno menos">−</button><b>${f.c}</b><button type="button" data-mcant="${i}" data-d="1" aria-label="Uno más">+</button></span>
         ${f.cam ? `<label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido en total ($)<input data-fi="${i}" data-fk="tot" value="${ventaFila(f)}" inputmode="numeric"></label>`
           : `<label class="pu" style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Vendido a ($ c/u)<input data-fi="${i}" data-fk="pu" value="${f.pu}" inputmode="numeric"></label>`}
         <button type="button" class="quitar" data-mquitar="${i}" aria-label="Quitar">×</button>
-        ${f.cam && f.c > 1 && f.det ? `<small style="flex-basis:100%;color:var(--verde);font-weight:700">Precio de pack: ${f.c} por ${clp(listaFila(f))} (sueltas ${clp(f.c * f.lista)})</small>` : ''}
-        ${f.cam ? (ajustarCams(f), f.cams).map((k, j) => `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Camiseta ${j + 1}: nombre y número<input data-fi="${i}" data-fj="${j}" data-fk="nom" value="${esc(k.nom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fj="${j}" data-fk="eq" value="${esc(eqCam(k))}" placeholder="Colo-Colo"></label></div>`).join('') : ''}
+        ${!f.pack && f.cam && f.c > 1 && f.det ? `<small style="flex-basis:100%;color:var(--verde);font-weight:700">Precio de pack: ${f.c} por ${clp(listaFila(f))} (sueltas ${clp(f.c * f.lista)})</small>` : ''}
+        ${f.cam ? (ajustarCams(f), f.cams).map((k, j) => `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">${j >= f.c ? '🎁 Camiseta de regalo' : 'Camiseta ' + (j + 1)}: nombre y número<input data-fi="${i}" data-fj="${j}" data-fk="nom" value="${esc(k.nom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fj="${j}" data-fk="eq" value="${esc(eqCam(k))}" placeholder="Colo-Colo"></label></div>`).join('') : ''}
       </div>`).join('') || '<p style="margin:4px 0;font-size:13px;color:var(--gris)">Todavía no hay productos: búscalos arriba o agrega «Otra cosa».</p>'}</div>
     <div class="m-libre"><label>Otra cosa (mini de regalo, canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Mini sorpresa de regalo"></label>
       <label class="chico">Precio ($, puede ser 0)<input data-mk="libreP" value="${esc(M.libreP)}" inputmode="numeric" placeholder="0"></label><button type="button" data-mlibre>+ Agregar</button></div>
-    <div class="m-grid">${campo('envio', 'Envío cobrado ($, 0 = gratis)', '0', 'inputmode="numeric"')}
+    <div class="m-grid"><div>${campo('envio', 'Envío cobrado ($, 0 = gratis)', T.auto ? String(T.auto.c) : '', 'inputmode="numeric"')}<div class="m-env" id="manEnv">${esc(envioTxtM(T))}</div></div>
       <label id="manMotL" ${T.desc ? '' : 'hidden'}>Motivo del descuento (<span id="manDesc">${clp(T.desc)}</span>)<input data-mk="motivo" value="${esc(M.motivo)}" placeholder="Canje con creador, cliente antiguo…"></label></div>
     <div><h3>¿Ya pagó?</h3>${seg('pago', [['no', 'Todavía no'], ['Javi', 'Pagó a Javi', 'verde'], ['Caro', 'Pagó a Caro', 'verde']])}</div>
     ${M.err ? `<p class="m-err" role="alert">${esc(M.err)}</p>` : ''}
@@ -1626,12 +1684,14 @@ function pintarManual() {
 function pintarRes() {
   const r = $('#manRes'); if (!r || !CATP) return;
   const q = norm(MAN.q).trim();
-  if (!q) { r.innerHTML = '<span style="font-size:13px;color:var(--gris)">Escribe para buscar.</span>'; return; }
+  if (!q) { r.innerHTML = '<span class="m-aviso" style="font-size:13px;color:var(--gris)">Escribe para buscar.</span>'; return; }
   const L = CATP.filter(p => coincideM(p.nombre, q)).slice(0, 10);
-  r.innerHTML = L.length ? L.map(p => `<button type="button" data-madd="${CATP.indexOf(p)}">+ ${esc(p.nombre)} · ${clp(p.precio)}</button>`).join('') : '<span style="font-size:13px;color:var(--gris)">No está en el catálogo: agrégalo con «Otra cosa».</span>';
+  r.innerHTML = L.length ? L.map(p => `<button type="button" data-madd="${CATP.indexOf(p)}">${imgM(fotoM(p))}<b>${esc(p.nombre)}</b>${clp(p.precio)}</button>`).join('') : '<span class="m-aviso" style="font-size:13px;color:var(--gris)">No está en el catálogo: agrégalo con «Otra cosa».</span>';
 }
 function totalesManual() {
   const T = calcManual(); if ($('#manTot')) $('#manTot').textContent = clp(T.total);
+  const en = $('#manEnv'); if (en) en.textContent = envioTxtM(T);
+  const ei = document.querySelector('#manCaja [data-mk="envio"]'); if (ei) ei.placeholder = T.auto ? String(T.auto.c) : '';
   const de = $('#manDescEsc'); if (de) { de.hidden = !T.descEsc; de.textContent = `Descuento por ${T.nE} escudos: −${clp(T.descEsc)} (automático)`; }
   const l = $('#manMotL'); if (l) { l.hidden = !T.desc; $('#manDesc').textContent = clp(T.desc); }
 }
@@ -1652,12 +1712,19 @@ $('#manual').addEventListener('click', async ev => {
   if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
   if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-equipo', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
   if (b.dataset.madd !== undefined) {
-    const p = CATP[+b.dataset.madd], ya = M.filas.find(f => f.n === p.nombre);
-    if (ya) { ya.c++; ya.totMan = null; } else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, det: p.det || '', escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), cams: [], totMan: null });
+    const p = CATP[+b.dataset.madd];
+    if (esCamCatM(p)) {   // todas las camisetas del catálogo van al mismo pack
+      const pk = M.filas.find(f => f.pack);
+      if (pk) { pk.c++; pk.totMan = null; } else M.filas.push({ n: 'Camisetas personalizadas', pack: true, c: 1, lista: (filaCatM(/sola/i) || p).precio, pu: 0, det: '', escudo: false, cam: true, cams: [], totMan: null, foto: fotoM(filaCatM(/sola/i) || p) });
+    } else {
+      const ya = M.filas.find(f => f.n === p.nombre);
+      if (ya) { ya.c++; ya.totMan = null; } else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, det: p.det || '', escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), cams: [], totMan: null, foto: fotoM(p) });
+    }
+    M.filas.forEach(f => { if (f.pack) f.totMan = null; });   // un escudo nuevo cambia el precio del pack
     M.q = ''; M.err = ''; pintarManual(); return;
   }
   if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); f.totMan = null; pintarManual(); return; }
-  if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); pintarManual(); return; }
+  if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); M.filas.forEach(f => { if (f.pack) f.totMan = null; }); pintarManual(); return; }
   if ('mlibre' in b.dataset) {
     if (!M.libreN.trim()) { M.err = 'Escribe qué es lo que vas a agregar.'; pintarManual(); return; }
     M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), det: '', escudo: false, cam: /camiseta/i.test(M.libreN), cams: [], totMan: null });
@@ -1671,7 +1738,9 @@ async function guardarManual(btn) {
   M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length ? 'Agrega al menos un producto.'
     : !M.quien ? 'Elige quién lo ingresa (Javi o Caro).'
     : M.filas.some(f => f.cam && (ajustarCams(f), f.cams).some(k => !String(k.nom).trim())) ? 'Escribe el nombre y número de cada camiseta.'
-    : T.desc && !M.motivo.trim() ? 'Escribe el motivo del descuento (vendiste bajo el precio de lista).' : '';
+    : M.filas.some(f => f.cam && f.cams.some(k => !String(eqCam(k)).trim())) ? 'Escribe el equipo de cada camiseta.'
+    : T.desc && !M.motivo.trim() ? 'Escribe el motivo del descuento (vendiste bajo el precio de lista).'
+    : !T.aMano && !T.auto ? 'No se pudo calcular el envío: escribe cuánto se cobró.' : '';
   if (M.err) { pintarManual(); return; }
   M.id = M.id || nuevoIdM();
   const cams = M.filas.filter(f => f.cam), its = M.filas.filter(f => !f.cam);
@@ -1679,7 +1748,8 @@ async function guardarManual(btn) {
     cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.dir.trim() + (M.mod === 'Domicilio' && M.ref.trim() ? ' · ' + M.ref.trim() : ''), necesita: '' },
     items: its.map(f => ({ n: f.n, c: f.c, pu: f.pu, escudo: !!f.escudo, col: false })),
     camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + ventaFila(f), 0),
-      detalle: cams.flatMap(f => f.cams.map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)), regalo: '' } : null,
+      detalle: cams.flatMap(f => f.cams.slice(0, f.c).map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)),
+      regalo: cams.filter(camRegaloM).map(f => { const k = f.cams[f.c]; return `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`; }).join(', ') } : null,
     mini: null, regaloMini: false, series: '', empaque: 0, dedicatoria: '', descEscudos: T.descEsc, descCol: 0,
     descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: false,
     pagoDeclarado: M.pago === 'no' ? '' : M.pago, ingresadoPor: M.quien, rapido: true, canal: M.canal, desdeBandeja: true };
