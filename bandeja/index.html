@@ -662,12 +662,22 @@ const llamarCon = (clave, fn, ...a) => API_URL
 const llamar = (fn, ...a) => llamarCon(K, fn, ...a);
 const telWa = t => { const d = String(t).replace(/\D/g, ''); return d.length === 9 ? '56' + d : d; };
 
+let PRECIO_PROD = {};   // nombre normalizado → precio (v23)
 let RECARGA = 0;  // cada lista pedida lleva un número: si llega una vieja después de un cambio, se ignora
 function usarLista(r) {
   TODOS = r.pedidos; AJ = r.ajustes || AJ; CARGADO = true;
   $('#cat').innerHTML = r.catalogo.map(c => `<option value="${esc(c)}">`).join('');
+  PRECIO_PROD = {}; Object.entries(r.precios || {}).forEach(([n, v]) => { PRECIO_PROD[norm(n).trim()] = v; });
   pintar();
 }
+/* 4-dic-2026 (v23): al elegir un producto al editar, el precio unitario se pone solo (catálogo web; si no está, P.Sugerido de
+   CATALOGO). Se puede cambiar a mano después. */
+document.addEventListener('change', ev => {
+  const t = ev.target; if (!t.matches || !t.matches('input[data-k="Producto"]')) return;
+  const v = PRECIO_PROD[norm(t.value).trim()], pu = t.closest('.fl') && t.closest('.fl').querySelector('input[data-k="Precio Unit."]');
+  if (!v || !pu) return;
+  pu.value = v; pu.dispatchEvent(new Event('input', { bubbles: true }));
+});
 async function cargar(fresco) {
   const mia = ++RECARGA;
   try {
