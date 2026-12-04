@@ -170,9 +170,9 @@ function marcarMenu(id){const g=id&&grupoDePag(id);document.querySelectorAll(".m
   /* app.js escribe el texto del aviso después; por eso se agrega un rato más tarde y se repasa cada 30 s. */
   setTimeout(pinta,1200);setInterval(pinta,30000)})();
 
-const ENVIO_TXT=`🚚 Envío gratis: <b>Santiago desde ${clp(GRATIS_DESDE)}</b> · <b>todo Chile desde ${clp(GRATIS_CHILE)}</b> (punto Blue)`;
+const ENVIO_TXT=`🚚 Envío gratis a domicilio: <b>Santiago desde ${clp(GRATIS_DESDE)}</b> · <b>todo Chile desde ${clp(GRATIS_CHILE)}</b>`;
 const GARANTIAS=`<div class="h-gar"><i>🧩</i><b>Piezas completas</b><span>Siempre van piezas de más. Y si en 30 días te falta una, te la mandamos.</span></div>
-  <div class="h-gar"><i>🚚</i><b>Envío gratis</b><span>En Santiago desde ${clp(GRATIS_DESDE)} y a punto Blue en todo Chile desde ${clp(GRATIS_CHILE)}.</span></div>
+  <div class="h-gar"><i>🚚</i><b>Envío gratis</b><span>A domicilio en Santiago desde ${clp(GRATIS_DESDE)} y en todo Chile desde ${clp(GRATIS_CHILE)}.</span></div>
   <div class="h-gar"><i>📦</i><b>Seguimiento</b><span>Te mandamos el número apenas sale tu pedido.</span></div>
   <div class="h-gar"><i>💬</i><b>Te ayudamos a armarlo</b><span>Si te trabas, nos escribes por WhatsApp y te guiamos.</span></div>`;
 /* Clientes: las fotos reales que hay hoy. Entre comillas solo lo que dijo un cliente. */
@@ -432,7 +432,7 @@ function vistaFicha(s){
       ${pl?`<div class="prueba-corta"><img src="${fp(pl,"cliente2")}" alt="">«${esc(pl.cita.split(",")[1]?.trim()||pl.cita)}…»</div>`:""}
       <div class="datos">${dimension(p)?`<span class="dato dato-dim">${dimension(p)==="3D"?"🧊 Figura 3D, de pie":"🖼️ 2D, para colgar"}</span>`:""}${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz?`<span class="dato">🧩 +${pz} piezas</span>`:""}${esEscudo(p)?`<span class="dato">⏳ 2 a 3 horas</span>`:""}</div>
       ${grp&&grp.filter(([s])=>porSlug(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlug(s);return v?`<button class="v-op${s===p.slug?" sel":""}" data-var="${s}"><b>${esc(l)}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
-      ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${(()=>{const r=esEscudo(p)&&REGION_CLUB[ALIAS[p.slug]||p.slug];const zona=r?(r.includes("|")?" y a punto Blue en Calama":` y a punto Blue en ${r}`):"";return p.precio>=GRATIS_DESDE?`Envío gratis en Santiago${zona}`:`Envío gratis en Santiago${zona} desde $20.000`})()}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}
+      ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde $20.000"} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}
       ${p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
       ${esEscudo(p)&&p.precio?ofertaCam(p):""}
       <ul class="confianza"><li>📦 Llega en caja, con las piezas separadas por color</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>

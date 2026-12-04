@@ -23,7 +23,9 @@ function totales(){
   const prod=subtotal()+cam+mini-desc-descCol;
   return {cam,mini,desc,emp,descCol,prod,base:prod+emp};
 }
-function complementos(){const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
+/* Áureo, 4-dic-2026: «coloca la oferta del escudo solamente» → sin pelota ni complementos; tras las camisetas va «segundo».
+   Para volver a la colección, sacar el «return[]» del principio. */
+function complementos(){return[];const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
 function pasos(){const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
@@ -83,7 +85,7 @@ function vistaPedido(){
     const ops=[...new Set([1,2,3,4,5,k])].filter(Boolean).sort((a,b)=>a-b);
     html=`<div class="oferta"><div class="t1">Camisetas personalizadas</div>
       <h2>Tus camisetas</h2>
-      <p style="margin:0">Cada una con el equipo, el nombre y el número que quieras. Mientras más llevas, más baratas. Desde 2, el envío es gratis.</p>
+      <p style="margin:0">Cada una con el equipo, el nombre y el número que quieras. Mientras más llevas, más baratas.</p>
       <div class="opciones">${ops.map(n=>`<button class="op${k===n?" sel":""}" data-cam="${n}"><b>${n===R?`${n} + 1 🎁`:n}</b>${camsSinOferta(n)>solasPrecio(n)?`<s style="color:var(--suave)">${clp(camsSinOferta(n))}</s> `:""}${clp(solasPrecio(n))}</button>`).join("")}</div>
       ${k?`<div class="precios">${camsSinOferta(k)>solasPrecio(k)?`<s>${clp(camsSinOferta(k))}</s>`:""}<b>${clp(solasPrecio(k))}</b>${camsSinOferta(k)>solasPrecio(k)?`<span>Ahorras ${clp(camsSinOferta(k)-solasPrecio(k))}</span>`:""}</div>
         ${camisetas.map((c,i)=>fila(c,i,false)).join("")}
@@ -156,7 +158,7 @@ function vistaPedido(){
   }
 
   if(etapa==="entrega"){
-    const punto=datos.mod==="Punto Bluexpress";
+    const punto=false;datos.mod="Domicilio"; /* Sin Punto Blue desde el 4-dic-2026 */
     const dedOps=[escudosEn().length?`Para el ${apodo} más grande de la casa`:"Para el más fan de la casa","Feliz cumpleaños. Que lo disfrutes armándolo","Feliz Navidad, con todo el cariño"];
     const minisFoto=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio).slice(0,3);
     const sel=(i)=>`<select data-serie="${i}"><option value="">Serie ${i+1}…</option>${SERIES.map(s=>`<option${(datos.series||[])[i]===s?" selected":""}>${s}</option>`).join("")}</select>`;
@@ -166,8 +168,6 @@ function vistaPedido(){
       <label class="campo" style="flex:1">Correo<input id="fMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl"></label></div>
     <div class="fila"><label class="campo" style="flex:1">Región<select id="fReg">${REGIONES.map(r=>`<option>${r}</option>`).join("")}</select></label>
       <label class="campo" style="flex:1">Comuna<input id="fCom"></label></div>
-    <div class="opciones"><button class="op${!punto?" sel":""}" data-mod="Domicilio"><b>🏠 A domicilio</b></button><button class="op${punto?" sel":""}" data-mod="Punto Bluexpress"><b>📍 Punto Blue Express</b></button></div>
-    ${punto?`<p class="nota" style="margin:8px 0 0">Escribe tu dirección y nosotros te buscamos el Punto Blue Express más cercano. Te lo confirmamos por WhatsApp antes de enviar.</p>`:""}
     <label class="campo" id="lDir">${punto?"Tu dirección (calle y número), para buscarte el punto más cercano":"Dirección (calle y número)"}<input id="fDir" autocomplete="address-line1" placeholder="Ej.: Av. Matta 1234"></label>
     ${punto?"":`<label class="campo" id="lRef">Depto, casa, condominio o referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" autocomplete="address-line2" placeholder="Ej.: Depto 504, torre B"></label>`}
     <div class="envio-linea"><span style="font-size:22px">🚚</span><span id="envioLinea"></span></div>
@@ -175,6 +175,9 @@ function vistaPedido(){
     ${datos.regalo&&PROP.empaque?`<label class="bump"><input type="checkbox" data-bump="empaque" ${bumps.empaque?"checked":""}><span>${tag("D")}<b>Empaque de regalo + tarjeta escrita a mano · ${clp(PROP.empaque)}</b>Llega listo para entregar.</span></label>
       ${bumps.empaque?`<div style="margin-top:8px"><input id="dedTxt" maxlength="50" placeholder="Tu dedicatoria (máx. 50 caracteres)" value="${esc(datos.ded||"")}" style="width:100%;padding:10px;border:1px solid var(--linea);border-radius:10px;font:inherit"><div class="cuenta" id="dedCuenta">${(datos.ded||"").length}/50</div>
         <div class="chips-ded">${dedOps.map(d=>`<button type="button" data-ded="${esc(d)}">“${esc(d)}”</button>`).join("")}</div></div>`:""}`:""}
+    ${datos.regalo&&!bumps.empaque?`<div class="de-para"><p class="nota" style="margin:8px 0 4px">🎁 Va con una tarjetita «De / Para», sin costo. ¿Qué le escribimos?</p>
+      <div class="fila"><label class="campo" style="flex:1">De<input id="fDe" maxlength="30" placeholder="Ej.: Tu tía Caro"></label>
+      <label class="campo" style="flex:1">Para<input id="fPara" maxlength="30" placeholder="Ej.: Benja"></label></div></div>`:""}
     </div>
     ${ganaRegalo()?`<div class="mini-regalo">${tag("B")}<b>🎁 ¡Desbloqueaste una minifigura sorpresa de regalo!</b>
       <p class="nota" style="margin:4px 0 0">Una figura 3D en mini bloques, como estas. ${datos.miniSi?"Elige hasta 4 series que te gusten y nosotros elegimos cuál te llega.":"¿La quieres? Va gratis en el mismo envío."}</p>
@@ -249,7 +252,7 @@ function vistaPedido(){
   if(etapa!=="entrega")return;
 
   const base=T.base;
-  [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fDir","dir"],["fRef","ref"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
+  [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fDir","dir"],["fRef","ref"],["fDe","de"],["fPara","para"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
   const fr=document.getElementById("fReg2");fr.onchange=()=>{datos.regalo=fr.checked;if(!fr.checked)bumps.empaque=false;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)};
   v.querySelectorAll("[data-bump]").forEach(b=>b.onchange=()=>{bumps[b.dataset.bump]=b.checked;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   const de=document.getElementById("dedTxt");if(de)de.oninput=()=>{datos.ded=de.value;document.getElementById("dedCuenta").textContent=de.value.length+"/50"};
@@ -271,7 +274,7 @@ function vistaPedido(){
     if(T.desc)A.push([`Descuento por ${nEscudos()} escudos`,T.desc]);
     if(T.descCol)A.push(["Oferta de la colección",T.descCol]);
     if(llevaMini())A.push(["Minifigura sorpresa de regalo",5000]);
-    if(!e.c)A.push(["Envío gratis",mod==="Domicilio"?3000:2000]);
+    if(!e.c)A.push(["Envío gratis",3000]);
     const ah=A.reduce((s,x)=>s+x[1],0);
     document.getElementById("ahorro").innerHTML=`<div class="fila-a"><span>Pagas</span><b>${clp(base+tot)}</b></div>${ah?`<div class="fila-a verde"><span>Ahorras en total</span><b>${clp(ah)}</b></div><ul>${A.map(([n,v])=>`<li><span>${n}</span><span>${clp(v)}</span></li>`).join("")}</ul>`:""}`;
     return{...e,tot}};
@@ -296,12 +299,15 @@ function cuentasListas(){return (typeof CUENTAS==="undefined"?[]:CUENTAS).filter
 function totalFinal(){const T=totales(),mod=datos.mod||"Domicilio",e=envio(datos.reg||"Metropolitana",datos.com||"",mod,T.prod),tot=e.c+(datos.prio?PROP.prioridad:0);return{T,e,mod,tot,total:T.base+tot}}
 const eqBase=()=>{const e=escudosEn()[0];return e?(EQUIPOS_CAM.find(x=>norm(x[0])===norm(e.p.nombre))||[e.p.nombre])[0]:""};
 /* Líneas cortas del pedido: las usa la pantalla de pago y el mensaje de WhatsApp. */
+/* Tarjetita «De / Para» del regalo sin empaque (Áureo, 4-dic-2026). Con empaque va la dedicatoria escrita a mano. */
+const dePara=()=>{if(!datos.regalo||bumps.empaque)return"";const d=(datos.de||"").trim(),p=(datos.para||"").trim();return d||p?`De: ${d||"-"} / Para: ${p||"-"}`:""};
 function resumenCorto(F){
   const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}`);
   if(camisetas.length)L.push(`${camisetas.length} camiseta${camisetas.length>1?"s":""}${camRegalo()?" + 1 de regalo":""}: ${[...camisetas,...(camRegalo()?[datos.camReg||{}]:[])].map(c=>`${c.n} ${c.d}${(c.eq||eqBase())!==eqBase()?` (${c.eq})`:""}`).join(", ")}`);
   if(F.T.mini)L.push(`Mini sorpresa x${minis}`);
   if(llevaMini())L.push(`Mini de regalo${(datos.series||[]).filter(Boolean).length?` (${datos.series.filter(Boolean).join(", ")})`:""}`);
   if(F.T.emp)L.push(`Empaque de regalo${datos.ded?`: "${datos.ded}"`:""}`);
+  if(dePara())L.push(`Tarjeta ${dePara()}`);
   if(datos.prio)L.push("Prioridad en el despacho");
   L.push(`Envío ${F.mod==="Domicilio"?"a domicilio":"a punto Blue"}: ${F.e.c?clp(F.e.c):"gratis"}`);
   return L;
@@ -357,7 +363,7 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
       mini:T.mini?{c:minis,total:T.mini}:null,
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
-      empaque:T.emp||0,dedicatoria:datos.ded||"",descEscudos:T.desc||0,descCol:T.descCol||0,
+      empaque:T.emp||0,dedicatoria:(T.emp?datos.ded:dePara())||"",descEscudos:T.desc||0,descCol:T.descCol||0,
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
     copiaCloudflare(p);
     if(esperar)return fetch(PEDIDOS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(r=>r.json());
