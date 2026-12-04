@@ -656,6 +656,12 @@
   "producto": "Pack Messi + Ronaldo Chicas",
   "protegida": true
  },
+ "pack-messi-ronaldo-grandes": {
+  "fecha": "2026-12-04T08:40:58",
+  "origen": "taller",
+  "producto": "Pack Messi + Ronaldo Grandes",
+  "protegida": true
+ },
  "pack-messi-ronaldo-medianas": {
   "fecha": "2026-12-04T08:40:50",
   "origen": "taller",
