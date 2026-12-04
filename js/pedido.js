@@ -15,13 +15,24 @@ const precioCamsTot=n=>n?(conEscudo()?precioCams(n):solasPrecio(n)):0;
 /* Lo que costarían sin oferta: con escudo, como solas; sin escudo, una por una a precio de lista. */
 const camsSinOferta=n=>n?(conEscudo()?solasPrecio(n):(solaFila()?solaFila().precio*n:0)):0;
 const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
+/* Pack Messi + Ronaldo (Áureo, 4-dic-2026: «si alguien agrega por separado a Messi y después a Ronaldo, el descuento automático»).
+   Cada par Messi + Ronaldo del carro queda a precio de pack: dos promo = $46.000 (−$4.000); cualquier otro par = −$5.000.
+   Se emparejan de la más cara a la más barata. Los productos «Pack Messi + Ronaldo …» ya traen el precio rebajado y no suman aquí. */
+const PACK_MR={messi:"camiseta-messi-barcelona-",ronaldo:"camiseta-ronaldo-portugal-",promo:4000,otro:5000};
+function paresMR(){
+  const u=k=>items().filter(x=>x.s.startsWith(PACK_MR[k])).flatMap(x=>Array(x.c).fill({promo:/-promo$/.test(x.s),pr:x.p.precio||0})).sort((a,b)=>b.pr-a.pr);
+  const m=u("messi"),r=u("ronaldo");return m.slice(0,Math.min(m.length,r.length)).map((x,i)=>[x,r[i]]);
+}
+const descPackMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
+const txtPackMR=()=>{const n=paresMR().length;return`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`};
 function totales(){
   const cam=precioCamsTot(camisetas.length), mini=minis*5000;
   const desc=descEscudos(nEscudos()), emp=bumps.empaque?PROP.empaque:0;
   const descCol=Math.round(items().filter(x=>coleccion.has(x.s)).reduce((s,x)=>s+x.p.precio*PROP.coleccionDesc,0)/10)*10;
   /* prod = solo productos (sin empaque): es lo que cuenta para el envío gratis (Áureo, 3-dic-2026: el empaque no da envío gratis). */
-  const prod=subtotal()+cam+mini-desc-descCol;
-  return {cam,mini,desc,emp,descCol,prod,base:prod+emp};
+  const descPack=descPackMR();
+  const prod=subtotal()+cam+mini-desc-descCol-descPack;
+  return {cam,mini,desc,emp,descCol,descPack,prod,base:prod+emp};
 }
 /* Áureo, 4-dic-2026: «coloca la oferta del escudo solamente» → sin pelota ni complementos; tras las camisetas va «segundo».
    Para volver a la colección, sacar el «return[]» del principio. */
@@ -70,6 +81,7 @@ function vistaPedido(){
     html=`${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>`).join("")}
       ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
+      ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
       <button class="op" style="margin-top:8px" data-mirar>${mirando?"Cerrar":"+ Seguir mirando"}</button>${mirando?mirar():""}</div>${barra(T.prod)}`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
@@ -189,6 +201,7 @@ function vistaPedido(){
     ${I.map(x=>`<div class="res"><span>${esc(x.p.nombre)} × ${x.c}</span><span>${clp(x.p.precio*x.c)}</span></div>`).join("")}
     ${T.cam?`<div class="res"><span>Camisetas × ${camisetas.length}${camRegalo()?" + 1 de regalo":""} <small style="color:var(--verde)">pack</small></span><span>${clp(T.cam)}</span></div>`:""}
     ${T.descCol?`<div class="res"><span>Oferta de la colección</span><span style="color:var(--verde)">−${clp(T.descCol)}</span></div>`:""}
+    ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
     ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
     ${T.mini?`<div class="res"><span>Mini sorpresa × ${minis}</span><span>${clp(T.mini)}</span></div>`:""}
     ${T.emp?`<div class="res"><span>Empaque de regalo</span><span>${clp(T.emp)}</span></div>`:""}
@@ -273,6 +286,7 @@ function vistaPedido(){
     if(camRegalo())A.push(["Camiseta de regalo",solaFila()?solaFila().precio:0]);
     if(T.desc)A.push([`Descuento por ${nEscudos()} escudos`,T.desc]);
     if(T.descCol)A.push(["Oferta de la colección",T.descCol]);
+    if(T.descPack)A.push([txtPackMR(),T.descPack]);
     if(llevaMini())A.push(["Minifigura sorpresa de regalo",5000]);
     if(!e.c)A.push(["Envío gratis",3000]);
     const ah=A.reduce((s,x)=>s+x[1],0);
@@ -304,6 +318,7 @@ const dePara=()=>{if(!datos.regalo||bumps.empaque)return"";const d=(datos.de||""
 function resumenCorto(F){
   const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}`);
   if(camisetas.length)L.push(`${camisetas.length} camiseta${camisetas.length>1?"s":""}${camRegalo()?" + 1 de regalo":""}: ${[...camisetas,...(camRegalo()?[datos.camReg||{}]:[])].map(c=>`${c.n} ${c.d}${(c.eq||eqBase())!==eqBase()?` (${c.eq})`:""}`).join(", ")}`);
+  if(F.T.descPack)L.push(`${txtPackMR()}: -${clp(F.T.descPack)}`);
   if(F.T.mini)L.push(`Mini sorpresa x${minis}`);
   if(llevaMini())L.push(`Mini de regalo${(datos.series||[]).filter(Boolean).length?` (${datos.series.filter(Boolean).join(", ")})`:""}`);
   if(F.T.emp)L.push(`Empaque de regalo${datos.ded?`: "${datos.ded}"`:""}`);
@@ -363,7 +378,7 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
       mini:T.mini?{c:minis,total:T.mini}:null,
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
-      empaque:T.emp||0,dedicatoria:(T.emp?datos.ded:dePara())||"",descEscudos:T.desc||0,descCol:T.descCol||0,
+      empaque:T.emp||0,dedicatoria:(T.emp?datos.ded:dePara())||"",descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
     copiaCloudflare(p);
     if(esperar)return fetch(PEDIDOS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(r=>r.json());

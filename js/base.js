@@ -74,10 +74,14 @@ function pasarCamisetas(){let n=0;carro=carro.filter(x=>{const p=porSlug(x.s);if
 function agregar(s,c=1,silencio){const p0=porSlug(s);
   if(esCamisa(p0)){for(let i=0;i<c;i++)camisetas.push({n:"",d:""});guardar();medir("AddToCart",{content_name:p0.nombre,value:p0.precio*c,currency:"CLP"});
     if(!silencio)toast(`Camiseta agregada: llevas ${camisetas.length}. El nombre y el número los escribes en tu pedido`);return}
-  const i=carro.find(x=>x.s===s);i?i.c+=c:carro.push({s,c});guardar();const p=porSlug(s);medir("AddToCart",{content_name:p.nombre,value:p.precio*c,currency:"CLP"});if(!silencio)toast(`${p.nombre} agregado a tu pedido`)}
+  const d0=typeof descPackMR==="function"?descPackMR():0;
+  const i=carro.find(x=>x.s===s);i?i.c+=c:carro.push({s,c});guardar();const p=porSlug(s);medir("AddToCart",{content_name:p.nombre,value:p.precio*c,currency:"CLP"});
+  /* Pack Messi + Ronaldo (4-dic-2026): al completar el par se avisa el descuento (lo calcula pedido.js). */
+  const d1=typeof descPackMR==="function"?descPackMR():0;
+  if(!silencio)toast(d1>d0?`${p.nombre} agregado · Pack Messi + Ronaldo: −${clp(d1-d0)} automático`:`${p.nombre} agregado a tu pedido`)}
 const items=()=>carro.map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
 const subtotal=()=>items().reduce((a,x)=>a+(x.p.precio||0)*x.c,0);
 function pintarFlot(){const nc=camisetas.length,n=items().reduce((a,x)=>a+x.c,0)+nc;const cam=nc&&typeof precioCamsTot==="function"?precioCamsTot(nc):0;
-  const b=document.getElementById("carroFlot");b.classList.toggle("ver",n>0);b.textContent=`Mi pedido · ${n} · ${clp(subtotal()+cam)}`}
+  const b=document.getElementById("carroFlot");b.classList.toggle("ver",n>0);b.textContent=`Mi pedido · ${n} · ${clp(subtotal()+cam-(typeof descPackMR==="function"?descPackMR():0))}`}
 let tt;function toast(t){document.getElementById("toastTxt").textContent=t;const el=document.getElementById("toast");el.classList.add("ver");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("ver"),3500)}
 

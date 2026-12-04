@@ -9,7 +9,7 @@ let cat="Todo";
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
 const esVarSec=p=>{const g=grupoDe(p.slug);return!!(g&&g[0][0]!==p.slug&&porSlug(g[0][0]))};
 const textoVar=p=>{const g=grupoDe(p.slug);return g?g.map(([s,l])=>(porSlug(s)?.nombre||"")+" "+l).join(" "):""};
-const esTam=g=>g.some(([,l])=>/^(chico|mediano|grande|gigante)$/i.test(l));
+const esTam=g=>g.some(([,l])=>/^(chic[oa]s?|median[oa]s?|grandes?|gigante|promo)$/i.test(l));
 /* Buscador sin signos (Áureo, 24-nov-2026): «ohiggins», «o higgins» y «o'higgins» encuentran O'Higgins; «colocolo» encuentra Colo-Colo.
    Sin tildes, mayúsculas, apóstrofes, guiones ni puntos, en lo que se escribe y en el producto. */
 const plano=s=>norm(s).replace(/[^a-z0-9\s]/g,"");

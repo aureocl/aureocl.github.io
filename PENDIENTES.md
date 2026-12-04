@@ -4,10 +4,10 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W1 + W2 + Común · Camisetas Messi Barcelona y Ronaldo Portugal (4 tamaños), pack Messi + Ronaldo y descuento automático en el carrito al llevar las dos · Claude (PC Windows) · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
+- W3 · Bandeja: pegar `Codigo.gs` nuevo en Apps Script (Implementar → Nueva versión) para que lea `descPack` (descuento Pack Messi + Ronaldo del carrito) y lo reparta en las camisetas; mientras no se pegue, esos pedidos salen con el aviso «los productos suman… pero el total fue…» y el total igual está bien · Áureo · espera a Áureo
 
 ### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac
 - W3 · **Comparación Google ↔ D1 terminada (4-dic)**: 72 pedidos por lado, 70 iguales; se perdió 1 pedido real en cada lado durante la semana (más una prueba que quedó solo en D1). Recomendado pasar a la fase 2 · Áureo · espera a Áureo
@@ -33,6 +33,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- W1 + W2 + Común · Camisetas Messi Barcelona y Ronaldo Portugal (4 tamaños), pack Messi + Ronaldo y descuento automático en el carrito al llevar las dos · Claude (PC Windows) · listo (4-dic)
 - W2 + Común · **Sin Punto Blue** (solo domicilio; regiones gratis desde $60.000, $2.000 desde $40.000), sin envío gratis por camisetas, tarjeta **De / Para** en regalo sin empaque, colección = solo oferta del 2.º escudo · Áureo · 4-dic-2026 · falta: textos del asistente de Meta, premio de `/armar`, Punto Blue del ingreso rápido
 - W2 · **Camisetas siempre a precio de pack**: las agregadas desde el catálogo ya no se cobran sueltas; sin escudo, pack de solas con envío gratis desde 2 y paso «Tus camisetas» con equipo, nombre y número · Áureo · 3-dic-2026 · falta: que la bandeja (Apps Script) no las rotule «Camiseta con escudo» cuando no hay escudo
 - W1 · **Música por artista**: menú Música con Bad Bunny, Harry Styles, Arctic Monkeys, Michael Jackson; página por artista (`#c/musica-bad-bunny`…) y `#c/musica` con una sección por artista · Áureo · 2-dic-2026
