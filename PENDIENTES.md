@@ -4,6 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
+- W2 (+ Común y W1) · Checkout 4-dic: «De / Para» en regalo sin empaque; colección = solo oferta del 2.º escudo; Pelota de fútbol mini solo aparece si la buscan; sacar Punto Blue (espera valores de domicilio de Áureo) · Áureo · en curso
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
