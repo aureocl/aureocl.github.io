@@ -9,7 +9,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 ## Por hacer
 
 ### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac
-- W3 · **Hoy 4-dic termina la comparación Google ↔ D1**: revisar que todos los pedidos estén en los dos lados y decidir si se pasa a la fase 2 (el 3-dic un pedido llegó a D1 y no a Google) · Áureo · espera a Áureo
+- W3 · **Comparación Google ↔ D1 terminada (4-dic)**: 72 pedidos por lado, 70 iguales; se perdió 1 pedido real en cada lado durante la semana (más una prueba que quedó solo en D1). Recomendado pasar a la fase 2 · Áureo · espera a Áureo
 - W3 · Bandeja (Apps Script `Codigo.gs`): rotula «Camiseta con escudo» aunque el pedido no tenga escudo (el total va bien) · por hacer
 - W3 · Bandeja: 2 casos de camisetas cobradas mal del 28-nov y 3-dic (detalle en PROGRESS del repo privado): corregir un total y decidir si se devuelve la diferencia del otro · Áureo/Caro · espera a Áureo
 - W2 · Envío Santiago desde $18.000 a domicilio $2.000 (regla nueva de Caro, ya en la web): falta que Áureo la vea y **pegar los textos nuevos del asistente en la app de Meta** · Áureo · espera a Áureo
