@@ -204,6 +204,9 @@
   .copiar{border-radius:0;color:var(--oro);font-weight:700}
   .copiar-todo{border-radius:0;margin-top:10px}
   .pidio{border-radius:0;margin:0 0 10px}
+  /* «Para copiar» dentro del pedido abierto (4-dic-2026: se había perdido con la bandeja nueva del 1-dic) */
+  .pc-det .datos-envio{margin-top:10px;border:1px solid var(--linea);padding:8px 10px;background:#fff}
+  .pc-det .datos-envio .tit{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gris);margin-bottom:4px}
   .aviso,.info{border-radius:0}
   .acciones button,.btn{border-radius:0;font-size:14px;padding:10px}
   .javi,.caro,.enviar{background:var(--negro);color:#fff}
@@ -949,6 +952,7 @@ function tarjetaPaso(p) {
     const atras = e === 'Armar' ? '<button data-volver>Volver a por confirmar</button>' : e === 'Empacado' ? '<button data-desempacar>Volver a por armar</button>' : e === 'Despachar' ? '<button data-desp="0">Volver a empacados</button>' : '';
     det = `<div class="pc-det">${filas.map(([k, v]) => `<div class="r"><span>${k}</span><span style="white-space:pre-line">${esc(v)}</span></div>`).join('')}
       <div class="r"><span>Teléfono</span><span>${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)} · WhatsApp</a>` : esc(p.tel)}</span></div>
+      ${e === 'Despachar' && (p.empresa === 'Paket' || esPunto(p)) ? '' : datosEnvio(p)}
       ${e !== 'Descartado' ? quePreparar(p) : ''}
       ${e === 'Pendiente' ? (p.avisos || []).map(a => `<div class="aviso">⚠ ${esc(a)}</div>`).join('') : ''}
       ${['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<div><button class="urg" data-urgente aria-pressed="${esUrgente(p)}" title="Pagó prioridad o pidió que salga antes: pasa al primer lugar"><span class="caja-u">${esUrgente(p) ? '✓' : ''}</span>urgente</button></div>` : ''}
