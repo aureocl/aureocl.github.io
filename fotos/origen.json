@@ -144,6 +144,12 @@
   "producto": "Camiseta Messi Barcelona Chica",
   "protegida": true
  },
+ "camiseta-messi-barcelona-grande": {
+  "fecha": "2026-12-04T08:40:10",
+  "origen": "taller",
+  "producto": "Camiseta Messi Barcelona Grande",
+  "protegida": true
+ },
  "camiseta-messi-barcelona-mediana": {
   "fecha": "2026-12-04T08:40:06",
   "origen": "taller",
