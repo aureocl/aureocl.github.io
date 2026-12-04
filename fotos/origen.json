@@ -180,6 +180,12 @@
   "producto": "Camiseta Ronaldo Portugal Chica",
   "protegida": true
  },
+ "camiseta-ronaldo-portugal-grande": {
+  "fecha": "2026-12-04T08:40:26",
+  "origen": "taller",
+  "producto": "Camiseta Ronaldo Portugal Grande",
+  "protegida": true
+ },
  "camiseta-ronaldo-portugal-mediana": {
   "fecha": "2026-12-04T08:40:22",
   "origen": "taller",
