@@ -7,6 +7,22 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
 
 ## Por hacer
+
+### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac
+- W3 · **Hoy 4-dic termina la comparación Google ↔ D1**: revisar que todos los pedidos estén en los dos lados y decidir si se pasa a la fase 2 (el 3-dic un pedido llegó a D1 y no a Google) · Áureo · espera a Áureo
+- W3 · Bandeja (Apps Script `Codigo.gs`): rotula «Camiseta con escudo» aunque el pedido no tenga escudo (el total va bien) · por hacer
+- W3 · Bandeja: 2 casos de camisetas cobradas mal del 28-nov y 3-dic (detalle en PROGRESS del repo privado): corregir un total y decidir si se devuelve la diferencia del otro · Áureo/Caro · espera a Áureo
+- W2 · Envío Santiago desde $18.000 a domicilio $2.000 (regla nueva de Caro, ya en la web): falta que Áureo la vea y **pegar los textos nuevos del asistente en la app de Meta** · Áureo · espera a Áureo
+- W1 · Categorías: escribir « · Fútbol» en la categoría de la Pelota de fútbol en la planilla «Catálogo Aureo (web)» · Áureo · espera a Áureo
+- W1 · Categorías: juntar Dragon Ball, Naruto y One Piece en «Anime», ponerle otro nombre a «Otros» y sumar «Mamá» en regalos por persona · por hacer
+- W1/W2 · Landing de escudo (Colo-Colo): aprobar el copy «Lo que se vive armándolo» · texto de hincha de Lota (no hay ficha de fandom) · de dónde sale el stock real («Solo quedan 5» es ejemplo) · pantallas 2, 3 y 4 del funnel · después usarla de plantilla · Áureo · espera a Áureo
+- W2 · Misión Áureo (landing de reseña y reventa): decidir el precio de cliente (−$3.000, −$4.000 o −$5.000 por escudo) y si aplica solo a escudos o también a figuras · Áureo · espera a Áureo
+- W4 · Píxel + API de conversiones: el primer paso es de Áureo (crear el píxel en Meta y pasar su número); después el token de Meta como clave secreta en Cloudflare · Áureo · espera a Áureo
+- W3 · Estudio dentro de la bandeja (selector Tienda | Estudio, solo link, sin app instalable): partir después del 4-dic · por hacer
+- W2 · Borrador sin publicar del botón «Enviar por WhatsApp» como link común (27-nov) en `web/borradores/` del repo privado: decidir si se retoma o se bota · espera a Áureo
+- W2 · Probar el salto a WhatsApp en un celular real desde Instagram (pendiente desde el 19 y 27-nov) · Áureo · espera a Áureo
+
+### Lo que ya estaba
 - W2 · Escribir las cuentas de Javi y Caro en `CUENTAS` (`js/config.js`): mientras estén vacías, la pantalla de pago dice «te mandamos los datos por WhatsApp» · Áureo/Caro · espera a Áureo
 - W2 · Oferta única por equipo: cada club con su complemento (escudo clásico, estandarte, pelota…) en vez de la pelota mini para todos · por hacer (Áureo, 20-nov)
 - W1/W2 · Pack de camisetas: mejor montaje de la imagen (escudo + camisetas), partiendo por la landing de Colo-Colo · por hacer (Áureo, 20-nov)
