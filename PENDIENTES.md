@@ -24,7 +24,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - W2 · Probar el salto a WhatsApp en un celular real desde Instagram (pendiente desde el 19 y 27-nov) · Áureo · espera a Áureo
 
 ### Lo que ya estaba
-- W3 · Bandeja: mostrar la tarjeta «De / Para» (llega en `dedicatoria` sin empaque; hoy solo se ve junto al «Empaque de regalo») y sacar Punto Blue del ingreso rápido · por hacer
+- W3 · Bandeja: instalar en Apps Script el `Codigo.gs` nuevo (repo Aureo, 4-dic) para que se vea la tarjeta «De / Para» · Áureo · espera a Áureo
 - W2 · Escribir las cuentas de Javi y Caro en `CUENTAS` (`js/config.js`): mientras estén vacías, la pantalla de pago dice «te mandamos los datos por WhatsApp» · Áureo/Caro · espera a Áureo
 - W2 · Oferta única por equipo: cada club con su complemento (escudo clásico, estandarte, pelota…) en vez de la pelota mini para todos · por hacer (Áureo, 20-nov)
 - W1/W2 · Pack de camisetas: mejor montaje de la imagen (escudo + camisetas), partiendo por la landing de Colo-Colo · por hacer (Áureo, 20-nov)

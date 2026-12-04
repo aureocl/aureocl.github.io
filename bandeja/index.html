@@ -1167,6 +1167,7 @@ function quePreparar(p) {
     if (x.n === 'Camiseta con escudo') return [1, `Camiseta: ${camisetaTxt(x.det)}`];
     if (x.n === 'Minifigura sorpresa de regalo') return [1, `Mini sorpresa de regalo${x.det ? `<span class="det">Series: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Dedicatoria: ${esc(x.det)}</span>` : ''}`];
+    if (x.n === 'Tarjeta De / Para') return [1, `🎁 Tarjetita de regalo<span class="det">${esc(x.det || '')}</span>`];
     if (x.mano === 'agregado') return [Number(x.c || 1), `${esc(x.n)} <span class="mano">agregado a mano</span>`];
     if (x.mano === 'quitado') return [Number(x.c || 1), `<s>${esc(x.n)}</s> <span class="mano quitado">quitado a mano: NO va</span>`, 'quitado'];
     return [Number(x.c || 1), esc(x.n)];

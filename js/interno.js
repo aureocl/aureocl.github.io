@@ -25,6 +25,7 @@ function rCuentas(){
   L.forEach((x,i)=>{const q=i===L.length-1?resto:Math.min(resto,(bruto?Math.round(dProd*x.fin/bruto/10)*10:0));x.puF=Math.max(0,Math.round((x.fin-q)/x.c));resto-=x.fin-x.puF*x.c;x.fin=x.puF*x.c});
   const cam=Math.max(0,cam0-(d-dProd));
   const prod=L.reduce((s,x)=>s+x.fin,0)+cam;
+  R.k.mod="Domicilio"; /* Sin Punto Blue desde el 4-dic-2026 */
   const auto=envio(R.k.reg,R.k.com,R.k.mod,prod,{items:L.filter(x=>x.p&&!x.p.libre).map(x=>({p:x.p})),nCams:R.cams.length}), env=R.envio!=null?R.envio:auto.c;
   return{L,cam,prod,env,auto,total:prod+env,descReal:bruto+cam0-prod};
 }
@@ -75,7 +76,6 @@ function vistaRapido(){
         <label class="campo" style="flex:1">Correo (opcional)<input id="rMail" type="email" value="${esc(R.k.mail)}"></label></div>
       <div class="fila"><label class="campo" style="flex:1">Región<select id="rReg">${REGIONES.map(r=>`<option${r===R.k.reg?" selected":""}>${r}</option>`).join("")}</select></label>
         <label class="campo" style="flex:1">Comuna<input id="rCom" value="${esc(R.k.com)}"></label></div>
-      <div class="opciones"><button class="op${R.k.mod==="Domicilio"?" sel":""}" data-rmod="Domicilio"><b>🏠 A domicilio</b></button><button class="op${R.k.mod!=="Domicilio"?" sel":""}" data-rmod="Punto Bluexpress"><b>📍 Punto Blue</b></button></div>
       <label class="campo">Dirección<input id="rDir" value="${esc(R.k.dir)}"></label>
       <label class="r-pu" style="margin-top:10px">Envío que paga $<input inputmode="numeric" id="rEnv" value="${X.env}"> <small>${R.envio!=null?`<a href="#" data-renvauto>volver a automático (${clp(X.auto.c)})</a>`:"automático"}</small></label>
     </div>
