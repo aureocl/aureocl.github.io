@@ -4,13 +4,12 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W3 · Fase 1 Cloudflare: comparar una semana (hasta 4-dic) que cada pedido de Google también esté en D1; después fase 2 (bandeja lee de Cloudflare, login por código al correo) · Áureo · en curso
+- W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · Claude · en curso
 
 ## Por hacer
 - W3 · Bandeja: pegar `Codigo.gs` nuevo en Apps Script (Implementar → Nueva versión) para que lea `descPack` (descuento Pack Messi + Ronaldo del carrito) y lo reparta en las camisetas; mientras no se pegue, esos pedidos salen con el aviso «los productos suman… pero el total fue…» y el total igual está bien · Áureo · espera a Áureo
 
 ### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac
-- W3 · **Comparación Google ↔ D1 terminada (4-dic)**: 72 pedidos por lado, 70 iguales; se perdió 1 pedido real en cada lado durante la semana (más una prueba que quedó solo en D1). Recomendado pasar a la fase 2 · Áureo · espera a Áureo
 - W3 · Bandeja (Apps Script `Codigo.gs`): rotula «Camiseta con escudo» aunque el pedido no tenga escudo (el total va bien) · por hacer
 - W3 · Bandeja: 2 casos de camisetas cobradas mal del 28-nov y 3-dic (detalle en PROGRESS del repo privado): corregir un total y decidir si se devuelve la diferencia del otro · Áureo/Caro · espera a Áureo
 - W2 · Envío Santiago desde $18.000 a domicilio $2.000 (regla nueva de Caro, ya en la web): falta que Áureo la vea y **pegar los textos nuevos del asistente en la app de Meta** · Áureo · espera a Áureo
