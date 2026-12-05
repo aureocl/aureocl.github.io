@@ -57,7 +57,7 @@ function vistaCatalogo(){
    · Escudos internacionales = lista INTL; todo escudo que no esté ahí cuenta como chileno.
    · Una categoría nueva de la planilla que no calce con ninguna página aparece sola en el menú, con su página. */
 const waLink=t=>`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
-const INTL=["barcelona","boca-juniors","real-madrid","river-plate","universitario-de-deportes","talleres","manchester-united","cruzeiro","chelsea"];
+const INTL=["barcelona","boca-juniors","real-madrid","river-plate","universitario-de-deportes","talleres","manchester-united","cruzeiro","chelsea","inter","inter-de-miami"];
 const esIntl=p=>INTL.some(s=>p.slug===s||p.slug.startsWith(s+"-"));
 const esEsc=p=>p.cat==="Escudos de fútbol";
 const esMascota=p=>/mascota/i.test(p.nombre);

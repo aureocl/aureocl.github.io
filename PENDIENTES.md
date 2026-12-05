@@ -4,7 +4,6 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W1 · Agregar Inter e Inter de Miami a la lista `INTL` de `js/vitrina.js` (salen en Escudos chilenos) · Claude (PC Windows) · en curso
 - W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · Claude · en curso
 
 ## Por hacer
@@ -33,6 +32,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- W1 · Inter e Inter de Miami en Escudos internacionales (lista `INTL` de `js/vitrina.js`) · Claude (PC Windows) · listo (5-dic)
 - Comunes + W1 · **Tamaños automáticos**: «X» y «X Grande / Chico / Mini…» salen en una sola tarjeta y se elige el tamaño en la ficha (Cobresal, Inter, Dortmund, Maestro Roshi) · Claude (PC Windows) · listo (5-dic)
 - W1 + W2 + Común · Camisetas Messi Barcelona y Ronaldo Portugal (4 tamaños), pack Messi + Ronaldo y descuento automático en el carrito al llevar las dos · Claude (PC Windows) · listo (4-dic)
 - W2 + Común · **Sin Punto Blue** (solo domicilio; regiones gratis desde $60.000, $2.000 desde $40.000), sin envío gratis por camisetas, tarjeta **De / Para** en regalo sin empaque, colección = solo oferta del 2.º escudo · Áureo · 4-dic-2026 · falta: textos del asistente de Meta, premio de `/armar`, Punto Blue del ingreso rápido
