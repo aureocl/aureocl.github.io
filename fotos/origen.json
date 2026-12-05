@@ -566,6 +566,12 @@
   "producto": "Limache FC",
   "protegida": true
  },
+ "limache-fc-mediano": {
+  "fecha": "2026-12-05T20:51:31",
+  "origen": "taller",
+  "producto": "Limache FC Mediano",
+  "protegida": true
+ },
  "los-vasquez": {
   "fecha": "2026-11-06T23:35:43",
   "origen": "taller",
