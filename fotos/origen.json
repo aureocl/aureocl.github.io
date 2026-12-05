@@ -244,6 +244,12 @@
   "producto": "Cobresal",
   "protegida": true
  },
+ "cobresal-grande": {
+  "fecha": "2026-12-05T16:13:47",
+  "origen": "taller",
+  "producto": "Cobresal Grande",
+  "protegida": true
+ },
  "colo-colo": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
