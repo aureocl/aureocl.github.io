@@ -368,6 +368,12 @@
   "producto": "Everton",
   "protegida": true
  },
+ "federacion-de-chile": {
+  "fecha": "2026-12-05T16:44:44",
+  "origen": "taller",
+  "producto": "Federación de Chile",
+  "protegida": true
+ },
  "federacion-de-chile-grande": {
   "fecha": "2026-12-05T16:44:36",
   "origen": "taller",
