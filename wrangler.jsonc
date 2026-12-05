@@ -14,5 +14,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "aureo-pedidos", "database_id": "778e6a12-c7ae-4b01-91d8-36ef0c24bba0" }
   ],
+  // Fase 2, paso 1 (4-dic-2026): cada 5 min reintenta pasar a Google los pedidos que no llegaron (api/worker.js → scheduled).
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
 }

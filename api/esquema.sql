@@ -8,8 +8,11 @@ CREATE TABLE IF NOT EXISTS pedidos (
   entrega TEXT, region TEXT, comuna TEXT, dir TEXT,
   envio INTEGER DEFAULT 0, total INTEGER DEFAULT 0,
   pago_declarado TEXT, ingresado_por TEXT, es_regalo INTEGER DEFAULT 0,
-  datos TEXT NOT NULL                  -- el pedido completo tal cual llegó (JSON)
+  datos TEXT NOT NULL,                 -- el pedido completo tal cual llegó (JSON)
+  google TEXT,                         -- fase 2 (4-dic-2026): NULL = falta pasarlo a Google · 'ok' · 'error: …' · 'prueba'
+  google_intentos INTEGER DEFAULT 0
 );
+CREATE INDEX IF NOT EXISTS pedidos_google ON pedidos(google);
 CREATE INDEX IF NOT EXISTS pedidos_recibido ON pedidos(recibido);
 CREATE INDEX IF NOT EXISTS pedidos_estado ON pedidos(estado);
 CREATE TABLE IF NOT EXISTS items (

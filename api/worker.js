@@ -10,6 +10,10 @@
                           guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
+   Fase 2, paso 1 (4-dic-2026): en la semana de prueba se perdió 1 pedido en cada lado. Desde ahora este Worker es la entrada
+   principal: guarda en D1 y él mismo le pasa el pedido a Google (columna «google» de pedidos: NULL = falta, 'ok' = llegó).
+   Si Google falla, el cron (cada 5 min, `scheduled`) reintenta los que faltan. La página igual manda directo a Google como
+   respaldo: el script de Google ignora un N° que ya tiene, así que nunca se duplica. GET /api/salud dice cuántos faltan.
    Reglas: este repo es público → nunca claves ni datos de clientes en el código (las claves van en los secretos de Cloudflare).
    Estructura de la base: api/esquema.sql. */
 
@@ -17,15 +21,19 @@ const ORIGENES = ['https://aureocl.github.io', 'http://localhost:8792'];
 const MAX_BYTES = 30000;               // un pedido real pesa ~2-4 KB
 const MAX_POR_10_MIN = 40;             // freno contra abuso (pedidos nuevos en 10 minutos, de todos)
 
+/* La bandeja de Google (Apps Script «Aureo · Pedidos web»). La misma dirección pública que usa la página en js/config.js. */
+const GOOGLE_PEDIDOS = 'https://script.google.com/macros/s/AKfycbyJwpVPwnc0EVQPGTlspepBK-zva0MWBjMAvwbXVlOlazQt22XV7UJyCg_qh-M9lYxu/exec';
+const MAX_INTENTOS_GOOGLE = 40;        // cada 5 min = ~3 horas insistiendo; después queda a la vista en /api/salud
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
     const cors = encabezados(req);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
-      if (url.pathname === '/api/salud') return json({ ok: true }, 200, cors);
-      if (url.pathname === '/api/pedidos' && req.method === 'POST') return await guardarPedido(req, env, cors);
+      if (url.pathname === '/api/salud') return json({ ok: true, faltanEnGoogle: await faltanEnGoogle(env) }, 200, cors);
+      if (url.pathname === '/api/pedidos' && req.method === 'POST') return await guardarPedido(req, env, cors, ctx);
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
       if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
@@ -36,7 +44,43 @@ export default {
       return json({ ok: false, error: 'interno' }, 500, cors);
     }
   },
+  /* Cron (wrangler.jsonc → triggers): cada 5 minutos reintenta pasar a Google los pedidos que no llegaron. */
+  async scheduled(evento, env, ctx) {
+    ctx.waitUntil(reintentarGoogle(env));
+  },
 };
+
+/* ---------- Pasar el pedido a Google (fase 2, paso 1) ---------- */
+async function aGoogle(env, id, cuerpo) {
+  let r = null, error = '';
+  try {
+    // Google responde con una redirección (302) a la respuesta; fetch la sigue sola.
+    const res = await fetch(GOOGLE_PEDIDOS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: cuerpo, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+    r = await res.json();
+  } catch (e) { error = 'sin respuesta'; }
+  if (r && r.ok) {
+    await env.DB.prepare("UPDATE pedidos SET google = 'ok', google_intentos = google_intentos + 1 WHERE id = ?").bind(id).run();
+    return 'ok';
+  }
+  error = error || txt(r && r.error, 60) || 'sin respuesta';
+  // «demasiados» o caída de Google: se reintenta. Otro error (datos malos): se deja anotado y no se insiste.
+  const reintentar = error === 'sin respuesta' || error === 'demasiados';
+  await env.DB.prepare('UPDATE pedidos SET google = ?, google_intentos = google_intentos + 1 WHERE id = ?').bind(reintentar ? null : 'error: ' + error, id).run();
+  if (!reintentar) await env.DB.prepare('INSERT INTO cambios (pedido_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)').bind(id, ahoraChile(), 'worker', 'google rechazó', error).run();
+  return error;
+}
+
+async function reintentarGoogle(env) {
+  const desde = ahoraChileDe(new Date(Date.now() - 3 * 864e5));
+  const { results } = await env.DB.prepare('SELECT id, datos FROM pedidos WHERE google IS NULL AND google_intentos < ? AND recibido >= ? ORDER BY recibido LIMIT 10')
+    .bind(MAX_INTENTOS_GOOGLE, desde).all();
+  for (const f of results) await aGoogle(env, f.id, f.datos);  // de a uno: el script de Google trabaja con candado
+}
+
+async function faltanEnGoogle(env) {
+  const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE google IS NULL OR google LIKE 'error%'").first();
+  return n;
+}
 
 function encabezados(req) {
   const o = req.headers.get('Origin') || '', propio = new URL(req.url).origin;
@@ -52,7 +96,7 @@ const ahoraChile = () => ahoraChileDe(new Date());
 const txt = (v, n = 200) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const num = v => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= 0 && x < 100000000 ? x : 0; };
 
-async function guardarPedido(req, env, cors) {
+async function guardarPedido(req, env, cors, ctx) {
   const cuerpo = await req.text();
   if (cuerpo.length > MAX_BYTES) return json({ ok: false, error: 'muy grande' }, 413, cors);
   let p;
@@ -80,6 +124,8 @@ async function guardarPedido(req, env, cors) {
   if (p.mini) st.push(item('mini', 'Mini sorpresa', p.mini.c, 0, p.mini.total, ''));
   st.push(env.DB.prepare('INSERT INTO cambios (pedido_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)').bind(p.id, ahora, txt(p.ingresadoPor, 20) || 'cliente', 'recibido', origen));
   await env.DB.batch(st);  // todo o nada
+  // Ya está a salvo en D1: se responde al tiro y se le pasa a Google por detrás (si falla, lo reintenta el cron).
+  if (ctx) ctx.waitUntil(aGoogle(env, p.id, cuerpo).catch(e => console.log('aGoogle', p.id, e && e.message)));
   return json({ ok: true }, 200, cors);
 }
 

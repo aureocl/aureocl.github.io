@@ -364,9 +364,13 @@ function enviarPedido(pagado){
 
 /* Copia del pedido a la bandeja de Áureo y Caro (pestaña «PEDIDOS WEB» del maestro, vía Apps Script).
    Va en segundo plano: si falla, el pedido igual sale por WhatsApp. Ahí marcan «Pagó a Javi/Caro» y pasa a VENTAS. */
-/* Copia del pedido a Cloudflare (W3, fase 1): sin esperar respuesta; si falla, el pedido igual va a Google y a WhatsApp. */
-function copiaCloudflare(p){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS)return;
-  try{fetch(API_PEDIDOS,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).catch(()=>{})}catch(e){}}
+/* Pedido a Cloudflare (fase 2, paso 1, 4-dic-2026): es la entrada principal y desde ahí pasa solo a Google.
+   Se lee la respuesta y, si no llega, se reintenta (3 s, 10 s, 30 s, 90 s; si la persona salió a WhatsApp, sigue al volver).
+   El envío directo a Google se mantiene como respaldo: Google ignora un N° repetido. */
+function copiaCloudflare(p,n){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS)return;n=n||0;
+  const otra=()=>{if(n<4)setTimeout(()=>copiaCloudflare(p,n+1),[3e3,1e4,3e4,9e4][n])};
+  try{fetch(API_PEDIDOS,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    .then(r=>{if(r.status>=500||r.status===429)otra()}).catch(otra)}catch(e){otra()}}
 function guardarPedido({id,e,mod,base,g,pagoA},esperar){
   if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
   try{
