@@ -260,6 +260,12 @@
   "origen": "taller",
   "producto": "coquimbo-unido"
  },
+ "coraje": {
+  "fecha": "2026-12-05T17:01:03",
+  "origen": "taller",
+  "producto": "Coraje",
+  "protegida": true
+ },
  "cruzeiro": {
   "fecha": "2026-11-25T16:36:50",
   "origen": "taller",
