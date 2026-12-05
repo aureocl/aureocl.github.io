@@ -776,6 +776,12 @@
   "origen": "taller",
   "producto": "santiago-wanderers"
  },
+ "snoopy-abrazado": {
+  "fecha": "2026-12-05T00:06:34",
+  "origen": "taller",
+  "producto": "Snoopy abrazado",
+  "protegida": true
+ },
  "spiderman-mini": {
   "fecha": "2026-11-20T11:57:15",
   "origen": "taller",
