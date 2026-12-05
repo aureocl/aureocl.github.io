@@ -368,6 +368,12 @@
   "producto": "Everton",
   "protegida": true
  },
+ "federacion-de-chile-grande": {
+  "fecha": "2026-12-05T16:44:36",
+  "origen": "taller",
+  "producto": "Federación de Chile Grande",
+  "protegida": true
+ },
  "fernandez-vial": {
   "fecha": "2026-11-13T09:11:07",
   "origen": "taller",
