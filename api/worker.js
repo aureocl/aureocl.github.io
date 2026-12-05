@@ -6,6 +6,8 @@
      POST /api/visitas  → lo que muestra la pestaña Visitas de la bandeja. Pide la clave de la bandeja: se compara su huella SHA-256,
                           guardada en la tabla config de D1 (la clave nunca está en el código).
      POST /api/colabs   → pestaña Colaboraciones de la bandeja (listar · crear · actualizar). Pide la clave de la bandeja.
+     POST /api/metricas → pestaña Métricas de la bandeja (4-dic-2026): gramos de piezas por color de cada producto (leer ·
+                          guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
    Reglas: este repo es público → nunca claves ni datos de clientes en el código (las claves van en los secretos de Cloudflare).
@@ -27,6 +29,7 @@ export default {
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
       if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
+      if (url.pathname === '/api/metricas' && req.method === 'POST') return await metricas(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
       console.log('Error API', url.pathname, err && err.message);
@@ -146,6 +149,44 @@ async function leerVisitas(req, env, cors) {
   const pedidos = {};
   const { results: vivos } = await env.DB.prepare('SELECT pag, COUNT(*) AS n FROM en_linea WHERE ultimo >= ? GROUP BY pag ORDER BY n DESC').bind(Date.now() - 150e3).all();
   return json({ ok: true, r: { filas, pedidos, vivos: vivos.map(x => [x.pag, x.n]), leido: fecha(ahoraChile()) } }, 200, cors);
+}
+
+/* ---------- Métricas (4-dic-2026): kilos de piezas ----------
+   kg_recetas = gramos por color de cada producto como se llama en VENTAS (receta «Solo piezas de 1» + 5 % extra + gancho).
+   kg_sin_receta = productos vendidos que no se cuentan, con el motivo. guardarRecetas reemplaza todo de una vez. */
+async function metricas(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 400000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+
+  if (p.accion === 'leer') {
+    const [{ results: rec }, { results: sin }, act] = await Promise.all([
+      env.DB.prepare('SELECT producto, color, hex, gramos FROM kg_recetas').all(),
+      env.DB.prepare('SELECT producto, motivo FROM kg_sin_receta').all(),
+      env.DB.prepare("SELECT v FROM config WHERE k = 'kg_recetas_actualizado'").first(),
+    ]);
+    return json({ ok: true, r: { recetas: rec.map(f => [f.producto, f.color, f.hex, f.gramos]), sin: sin.map(f => [f.producto, f.motivo]), actualizado: act ? act.v : '' } }, 200, cors);
+  }
+
+  if (p.accion === 'guardarRecetas') {
+    const filas = Array.isArray(p.filas) ? p.filas : [], sin = Array.isArray(p.sin) ? p.sin : [];
+    if (!filas.length || filas.length > 5000 || sin.length > 1000) return json({ ok: false, error: 'filas inválidas' }, 400, cors);
+    const limpias = [];
+    for (const f of filas) {
+      const g = Number(f && f[3]);
+      if (!Array.isArray(f) || !txt(f[0], 120) || !txt(f[1], 40) || !(g > 0 && g < 100000)) return json({ ok: false, error: 'fila inválida' }, 400, cors);
+      const hex = /^#[0-9a-fA-F]{6}$/.test(String(f[2])) ? String(f[2]) : '';
+      limpias.push([txt(f[0], 120), txt(f[1], 40), hex, Math.round(g * 100) / 100]);
+    }
+    const st = [env.DB.prepare('DELETE FROM kg_recetas'), env.DB.prepare('DELETE FROM kg_sin_receta')];
+    limpias.forEach(f => st.push(env.DB.prepare('INSERT OR REPLACE INTO kg_recetas (producto, color, hex, gramos) VALUES (?, ?, ?, ?)').bind(...f)));
+    sin.forEach(f => { if (Array.isArray(f) && txt(f[0], 120)) st.push(env.DB.prepare('INSERT OR REPLACE INTO kg_sin_receta (producto, motivo) VALUES (?, ?)').bind(txt(f[0], 120), txt(f[1], 120))); });
+    st.push(env.DB.prepare("INSERT INTO config (k, v) VALUES ('kg_recetas_actualizado', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(ahoraChile()));
+    await env.DB.batch(st);
+    return json({ ok: true, r: { filas: limpias.length } }, 200, cors);
+  }
+  return json({ ok: false, error: 'acción desconocida' }, 400, cors);
 }
 
 /* ---------- Colaboraciones con creadores (1-dic-2026): bandeja/colaboraciones.html ----------

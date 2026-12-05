@@ -60,3 +60,8 @@ CREATE TABLE IF NOT EXISTS colab_cambios (
   colab_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT
 );
 CREATE INDEX IF NOT EXISTS colab_cambios_colab ON colab_cambios(colab_id);
+
+-- Métricas (4-dic-2026): gramos de piezas por color de cada producto vendido (pestaña Métricas de la bandeja).
+-- Lo carga kilos_recetas.py (repo Aureo, clientes-pedidos/metricas). Recetas de productos: no hay datos de clientes.
+CREATE TABLE IF NOT EXISTS kg_recetas (producto TEXT NOT NULL, color TEXT NOT NULL, hex TEXT, gramos REAL NOT NULL, PRIMARY KEY (producto, color));
+CREATE TABLE IF NOT EXISTS kg_sin_receta (producto TEXT PRIMARY KEY, motivo TEXT);
