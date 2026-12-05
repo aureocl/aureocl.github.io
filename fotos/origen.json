@@ -572,6 +572,12 @@
   "producto": "Limache FC Mediano",
   "protegida": true
  },
+ "limache-fc-mini": {
+  "fecha": "2026-12-05T20:51:38",
+  "origen": "taller",
+  "producto": "Limache FC Mini",
+  "protegida": true
+ },
  "los-vasquez": {
   "fecha": "2026-11-06T23:35:43",
   "origen": "taller",
