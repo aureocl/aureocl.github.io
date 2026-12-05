@@ -238,6 +238,12 @@
   "origen": "taller",
   "producto": "cobreloa"
  },
+ "cobresal": {
+  "fecha": "2026-12-05T16:13:26",
+  "origen": "taller",
+  "producto": "Cobresal",
+  "protegida": true
+ },
  "colo-colo": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
