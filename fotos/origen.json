@@ -518,6 +518,12 @@
   "producto": "Inter de Miami Mediano",
   "protegida": true
  },
+ "inter-de-miami-mini": {
+  "fecha": "2026-12-05T20:28:46",
+  "origen": "taller",
+  "producto": "Inter de Miami Mini",
+  "protegida": true
+ },
  "inter-grande": {
   "fecha": "2026-12-01T15:21:53",
   "origen": "taller",
