@@ -454,7 +454,7 @@ body.cel .cuadro p{font-size:calc(20px*var(--esc))}
 
 /* ---------- Banda de números (rediseñada: números grandes y parejos, separadores, textos cortos) ---------- */
 .numeros{padding:0!important;background:#141210;color:#f3eee4}
-.numeros .wrap{display:grid;grid-template-columns:repeat(3,1fr);padding-top:26px;padding-bottom:26px}
+.numeros .wrap{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-top:26px;padding-bottom:26px}
 .num-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:0 10px}
 .num-i+.num-i{border-left:1px solid rgba(255,255,255,.16)}
 .num-i b{font-family:var(--serif);font-weight:var(--t-peso);font-size:calc(52px*var(--esc));line-height:.9;color:#F0B429;letter-spacing:.01em;display:flex;align-items:flex-start;gap:2px}
@@ -467,7 +467,11 @@ body.cel .numeros .wrap{padding:22px 8px}
 body.cel .num-i{padding:0 4px}
 body.cel .num-i b{font-size:calc(40px*var(--esc))}
 body.cel .num-i span{font-size:11px;letter-spacing:.06em}
-/* El +300 ya está en la banda: en el bloque de clientes no se repite */
+body.cel .numeros .wrap:has(#numDis:not([hidden])){grid-auto-flow:row;grid-template-columns:1fr 1fr;row-gap:22px}
+body.cel .numeros .wrap:has(#numDis:not([hidden])) .num-i:nth-child(odd){border-left:0}
+.num-i[hidden]{display:none}
+.numeros .num-i b .n{font:inherit;font-size:1em;line-height:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
+/* El +450 ya está en la banda: en el bloque de clientes no se repite */
 .cifra{display:none}
 
 /* Transiciones: los bloques aparecen suave al bajar (se apagan con «reducir movimiento») */
@@ -590,7 +594,7 @@ body.cel .hero h1{min-height:0}
         <span class="obj"><b>Rompe:</b> «¿Qué es esto? ¿Es para mí?»</span>
         <div class="top" id="heroBtns"></div>
         <div><span class="tag">Llamar al comprador</span>Las fotos van siempre en orden: fútbol → básquet → música → camisetas → figuras → mascota (una cada 2 s). Los títulos son generales y alternan dos públicos: el fan («Lo que amas, en tu pared») y el que regala («El regalo que no van a repetir»). Cuántos de cada uno sale según la época: <b id="mezclaTxt"></b>. El botón dice adónde lleva y cambia con la foto: «Ver escudos», «Ver cuadros de música», «Ver camisetas»… (y «… para regalar» en los títulos de regalo). Nada de «Quiero el mío»: el que recién nos conoce todavía no sabe qué es «el mío».</div>
-        <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. El «300» hay que confirmarlo con el maestro (clientes distintos; va en el pedido 391) antes de publicar.</span></div>
+        <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. La cifra es «+450» (Áureo, 5-dic-2026).</span></div>
       <div class="tit-h" id="titH"><span class="ceja" id="heroCeja">Mini bloques para armar</span>
       <h1 id="h1">Escudos de fútbol y figuras en mini bloques para armar</h1></div>
       <p class="precio-h" id="heroPrecio"></p>
@@ -623,9 +627,10 @@ body.cel .hero h1{min-height:0}
     <div class="fila" id="vendidos"></div>
   </div></section>
 
-  <!-- Banda de 3 números reales (idea de Alturex; Áureo la eligió el 1-dic). El +300 sale de aquí y no se repite en clientes -->
+  <!-- Banda de 3 números reales (idea de Alturex; Áureo la eligió el 1-dic). El +450 sale de aquí y no se repite en clientes. El número de diseños se cuenta solo desde la planilla -->
   <section class="numeros"><div class="wrap" data-sec="banda">
-    <div class="num-i"><b><small class="mas">+</small>300</b><span>personas ya<br>lo armaron</span></div>
+    <div class="num-i"><b><small class="mas">+</small>450</b><span>personas ya<br>lo armaron</span></div>
+    <div class="num-i" id="numDis" hidden><b><small class="mas">+</small><span class="n" id="numDisN"></span></b><span>diseños para<br>elegir</span></div>
     <div class="num-i"><b class="txt">Todo Chile</b><span>envíos con<br>seguimiento</span></div>
     <div class="num-i"><b class="txt">Ayuda</b><span>si te trabas,<br>por WhatsApp</span></div>
   </div></section>
@@ -666,7 +671,7 @@ body.cel .hero h1{min-height:0}
   <section class="osc"><div class="wrap" data-sec="hist" data-obj="«¿A otros les gustó? ¿Es real?»">
     <span class="ceja">Ellos ya lo armaron</span>
     <h2 data-t></h2><p class="sub" data-s></p>
-    <div class="cifra"><span class="grande">+300</span><span class="peq" id="cifraTxt"></span></div>
+    <div class="cifra"><span class="grande">+450</span><span class="peq" id="cifraTxt"></span></div>
     <div class="filtro" role="group" aria-label="Elegir fila"><button type="button" data-fila="regalo">🎁 Lo regalaron</button><button type="button" data-fila="propio">🏠 Se lo armaron</button></div>
     <div class="cuadro" id="cuadro" aria-roledescription="carrusel" aria-label="Clientes que ya lo armaron"></div>
     <div class="cuadro-nav"><button type="button" class="fle" id="resPrev" aria-label="Cliente anterior">‹</button><div class="dots" id="dots"></div><button type="button" class="fle" id="resSig" aria-label="Cliente siguiente">›</button></div>
@@ -1108,6 +1113,9 @@ function conDatos(ok){
   $("paso1").innerHTML=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(c=>vis.find(x=>x.cat===c)).filter(Boolean).map(p=>`<img src="${fotoP(p)}" alt="" loading="lazy">`).join("");
   {const cc=porSlug("colo-colo"),pc=typeof parCam==="function"&&cc?parCam(cc):[],ej=(typeof CAMISETAS!=="undefined"?CAMISETAS:[]).filter(x=>x[2]==="Colo-Colo").map(x=>BASE+CAM_BASE+x[0]);
    const fotos=[cc?fotoP(cc):"",...ej,...pc.map(u=>BASE+u)].filter(Boolean).slice(0,3);$("packCol").innerHTML=fotos.map(u=>`<img src="${u}" alt="" loading="lazy">`).join("")}
+  /* Diseños para elegir: se cuenta solo con la planilla (una tarjeta por diseño; los tamaños/versiones de un grupo cuentan una vez) */
+  if(ok){const sec=new Set(VARIANTES.flatMap(g=>g.slice(1).map(([x])=>x))),n=vis.filter(p=>!sec.has(p.slug)).length;
+    if(n>=10){$("numDisN").textContent=n;$("numDis").hidden=false}}
   const mm=desde("Figuras 3D mini");if(mm)pintaFaq(clp(mm))}
 (typeof cargar==="function"?cargar():Promise.reject()).then(()=>conDatos(true)).catch(()=>conDatos(false));
 
@@ -1160,7 +1168,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("header"))abreMenu(fa
 
 /* ---------- Frase de prueba social: opciones para elegir (la misma en la portada y en el bloque de clientes) ---------- */
 const FRASES=[["personas","ya armaron lo que aman"],["personas","ya nos eligieron"],["hinchas y fans","ya armaron el suyo"],["pedidos","despachados a todo Chile"]];
-function pintaFrase(i){const [q,r]=FRASES[i];$("pruebaTxt").innerHTML=`★ <b>Más de 300 ${q}</b> ${r}`;$("cifraTxt").textContent=`${q} ${r}`;
+function pintaFrase(i){const [q,r]=FRASES[i];$("pruebaTxt").innerHTML=`★ <b>Más de 450 ${q}</b> ${r}`;$("cifraTxt").textContent=`${q} ${r}`;
   [...$("frasesBtns").children].forEach((x,k)=>x.setAttribute("aria-pressed",String(k===i)))}
 $("frasesBtns").innerHTML=FRASES.map(([q,r],i)=>`<button type="button">${i?"":"✓ "}${i+1}. «…${q} ${r}»</button>`).join(" ");
 [...$("frasesBtns").children].forEach((x,i)=>x.onclick=()=>pintaFrase(i));pintaFrase(0);
