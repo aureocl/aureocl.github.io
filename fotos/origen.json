@@ -446,6 +446,12 @@
   "origen": "taller",
   "producto": "huachipato"
  },
+ "iberia-los-angeles": {
+  "fecha": "2026-12-04T22:13:21",
+  "origen": "taller",
+  "producto": "Iberia Los Ángeles",
+  "protegida": true
+ },
  "inter": {
   "fecha": "2026-12-01T15:21:49",
   "origen": "taller",
