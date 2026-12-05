@@ -880,6 +880,12 @@
   "origen": "taller",
   "producto": "Universitario de Deportes"
  },
+ "vegeta-mini": {
+  "fecha": "2026-12-05T17:40:09",
+  "origen": "taller",
+  "producto": "Vegeta mini",
+  "protegida": true
+ },
  "zoey-chibi": {
   "fecha": "2026-11-26T22:54:17",
   "origen": "taller",
