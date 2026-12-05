@@ -494,6 +494,12 @@
   "producto": "Inter",
   "protegida": true
  },
+ "inter-de-miami": {
+  "fecha": "2026-12-05T20:28:31",
+  "origen": "taller",
+  "producto": "Inter de Miami",
+  "protegida": true
+ },
  "inter-de-miami-gigante": {
   "fecha": "2026-12-05T19:46:27",
   "origen": "taller",
