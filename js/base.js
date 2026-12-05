@@ -38,6 +38,31 @@ async function cargar(){
     .filter(p=>p.nombre&&!["no","n","0"].includes(p.mostrar)).map(p=>({...p,slug:slug(p.nombre)}))
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
     .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p});
+  tamanosSolos();
+}
+/* Tamaños automáticos (Áureo, 5-dic-2026: «todos los productos deben ser así, sino salen publicados demasiadas veces»):
+   «Cobresal» + «Cobresal Grande» (o «X Mini / Chico / Mediano / Grande / Gigante») = UNA tarjeta, y en la ficha se elige
+   el tamaño (cambia foto, medida y precio). Los grupos escritos a mano en VARIANTES (config.js) mandan. El más barato va
+   primero (la tarjeta muestra el precio más bajo). El que no dice tamaño toma el que falta según su precio. */
+const TAM_ORDEN=["Mini","Chico","Mediano","Grande","Gigante"];
+function tamanosSolos(){
+  const yaEsta=s=>VARIANTES.some(g=>g.some(([x])=>x===s)),grupos={};
+  P.forEach(p=>{const m=p.nombre.match(/^(.+?)\s+(mini|chic[oa]|median[oa]|grande|gigante)$/i);if(!m)return;
+    const base=m[1].trim(),k=slug(base)+"|"+p.cat;(grupos[k]=grupos[k]||{base,cat:p.cat,ps:[]}).ps.push([p,m[2][0].toUpperCase()+m[2].slice(1).toLowerCase()])});
+  Object.values(grupos).forEach(g=>{
+    const solo=P.find(p=>p.slug===slug(g.base)&&p.cat===g.cat);
+    let ms=g.ps.slice();
+    if(solo){const usados=ms.map(([,l])=>l.replace(/a$/,"o")),orden=[...ms,[solo,""]].sort((a,b)=>(a[0].precio||0)-(b[0].precio||0)),i=orden.findIndex(([p])=>p===solo);
+      const antes=orden.slice(0,i).map(([,l])=>TAM_ORDEN.indexOf(l.replace(/a$/,"o"))),despues=orden.slice(i+1).map(([,l])=>TAM_ORDEN.indexOf(l.replace(/a$/,"o")));
+      const min=antes.length?Math.max(...antes)+1:0,max=despues.length?Math.min(...despues)-1:TAM_ORDEN.length-1;
+      const libres=TAM_ORDEN.filter((t,j)=>j>=min&&j<=max&&!usados.includes(t));
+      ms.push([solo,libres.length?(despues.length&&!antes.length&&libres.includes("Chico")?"Chico":libres[0]):"Normal"])}
+    if(ms.length<2||ms.some(([p])=>yaEsta(p.slug)))return;
+    ms.sort((a,b)=>(a[0].precio||0)-(b[0].precio||0));
+    VARIANTES.push(ms.map(([p,l])=>[p.slug,l]));
+    if(ms[0][0].nombre!==g.base)NOMBRE_VARIANTES[ms[0][0].slug]=g.base;
+    ms.slice(1).forEach(([p])=>{if(!ALIAS[p.slug])ALIAS[p.slug]=ALIAS[ms[0][0].slug]||ms[0][0].slug});
+  });
 }
 const esEscudo=p=>p&&p.cat==="Escudos de fútbol"&&!/a pedido/i.test(p.nombre);
 const comboFila=()=>P.find(p=>/camiseta/i.test(p.nombre)&&/con escudo/i.test(p.nombre));

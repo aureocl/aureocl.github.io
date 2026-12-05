@@ -32,6 +32,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- Comunes + W1 · **Tamaños automáticos**: «X» y «X Grande / Chico / Mini…» salen en una sola tarjeta y se elige el tamaño en la ficha (Cobresal, Inter, Dortmund, Maestro Roshi) · Claude (PC Windows) · listo (5-dic)
 - W1 + W2 + Común · Camisetas Messi Barcelona y Ronaldo Portugal (4 tamaños), pack Messi + Ronaldo y descuento automático en el carrito al llevar las dos · Claude (PC Windows) · listo (4-dic)
 - W2 + Común · **Sin Punto Blue** (solo domicilio; regiones gratis desde $60.000, $2.000 desde $40.000), sin envío gratis por camisetas, tarjeta **De / Para** en regalo sin empaque, colección = solo oferta del 2.º escudo · Áureo · 4-dic-2026 · falta: textos del asistente de Meta, premio de `/armar`, Punto Blue del ingreso rápido
 - W2 · **Camisetas siempre a precio de pack**: las agregadas desde el catálogo ya no se cobran sueltas; sin escudo, pack de solas con envío gratis desde 2 y paso «Tus camisetas» con equipo, nombre y número · Áureo · 3-dic-2026 · falta: que la bandeja (Apps Script) no las rotule «Camiseta con escudo» cuando no hay escudo
