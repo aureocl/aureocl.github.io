@@ -204,6 +204,12 @@
   "producto": "Camiseta Ronaldo Portugal Promo",
   "protegida": true
  },
+ "cancha-de-futbol": {
+  "fecha": "2026-12-05T20:39:24",
+  "origen": "taller",
+  "producto": "Cancha de fútbol",
+  "protegida": true
+ },
  "carabela-magallanes-grande": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
