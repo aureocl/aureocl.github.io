@@ -7,6 +7,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · en pausa hasta que Áureo diga (6-dic: «más adelante»)
 
 ## Por hacer
+- W2/W3 · Región con número + comuna en desplegable (6-dic, Áureo): subido. Falta mirar la bandeja con la clave y pedidos reales (el aviso «Comuna escrita a mano» y la lista de comunas en Editar / + Manual) · Áureo · espera a Áureo
 - W3 · Bandeja: pegar `Codigo.gs` nuevo en Apps Script (Implementar → Nueva versión) para que lea `descPack` (descuento Pack Messi + Ronaldo del carrito) y lo reparta en las camisetas; mientras no se pegue, esos pedidos salen con el aviso «los productos suman… pero el total fue…» y el total igual está bien · Áureo · espera a Áureo
 
 ### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac
