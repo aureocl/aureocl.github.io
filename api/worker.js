@@ -2,6 +2,10 @@
    Este Worker sirve la página de siempre (archivos del repo) y, solo en /api/*, el backend:
      POST /api/pedidos  → guarda el pedido en la base D1 «aureo-pedidos» (binding DB). Público: solo puede AGREGAR pedidos.
      GET  /api/salud    → {ok:true} para revisar que está vivo (no muestra datos).
+     POST /api/cliente  → recompra (5-dic-2026): con el teléfono devuelve los datos del pedido anterior TAPADOS (nombre de pila,
+                          región, comuna, «Av. Ma••• 12••», «j•••@gmail.com»). Nunca la dirección ni el correo completos: la página es
+                          pública y cualquiera podría probar números. Si el cliente elige «Usar mis datos», el pedido llega con
+                          recompra:true y aquí mismo (guardarPedido) se completa con los datos reales antes de guardarlo y pasarlo a Google.
      POST /api/evento   → visitas anónimas del catálogo (tipo «visita») y «ahora mismo» (tipo «vivo»). Público, sin datos personales.
      POST /api/visitas  → lo que muestra la pestaña Visitas de la bandeja. Pide la clave de la bandeja: se compara su huella SHA-256,
                           guardada en la tabla config de D1 (la clave nunca está en el código).
@@ -34,6 +38,7 @@ export default {
     try {
       if (url.pathname === '/api/salud') return json({ ok: true, faltanEnGoogle: await faltanEnGoogle(env) }, 200, cors);
       if (url.pathname === '/api/pedidos' && req.method === 'POST') return await guardarPedido(req, env, cors, ctx);
+      if (url.pathname === '/api/cliente' && req.method === 'POST') return await buscarCliente(req, env, cors);
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
       if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
@@ -112,11 +117,13 @@ async function guardarPedido(req, env, cors, ctx) {
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE recibido >= ?").bind(ahoraChileDe(hace10)).first();
   if (n >= MAX_POR_10_MIN) return json({ ok: false, error: 'demasiados' }, 429, cors);
 
+  let cuerpoFinal = cuerpo;
+  if (p.recompra === true) { await completarRecompra(env, p); cuerpoFinal = JSON.stringify(p); }
   const origen = p.rapido ? 'rapido' : p.ingresadoPor ? 'equipo' : 'web';
   const st = [env.DB.prepare(`INSERT OR IGNORE INTO pedidos (id, recibido, estado, origen, cliente, tel, mail, entrega, region, comuna, dir, envio, total, pago_declarado, ingresado_por, es_regalo, datos)
       VALUES (?, ?, 'Pendiente', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(p.id, ahora, origen, txt(k.nombre, 120), txt(k.tel, 30), txt(k.mail, 120), txt(k.entrega, 40), txt(k.region, 60), txt(k.comuna, 80), txt(k.dir, 200),
-      num(p.envio), num(p.total), txt(p.pagoDeclarado, 20), txt(p.ingresadoPor, 20), p.esRegalo ? 1 : 0, cuerpo)];
+      num(p.envio), num(p.total), txt(p.pagoDeclarado, 20), txt(p.ingresadoPor, 20), p.esRegalo ? 1 : 0, cuerpoFinal)];
   const item = (tipo, nombre, c, pu, tot, det) => env.DB.prepare('INSERT INTO items (pedido_id, tipo, nombre, cantidad, precio_unit, total, detalle) VALUES (?, ?, ?, ?, ?, ?, ?)')
     .bind(p.id, tipo, txt(nombre, 120), num(c), num(pu), num(tot), txt(det, 500));
   (Array.isArray(p.items) ? p.items.slice(0, 50) : []).forEach(x => st.push(item('producto', x.n, x.c, x.pu, num(x.c) * num(x.pu), x.col ? 'colección' : '')));
@@ -125,8 +132,61 @@ async function guardarPedido(req, env, cors, ctx) {
   st.push(env.DB.prepare('INSERT INTO cambios (pedido_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)').bind(p.id, ahora, txt(p.ingresadoPor, 20) || 'cliente', 'recibido', origen));
   await env.DB.batch(st);  // todo o nada
   // Ya está a salvo en D1: se responde al tiro y se le pasa a Google por detrás (si falla, lo reintenta el cron).
-  if (ctx) ctx.waitUntil(aGoogle(env, p.id, cuerpo).catch(e => console.log('aGoogle', p.id, e && e.message)));
+  if (ctx) ctx.waitUntil(aGoogle(env, p.id, cuerpoFinal).catch(e => console.log('aGoogle', p.id, e && e.message)));
   return json({ ok: true }, 200, cors);
+}
+
+/* ---------- Recompra por teléfono (5-dic-2026) ---------- */
+const TEL8_SQL = "substr(replace(replace(replace(replace(replace(replace(tel, ' ', ''), '+', ''), '-', ''), '(', ''), ')', ''), '.', ''), -8)";
+const tel8 = v => String(v || '').replace(/\D/g, '').slice(-8);
+/** El pedido más reciente de ese teléfono a domicilio y con dirección (cualquier origen; los anulados no; los de Punto Blue no,
+    porque su «dirección» era solo una referencia). */
+async function pedidoAnterior(env, t) {
+  if (t.length !== 8) return null;
+  return env.DB.prepare(`SELECT id, cliente, mail, entrega, region, comuna, dir FROM pedidos
+      WHERE ${TEL8_SQL} = ? AND estado != 'Descartado' AND coalesce(entrega, 'Domicilio') = 'Domicilio'
+        AND trim(coalesce(dir, '')) != '' AND trim(coalesce(cliente, '')) != ''
+      ORDER BY recibido DESC LIMIT 1`).bind(t).first();
+}
+/* «Av. Matta 1234 · Depto 504» → «Av. Ma••• 1••• · De••• 5••»: palabras cortas quedan, las largas muestran 2 letras, los números 1 dígito. */
+const tapar = s => String(s || '').split(/(\s+)/).map(w => {
+  const m = w.match(/^(.*?)([.,;:]*)$/), c = m[1], fin = m[2];
+  if (!c || /^\s+$/.test(c) || /^[·#-]+$/.test(c)) return w;
+  if (/\d/.test(c)) return c[0] + '•'.repeat(Math.max(c.length - 1, 1)) + fin;
+  return (c.length <= 3 ? c : c.slice(0, 2) + '•••') + fin;
+}).join('');
+const taparMail = m => { const [u, d] = String(m || '').split('@'); return u && d ? u[0] + '•••@' + d : ''; };
+const nombrePila = n => { const w = String(n || '').trim().split(/\s+/)[0] || ''; return w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ''; };
+let tablaConsultas = false;
+async function buscarCliente(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 500) return json({ ok: false }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false }, 400, cors); }
+  const t = tel8(p && p.tel);
+  if (t.length !== 8) return json({ ok: true, encontrado: false }, 200, cors);
+  // Freno contra quien prueba números: 12 consultas por hora por conexión y 400 por hora en total. La IP no se guarda: solo su huella.
+  if (!tablaConsultas) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS consultas_tel (quien TEXT NOT NULL, hora TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, hora))').run(); tablaConsultas = true; }
+  const hora = ahoraChile().slice(0, 13), ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
+  const quien = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('aureo-tel|' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const r = await env.DB.batch([
+    env.DB.prepare('INSERT INTO consultas_tel (quien, hora, n) VALUES (?, ?, 1) ON CONFLICT(quien, hora) DO UPDATE SET n = n + 1').bind(quien, hora),
+    env.DB.prepare('SELECT (SELECT n FROM consultas_tel WHERE quien = ? AND hora = ?) AS mio, (SELECT COALESCE(SUM(n), 0) FROM consultas_tel WHERE hora = ?) AS todos').bind(quien, hora, hora),
+    env.DB.prepare('DELETE FROM consultas_tel WHERE hora < ?').bind(ahoraChileDe(new Date(Date.now() - 2 * 3600e3)).slice(0, 13)),
+  ]);
+  const c = (r[1].results || [])[0] || {};
+  if (c.mio > 12 || c.todos > 400) return json({ ok: false, error: 'demasiados' }, 429, cors);
+  const a = await pedidoAnterior(env, t);
+  if (!a) return json({ ok: true, encontrado: false }, 200, cors);
+  return json({ ok: true, encontrado: true, nombre: nombrePila(a.cliente), entrega: a.entrega || 'Domicilio', region: a.region || '', comuna: a.comuna || '',
+    dir: tapar(a.dir), mail: taparMail(a.mail) }, 200, cors);
+}
+/** El cliente eligió «Usar mis datos»: se ponen los datos reales de su pedido anterior (la página solo conocía los tapados). */
+async function completarRecompra(env, p) {
+  const k = p.cliente = p.cliente || {};
+  const a = await pedidoAnterior(env, tel8(k.tel));
+  if (!a) { k.necesita = 'RECOMPRA: no encontré sus datos anteriores. Pídele nombre, correo y dirección.'; return; }
+  Object.assign(k, { nombre: a.cliente, mail: k.mail || a.mail || '', entrega: k.entrega || 'Domicilio', region: a.region || k.region, comuna: a.comuna || k.comuna, dir: a.dir });
+  p.recompraDe = a.id;
 }
 
 function ahoraChileDe(d) {

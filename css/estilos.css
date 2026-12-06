@@ -603,3 +603,12 @@ body.final .quienes:has(>.placeholder){display:block}
 .el-tipos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.el-tipos .h-cat{width:auto}
 .el-tipo .h-cat-ft{position:relative}.el-tipo .dim{font-size:14px;padding:6px 9px}
 @media(min-width:700px){.el-ops{grid-template-columns:repeat(6,1fr)}.el-tramos{grid-template-columns:repeat(4,1fr)}.el-tipos{grid-template-columns:repeat(2,minmax(0,320px))}}
+
+/* Recompra por teléfono (5-dic-2026) */
+.rec-nota{margin:4px 0 0;font-size:12.5px}
+.recompra{display:flex;flex-direction:column;gap:3px;margin-top:10px;padding:12px 14px;border-radius:12px;background:#FFF8E6;border:1px solid #EAD9A6;font-size:14px}
+.recompra b{font-size:15px}
+.recompra .rec-dir{color:#3a3732;font-weight:600}
+.recompra .rec-bot{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.recompra.ok{background:#EEF7EF;border-color:#BFDCC3}
+.recompra .rec-link{align-self:flex-start;margin-top:4px;padding:0;border:0;background:none;color:#3a3732;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}

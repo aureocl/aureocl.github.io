@@ -530,6 +530,11 @@
   .m-grid label,.m-libre label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444}
   #manCaja input,#manCaja select{border:1px solid #CFC8BA;padding:8px 10px;font:inherit;font-size:15px;min-height:40px;background:#fff;color:var(--negro);border-radius:0;width:100%;box-sizing:border-box}
   .m-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .m-cli{display:flex;flex-direction:column;gap:4px}
+  .m-cli:empty{display:none}
+  .m-cli button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;background:#FFF8E6;border:1px solid #E5D3A1;cursor:pointer;font:inherit;font-size:14px;text-align:left;color:var(--negro)}
+  .m-cli button small{color:var(--gris);font-size:12.5px}
+  .m-cli .ya{font-size:13px;color:var(--verde)}
   .m-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
   .m-res button{display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border:1px solid #CFC8BA;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.25;text-align:left}
   .m-res button:hover{border-color:var(--oro)}
@@ -1648,6 +1653,41 @@ function calcManual() {
 }
 const envioTxtM = T => T.aMano ? (T.auto ? `Escrito a mano. Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} (${T.auto.porque}). Bórralo para usar el automático.` : 'Escrito a mano.')
   : T.auto ? `Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} · ${T.auto.porque}` : 'Calculando el envío…';
+/* Recompra (Áureo, 5-dic-2026: «que se suban automáticos sus datos solo colocando su nombre»). Al escribir el nombre en el
+   pedido manual salen los clientes que ya pidieron (todos los pedidos de la bandeja, el más reciente de cada teléfono);
+   al tocar uno se llenan teléfono, correo, entrega, región, comuna, dirección y referencia. Todo se puede corregir después. */
+let CLI_SUG = [];
+function clientesBandeja() {
+  const fecha = r => { const m = String(r || '').match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/); return m ? m[3] + m[2] + m[1] + m[4] + m[5] : ''; };
+  const porTel = new Map();
+  TODOS.forEach(p => {
+    const t = String(p.tel || '').replace(/\D/g, '').slice(-8), n = String(p.cliente || '').trim();
+    if (!n || t.length < 8) return;
+    const f = fecha(p.recibido), ya = porTel.get(t), pago = p.estado === 'Pagado' || p.estado === 'Enviado';
+    if (!ya) { porTel.set(t, { p, f, n: 1, pagos: pago ? 1 : 0 }); return; }
+    ya.n++; if (pago) ya.pagos++;
+    if (f > ya.f) { ya.p = p; ya.f = f; }
+  });
+  return [...porTel.values()];
+}
+function cliManualHTML() {
+  const M = MAN; CLI_SUG = [];
+  if (!M) return '';
+  if (M.cliUsado) return `<span class="ya">✓ Datos de ${esc(M.cliUsado)} cargados de su pedido anterior. Revisa que sigan iguales.</span>`;
+  const q = norm(M.nom).trim(); if (q.length < 3) return '';
+  const palabras = q.split(/\s+/);
+  CLI_SUG = clientesBandeja().filter(c => { const h = norm(c.p.cliente); return palabras.every(w => h.includes(w)); })
+    .sort((a, b) => b.f.localeCompare(a.f)).slice(0, 5);
+  return CLI_SUG.map((c, i) => `<button type="button" data-mcli="${i}"><span><b>${esc(c.p.cliente)}</b> · ${esc(c.p.tel)}<br><small>${esc([c.p.comuna, c.p.region].filter(Boolean).join(', '))} · ${c.pagos ? c.pagos + (c.pagos > 1 ? ' compras' : ' compra') : 'pidió sin pagar'} · último ${esc(c.p.id)}</small></span><span>Usar sus datos ›</span></button>`).join('');
+}
+function usarCliente(c) {
+  if (!c || !MAN) return;
+  const p = c.p, M = MAN, partes = String(p.dir || '').split(' · ');
+  const reg = REGIONES_WEB.find(r => norm(r) === norm(p.region)) || REGIONES_WEB.find(r => norm(p.region).includes(norm(r))) || M.reg;
+  Object.assign(M, { nom: p.cliente, tel: p.tel, mail: p.mail || '', reg, com: p.comuna || '', mod: p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress',
+    dir: partes[0] || '', ref: partes.slice(1).join(' · '), cliUsado: p.cliente });
+  pintarManual(); toast('Datos de ' + p.cliente + ' cargados');
+}
 function abrirManual() {
   if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
   if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
@@ -1666,6 +1706,7 @@ function pintarManual() {
     <div class="m-grid">${M.quien ? '' : `<div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}<small style="color:var(--gris)">Se pregunta una sola vez en este equipo.</small></div>`}<div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
     <h3>Cliente</h3>
     <div class="m-grid">${campo('nom', 'Nombre y apellido', 'Josefa Torres', 'autocomplete="off"')}${campo('tel', 'Teléfono', '9 8765 4321', 'inputmode="tel" autocomplete="off"')}${campo('mail', 'Correo (opcional)', 'nombre@correo.cl', 'type="email" autocomplete="off"')}</div>
+    <div class="m-cli" id="manCli">${cliManualHTML()}</div>
     <h3>Entrega</h3>
     ${seg('mod', [['Domicilio', 'A domicilio'], ['Punto Bluexpress', 'Punto Blue']])}
     <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option ${r === M.reg ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
@@ -1712,7 +1753,7 @@ function totalesManual() {
 }
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
-  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'nom') { M.cliUsado = ''; $('#manCli').innerHTML = cliManualHTML(); } if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
   if (t.dataset.fi !== undefined) {
     const f = M.filas[+t.dataset.fi];
     if (t.dataset.fj !== undefined) { ajustarCams(f); f.cams[+t.dataset.fj][t.dataset.fk] = t.value; return; }
@@ -1724,7 +1765,8 @@ $('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 're
 $('#manual').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || !MAN) return;
   const M = MAN;
-  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
+  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }
+  if (b.dataset.mcli !== undefined) { usarCliente(CLI_SUG[+b.dataset.mcli]); return; }   // lo escrito queda guardado hasta guardar o recargar
   if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-equipo', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
   if (b.dataset.madd !== undefined) {
     const p = CATP[+b.dataset.madd];

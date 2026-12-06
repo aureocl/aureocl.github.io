@@ -175,13 +175,17 @@ function vistaPedido(){
     const minisFoto=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio).slice(0,3);
     const sel=(i)=>`<select data-serie="${i}"><option value="">Serie ${i+1}…</option>${SERIES.map(s=>`<option${(datos.series||[])[i]===s?" selected":""}>${s}</option>`).join("")}</select>`;
     html=`<div class="panel"><h3>¿A dónde lo mandamos?</h3>
+    <label class="campo">Teléfono<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678"></label>
+    ${EQUIPO||datos.rec?"":`<p class="nota rec-nota">¿Ya nos compraste? Con tu teléfono completamos el resto.</p>`}
+    <div id="recompra">${recompraHTML()}</div>
+    <div id="datosCli" ${datos.rec?"hidden":""}>
     <label class="campo">Nombre y apellido de quien recibe<input id="fNom" autocomplete="name"></label>
-    <div class="fila"><label class="campo" style="flex:1">Teléfono<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678"></label>
-      <label class="campo" style="flex:1">Correo<input id="fMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl"></label></div>
+    <label class="campo">Correo<input id="fMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl"></label>
     <div class="fila"><label class="campo" style="flex:1">Región<select id="fReg">${REGIONES.map(r=>`<option>${r}</option>`).join("")}</select></label>
       <label class="campo" style="flex:1">Comuna<input id="fCom"></label></div>
     <label class="campo" id="lDir">${punto?"Tu dirección (calle y número), para buscarte el punto más cercano":"Dirección (calle y número)"}<input id="fDir" autocomplete="address-line1" placeholder="Ej.: Av. Matta 1234"></label>
     ${punto?"":`<label class="campo" id="lRef">Depto, casa, condominio o referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" autocomplete="address-line2" placeholder="Ej.: Depto 504, torre B"></label>`}
+    </div>
     <div class="envio-linea"><span style="font-size:22px">🚚</span><span id="envioLinea"></span></div>
     <label class="check"><input type="checkbox" id="fReg2" ${datos.regalo?"checked":""}> Es para regalo: lo mandamos directo</label>
     ${datos.regalo&&PROP.empaque?`<label class="bump"><input type="checkbox" data-bump="empaque" ${bumps.empaque?"checked":""}><span>${tag("D")}<b>Empaque de regalo + tarjeta escrita a mano · ${clp(PROP.empaque)}</b>Llega listo para entregar.</span></label>
@@ -266,6 +270,7 @@ function vistaPedido(){
 
   const base=T.base;
   [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fDir","dir"],["fRef","ref"],["fDe","de"],["fPara","para"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
+  recEnlazar();
   const fr=document.getElementById("fReg2");fr.onchange=()=>{datos.regalo=fr.checked;if(!fr.checked)bumps.empaque=false;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)};
   v.querySelectorAll("[data-bump]").forEach(b=>b.onchange=()=>{bumps[b.dataset.bump]=b.checked;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   const de=document.getElementById("dedTxt");if(de)de.oninput=()=>{datos.ded=de.value;document.getElementById("dedCuenta").textContent=de.value.length+"/50"};
@@ -297,15 +302,49 @@ function vistaPedido(){
   v.querySelectorAll("[data-mod]").forEach(b=>b.onclick=()=>{datos.mod=b.dataset.mod;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   document.getElementById("alPago").onclick=()=>{
     const g=id=>document.getElementById(id).value.trim();
-    const falta=[["fNom","nombre"],["fTel","teléfono"],...(EQUIPO?[]:[["fMail","correo"]]),["fCom","comuna"],["fDir","dirección"]].filter(([id])=>!g(id)).map(([,n])=>n);
+    const R=datos.rec&&datos.rec.t===tel8w(g("fTel"))?datos.rec:null;if(!R)datos.rec=null;
+    const falta=(R?[["fTel","teléfono"]]:[["fNom","nombre"],["fTel","teléfono"],...(EQUIPO?[]:[["fMail","correo"]]),["fCom","comuna"],["fDir","dirección"]]).filter(([id])=>!g(id)).map(([,n])=>n);
     if(falta.length){toast("Falta: "+falta.join(", "));return}
     if(ganaRegalo()&&datos.miniSi===undefined){toast("Dinos si quieres tu minifigura de regalo 🎁");document.querySelector(".mini-regalo").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(llevaMini()&&!(datos.series||[]).some(Boolean)){toast("Elige al menos una serie para tu minifigura");return}
     if(g("fTel").replace(/\D/g,"").length<8){toast("Revisa el teléfono: debe tener al menos 8 números");return}
+    if(R){Object.assign(datos,{nom:R.nombre,tel:g("fTel"),mail:"",reg:R.region,com:R.comuna,dir:"",ref:"",mod:"Domicilio"});siguiente();return}
     if((!EQUIPO||g("fMail"))&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("fMail"))){toast("Revisa el correo");return}
     Object.assign(datos,{nom:g("fNom"),tel:g("fTel"),mail:g("fMail"),reg:g("fReg"),com:g("fCom"),dir:g("fDir"),ref:document.getElementById("fRef")?g("fRef"):"",mod:datos.mod||"Domicilio"});
     siguiente();
   };
+}
+
+/* ---------- Recompra por teléfono (Áureo, 5-dic-2026: «que se suban automáticos sus datos solo colocando su teléfono») ----------
+   Al escribir el teléfono se pregunta a Cloudflare (/api/cliente) si ya compró. La respuesta viene TAPADA (nombre de pila, comuna,
+   «Av. Ma••• 12••»): la página es pública y nadie debe poder sacar la dirección de otro probando números. Con «Sí, usar mis datos»
+   el pedido viaja con recompra:true y Cloudflare le pone los datos completos antes de que llegue a la bandeja. Modo equipo: no. */
+const tel8w=v=>String(v||"").replace(/\D/g,"").slice(-8);
+let recTimer=null,recPedido="";
+function recompraHTML(){
+  const r=datos.rec||datos.recOf;if(!r)return"";
+  const donde=esc([r.dir,r.comuna,r.region&&r.region!=="Metropolitana"?r.region:""].filter(Boolean).join(", "));
+  if(datos.rec)return`<div class="recompra ok"><b>✓ Lo mandamos igual que la otra vez</b><span>${esc(r.nombre)} · ${donde}</span>${r.mail?`<span>${esc(r.mail)}</span>`:""}
+    <button type="button" class="rec-link" data-rec="no">Cambiar mis datos</button></div>`;
+  return`<div class="recompra"><b>👋 ¡Hola de nuevo, ${esc(r.nombre)}!</b><span>¿Te lo mandamos igual que la otra vez?</span><span class="rec-dir">${donde}</span>
+    <div class="rec-bot"><button type="button" class="btn-grande" data-rec="si">Sí, usar mis datos</button><button type="button" class="no-gracias" data-rec="no">Escribir otros</button></div></div>`;
+}
+function recPintar(){const c=document.getElementById("recompra");if(!c)return;c.innerHTML=recompraHTML();
+  c.querySelectorAll("[data-rec]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.rec==="si"){const r=datos.recOf;if(!r)return;datos.rec=r;datos.reg=REGIONES.includes(r.region)?r.region:"Metropolitana";datos.com=r.comuna;datos.mod="Domicilio";medir("Recompra",{});}
+    else{recPedido=(datos.rec||datos.recOf||{}).t||recPedido;datos.rec=null;datos.recOf=null;}
+    const x=window.scrollY;vistaPedido();window.scrollTo(0,x)})}
+function recEnlazar(){
+  recPintar();const el=document.getElementById("fTel");if(!el||EQUIPO)return;
+  el.addEventListener("input",()=>{const t=tel8w(el.value);clearTimeout(recTimer);
+    if(datos.rec&&datos.rec.t!==t){datos.rec=null;datos.recOf=null;const x=window.scrollY;vistaPedido();window.scrollTo(0,x);document.getElementById("fTel").focus();return}
+    if(datos.recOf&&datos.recOf.t!==t){datos.recOf=null;recPintar()}
+    if(t.length<8||String(el.value).replace(/\D/g,"").length<8||t===recPedido||datos.rec||typeof API_BASE==="undefined"||!API_BASE)return;
+    recTimer=setTimeout(()=>{recPedido=t;
+      fetch(API_BASE+"/cliente",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tel:el.value})}).then(r=>r.ok?r.json():null).then(r=>{
+        if(!r||!r.encontrado||tel8w(document.getElementById("fTel")?.value)!==t||datos.rec)return;
+        datos.recOf={t,nombre:r.nombre,region:r.region,comuna:r.comuna,dir:r.dir,mail:r.mail};recPintar();
+        if(!(datos.nom||"").trim())document.getElementById("recompra").scrollIntoView({behavior:"smooth",block:"nearest"})}).catch(()=>{})},450)});
 }
 
 /* ---------- Pago y envío por WhatsApp ---------- */
@@ -346,7 +385,8 @@ function enviarPedido(pagado){
   /* Mensaje corto (Áureo, 20-nov-2026): el detalle completo (correo, teléfono, descuentos) queda en la bandeja de pedidos. */
   const M=[`Hola! Hice el pedido ${id} en la web`,"",...resumenCorto(F).map(l=>"- "+l),"",
     `Total: ${clp(F.total)}`,
-    `Para: ${datos.nom}, ${dirCompleta()}, ${datos.com}${datos.reg&&datos.reg!=="Metropolitana"?`, ${datos.reg}`:""}${F.mod!=="Domicilio"?" (buscarme el punto Blue mas cercano)":""}`,
+    datos.rec?`Para: ${datos.nom}, ${datos.com} (mismos datos de mi compra anterior)`
+      :`Para: ${datos.nom}, ${dirCompleta()}, ${datos.com}${datos.reg&&datos.reg!=="Metropolitana"?`, ${datos.reg}`:""}${F.mod!=="Domicilio"?" (buscarme el punto Blue mas cercano)":""}`,
     ...(datos.regalo?["Es para regalo"]:[]),"",
     cta?`Ya transferi a la cuenta de ${cta}. Te envio el comprobante.`:"Quedo atento/a para transferir."];
   const texto=sinTildes(M.join("\n")),link=waURL(texto);
@@ -367,8 +407,8 @@ function enviarPedido(pagado){
 /* Pedido a Cloudflare (fase 2, paso 1, 4-dic-2026): es la entrada principal y desde ahí pasa solo a Google.
    Se lee la respuesta y, si no llega, se reintenta (3 s, 10 s, 30 s, 90 s; si la persona salió a WhatsApp, sigue al volver).
    El envío directo a Google se mantiene como respaldo: Google ignora un N° repetido. */
-function copiaCloudflare(p,n){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS)return;n=n||0;
-  const otra=()=>{if(n<4)setTimeout(()=>copiaCloudflare(p,n+1),[3e3,1e4,3e4,9e4][n])};
+function copiaCloudflare(p,n,siFalla){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS){if(siFalla)siFalla();return}n=n||0;
+  const otra=()=>{if(n<4)setTimeout(()=>copiaCloudflare(p,n+1,siFalla),[3e3,1e4,3e4,9e4][n]);else if(siFalla)siFalla()};
   try{fetch(API_PEDIDOS,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
     .then(r=>{if(r.status>=500||r.status===429)otra()}).catch(otra)}catch(e){otra()}}
 function guardarPedido({id,e,mod,base,g,pagoA},esperar){
@@ -384,6 +424,10 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
       empaque:T.emp||0,dedicatoria:(T.emp?datos.ded:dePara())||"",descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
+    /* Recompra: la página solo conoce los datos tapados; los completa Cloudflare. Por eso NO se manda directo a Google (llegaría
+       sin dirección y Google se queda con el primero que llega): solo si Cloudflare falla 5 veces, con el aviso para pedirlos. */
+    if(datos.rec&&!esperar){p.recompra=true;copiaCloudflare(p,0,()=>{p.cliente.necesita="RECOMPRA: misma direccion que su compra anterior (completala desde su pedido anterior)";
+      fetch(PEDIDOS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).catch(()=>{})});return}
     copiaCloudflare(p);
     if(esperar)return fetch(PEDIDOS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).then(r=>r.json());
     fetch(PEDIDOS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)}).catch(()=>{});
