@@ -37,7 +37,7 @@ function totales(){
 /* Áureo, 4-dic-2026: «coloca la oferta del escudo solamente» → sin pelota ni complementos; tras las camisetas va «segundo».
    Para volver a la colección, sacar el «return[]» del principio. */
 function complementos(){return[];const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
-  return P.filter(x=>x.precio&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
+  return P.filter(x=>x.precio&&!SIN_STOCK.includes(x.slug)&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
 function pasos(){const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
 let metaRegalo=0;
@@ -161,7 +161,7 @@ function vistaPedido(){
   }
 
   if(etapa==="minis"){
-    const M=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&x.precio<=7000&&!carro.some(c=>c.s===x.slug)).slice(0,9);
+    const M=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)&&x.precio<=7000&&!carro.some(c=>c.s===x.slug)).slice(0,9);
     html=`<div class="oferta">${tag("1 de 1")}<div class="t1">Antes de terminar</div>
       <h2>Agrégale una mini por poco</h2><p style="margin:0">Van en el mismo envío. ${T.prod<GRATIS_DESDE?`Con ${clp(GRATIS_DESDE-T.prod)} más, el envío es gratis ${dondeGratis()}.`:""}</p>
       <div class="elige">${M.map(x=>`<button data-mas="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(x.precio)}</button>`).join("")}</div></div>
@@ -172,7 +172,7 @@ function vistaPedido(){
   if(etapa==="entrega"){
     const punto=false;datos.mod="Domicilio"; /* Sin Punto Blue desde el 4-dic-2026 */
     const dedOps=[escudosEn().length?`Para el ${apodo} más grande de la casa`:"Para el más fan de la casa","Feliz cumpleaños. Que lo disfrutes armándolo","Feliz Navidad, con todo el cariño"];
-    const minisFoto=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio).slice(0,3);
+    const minisFoto=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)).slice(0,3);
     const sel=(i)=>`<select data-serie="${i}"><option value="">Serie ${i+1}…</option>${SERIES.map(s=>`<option${(datos.series||[])[i]===s?" selected":""}>${s}</option>`).join("")}</select>`;
     html=`<div class="panel"><h3>¿A dónde lo mandamos?</h3>
     <label class="campo">Teléfono<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678"></label>
