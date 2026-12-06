@@ -584,6 +584,12 @@
   "producto": "Liverpool Chico",
   "protegida": true
  },
+ "liverpool-gigante": {
+  "fecha": "2026-12-06T12:39:23",
+  "origen": "taller",
+  "producto": "Liverpool Gigante",
+  "protegida": true
+ },
  "liverpool-grande": {
   "fecha": "2026-12-06T12:39:17",
   "origen": "taller",
