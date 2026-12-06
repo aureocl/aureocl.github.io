@@ -578,6 +578,12 @@
   "producto": "Limache FC Mini",
   "protegida": true
  },
+ "liverpool-chico": {
+  "fecha": "2026-12-06T12:39:08",
+  "origen": "taller",
+  "producto": "Liverpool Chico",
+  "protegida": true
+ },
  "liverpool-mini": {
   "fecha": "2026-12-06T12:39:03",
   "origen": "taller",
