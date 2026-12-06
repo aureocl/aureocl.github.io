@@ -89,6 +89,7 @@ const VARIANTES = [
   [["barcelona-borde-amarillo","Borde amarillo","2.400"],["barcelona","Borde café","2.400"]],
   [["chelsea","Chico","1.900"],["chelsea-grande","Grande","2.800"]],
   [["malleco-unido-mini","Mini","2.200"],["malleco-unido-chico","Chico","2.800"],["malleco-unido-mediano","Mediano","5.000"],["malleco-unido","Grande","8.400"]],
+  [["liverpool-mini","Mini","1.900"],["liverpool-chico","Chico","2.200"],["liverpool-mediano","Mediano","2.700"],["liverpool-grande","Grande","4.800"],["liverpool-gigante","Gigante","8.100"]],
   /* Camisetas Messi y Ronaldo y su pack (Áureo, 4-dic-2026). El descuento al llevar las dos sueltas lo hace pedido.js (PACK_MR). */
   [["camiseta-messi-barcelona-promo","Promo","1.400"],["camiseta-messi-barcelona-chica","Chica","2.300"],["camiseta-messi-barcelona-mediana","Mediana","2.800"],["camiseta-messi-barcelona-grande","Grande","3.200"]],
   [["camiseta-ronaldo-portugal-promo","Promo","1.400"],["camiseta-ronaldo-portugal-chica","Chica","2.300"],["camiseta-ronaldo-portugal-mediana","Mediana","2.800"],["camiseta-ronaldo-portugal-grande","Grande","3.200"]],
@@ -96,5 +97,5 @@ const VARIANTES = [
 ];
 /* Nombre del grupo en la tarjeta y en el título de la ficha cuando el primero del grupo tiene otro nombre en la planilla
    (Áureo, 29-nov-2026: «una sola que diga Malleco Unido»; sale el Mini primero para que la tarjeta muestre el precio más bajo). */
-const NOMBRE_VARIANTES = {"malleco-unido-mini":"Malleco Unido","camiseta-messi-barcelona-promo":"Camiseta Messi Barcelona","camiseta-ronaldo-portugal-promo":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-promo":"Pack Messi + Ronaldo"};
+const NOMBRE_VARIANTES = {"malleco-unido-mini":"Malleco Unido","liverpool-mini":"Liverpool","camiseta-messi-barcelona-promo":"Camiseta Messi Barcelona","camiseta-ronaldo-portugal-promo":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-promo":"Pack Messi + Ronaldo"};
 VARIANTES.forEach(g=>g.slice(1).forEach(([s])=>{if(!ALIAS[s])ALIAS[s]=ALIAS[g[0][0]]||g[0][0]}));
