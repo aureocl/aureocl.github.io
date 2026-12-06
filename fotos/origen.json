@@ -584,6 +584,12 @@
   "producto": "Liverpool Chico",
   "protegida": true
  },
+ "liverpool-mediano": {
+  "fecha": "2026-12-06T12:39:13",
+  "origen": "taller",
+  "producto": "Liverpool Mediano",
+  "protegida": true
+ },
  "liverpool-mini": {
   "fecha": "2026-12-06T12:39:03",
   "origen": "taller",
