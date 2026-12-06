@@ -181,8 +181,10 @@ function vistaPedido(){
     <div id="datosCli" ${datos.rec?"hidden":""}>
     <label class="campo">Nombre y apellido de quien recibe<input id="fNom" autocomplete="name"></label>
     <label class="campo">Correo<input id="fMail" type="email" inputmode="email" autocomplete="email" placeholder="tu@correo.cl"></label>
-    <div class="fila"><label class="campo" style="flex:1">Región<select id="fReg">${REGIONES.map(r=>`<option>${r}</option>`).join("")}</select></label>
-      <label class="campo" style="flex:1">Comuna<input id="fCom"></label></div>
+    <label class="campo">Región<select id="fReg">${REGIONES.map(r=>`<option value="${r}">${r} (${NUM_REGION[r]})</option>`).join("")}</select></label>
+      <label class="campo">Comuna<select id="fComSel"></select><input type="hidden" id="fCom"></label>
+    <div id="comMano" hidden><label class="campo">Escribe tu comuna<input id="fComTxt" autocomplete="address-level2" placeholder="Ej.: Puerto Varas"></label></div>
+    <p class="nota" id="comAviso" hidden></p><div class="chips-ded" id="comSug"></div>
     <label class="campo" id="lDir">${punto?"Tu dirección (calle y número), para buscarte el punto más cercano":"Dirección (calle y número)"}<input id="fDir" autocomplete="address-line1" placeholder="Ej.: Av. Matta 1234"></label>
     ${punto?"":`<label class="campo" id="lRef">Depto, casa, condominio o referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" autocomplete="address-line2" placeholder="Ej.: Depto 504, torre B"></label>`}
     </div>
@@ -271,6 +273,28 @@ function vistaPedido(){
   const base=T.base;
   [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fDir","dir"],["fRef","ref"],["fDe","de"],["fPara","para"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
   recEnlazar();
+  /* Comuna (6-dic-2026, Áureo): desplegable con las comunas de la región elegida (js/comunas.js, nombres de Blue).
+     Última opción «No la encuentro / no sé mi región»: se escribe a mano; si coincide con una comuna de la lista se elige sola
+     (y se corrige la región), si se parece se ofrecen sugerencias, y si no aparece igual se acepta: la bandeja la marca para revisar. */
+  const selR=document.getElementById("fReg"),selC=document.getElementById("fComSel"),hidC=document.getElementById("fCom"),
+    cajaM=document.getElementById("comMano"),txtC=document.getElementById("fComTxt"),avisoC=document.getElementById("comAviso"),sugC=document.getElementById("comSug"),OTRA="__otra";
+  const ponerCom=c=>{hidC.value=c;datos.com=c;if(typeof calc==="function")calc()};
+  const avisar=t=>{avisoC.hidden=!t;avisoC.innerHTML=t||""};
+  const pintarCom=val=>{const l=COMUNAS[selR.value]||[],m=val?l.find(c=>normCom(c)===normCom(val)):"";
+    selC.innerHTML=`<option value="">Elige tu comuna…</option>${l.map(c=>`<option${c===m?" selected":""}>${c}</option>`).join("")}<option value="${OTRA}">No la encuentro / no sé mi región</option>`;
+    if(val&&!m){selC.value=OTRA;cajaM.hidden=false;txtC.value=val}else cajaM.hidden=true;
+    sugC.innerHTML="";ponerCom(m||val||"")};
+  const elegir=f=>{selR.value=f.region;datos.reg=f.region;pintarCom(f.comuna);avisar(`✓ ${esc(f.comuna)} está en la región de ${esc(f.region)} (${NUM_REGION[f.region]}).`)};
+  selR.addEventListener("change",()=>{avisar("");pintarCom(cajaM.hidden?"":txtC.value.trim())});
+  selC.onchange=()=>{avisar("");if(selC.value===OTRA){cajaM.hidden=false;avisar("Escribe tu comuna y te decimos en qué región está.");ponerCom(txtC.value.trim());txtC.focus()}else{cajaM.hidden=true;sugC.innerHTML="";ponerCom(selC.value)}};
+  txtC.oninput=()=>{const v=txtC.value.trim(),n=normCom(v);sugC.innerHTML="";ponerCom(v);
+    if(!v){avisar("Escribe tu comuna y te decimos en qué región está.");return}
+    const f=buscarComuna(v,selR.value);if(f){elegir(f);return}
+    const sug=n.length<3?[]:Object.entries(COMUNAS).flatMap(([r,l])=>l.filter(c=>normCom(c).includes(n)).map(c=>({region:r,comuna:c}))).slice(0,5);
+    sugC.innerHTML=sug.map((x,i)=>`<button type="button" data-sug="${i}">¿Es <b>${esc(x.comuna)}</b>, región de ${esc(x.region)}?</button>`).join("");
+    sugC.querySelectorAll("[data-sug]").forEach(b=>b.onclick=()=>elegir(sug[+b.dataset.sug]));
+    avisar(sug.length?"¿Es alguna de estas?":"No la tenemos en la lista, pero igual sirve: la revisamos contigo por WhatsApp antes de enviar.")};
+  pintarCom(datos.com||"");
   const fr=document.getElementById("fReg2");fr.onchange=()=>{datos.regalo=fr.checked;if(!fr.checked)bumps.empaque=false;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)};
   v.querySelectorAll("[data-bump]").forEach(b=>b.onchange=()=>{bumps[b.dataset.bump]=b.checked;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   const de=document.getElementById("dedTxt");if(de)de.oninput=()=>{datos.ded=de.value;document.getElementById("dedCuenta").textContent=de.value.length+"/50"};

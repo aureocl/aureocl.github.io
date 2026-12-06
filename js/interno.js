@@ -74,8 +74,9 @@ function vistaRapido(){
       <label class="campo">Nombre y apellido<input id="rNom" value="${esc(R.k.nom)}"></label>
       <div class="fila"><label class="campo" style="flex:1">Teléfono<input id="rTel" type="tel" inputmode="tel" value="${esc(R.k.tel)}"></label>
         <label class="campo" style="flex:1">Correo (opcional)<input id="rMail" type="email" value="${esc(R.k.mail)}"></label></div>
-      <div class="fila"><label class="campo" style="flex:1">Región<select id="rReg">${REGIONES.map(r=>`<option${r===R.k.reg?" selected":""}>${r}</option>`).join("")}</select></label>
-        <label class="campo" style="flex:1">Comuna<input id="rCom" value="${esc(R.k.com)}"></label></div>
+      <div class="fila"><label class="campo" style="flex:1">Región<select id="rReg">${REGIONES.map(r=>`<option value="${r}"${r===R.k.reg?" selected":""}>${r} (${NUM_REGION[r]})</option>`).join("")}</select></label>
+        <label class="campo" style="flex:1">Comuna<input id="rCom" list="rComLista" autocomplete="off" value="${esc(R.k.com)}"><datalist id="rComLista">${(COMUNAS[R.k.reg]||[]).map(c=>`<option value="${c}">`).join("")}</datalist></label></div>
+      ${R.k.com&&!comunaEnLista(R.k.reg,R.k.com)?`<p class="nota">⚠️ «${esc(R.k.com)}» no está en la lista de comunas de Blue: revísala con el cliente.</p>`:""}
       <label class="campo">Dirección<input id="rDir" value="${esc(R.k.dir)}"></label>
       <label class="r-pu" style="margin-top:10px">Envío que paga $<input inputmode="numeric" id="rEnv" value="${X.env}"> <small>${R.envio!=null?`<a href="#" data-renvauto>volver a automático (${clp(X.auto.c)})</a>`:"automático"}</small></label>
     </div>
@@ -110,7 +111,7 @@ function vistaRapido(){
   document.getElementById("rDesc").onchange=e=>{R.desc=num(e.target.value);re()};
   const mo=document.getElementById("rMotivo");mo.oninput=()=>{R.motivo=mo.value;rGuardar()};
   v.querySelectorAll("[data-rmot]").forEach(x=>x.onclick=()=>{R.motivo=x.dataset.rmot;re()});
-  [["rNom","nom"],["rTel","tel"],["rMail","mail"],["rCom","com"],["rDir","dir"]].forEach(([id,k])=>{const el=document.getElementById(id);el.oninput=()=>{R.k[k]=el.value;rGuardar()};if(k==="com")el.onchange=()=>re()});
+  [["rNom","nom"],["rTel","tel"],["rMail","mail"],["rCom","com"],["rDir","dir"]].forEach(([id,k])=>{const el=document.getElementById(id);el.oninput=()=>{R.k[k]=el.value;rGuardar()};if(k==="com")el.onchange=()=>{const f=buscarComuna(el.value,R.k.reg);if(f){R.k.com=f.comuna;R.k.reg=f.region;rGuardar()}re()}});
   document.getElementById("rReg").onchange=e=>{R.k.reg=e.target.value;re()};
   v.querySelectorAll("[data-rmod]").forEach(x=>x.onclick=()=>{R.k.mod=x.dataset.rmod;re()});
   document.getElementById("rEnv").onchange=e=>{R.envio=num(e.target.value);re()};

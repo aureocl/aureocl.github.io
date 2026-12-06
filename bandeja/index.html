@@ -599,7 +599,7 @@
     <label class="campo">Correo<input id="eMail" type="email" autocomplete="off" placeholder="Si no dejó, queda vacío"></label>
     <label class="campo">Entrega<select id="eEnt"><option value="Domicilio">A domicilio</option><option value="Punto Bluexpress">Punto Blue</option></select></label>
     <label class="campo">Región<input id="eReg" list="regiones" autocomplete="off"></label>
-    <label class="campo">Comuna<input id="eCom" autocomplete="off"></label>
+    <label class="campo">Comuna<input id="eCom" list="eComLista" autocomplete="off"></label>
     <label class="campo ancho"><span id="eDirL">Dirección</span><input id="eDir" autocomplete="off"></label>
   </div>
   <div class="lbl" style="margin-top:16px">Productos (así quedan en el maestro)</div>
@@ -628,7 +628,8 @@
   <div class="botones"><button id="ayudaCerrar">Cerrar</button></div>
 </div></div>
 <div class="modal" id="manual"><div class="caja ancha" id="manCaja"></div></div>
-<datalist id="cat"></datalist><datalist id="regiones"></datalist>
+<datalist id="cat"></datalist><datalist id="regiones"></datalist><datalist id="eComLista"></datalist>
+<script src="/js/comunas.js?v=20261206a"></script>
 <script>
 window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); if (e) e.innerHTML = `<p class="vacio">Error en la página: ${m} (línea ${l})</p>`; };
 </script>
@@ -736,7 +737,7 @@ function tablaEnviados(L) {
       <td style="white-space:nowrap">${esc(p.enviadoEl.replace(/^'/, '').slice(0, 10))}</td>
       <td><b>${esc(p.numero)}</b><span class="chico">${esc(p.id)}</span></td>
       <td><b>${esc(p.cliente)}</b><span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel)}</span></td>
-      <td>${esc(p.comuna)}<span class="chico">${esc(p.region)}</span></td>
+      <td>${esc(p.comuna)}${p.comuna && !buscarComuna(p.comuna) ? ' ⚠️' : ''}<span class="chico">${esc(p.region)}</span></td>
       <td style="white-space:nowrap">${emp}</td>
       <td>${seg}</td>
       <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">pagó a ${esc(p.cuenta)}</span></td>
@@ -943,6 +944,7 @@ function tarjetaPaso(p) {
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
+  if (p.comuna && !buscarComuna(p.comuna)) chip('Comuna escrita a mano: revisarla con el cliente antes de mandar a Blue', 'amarillo');
   if (e === 'Descartado' && x.antes === 'Pagado') chip(`Había pagado a ${x.cuenta || p.cuenta}: devolver ${clp(p.total)}`, 'rojo');
   let det = '';
   if (ab) {
@@ -1490,7 +1492,8 @@ function abrirEditar(p) {
   $('#eNom').value = p.cliente; $('#eTel').value = p.tel; $('#eMail').value = p.mail;
   $('#eEnt').value = p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress';
   $('#eReg').value = p.region; $('#eCom').value = p.comuna; $('#eDir').value = p.dir;
-  $('#regiones').innerHTML = [...new Set(TODOS.map(x => x.region).filter(Boolean))].sort().map(r => `<option value="${esc(r)}">`).join('');
+  $('#regiones').innerHTML = REGIONES_WEB.map(r => `<option value="${esc(r)}">${esc(r)} (${NUM_REGION[r]})</option>`).join('');
+  comunasEditar();
   $('#eFilas').innerHTML = (p.filas || []).map((f, i) => fila(f, i)).join('');
   ED.base = JSON.stringify(leerFilas($('#eFilas')));
   $('#eTot').value = p.total;
@@ -1546,7 +1549,10 @@ $('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
    vendió (regla del maestro); si es menos que la lista, la diferencia es «Descuento interno» con su motivo. */
 const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPyf5vG9DKsLMx9tUmnhjs_3ckbSN4UnbKXZhn7Jxz86oyfhc9xVWI7ZMDVq_aleGiCwL/pub?gid=390431306&single=true&output=csv';
 const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
-const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
+/* Regiones y comunas: las mismas del pedido de la web (/js/comunas.js, 6-dic-2026). */
+const REGIONES_WEB = Object.keys(COMUNAS);
+function comunasEditar() { const r = REGIONES_WEB.find(x => norm(x) === norm($('#eReg').value)); $('#eComLista').innerHTML = (r ? COMUNAS[r] : Object.values(COMUNAS).flat()).map(c => `<option value="${esc(c)}">`).join(''); }
+document.addEventListener('change', ev => { if (ev.target.id === 'eReg') comunasEditar(); if (ev.target.id === 'eCom') { const f = buscarComuna(ev.target.value, $('#eReg').value); if (f) { ev.target.value = f.comuna; $('#eReg').value = f.region; comunasEditar(); } } });
 let MAN = null, CATP = null, REGLAS = null;
 /* Reglas de la web en el pedido manual (Caro, 3-dic-2026: «que se haga todo esto automático»). Se leen de los mismos archivos
    de la página (../js/config.js y ../js/base.js), así un club o una oferta nueva queda igual en los dos lados sin copiarla:
@@ -1709,8 +1715,8 @@ function pintarManual() {
     <div class="m-cli" id="manCli">${cliManualHTML()}</div>
     <h3>Entrega</h3>
     ${seg('mod', [['Domicilio', 'A domicilio'], ['Punto Bluexpress', 'Punto Blue']])}
-    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option ${r === M.reg ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
-      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off"')}
+    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option value="${esc(r)}" ${r === M.reg ? 'selected' : ''}>${esc(r)} (${NUM_REGION[r]})</option>`).join('')}</select></label>
+      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off" list="manComLista"')}<datalist id="manComLista">${(COMUNAS[M.reg] || []).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
       ${campo('dir', M.mod === 'Domicilio' ? 'Calle y número' : 'Dirección de referencia (para buscar el punto)', 'Av. Matta 1234', 'autocomplete="off"')}
       ${M.mod === 'Domicilio' ? campo('ref', 'Depto, casa o referencia (opcional)', 'Depto 504', 'autocomplete="off"') : ''}</div>
     <div><h3>Va por</h3>${seg('emp', empOps)}</div>
@@ -1761,7 +1767,8 @@ $('#manual').addEventListener('input', ev => {
     totalesManual();
   }
 });
-$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); } });
+$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); }
+  if (ev.target.dataset.mk === 'com' && MAN) { const f = buscarComuna(ev.target.value, MAN.reg); if (f && (f.comuna !== MAN.com || f.region !== MAN.reg)) { MAN.com = f.comuna; MAN.reg = f.region; pintarManual(); } } });
 $('#manual').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || !MAN) return;
   const M = MAN;

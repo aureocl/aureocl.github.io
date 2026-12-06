@@ -34,6 +34,12 @@ clásicos (sin módulos) y comparten variables globales: no renombrar una funci�
    conflicto, resolverlo dejando los cambios de los dos y volver a probar en local.
 5. Anotar en `CAMBIOS.md` (arriba): fecha · PC · hilo · qué cambió. Mover la tarea a «listo» en `PENDIENTES.md`.
 
+## Logística: la web y la bandeja van siempre alineadas (Áureo, 6-dic-2026)
+Todo cambio de logística en el pedido de la web (datos de entrega, región, comuna, dirección, tipo de envío, empresa,
+costos de envío) se hace **también en la bandeja** (`bandeja/index.html`, Editar y + Manual) y en el ingreso rápido
+(`js/interno.js`), en el mismo cambio. Lo que se comparte vive en un solo archivo: regiones con su número y comunas
+(nombres de Blue Express) en `js/comunas.js`. No copiar listas dentro de cada página.
+
 ## Dónde se publica
 - **GitHub Pages**: https://aureocl.github.io (link y QR que ya tienen los clientes).
 - **Cloudflare**: Worker `aureocl-github-io-catalogoweb`, conectado a este repo; publica solo con cada push.
