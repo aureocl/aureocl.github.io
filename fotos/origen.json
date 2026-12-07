@@ -157,12 +157,6 @@
   "protegida": true
  },
  "camiseta-messi-barcelona-mediana": {
-  "fecha": "2026-12-04T08:40:06",
-  "origen": "taller",
-  "producto": "Camiseta Messi Barcelona Mediana",
-  "protegida": true
- },
- "camiseta-messi-barcelona-promo": {
   "fecha": "2026-12-04T08:39:58",
   "origen": "taller",
   "producto": "Camiseta Messi Barcelona Promo",
@@ -193,12 +187,6 @@
   "protegida": true
  },
  "camiseta-ronaldo-portugal-mediana": {
-  "fecha": "2026-12-04T08:40:22",
-  "origen": "taller",
-  "producto": "Camiseta Ronaldo Portugal Mediana",
-  "protegida": true
- },
- "camiseta-ronaldo-portugal-promo": {
   "fecha": "2026-12-04T08:40:14",
   "origen": "taller",
   "producto": "Camiseta Ronaldo Portugal Promo",
@@ -801,12 +789,6 @@
   "protegida": true
  },
  "pack-messi-ronaldo-medianas": {
-  "fecha": "2026-12-04T08:40:50",
-  "origen": "taller",
-  "producto": "Pack Messi + Ronaldo Medianas",
-  "protegida": true
- },
- "pack-messi-ronaldo-promo": {
   "fecha": "2026-12-04T08:40:39",
   "origen": "taller",
   "producto": "Pack Messi + Ronaldo Promo",

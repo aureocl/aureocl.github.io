@@ -16,11 +16,11 @@ const precioCamsTot=n=>n?(conEscudo()?precioCams(n):solasPrecio(n)):0;
 const camsSinOferta=n=>n?(conEscudo()?solasPrecio(n):(solaFila()?solaFila().precio*n:0)):0;
 const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
 /* Pack Messi + Ronaldo (Áureo, 4-dic-2026: «si alguien agrega por separado a Messi y después a Ronaldo, el descuento automático»).
-   Cada par Messi + Ronaldo del carro queda a precio de pack: dos promo = $46.000 (−$4.000); cualquier otro par = −$5.000.
+   Cada par Messi + Ronaldo del carro queda a precio de pack: dos Medianas (ex Promo, 7-dic-2026) = $46.000 (−$4.000); cualquier otro par = −$5.000.
    Se emparejan de la más cara a la más barata. Los productos «Pack Messi + Ronaldo …» ya traen el precio rebajado y no suman aquí. */
 const PACK_MR={messi:"camiseta-messi-barcelona-",ronaldo:"camiseta-ronaldo-portugal-",promo:4000,otro:5000};
 function paresMR(){
-  const u=k=>items().filter(x=>x.s.startsWith(PACK_MR[k])).flatMap(x=>Array(x.c).fill({promo:/-promo$/.test(x.s),pr:x.p.precio||0})).sort((a,b)=>b.pr-a.pr);
+  const u=k=>items().filter(x=>x.s.startsWith(PACK_MR[k])).flatMap(x=>Array(x.c).fill({promo:/-mediana$/.test(x.s),pr:x.p.precio||0})).sort((a,b)=>b.pr-a.pr);
   const m=u("messi"),r=u("ronaldo");return m.slice(0,Math.min(m.length,r.length)).map((x,i)=>[x,r[i]]);
 }
 const descPackMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
