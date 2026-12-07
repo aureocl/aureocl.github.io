@@ -72,6 +72,12 @@
   .tabla-env tr.blue td:first-child{box-shadow:inset 5px 0 var(--celeste)}
   .tabla-env .vio{color:var(--verde);font-weight:700;white-space:nowrap}
   .tabla-env .novio{color:var(--gris);white-space:nowrap}
+  .tabla-env .recup-esc{color:var(--verde);font-weight:700;white-space:nowrap}
+  .tabla-env tr.recup-ok td{background:#F3FAF3}
+  .tabla-env .acc a.wsp.recup.hecho{opacity:.55}
+  .recup-res{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+  .recup-res span{background:#fff;border:1px solid var(--linea);border-radius:10px;padding:8px 12px;font-size:14px}
+  .recup-res b{font-size:18px;margin-right:4px}
   .tabla-env .chico{font-size:12px;color:var(--gris);display:block;font-weight:400}
   .tabla-env .acc{display:flex;gap:6px;white-space:nowrap}
   .tabla-env .acc a,.tabla-env .acc button{border:1px solid var(--linea);background:#fff;border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer;text-decoration:none;color:var(--negro)}
@@ -311,6 +317,60 @@
   .leyenda i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
   .leyenda i.punteada{background:repeating-linear-gradient(90deg,var(--antes) 0 4px,transparent 4px 7px)!important}
   .kpi .chispa{display:block;width:100%;height:28px;margin-top:4px}
+
+  /* ---------- Métricas (4-dic-2026) ---------- */
+  .mt{display:block}
+  .mt-meses{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+  .mt-meses>span{font-size:13px;color:var(--gris);margin-right:2px}
+  .mt-meses button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px/1.2 inherit;cursor:pointer;color:var(--negro)}
+  .mt-meses button.on{background:var(--negro);border-color:var(--negro);color:#fff}
+  .mt-meses small{font-weight:400;opacity:.7}
+  .mt-nota{font-size:12.5px;color:var(--gris);margin:4px 0 6px}
+  .mt-link{border:0;background:none;padding:0;color:var(--gris);text-decoration:underline;cursor:pointer;font:inherit}
+  h2.mt-g{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--gris);margin:20px 0 8px;font-weight:700}
+  .mt-kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .mt-k .mt-t{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .mt-k .mt-t .vi-sem{flex:none}
+  .mt-s{font-size:12px;color:var(--gris);margin-top:2px}
+  .mt-de{margin-top:6px;font-size:12px;color:var(--gris)}
+  .mt-de summary{cursor:pointer;font-weight:600}
+  .mt-de p{margin:4px 0 0}
+  .mt-aviso{color:#8a6400;font-weight:700}
+  .mt-falta{border-style:dashed;background:transparent}.mt-falta .val{color:#a39b8b}
+  .mt-kg{margin-top:12px}
+  .mt-kg-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+  .mt-grande{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .mt-grande small{font-size:14px;font-weight:600;color:var(--gris)}
+  .mt-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:9px 0 0;font-size:13px}
+  .mt-ctrl>span{color:var(--gris);min-width:92px}
+  .mt-ctrl button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 11px;font:600 13px/1.2 inherit;cursor:pointer;color:var(--negro)}
+  .mt-ctrl button.on{background:var(--oro);border-color:var(--oro);color:#111}
+  .mt-res{margin-top:12px;background:var(--crema);border-radius:10px;padding:12px}
+  .mt-res b{font-size:22px}
+  .mt-ojo{font-size:12.5px;color:#8a6400;background:var(--aviso);border-radius:8px;padding:7px 10px;margin-top:10px}
+  .mt-barras{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px;border-bottom:1px solid var(--linea)}
+  .mt-barras .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+  .mt-barras .b i{display:block;width:100%;max-width:38px;background:var(--barra-dato);border-radius:5px 5px 0 0;min-height:1px}
+  .mt-barras .b.curso i{background:repeating-linear-gradient(45deg,#cdb98f 0 4px,#e6dbc4 4px 8px)}
+  .mt-barras .b.sel i{background:var(--negro)}
+  .mt-barras .b em{font-style:normal;font-size:11px;font-weight:700;margin-bottom:3px;font-variant-numeric:tabular-nums}
+  .mt-ejex{display:flex;gap:6px;margin:4px 0 6px}.mt-ejex span{flex:1;text-align:center;font-size:11px;color:var(--gris);min-width:0}
+  table.mt-rk{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+  table.mt-rk th{text-align:left;font-size:11px;color:var(--gris);font-weight:700;padding:6px;border-bottom:2px solid var(--linea);white-space:nowrap}
+  table.mt-rk td{padding:7px 6px;border-bottom:1px solid var(--linea);vertical-align:middle}
+  table.mt-rk .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.mt-rk .pos{color:var(--gris);width:22px}
+  table.mt-rk .pedir{font-weight:800}
+  .mt-rk .sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.18);vertical-align:-2px;margin-right:8px}
+  .mt-pct{display:flex;gap:8px;align-items:center}.mt-pct .mini{flex:1;height:6px;background:var(--pista);border-radius:3px;overflow:hidden;min-width:50px}
+  .mt-pct .mini i{display:block;height:100%;background:var(--barra-dato)}.mt-pct .n{width:40px}
+  .mt-sin{margin:6px 0;padding-left:18px;columns:2;font-size:12.5px;color:var(--negro)}
+  .mt-todo{margin-top:16px;font-size:13px}
+  table.mt-mm{border-collapse:collapse;font-size:12.5px;margin-top:8px;width:100%;min-width:760px;background:#fff;border:1px solid var(--linea)}
+  table.mt-mm td,table.mt-mm th{padding:6px 8px;border-bottom:1px solid var(--linea);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--negro)}
+  table.mt-mm th{font-size:11px;color:var(--gris)}
+  table.mt-mm td:first-child{text-align:left;font-weight:600}
+  @media (max-width:760px){.mt-kg-top{grid-template-columns:minmax(0,1fr)}.mt-sin{columns:1}.mt-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-k .val{font-size:20px}}
   .cascada{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden}
   .cascada i{display:block;min-width:2px}
   table.desglose td:not(:first-child){text-align:right;white-space:nowrap;padding-left:10px}
@@ -390,8 +450,9 @@
   @media (max-width:760px){
     .pnl{grid-template-columns:minmax(0,1fr)}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(6,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
     #vistas button{min-height:48px}
+    #vistas button,#vistas a.ir-colab{padding:8px 2px;font-size:12px;min-width:0;overflow-wrap:anywhere;text-align:center}  /* 6 secciones desde Métricas (4-dic) */
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
     .barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -530,11 +591,6 @@
   .m-grid label,.m-libre label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444}
   #manCaja input,#manCaja select{border:1px solid #CFC8BA;padding:8px 10px;font:inherit;font-size:15px;min-height:40px;background:#fff;color:var(--negro);border-radius:0;width:100%;box-sizing:border-box}
   .m-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-  .m-cli{display:flex;flex-direction:column;gap:4px}
-  .m-cli:empty{display:none}
-  .m-cli button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;background:#FFF8E6;border:1px solid #E5D3A1;cursor:pointer;font:inherit;font-size:14px;text-align:left;color:var(--negro)}
-  .m-cli button small{color:var(--gris);font-size:12.5px}
-  .m-cli .ya{font-size:13px;color:var(--verde)}
   .m-res{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
   .m-res button{display:flex;flex-direction:column;gap:4px;padding:6px;background:#fff;border:1px solid #CFC8BA;cursor:pointer;font:inherit;font-size:12.5px;line-height:1.25;text-align:left}
   .m-res button:hover{border-color:var(--oro)}
@@ -563,7 +619,7 @@
 </head>
 <body data-k="" data-vista="inicio">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
+  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="metricas">Métricas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
   <div class="barra">
     <button class="tab manual" id="manualBtn" title="Venta cerrada por WhatsApp, Instagram o en persona">+ Manual</button>
     <button class="tab paso on" data-f="Pendiente">Por confirmar <b id="nP">·</b></button>
@@ -572,6 +628,7 @@
     <button class="tab paso" data-f="Despachar">Para despachar <b id="nX">·</b></button>
     <button class="tab paso" data-f="Enviado">Enviados <b id="nE">·</b></button>
     <button class="tab" data-f="Descartado">Anulados <b id="nD">·</b></button>
+    <button class="tab" data-f="Recuperar" title="Los que armaron el pedido y no lo pagaron: escribirles por WhatsApp">💬 Recuperar <b id="nR">·</b></button>
     <input id="buscar" placeholder="Buscar nombre, teléfono, AU-… o seguimiento">
     <button id="refrescar">Actualizar</button>
   </div>
@@ -588,6 +645,7 @@
   <label class="campo">Link de seguimiento de Paket<input id="aPaket" placeholder="Pega el link. Donde va el número escribe {n}"></label>
   <label class="campo">Mensaje (correo y WhatsApp)<textarea id="aMsj"></textarea></label>
   <label class="campo">Recordatorio 🔔 (WhatsApp al que aún no abre las instrucciones; {seguimiento}, {link} = seguimiento, {instrucciones} = su link)<textarea id="aRec"></textarea></label>
+  <label class="campo">Recuperar 💬 (WhatsApp al que no pagó su pedido; {nombre}, {productos}, {total})<textarea id="aRecup"></textarea></label>
   <p style="font-size:12px;color:var(--gris);margin:6px 0 0">Se reemplazan solos: {nombre} {empresa} {seguimiento} {link}. Si el link no tiene {n}, se manda tal cual.</p>
   <div class="botones"><button id="aCerrar">Cerrar</button><button id="aGuardar">Guardar</button></div>
 </div></div>
@@ -599,7 +657,7 @@
     <label class="campo">Correo<input id="eMail" type="email" autocomplete="off" placeholder="Si no dejó, queda vacío"></label>
     <label class="campo">Entrega<select id="eEnt"><option value="Domicilio">A domicilio</option><option value="Punto Bluexpress">Punto Blue</option></select></label>
     <label class="campo">Región<input id="eReg" list="regiones" autocomplete="off"></label>
-    <label class="campo">Comuna<input id="eCom" list="eComLista" autocomplete="off"></label>
+    <label class="campo">Comuna<input id="eCom" autocomplete="off"></label>
     <label class="campo ancho"><span id="eDirL">Dirección</span><input id="eDir" autocomplete="off"></label>
   </div>
   <div class="lbl" style="margin-top:16px">Productos (así quedan en el maestro)</div>
@@ -623,13 +681,13 @@
     <div><b>Copiar siguiente</b>Para Paket y Blue a sucursal: abre el pedido y copia un dato por toque, en el orden del formulario. Pegas, vuelves y aprietas otra vez.</div>
     <div><b>Excel automático (Blue)</b>1 Descarga el Excel con los de domicilio y súbelo en Blue → Carga masiva. 2 Pega la lista de seguimientos que te devuelve Blue y se reparten solos.</div>
     <div><b>Enviado</b>Con el N° de seguimiento guardado: queda en VENTAS del maestro y al cliente le llega el correo. Después, avisar por WhatsApp.</div>
+    <div><b>💬 Recuperar</b>Los que armaron un pedido en la web y no lo pagaron (anulados por «No pagó», «Se arrepintió» u «Otro», o más de 24 h en «Por confirmar»), de los últimos 30 días y uno por teléfono. El botón 💬 abre WhatsApp con el mensaje escrito (se cambia en Ajustes) y queda anotado quién le escribió, en todos los equipos. Si después compra (por la web o lo que esté en VENTAS), pasa a «✅ Recuperados».</div>
     <div><b>Anular</b>En cualquier paso antes de enviar, con su motivo. Si ya había pagado, queda anotado a quién, para devolverle la plata. Se recupera con «Volver a por confirmar».</div>
   </div>
   <div class="botones"><button id="ayudaCerrar">Cerrar</button></div>
 </div></div>
 <div class="modal" id="manual"><div class="caja ancha" id="manCaja"></div></div>
-<datalist id="cat"></datalist><datalist id="regiones"></datalist><datalist id="eComLista"></datalist>
-<script src="/js/comunas.js?v=20261206a"></script>
+<datalist id="cat"></datalist><datalist id="regiones"></datalist>
 <script>
 window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); if (e) e.innerHTML = `<p class="vacio">Error en la página: ${m} (línea ${l})</p>`; };
 </script>
@@ -737,7 +795,7 @@ function tablaEnviados(L) {
       <td style="white-space:nowrap">${esc(p.enviadoEl.replace(/^'/, '').slice(0, 10))}</td>
       <td><b>${esc(p.numero)}</b><span class="chico">${esc(p.id)}</span></td>
       <td><b>${esc(p.cliente)}</b><span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel)}</span></td>
-      <td>${esc(p.comuna)}${p.comuna && !buscarComuna(p.comuna) ? ' ⚠️' : ''}<span class="chico">${esc(p.region)}</span></td>
+      <td>${esc(p.comuna)}<span class="chico">${esc(p.region)}</span></td>
       <td style="white-space:nowrap">${emp}</td>
       <td>${seg}</td>
       <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">pagó a ${esc(p.cuenta)}</span></td>
@@ -765,13 +823,104 @@ document.addEventListener('click', ev => {
   const tr = a.closest('tr'); if (tr) tr.classList.add('wa-ok');
 });
 
+/* ---------- 💬 Recuperar (4-dic-2026, Áureo: «que con sus datos podamos pinchar un botón y hacerle remarketing») ----------
+   Entra: anulado por «No pagó», «Se arrepintió» u «Otro» (o sin motivo: los de antes de los motivos), o más de 24 h en
+   «Por confirmar». Fuera: «Pedido repetido», «Sin stock», más de 30 días, y el que compró después (otro pedido pagado o
+   enviado con el mismo teléfono, o una venta en VENTAS desde ese día: «ultimaCompra», script v25). Uno por teléfono: el más nuevo. */
+const MOTIVOS_RECUPERAR = ['No pagó', 'Se arrepintió', 'Otro'];
+const RECUPERAR_BASE = '¡Hola {nombre}! 😊 Te escribimos de Aureo. Vimos que te quedó pendiente tu pedido: {productos} ({total}).\n\n¿Te ayudamos a terminarlo? Si tuviste alguna duda con el pago o el envío, cuéntanos por aquí.';
+const tel8 = p => String(p.tel || '').replace(/\D/g, '').slice(-8);
+const recupEscritos = p => Array.isArray((p.extra || {}).recuperar) ? p.extra.recuperar : [];
+function candidatoRecuperar(p) {
+  const e = etapa(p);
+  if (e === 'Descartado') return MOTIVOS_RECUPERAR.includes((p.extra || {}).motivo || 'No pagó');
+  return e === 'Pendiente' && (horasDesde(p.recibido) || 0) > 24;
+}
+/** La compra que vino después de este pedido: { total } si está en la bandeja, { total: 0 } si solo está en VENTAS, o null. */
+function compraDespues(p) {
+  const t = tel8(p), desde = claveFecha(p.recibido);
+  if (t.length !== 8) return null;
+  const q = TODOS.find(x => x.id !== p.id && (x.estado === 'Pagado' || x.estado === 'Enviado') && tel8(x) === t && claveFecha(x.recibido) >= desde);
+  if (q) return { total: Number(q.total) || 0, id: q.id };
+  return p.ultimaCompra && p.ultimaCompra >= desde.slice(0, 10) ? { total: 0, id: '' } : null;
+}
+function listaRecuperar() {
+  const ya = ahoraChile(), pend = [], recup = [], visto = new Set();
+  let viejos = 0;
+  TODOS.filter(candidatoRecuperar).sort((a, b) => claveFecha(b.recibido).localeCompare(claveFecha(a.recibido))).forEach(p => {
+    const c = compraDespues(p), t = tel8(p);
+    if (c) { if (recupEscritos(p).length) recup.push({ p, c }); return; }
+    if (t && visto.has(t)) return;
+    if (t) visto.add(t);
+    const d = aFecha(p.recibido);
+    if (d && ya - d > 30 * 864e5) { viejos++; return; }
+    pend.push(p);
+  });
+  return { pend, recup, viejos };
+}
+function mensajeRecuperar(p) {
+  const nombre = String(p.cliente || '').trim().split(/\s+/)[0] || '';
+  const prods = (p.armar || []).filter(x => x.mano !== 'quitado' && !/^(Minifigura sorpresa de regalo|Empaque de regalo|Tarjeta De \/ Para)$/.test(x.n))
+    .map(x => x.n + (Number(x.c) > 1 ? ' ×' + x.c : ''));
+  return String(AJ.recuperar || RECUPERAR_BASE).replace(/\{nombre\}/g, nombre)
+    .replace(/\{productos\}/g, prods.length ? prods.join(', ') : resumenCorto(p)).replace(/\{total\}/g, clp(p.total)).trim();
+}
+function tablaRecuperar(q) {
+  const { pend, recup, viejos } = listaRecuperar();
+  const busca = p => !q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna].join(' ')).includes(q);
+  const escritos = TODOS.filter(p => recupEscritos(p).length).length, plata = recup.reduce((s, r) => s + r.c.total, 0);
+  const fila = p => {
+    const t = String(p.tel).replace(/\D/g, ''), wa = t ? WA + telWa(t) : '', E = recupEscritos(p), u = E[E.length - 1];
+    const h = horasDesde(p.recibido), x = p.extra || {};
+    const estado = etapa(p) === 'Descartado' ? `Anulado · ${esc(x.motivo || 'No pagó')}` : 'Sin pagar';
+    const esc2 = u ? `<span class="recup-esc">✓ ${esc(u.quien || 'Escrito')}</span><span class="chico">${esc(u.el)}${E.length > 1 ? ' · ' + E.length + ' veces' : ''}</span>` : '<span class="novio">Aún no</span>';
+    return `<tr class="${claseEmp(p)}" data-id="${esc(p.id)}">
+      <td>${esc2}</td>
+      <td style="white-space:nowrap">${esc(String(p.recibido).slice(0, 10))}<span class="chico">hace ${h == null ? '—' : duracion(h)}</span></td>
+      <td><b>${esc(p.cliente)}</b><span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel || 'sin teléfono')}</span></td>
+      <td>${esc(resumenCorto(p))}<span class="chico">${esc(p.comuna || p.region)}</span></td>
+      <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">${estado}</span></td>
+      <td><div class="acc">${wa ? `<a class="wsp recup ${u ? 'hecho' : ''}" data-recup="${esc(p.id)}" target="_blank" href="${waTexto(wa, mensajeRecuperar(p))}" title="${u ? 'Ya le escribió ' + esc(u.quien || 'alguien') + ' (' + esc(u.el) + '). Puedes apretarlo otra vez.' : 'Escribirle por WhatsApp (el mensaje va escrito; lo mandas tú)'}">💬</a>` : ''}</div></td>
+    </tr>`;
+  };
+  const filaOk = ({ p, c }) => {
+    const u = recupEscritos(p)[0];
+    return `<tr class="recup-ok" data-id="${esc(p.id)}"><td><span class="recup-esc">✅ Volvió</span></td>
+      <td style="white-space:nowrap">${esc(String(p.recibido).slice(0, 10))}</td>
+      <td><b>${esc(p.cliente)}</b><span class="chico">${esc(p.tel)}</span></td>
+      <td>${esc(resumenCorto(p))}<span class="chico">le escribió ${esc(u.quien || '')} el ${esc(u.el)}</span></td>
+      <td style="white-space:nowrap;text-align:right">${c.total ? clp(c.total) : '—'}<span class="chico">${c.id ? 'pedido ' + esc(c.id) : 'compra en VENTAS'}</span></td><td></td></tr>`;
+  };
+  const P = pend.filter(busca), R = recup.filter(r => busca(r.p));
+  const cab = '<thead><tr><th>Escrito</th><th>Llegó</th><th>Cliente</th><th>Lo que pidió</th><th style="text-align:right">Total</th><th></th></tr></thead>';
+  return `<div class="recup-res"><span><b>${pend.filter(p => !recupEscritos(p).length).length}</b>por escribir</span><span><b>${escritos}</b>escritos</span><span><b>${recup.length}</b>volvieron a comprar${plata ? ' · ' + clp(plata) : ''}</span></div>
+    ${P.length ? `<div class="tabla-env"><table>${cab}<tbody>${P.map(fila).join('')}</tbody></table></div>` : '<p class="vacio">No hay pedidos sin pagar para recuperar.</p>'}
+    ${viejos ? `<p style="font-size:13px;color:var(--gris)">${plural(viejos, 'pedido de hace más de 30 días no se muestra', 'pedidos de hace más de 30 días no se muestran')}: ya es tarde para «te quedó pendiente».</p>` : ''}
+    ${R.length ? `<h3 style="margin:18px 0 8px">✅ Recuperados (les escribimos y volvieron a comprar)</h3><div class="tabla-env"><table>${cab}<tbody>${R.map(filaOk).join('')}</tbody></table></div>` : ''}`;
+}
+/* 💬 apretado: WhatsApp se abre solo (es un link) y por detrás se anota quién y cuándo (script v25). */
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a.wsp[data-recup]');
+  if (!a) return;
+  const id = a.dataset.recup, p = TODOS.find(x => x.id === id);
+  if (!p) return;
+  const quien = quienGuardado(), antes = p.extra;
+  p.extra = { ...(p.extra || {}), recuperar: recupEscritos(p).concat([{ el: ahoraTxt(), quien }]).slice(-5) };
+  setTimeout(pintar, 300);
+  RECARGA++;
+  llamar('marcarRecuperar', id, quien).then(() => cargar()).catch(e => {
+    p.extra = antes; pintar();
+    toast('El WhatsApp se abrió, pero no quedó anotado: ' + (/Acción desconocida/.test(e.message) ? 'falta instalar el script versión 25 en Google' : e.message), 8000);
+  });
+});
+
 /* «'dd-MM-yyyy HH:mm» → «yyyy-MM-dd HH:mm» para ordenar; sin fecha de pago, al final. */
 function clavePago(p) {
   const m = /(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/.exec(String(p.pagadoEl || ''));
   return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00:00'}` : '9999';
 }
 
-const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados' };
+const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados', Recuperar: '💬 Recuperar' };
 const GUIA = {
   Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó. MANUAL = lo ingresaron ustedes (+ Manual). Urgente (pagó prioridad o pidió que salga antes) se marca abriendo el pedido: queda en rojo y sube al primer lugar.',
   Armar: 'Todos en una lista: arriba los urgentes (en rojo) y después el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
@@ -779,11 +928,13 @@ const GUIA = {
   Despachar: 'Arriba el que pagó primero. Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
   Enviado: 'Ya están en VENTAS del maestro y al cliente le llegó el correo. Falta el aviso por WhatsApp a los que aún no abren las instrucciones.',
   Descartado: 'Pedidos que no se concretaron, con su motivo. Nada se borra: «Volver a por confirmar» los recupera.',
+  Recuperar: 'Armaron el pedido y no lo pagaron. Aprieta 💬: se abre WhatsApp con el mensaje escrito y tú lo mandas. Queda anotado quién le escribió (en todos los equipos), así nadie le escribe dos veces. Si vuelve y paga, el pedido se recupera desde «Anulados» con «Volver a por confirmar».',
 };
 function pintar() {
   pintarPanel();
   const cuenta = s => TODOS.filter(p => etapa(p) === s).length;
   $('#nP').textContent = cuenta('Pendiente'); $('#nG').textContent = cuenta('Armar'); $('#nK').textContent = cuenta('Empacado'); $('#nX').textContent = cuenta('Despachar'); $('#nE').textContent = cuenta('Enviado'); $('#nD').textContent = cuenta('Descartado');
+  $('#nR').textContent = listaRecuperar().pend.filter(p => !recupEscritos(p).length).length;
   const q = norm($('#buscar').value);
   const L = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.seguimiento, p.numero].join(' ')).includes(q)));
   const vacios = { Enviado: 'Todavía no hay pedidos enviados.' };
@@ -791,7 +942,7 @@ function pintar() {
   const sinV20 = TODOS.length && !TODOS.some(p => 'extra' in p) && ['Armar', 'Empacado', 'Despachar'].includes(FILTRO)
     ? '<p class="aviso" style="margin:0;font-size:14px"><b>Falta instalar el script nuevo (versión 20) en Google.</b> Hasta entonces las fases, «Pasar a despachar» y «Anular» no se guardan: al apretarlos, el pedido vuelve a como estaba.</p>' : '';
   const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
-  const cuerpo = FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
+  const cuerpo = FILTRO === 'Recuperar' ? tablaRecuperar(q) : FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
   $('#lista').innerHTML = `<div class="ped">${arriba}${cuerpo}</div>`;
   pintarResumen();
   editando = false;
@@ -944,7 +1095,6 @@ function tarjetaPaso(p) {
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
-  if (p.comuna && !buscarComuna(p.comuna)) chip('Comuna escrita a mano: revisarla con el cliente antes de mandar a Blue', 'amarillo');
   if (e === 'Descartado' && x.antes === 'Pagado') chip(`Había pagado a ${x.cuenta || p.cuenta}: devolver ${clp(p.total)}`, 'rojo');
   let det = '';
   if (ab) {
@@ -1327,7 +1477,7 @@ document.addEventListener('click', async ev => {
   }
   if (b.dataset.emp) { EMP = b.dataset.emp; pintar(); return; }
   if (b.id === 'refrescar') { toast('Actualizando…', 1200); cargar(true); return; }
-  if (b.id === 'ajustesBtn') { $('#aBlue').value = AJ.linkBlue; $('#aPaket').value = AJ.linkPaket; $('#aMsj').value = AJ.mensaje; $('#aRec').value = AJ.recordatorio || ''; $('#ajustes').style.display = 'flex'; return; }
+  if (b.id === 'ajustesBtn') { $('#aBlue').value = AJ.linkBlue; $('#aPaket').value = AJ.linkPaket; $('#aMsj').value = AJ.mensaje; $('#aRec').value = AJ.recordatorio || ''; $('#aRecup').value = AJ.recuperar || RECUPERAR_BASE; $('#ajustes').style.display = 'flex'; return; }
   if (b.id === 'ayudaBtn') { $('#ayuda').style.display = 'flex'; return; }
   if ('sig' in b.dataset) {
     const c = b.closest('.card'), p = TODOS.find(x => x.id === c.dataset.id), D = camposEnvio(p).filter(d => d[1]), i = CP[p.id] || 0;
@@ -1492,8 +1642,7 @@ function abrirEditar(p) {
   $('#eNom').value = p.cliente; $('#eTel').value = p.tel; $('#eMail').value = p.mail;
   $('#eEnt').value = p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress';
   $('#eReg').value = p.region; $('#eCom').value = p.comuna; $('#eDir').value = p.dir;
-  $('#regiones').innerHTML = REGIONES_WEB.map(r => `<option value="${esc(r)}">${esc(r)} (${NUM_REGION[r]})</option>`).join('');
-  comunasEditar();
+  $('#regiones').innerHTML = [...new Set(TODOS.map(x => x.region).filter(Boolean))].sort().map(r => `<option value="${esc(r)}">`).join('');
   $('#eFilas').innerHTML = (p.filas || []).map((f, i) => fila(f, i)).join('');
   ED.base = JSON.stringify(leerFilas($('#eFilas')));
   $('#eTot').value = p.total;
@@ -1549,10 +1698,7 @@ $('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
    vendió (regla del maestro); si es menos que la lista, la diferencia es «Descuento interno» con su motivo. */
 const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPyf5vG9DKsLMx9tUmnhjs_3ckbSN4UnbKXZhn7Jxz86oyfhc9xVWI7ZMDVq_aleGiCwL/pub?gid=390431306&single=true&output=csv';
 const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
-/* Regiones y comunas: las mismas del pedido de la web (/js/comunas.js, 6-dic-2026). */
-const REGIONES_WEB = Object.keys(COMUNAS);
-function comunasEditar() { const r = REGIONES_WEB.find(x => norm(x) === norm($('#eReg').value)); $('#eComLista').innerHTML = (r ? COMUNAS[r] : Object.values(COMUNAS).flat()).map(c => `<option value="${esc(c)}">`).join(''); }
-document.addEventListener('change', ev => { if (ev.target.id === 'eReg') comunasEditar(); if (ev.target.id === 'eCom') { const f = buscarComuna(ev.target.value, $('#eReg').value); if (f) { ev.target.value = f.comuna; $('#eReg').value = f.region; comunasEditar(); } } });
+const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
 let MAN = null, CATP = null, REGLAS = null;
 /* Reglas de la web en el pedido manual (Caro, 3-dic-2026: «que se haga todo esto automático»). Se leen de los mismos archivos
    de la página (../js/config.js y ../js/base.js), así un club o una oferta nueva queda igual en los dos lados sin copiarla:
@@ -1659,41 +1805,6 @@ function calcManual() {
 }
 const envioTxtM = T => T.aMano ? (T.auto ? `Escrito a mano. Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} (${T.auto.porque}). Bórralo para usar el automático.` : 'Escrito a mano.')
   : T.auto ? `Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} · ${T.auto.porque}` : 'Calculando el envío…';
-/* Recompra (Áureo, 5-dic-2026: «que se suban automáticos sus datos solo colocando su nombre»). Al escribir el nombre en el
-   pedido manual salen los clientes que ya pidieron (todos los pedidos de la bandeja, el más reciente de cada teléfono);
-   al tocar uno se llenan teléfono, correo, entrega, región, comuna, dirección y referencia. Todo se puede corregir después. */
-let CLI_SUG = [];
-function clientesBandeja() {
-  const fecha = r => { const m = String(r || '').match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/); return m ? m[3] + m[2] + m[1] + m[4] + m[5] : ''; };
-  const porTel = new Map();
-  TODOS.forEach(p => {
-    const t = String(p.tel || '').replace(/\D/g, '').slice(-8), n = String(p.cliente || '').trim();
-    if (!n || t.length < 8) return;
-    const f = fecha(p.recibido), ya = porTel.get(t), pago = p.estado === 'Pagado' || p.estado === 'Enviado';
-    if (!ya) { porTel.set(t, { p, f, n: 1, pagos: pago ? 1 : 0 }); return; }
-    ya.n++; if (pago) ya.pagos++;
-    if (f > ya.f) { ya.p = p; ya.f = f; }
-  });
-  return [...porTel.values()];
-}
-function cliManualHTML() {
-  const M = MAN; CLI_SUG = [];
-  if (!M) return '';
-  if (M.cliUsado) return `<span class="ya">✓ Datos de ${esc(M.cliUsado)} cargados de su pedido anterior. Revisa que sigan iguales.</span>`;
-  const q = norm(M.nom).trim(); if (q.length < 3) return '';
-  const palabras = q.split(/\s+/);
-  CLI_SUG = clientesBandeja().filter(c => { const h = norm(c.p.cliente); return palabras.every(w => h.includes(w)); })
-    .sort((a, b) => b.f.localeCompare(a.f)).slice(0, 5);
-  return CLI_SUG.map((c, i) => `<button type="button" data-mcli="${i}"><span><b>${esc(c.p.cliente)}</b> · ${esc(c.p.tel)}<br><small>${esc([c.p.comuna, c.p.region].filter(Boolean).join(', '))} · ${c.pagos ? c.pagos + (c.pagos > 1 ? ' compras' : ' compra') : 'pidió sin pagar'} · último ${esc(c.p.id)}</small></span><span>Usar sus datos ›</span></button>`).join('');
-}
-function usarCliente(c) {
-  if (!c || !MAN) return;
-  const p = c.p, M = MAN, partes = String(p.dir || '').split(' · ');
-  const reg = REGIONES_WEB.find(r => norm(r) === norm(p.region)) || REGIONES_WEB.find(r => norm(p.region).includes(norm(r))) || M.reg;
-  Object.assign(M, { nom: p.cliente, tel: p.tel, mail: p.mail || '', reg, com: p.comuna || '', mod: p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress',
-    dir: partes[0] || '', ref: partes.slice(1).join(' · '), cliUsado: p.cliente });
-  pintarManual(); toast('Datos de ' + p.cliente + ' cargados');
-}
 function abrirManual() {
   if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
   if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
@@ -1712,11 +1823,10 @@ function pintarManual() {
     <div class="m-grid">${M.quien ? '' : `<div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}<small style="color:var(--gris)">Se pregunta una sola vez en este equipo.</small></div>`}<div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
     <h3>Cliente</h3>
     <div class="m-grid">${campo('nom', 'Nombre y apellido', 'Josefa Torres', 'autocomplete="off"')}${campo('tel', 'Teléfono', '9 8765 4321', 'inputmode="tel" autocomplete="off"')}${campo('mail', 'Correo (opcional)', 'nombre@correo.cl', 'type="email" autocomplete="off"')}</div>
-    <div class="m-cli" id="manCli">${cliManualHTML()}</div>
     <h3>Entrega</h3>
     ${seg('mod', [['Domicilio', 'A domicilio'], ['Punto Bluexpress', 'Punto Blue']])}
-    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option value="${esc(r)}" ${r === M.reg ? 'selected' : ''}>${esc(r)} (${NUM_REGION[r]})</option>`).join('')}</select></label>
-      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off" list="manComLista"')}<datalist id="manComLista">${(COMUNAS[M.reg] || []).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option ${r === M.reg ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
+      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off"')}
       ${campo('dir', M.mod === 'Domicilio' ? 'Calle y número' : 'Dirección de referencia (para buscar el punto)', 'Av. Matta 1234', 'autocomplete="off"')}
       ${M.mod === 'Domicilio' ? campo('ref', 'Depto, casa o referencia (opcional)', 'Depto 504', 'autocomplete="off"') : ''}</div>
     <div><h3>Va por</h3>${seg('emp', empOps)}</div>
@@ -1759,7 +1869,7 @@ function totalesManual() {
 }
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
-  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'nom') { M.cliUsado = ''; $('#manCli').innerHTML = cliManualHTML(); } if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
   if (t.dataset.fi !== undefined) {
     const f = M.filas[+t.dataset.fi];
     if (t.dataset.fj !== undefined) { ajustarCams(f); f.cams[+t.dataset.fj][t.dataset.fk] = t.value; return; }
@@ -1767,13 +1877,11 @@ $('#manual').addEventListener('input', ev => {
     totalesManual();
   }
 });
-$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); }
-  if (ev.target.dataset.mk === 'com' && MAN) { const f = buscarComuna(ev.target.value, MAN.reg); if (f && (f.comuna !== MAN.com || f.region !== MAN.reg)) { MAN.com = f.comuna; MAN.reg = f.region; pintarManual(); } } });
+$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); } });
 $('#manual').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || !MAN) return;
   const M = MAN;
-  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }
-  if (b.dataset.mcli !== undefined) { usarCliente(CLI_SUG[+b.dataset.mcli]); return; }   // lo escrito queda guardado hasta guardar o recargar
+  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
   if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-equipo', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
   if (b.dataset.madd !== undefined) {
     const p = CATP[+b.dataset.madd];
@@ -1840,7 +1948,7 @@ async function guardarManual(btn) {
   }
 }
 $('#aGuardar').onclick = async () => {
-  try { AJ = await llamar('guardarAjustes', { linkBlue: $('#aBlue').value.trim(), linkPaket: $('#aPaket').value.trim(), mensaje: $('#aMsj').value, recordatorio: $('#aRec').value }); $('#ajustes').style.display = 'none'; toast('✓ Ajustes guardados'); pintar(); }
+  try { AJ = await llamar('guardarAjustes', { linkBlue: $('#aBlue').value.trim(), linkPaket: $('#aPaket').value.trim(), mensaje: $('#aMsj').value, recordatorio: $('#aRec').value, recuperar: $('#aRecup').value }); $('#ajustes').style.display = 'none'; toast('✓ Ajustes guardados'); pintar(); }
   catch (e) { toast('No se pudo: ' + e.message, 6000); }
 };
 
@@ -2103,7 +2211,7 @@ function pedirHistorial(forzar) {
   llamar('historial')
     .then(r => { HIST = r; HIST_VIEJO = false; guardarLocal('aureo-bandeja-hist', r); })
     .catch(e => { if (!HIST_VIEJO) HIST = { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; HIST_VIEJO = false; })
-    .then(() => { HIST_PIDIENDO = false; if (VISTA === 'ventas' && FUENTE === 'todo') pintarPanel(); });
+    .then(() => { HIST_PIDIENDO = false; if ((VISTA === 'ventas' && FUENTE === 'todo') || VISTA === 'metricas') pintarPanel(); });
 }
 function selectorFuente() {
   return `<div class="periodo fuente ancho">${[['web', 'Solo web'], ['todo', 'Todo el negocio']].map(([k, n]) => `<button class="${FUENTE === k ? 'on' : ''}" data-fuente="${k}">${n}</button>`).join('')}</div>`;
@@ -2458,6 +2566,250 @@ function pendientesHtml() {
     `<li><span class="num">${esc(x.hilo.split(/\s/)[0])}</span><span><b>${esc(x.que.length > 140 ? x.que.slice(0, 137) + '…' : x.que)}</b></span><span class="est ${x.est === 'espera a Áureo' ? 'espera' : ''}">${x.est}</span></li>`).join('')}</ul>`, 'ancho');
 }
 
+/* ---------- Métricas (4-dic-2026, Áureo: «una pestaña de métricas con lo importante») ----------
+   Mes a mes, lo clave del negocio en 3 grupos: ¿Estamos ganando? · ¿Estamos creciendo bien? · ¿Operamos bien?
+   Sale de: «historial» (VENTAS, GASTOS y ADS del maestro, las mismas cuentas de Ventas → Todo el negocio), la lista de la bandeja
+   (tasa de pago y días pago → envío: solo pedidos web) y Cloudflare /api/metricas (gramos de piezas por color de cada producto,
+   que carga clientes-pedidos/metricas/kilos_recetas.py del repo Aureo). No se guarda nada aparte. */
+let KG = null, MET_MES = null, KG_BASE = 'prom3', KG_N = 3, KG_COL = 0.2;
+const KG_URL = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/metricas';
+function pedirKg(forzar) {
+  if (KG === 'cargando' || (KG && !KG.error && !forzar)) return;
+  KG = 'cargando';
+  fetch(KG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ clave: K, accion: 'leer' }) })
+    .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); KG = r.r; })
+    .catch(e => { KG = { error: e.message }; })
+    .then(() => { if (VISTA === 'metricas') pintarPanel(); });
+}
+const kgTxt = g => (g / 1000).toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' kg';
+const pctTxt = x => Math.round(x * 100) + ' %';
+const MES_LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+/** Una fila por mes con todas las métricas. hasta = solo hasta ese día del mes (para comparar un mes en curso). */
+function metricasPorMes() {
+  const ya = ahoraChile(), hoyK = `${ya.getFullYear()}-${dd(ya.getMonth() + 1)}`;
+  const hayCli = HIST.pedidos.some(x => x.length > 9);
+  const P = HIST.pedidos.map((x, i) => ({ i, f: x[0], k: x[0].slice(0, 7), dia: +x[0].slice(8, 10), ing: x[1] + x[2], costo: (x[3] || 0) + x[4],
+    sinCosto: x[3] === null, ads: x[8] || '', cli: hayCli ? x[9] : null, L: [] }));
+  HIST.lineas.forEach(([i, n, c]) => { if (P[i]) P[i].L.push([n, c]); });
+  // Recompra: con el número de cliente (script v25), el primer pedido de cada cliente es nuevo y los siguientes son recompra.
+  const vistos = new Set();
+  [...P].sort((a, b) => a.f.localeCompare(b.f) || a.i - b.i).forEach(p => {
+    if (hayCli) { p.conCli = p.cli > 0; p.rec = p.conCli && vistos.has(p.cli); if (p.conCli) vistos.add(p.cli); }
+    else { p.conCli = true; p.rec = /recompra/i.test(p.ads); }
+  });
+  const GR = new Map(), SIN = new Map(), HEX = {};
+  if (KG && KG.recetas) {
+    KG.recetas.forEach(([prod, color, hex, g]) => { if (!GR.has(prod)) GR.set(prod, []); GR.get(prod).push([color, g]); HEX[color] = hex; });
+    KG.sin.forEach(([prod, m]) => SIN.set(prod, m));
+  }
+  const ADS = HIST.ads || [], G = {};
+  (HIST.gastos || []).forEach(([k, total, pub]) => { G[k] = { total, pub: pub || 0 }; });
+  const web = TODOS.filter(p => !(p.panel && p.panel.origen === 'Equipo') && !p.ingresadoPor);
+  const claveDe = d => d ? `${d.getFullYear()}-${dd(d.getMonth() + 1)}` : '';
+
+  function mes(k, hasta) {
+    const en = (f, dia) => f === k && (!hasta || dia <= hasta);
+    const L = P.filter(p => en(p.k, p.dia));
+    const ing = suma(L, p => p.ing), costo = suma(L, p => p.costo);
+    let uni = 0; const kg = {}, sinRec = {}, estim = {};
+    L.forEach(p => p.L.forEach(([n, c]) => {
+      if (n === REPOSICION) return;
+      uni += c;
+      const gs = GR.get(n);
+      if (gs) {
+        let tot = 0;
+        gs.forEach(([color, g]) => { kg[color] = (kg[color] || 0) + g * c; tot += g * c; });
+        const m = SIN.get(n) || '';
+        if (/^aprox/i.test(m)) { const o = estim[n] = estim[n] || { c: 0, g: 0, m: m.replace(/^aprox:\s*/i, '') }; o.c += c; o.g += tot; }
+      } else if (!/no lleva/.test(SIN.get(n) || '')) sinRec[n] = (sinRec[n] || 0) + c;
+    }));
+    const adsMes = ADS.filter(([f]) => en(f.slice(0, 7), +f.slice(8, 10)));
+    const g = G[k] || { total: 0, pub: 0 };
+    // Igual que «Mes a mes» de Ventas: si el mes tiene gasto de Meta en ADS, «Publicidad» de GASTOS no se cuenta otra vez.
+    const conAds = ADS.some(([f]) => f.slice(0, 7) === k);
+    const enCurso = k === hoyK;
+    let meta = conAds ? suma(adsMes, a => a[1]) : (hasta || enCurso ? null : g.pub);
+    // ¿ADS cubre el mes entero? (la carga diaria de Meta puede atrasarse: entonces se avisa en la tarjeta)
+    let adsHueco = '';
+    if (conAds) {
+      const dias = ADS.filter(([f]) => f.slice(0, 7) === k).map(([f]) => +f.slice(8, 10));
+      const fin = enCurso ? ya.getDate() - 1 : new Date(+k.slice(0, 4), +k.slice(5, 7), 0).getDate();
+      const d0 = Math.min(...dias), d1 = Math.max(...dias);
+      if (d0 > 1 || d1 < fin) adsHueco = `Meta cargado solo del ${d0} al ${d1}`;
+    } else if (enCurso) adsHueco = 'Todavía no hay gasto de Meta cargado este mes';
+    const res = hasta || enCurso ? null : ing - costo - (g.total - g.pub) - (meta || 0);
+    const adsPed = L.filter(p => p.ads && !/recompra/i.test(p.ads)).length;
+    const conCli = L.filter(p => p.conCli);
+    const W = web.filter(p => { const d = aFecha(p.recibido); return d && en(claveDe(d), d.getDate()); });
+    const E = web.filter(p => { const d = aFecha(p.enviadoEl); return p.estado === 'Enviado' && d && aFecha(p.pagadoEl) && en(claveDe(d), d.getDate()); });
+    return {
+      k, ing, ped: L.length, uni, costo, faltanCosto: L.filter(p => p.sinCosto).length, res, meta, adsPed,
+      gastos: g.total - g.pub, conAds, adsHueco,
+      rec: conCli.length ? L.filter(p => p.rec).length / conCli.length : null, nRec: L.filter(p => p.rec).length,
+      llegaron: W.length, pagaron: W.filter(pagado).length,
+      dias: E.length ? suma(E, p => (aFecha(p.enviadoEl) - aFecha(p.pagadoEl)) / 864e5) / E.length : null, nEnv: E.length,
+      kg, kgTot: Object.values(kg).reduce((a, b) => a + b, 0), sinRec, estim,
+    };
+  }
+  const primero = P.length ? P.map(p => p.k).sort()[0] : hoyK, M = [];
+  for (let d = new Date(+primero.slice(0, 4), +primero.slice(5, 7) - 1, 1); claveDe(d) <= hoyK; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) {
+    const k = claveDe(d), m = mes(k);
+    m.d = d; m.curso = k === hoyK; m.corto = MESES[d.getMonth()]; m.largo = `${MES_LARGO[d.getMonth()]} ${d.getFullYear()}`;
+    M.push(m);
+  }
+  return { M, mes, hayCli, HEX, ya };
+}
+
+function htmlMetricas() {
+  pedirKg();
+  if (HIST_VIEJO) pedirHistorial();
+  if (HIST === null || HIST === 'cargando') { pedirHistorial(); return '<p class="vacio">Leyendo el maestro de ventas…</p>'; }
+  if (HIST.error) return `<div class="pnl"><section class="pz ancho"><h2>No pude leer el maestro</h2><p class="nota">${esc(HIST.error)}</p><button class="mini-btn" data-recargar-hist>Intentar de nuevo</button></section></div>`;
+  const { M, mes, hayCli, HEX, ya } = metricasPorMes();
+  if (!M.length) return '<p class="vacio">Todavía no hay ventas en el maestro.</p>';
+  const cerrados = M.filter(m => !m.curso);
+  if (!MET_MES || !M.some(m => m.k === MET_MES)) MET_MES = (cerrados[cerrados.length - 1] || M[M.length - 1]).k;
+  const iSel = M.findIndex(m => m.k === MET_MES), x = M[iSel];
+  // Contra el mes anterior: si el elegido va en curso, el anterior se corta en el mismo día.
+  const ant = iSel > 0 ? (x.curso ? mes(M[iSel - 1].k, ya.getDate()) : M[iSel - 1]) : null;
+  const vsTxt = ant ? (x.curso ? `${M[iSel - 1].corto} al día ${ya.getDate()}` : M[iSel - 1].corto) : '';
+  const hasta = M.slice(0, iSel + 1);
+  const signo = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
+
+  /* dir: 1 = subir es bueno, -1 = bajar es bueno, 0 = neutro. fmt = cómo escribir la diferencia (sin = en %). */
+  function flecha(a, b, dir = 1, fmt) {
+    if (a === null || a === undefined || b === null || b === undefined) return ant ? '<div class="var">Sin dato para comparar</div>' : '<div class="var">Primer mes</div>';
+    const dif = a - b, rel = b ? dif / Math.abs(b) : (dif ? 1 : 0);
+    const cls = !dir || Math.abs(rel) < 0.02 ? '' : (dif * dir > 0 ? 'sube' : 'baja');
+    return `<div class="var ${cls}">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${fmt ? fmt(Math.abs(dif)) : Math.round(Math.abs(rel) * 100) + ' %'} vs ${esc(vsTxt)}</div>`;
+  }
+  const tarjeta = ({ t, v, s, sem, f, serie, fuente, falta }) => `<div class="pz kpi mt-k${falta ? ' mt-falta' : ''}">
+    <div class="mt-t"><span class="et">${t}</span>${sem ? `<span class="vi-sem ${sem[0]}">${sem[1]}</span>` : ''}</div>
+    <div class="val">${v}</div>${s ? `<div class="mt-s">${s}</div>` : ''}${f || ''}${serie ? chispa(serie.map(n => n || 0)) : ''}
+    <details class="mt-de"><summary>De dónde sale</summary><p>${fuente}</p></details></div>`;
+  const ser = f => hasta.map(f);
+
+  const mer = x.meta ? x.ing / x.meta : null, merA = ant && ant.meta ? ant.ing / ant.meta : null;
+  const tasa = x.llegaron ? x.pagaron / x.llegaron : null, tasaA = ant && ant.llegaron ? ant.pagaron / ant.llegaron : null;
+  const g1 = [
+    tarjeta({ t: 'Ventas del mes', v: clp(x.ing), s: `${plural(x.ped, 'pedido', 'pedidos')} · ${x.uni} productos`, f: flecha(x.ing, ant && ant.ing), serie: ser(m => m.ing),
+      fuente: 'VENTAS del maestro: precio × cantidad + envío cobrado, por la fecha del pedido. Igual que RESUMEN y Ventas → Todo el negocio.' }),
+    tarjeta({ t: 'Resultado del mes', v: x.res === null ? '—' : signo(x.res), s: x.res === null ? 'Se ve al cerrar el mes' : `${x.ing ? pctTxt(x.res / x.ing) : '—'} de lo vendido${x.faltanCosto ? ` · falta el costo de ${plural(x.faltanCosto, 'pedido', 'pedidos')}` : ''}`,
+      sem: x.res === null ? null : x.res > 0 ? ['ok', 'gana'] : ['mal', 'pierde'], f: x.curso ? '<div class="var">Mes en curso: los gastos llegan al final</div>' : flecha(x.res, ant && ant.res, 1), serie: ser(m => m.curso ? null : m.res),
+      fuente: 'Margen de VENTAS (precio − costo + envío cobrado − costo de envío) − GASTOS del mes − Meta. La misma cuenta de «Mes a mes» en Ventas. En los meses con gasto diario de Meta (pestaña ADS), «Publicidad» de GASTOS no se resta otra vez.' }),
+    tarjeta({ t: 'Gasto en Meta', v: x.meta === null ? '—' : clp(x.meta), s: (x.adsHueco ? `<b class="mt-aviso">⚠ ${x.adsHueco}</b><br>` : '') + (x.meta && x.adsPed ? `${clp(x.meta / x.adsPed)} por venta de anuncio (${plural(x.adsPed, 'pedido', 'pedidos')} con sigla)` : (x.conAds ? 'Sin pedidos con sigla de anuncio' : x.meta === null ? '' : 'Sale de los pagos a Meta en GASTOS')),
+      f: flecha(x.meta, ant && ant.meta, 0), serie: ser(m => m.meta),
+      fuente: 'Gasto diario de Meta con IVA (pestaña ADS, la llena Claude cada mañana). Antes de que existiera ADS: los pagos de «Publicidad» de GASTOS. Costo por venta = gasto ÷ pedidos con sigla de anuncio (A1, A2…) en la columna Ads de VENTAS; muchas ventas de anuncio llegan sin sigla, así que es un techo.' }),
+    tarjeta({ t: 'Ventas por cada $1 en Meta', v: mer === null ? '—' : '$' + mer.toLocaleString('es-CL', { maximumFractionDigits: 1 }), s: 'Ventas del mes ÷ gasto en Meta',
+      sem: mer === null ? null : mer >= 6 ? ['ok', 'sano'] : mer >= 4 ? ['medio', 'ojo'] : ['mal', 'caro'],
+      f: flecha(mer, merA, 1, n => '$' + n.toLocaleString('es-CL', { maximumFractionDigits: 1 })), serie: ser(m => m.meta ? m.ing / m.meta : null),
+      fuente: 'Cuenta todas las ventas, no solo las que traen sigla de anuncio. Colores: verde desde $6, amarillo de $4 a $6, rojo bajo $4 (se ajustan cuando Áureo diga).' }),
+  ];
+  const g2 = [
+    tarjeta({ t: 'Ticket promedio', v: x.ped ? clp(x.ing / x.ped) : '—', s: x.ped ? `${(x.uni / x.ped).toLocaleString('es-CL', { maximumFractionDigits: 2 })} productos por pedido` : '',
+      f: flecha(x.ped ? x.ing / x.ped : null, ant && ant.ped ? ant.ing / ant.ped : null), serie: ser(m => m.ped ? m.ing / m.ped : null),
+      fuente: 'Ventas del mes ÷ pedidos. Sube con los packs y con 2 escudos por pedido.' }),
+    tarjeta({ t: 'Tasa de pago (web)', v: tasa === null ? '—' : pctTxt(tasa), s: x.llegaron ? `${x.pagaron} pagaron de ${x.llegaron} que pidieron en la web` : 'La bandeja existe desde el 20-nov',
+      sem: tasa === null ? null : tasa >= 0.6 ? ['ok', 'bien'] : tasa >= 0.45 ? ['medio', 'ojo'] : ['mal', 'fuga'],
+      f: flecha(tasa, tasaA, 1, n => Math.round(n * 100) + ' pts'), serie: ser(m => m.llegaron ? m.pagaron / m.llegaron : null),
+      fuente: 'Pedidos del catálogo web que llegaron en el mes (por fecha de llegada) y cuántos ya pagaron. Incluye los anulados; no incluye los que ingresó el equipo. Los que siguen en «Por confirmar» cuentan como no pagados, así que el mes en curso sube a medida que pagan.' }),
+    tarjeta({ t: 'Recompra', v: x.rec === null ? '—' : pctTxt(x.rec), s: hayCli ? `${plural(x.nRec, 'pedido es', 'pedidos son')} de clientes que ya habían comprado` : `${plural(x.nRec, 'pedido marcado', 'pedidos marcados')} «Recompra» a mano · con el script v25 se mide sola`,
+      f: flecha(x.rec, ant && ant.rec, 1, n => Math.round(n * 100) + ' pts'), serie: ser(m => m.rec),
+      fuente: hayCli ? 'VENTAS: un pedido es recompra si el mismo teléfono ya tenía un pedido antes (sin teléfono, no se cuenta).' : 'Por ahora solo los pedidos con «Recompra» en la columna Ads de VENTAS. Al instalar la versión 25 del script, sale sola por teléfono.' }),
+  ];
+  const g3 = [
+    tarjeta({ t: 'Días entre pago y envío (web)', v: x.dias === null ? '—' : x.dias.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' días', s: x.nEnv ? `promedio de ${plural(x.nEnv, 'pedido enviado', 'pedidos enviados')}` : 'La bandeja existe desde el 20-nov',
+      sem: x.dias === null ? null : x.dias <= 3 ? ['ok', 'bien'] : x.dias <= 4 ? ['medio', 'ojo'] : ['mal', 'lento'],
+      f: flecha(x.dias, ant && ant.dias, -1, n => n.toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' días'), serie: ser(m => m.dias),
+      fuente: 'Bandeja: desde que se marcó el pago hasta «Enviado», en los pedidos web enviados ese mes. Es lo que más pesa en las reseñas.' }),
+    tarjeta({ t: 'Kilos de piezas usados', v: KG && KG.recetas ? kgTxt(x.kgTot) : '…', s: KG && KG.recetas && x.uni ? `${Math.round(x.kgTot / x.uni)} g por producto vendido` : '',
+      f: KG && KG.recetas ? flecha(x.kgTot, ant && ant.kgTot) : '', serie: KG && KG.recetas ? ser(m => m.kgTot) : null,
+      fuente: 'Detalle y ranking de colores abajo.' }),
+    tarjeta({ t: 'Meses de stock que quedan', v: 'Falta conteo', s: 'Hay que contar los tarros por color una vez al mes', falta: true,
+      fuente: 'Stock en bodega (kg por color) ÷ consumo del mes. Sin conteo de tarros no se puede calcular.' }),
+  ];
+
+  const botones = `<div class="mt-meses ancho"><span>Mes</span>${M.map(m => `<button class="${m.k === MET_MES ? 'on' : ''}" data-met-mes="${m.k}">${m.corto}${m.curso ? ' <small>en curso</small>' : ''}</button>`).join('')}</div>
+    <p class="mt-nota ancho">${x.curso ? `${MES_LARGO[ya.getMonth()][0].toUpperCase() + MES_LARGO[ya.getMonth()].slice(1)} va en el día ${ya.getDate()}: las flechas lo comparan con el mes anterior hasta el mismo día.` : `${x.largo[0].toUpperCase() + x.largo.slice(1)}: mes cerrado. Las flechas comparan con el mes anterior.`}${HIST_VIEJO ? ' · actualizando…' : ''}</p>`;
+  return `<div class="mt">
+    ${botones}
+    <h2 class="mt-g">1 · ¿Estamos ganando?</h2><div class="mt-kpis">${g1.join('')}</div>
+    <h2 class="mt-g">2 · ¿Estamos creciendo bien?</h2><div class="mt-kpis">${g2.join('')}</div>
+    <h2 class="mt-g">3 · ¿Operamos bien?</h2><div class="mt-kpis">${g3.join('')}</div>
+    ${bloqueKilos(M, iSel, HEX)}
+    ${tablaMetricas(M, signo)}
+    <p class="mt-nota">Maestro leído ${esc(HIST.leido || '')}${KG && KG.actualizado ? ` · recetas de piezas del ${esc(KG.actualizado.slice(0, 10))}` : ''} · <button class="mt-link" data-recargar-hist>Actualizar ahora</button></p>
+  </div>`;
+}
+
+function bloqueKilos(M, iSel, HEX) {
+  if (KG === null || KG === 'cargando') return '<section class="pz mt-kg"><p class="vacio">Leyendo las recetas de piezas…</p></section>';
+  if (KG.error) return `<section class="pz mt-kg"><h2>No pude leer las recetas de piezas</h2><p class="nota">${esc(KG.error)}</p><button class="mini-btn" data-recargar-kg>Intentar de nuevo</button></section>`;
+  const cerrados = M.filter(m => !m.curso);
+  if (!cerrados.length) return '';
+  const ult3 = cerrados.slice(-3), ult = cerrados[cerrados.length - 1];
+  const base = KG_BASE === 'prom3' ? ult3 : [ult];
+  const porColor = {};
+  base.forEach(m => Object.entries(m.kg).forEach(([c, g]) => { porColor[c] = (porColor[c] || 0) + g / base.length; }));
+  const b = Object.values(porColor).reduce((a, x) => a + x, 0), f = KG_N * (1 + KG_COL);
+  const prom3 = ult3.reduce((a, m) => a + m.kgTot, 0) / ult3.length;
+  const otro = KG_BASE === 'prom3' ? ult.kgTot : prom3;
+  const ojo = KG_BASE === 'prom3'
+    ? (ult.kgTot > prom3 * 1.1 ? `Ojo: el consumo viene subiendo. Con ${ult.corto} como base (${kgTxt(ult.kgTot)} al mes) serían ${kgTxt(otro * f)}.` : '')
+    : (ult.kgTot > prom3 * 1.1 ? `Ojo: ${ult.corto} fue un mes alto. Con el promedio de 3 meses (${kgTxt(prom3)} al mes) serían ${kgTxt(otro * f)}.` : '');
+  const opc = (attr, L, cur) => L.map(([v, t]) => `<button class="${String(v) === String(cur) ? 'on' : ''}" data-${attr}="${v}">${t}</button>`).join('');
+  const max = Math.max(1, ...M.map(m => m.kgTot));
+  const barras = M.map((m, i) => `<div class="b${m.curso ? ' curso' : ''}${i === iSel ? ' sel' : ''}" title="${esc(m.largo)}: ${kgTxt(m.kgTot)}"><em>${Math.round(m.kgTot / 1000)}</em><i style="height:${(m.kgTot / max * 100).toFixed(1)}%"></i></div>`).join('');
+  const ranking = Object.entries(porColor).sort((a, b2) => b2[1] - a[1]);
+  const top = ranking.length ? ranking[0][1] : 1;
+  const sinRec = {};
+  base.forEach(m => Object.entries(m.sinRec).forEach(([n, c]) => { sinRec[n] = (sinRec[n] || 0) + c; }));
+  const sinL = Object.entries(sinRec).sort((a, b2) => b2[1] - a[1]);
+  const est = {};
+  base.forEach(m => Object.entries(m.estim).forEach(([n, o]) => { const e = est[n] = est[n] || { c: 0, g: 0, m: o.m }; e.c += o.c; e.g += o.g / base.length; }));
+  const estL = Object.entries(est).sort((a, b2) => b2[1].g - a[1].g), estG = estL.reduce((a, [, o]) => a + o.g, 0);
+  return `<section class="pz mt-kg">
+    <div class="mt-kg-top">
+      <div>
+        <div class="et">Piezas · consumo en kilos</div>
+        <div class="mt-grande">${kgTxt(b)} <small>al mes</small></div>
+        <div class="mt-s">${KG_BASE === 'prom3' ? `Promedio de ${ult3.map(m => m.corto).join(', ')} (meses cerrados)` : `Lo que se usó en ${ult.largo}`}</div>
+        <div class="mt-ctrl"><span>Calcular con</span>${opc('kg-base', [['prom3', 'Promedio 3 meses'], ['ult', 'Último mes']], KG_BASE)}</div>
+        <div class="mt-ctrl"><span>Importar para</span>${opc('kg-n', [[1, '1 mes'], [3, '3 meses'], [6, '6 meses']], KG_N)}</div>
+        <div class="mt-ctrl"><span>Colchón</span>${opc('kg-col', [[0, '0 %'], [0.1, '10 %'], [0.2, '20 %'], [0.3, '30 %']], KG_COL)}</div>
+        <div class="mt-res">Necesitas <b>${kgTxt(b * f)}</b> de piezas<div class="mt-s">${kgTxt(b)} × ${plural(KG_N, 'mes', 'meses')} + ${pctTxt(KG_COL)} de colchón. Todavía sin restar lo que hay en bodega.</div></div>
+        ${ojo ? `<div class="mt-ojo">${ojo}</div>` : ''}
+      </div>
+      <div>
+        <div class="et">Kilos por mes</div>
+        <div class="mt-barras">${barras}</div>
+        <div class="mt-ejex">${M.map(m => `<span>${m.corto}</span>`).join('')}</div>
+        <div class="mt-s">Rayado = mes en curso (incompleto). Negro = mes elegido arriba.</div>
+      </div>
+    </div>
+    <div class="tabla-mov"><table class="mt-rk"><thead><tr><th></th><th>Color</th><th class="n">kg al mes</th><th>% del total</th><th class="n">Para ${plural(KG_N, 'mes', 'meses')}</th></tr></thead><tbody>
+      ${ranking.map(([c, g], i) => `<tr><td class="pos">${i + 1}</td><td><span class="sw" style="background:${esc(HEX[c] || '#ccc')}"></span>${esc(c)}</td><td class="n">${kgTxt(g)}</td>
+        <td><div class="mt-pct"><div class="mini"><i style="width:${(g / top * 100).toFixed(1)}%"></i></div><span class="n">${b ? pctTxt(g / b) : '—'}</span></div></td><td class="n pedir">${kgTxt(g * f)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="mt-s" style="margin-top:10px">Sale de VENTAS × receta «Solo piezas de 1» de cada producto (+ 5 % extra y gancho) × peso de las piezas (pestaña Pesos). Camisetas personalizadas y minis de regalo: el promedio de sus recetas. Entran regalos y canjes; no entra la reposición de piezas faltantes.</p>
+    ${estL.length ? `<details class="mt-de"><summary>≈ ${kgTxt(estG)} al mes son estimados: ${plural(estL.reduce((a, [, o]) => a + o.c, 0), 'unidad', 'unidades')} sin receta propia, calculadas como un producto parecido · ver cuáles</summary><ul class="mt-sin">${estL.map(([n, o]) => `<li>${esc(n)} <b>${o.c} u.</b> · ${esc(o.m)}</li>`).join('')}</ul><p class="mt-s">Para dimensionar, no es exacto. Si alguno se compra armado y no gasta piezas de la bodega, o tiene receta propia, se cambia en clientes-pedidos/metricas/recetas-ventas.csv (repo Aureo) y se corre kilos_recetas.py --subir.</p></details>` : ''}
+    ${sinL.length ? `<details class="mt-de"><summary>⚠ ${plural(sinL.reduce((a, x) => a + x[1], 0), 'unidad vendida', 'unidades vendidas')} sin receta en estos meses (no se cuentan) · ver cuáles</summary><ul class="mt-sin">${sinL.map(([n, c]) => `<li>${esc(n)} <b>${c} u.</b></li>`).join('')}</ul><p class="mt-s">Si alguno sí gasta piezas de la bodega, se le pone su receta en clientes-pedidos/metricas/recetas-ventas.csv (repo Aureo) y se vuelve a correr kilos_recetas.py --subir.</p></details>` : ''}
+  </section>`;
+}
+
+function tablaMetricas(M, signo) {
+  const fil = [
+    ['Ventas', m => clp(m.ing)], ['Pedidos', m => m.ped], ['Resultado', m => m.res === null ? '—' : signo(m.res)],
+    ['Meta', m => m.meta === null ? '—' : clp(m.meta)], ['Ventas por $1 en Meta', m => m.meta ? '$' + (m.ing / m.meta).toLocaleString('es-CL', { maximumFractionDigits: 1 }) : '—'],
+    ['Ticket promedio', m => m.ped ? clp(m.ing / m.ped) : '—'], ['Tasa de pago (web)', m => m.llegaron ? pctTxt(m.pagaron / m.llegaron) : '—'],
+    ['Recompra', m => m.rec === null ? '—' : pctTxt(m.rec)], ['Días pago → envío', m => m.dias === null ? '—' : m.dias.toLocaleString('es-CL', { maximumFractionDigits: 1 })],
+    ['Kilos', m => KG && KG.recetas ? kgTxt(m.kgTot) : '…'],
+  ];
+  return `<details class="mt-de mt-todo"><summary>Ver todo mes a mes</summary><div class="tabla-mov"><table class="mt-mm"><tr><th></th>${M.map(m => `<th>${m.corto}${m.curso ? '*' : ''}</th>`).join('')}</tr>${
+    fil.map(([n, f]) => `<tr><td>${n}</td>${M.map(m => `<td>${f(m)}</td>`).join('')}</tr>`).join('')}</table></div><p class="mt-s">* mes en curso.</p></details>`;
+}
+
 function pintarPanel() {
   document.body.classList.toggle('sin-clave', !K);
   document.body.dataset.vista = K ? VISTA : 'pedidos';
@@ -2468,7 +2820,7 @@ function pintarPanel() {
   if (VISTA === 'pedidos') return;
   if (!CARGADO) { $('#panel').innerHTML = '<p class="vacio">Cargando ventas…</p>'; return; }
   const abiertas = [...$('#panel').querySelectorAll('details')].map(d => d.open), vista = $('#panel').dataset.pintada;
-  $('#panel').innerHTML = VISTA === 'inicio' ? htmlInicio() : VISTA === 'visitas' ? htmlVisitas() : htmlVentas();
+  $('#panel').innerHTML = VISTA === 'inicio' ? htmlInicio() : VISTA === 'visitas' ? htmlVisitas() : VISTA === 'metricas' ? htmlMetricas() : htmlVentas();
   $('#panel').dataset.pintada = VISTA + PERIODO + FUENTE + PERIODO_T;
   if (vista === VISTA + PERIODO + FUENTE + PERIODO_T) $('#panel').querySelectorAll('details').forEach((d, i) => { d.open = !!abiertas[i]; });
 }
@@ -2488,6 +2840,11 @@ document.addEventListener('click', ev => {
   if (b.dataset.periodoT) { PERIODO_T = b.dataset.periodoT; pintarPanel(); return; }
   if (b.dataset.fuente) { FUENTE = b.dataset.fuente; pintarPanel(); return; }
   if ('recargarHist' in b.dataset) { HIST = null; pedirHistorial(true); pintarPanel(); return; }
+  if (b.dataset.metMes) { MET_MES = b.dataset.metMes; pintarPanel(); return; }
+  if (b.dataset.kgBase) { KG_BASE = b.dataset.kgBase; pintarPanel(); return; }
+  if (b.dataset.kgN) { KG_N = +b.dataset.kgN; pintarPanel(); return; }
+  if (b.dataset.kgCol) { KG_COL = +b.dataset.kgCol; pintarPanel(); return; }
+  if ('recargarKg' in b.dataset) { KG = null; pedirKg(true); pintarPanel(); return; }
   if ('recargarVis' in b.dataset) { VIS = null; pedirVisitas(true); pintarPanel(); return; }
   if (b.dataset.irPedidos) {
     FILTRO = b.dataset.irPedidos; $('#buscar').value = b.dataset.buscar || '';
