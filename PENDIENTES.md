@@ -4,6 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
+- W1 (+ app.js común) · **Landing «Camiseta personalizada»** (`#camiseta`): tamaños Chica → Gigante (escala nueva: Mini · Chica · Mediana · Grande · Gigante), Messi y Ronaldo como ejemplo, bloques de conversión, pedido por WhatsApp con tamaño/equipo/nombre/número · Áureo (PC Windows) · en curso (6-dic)
 - W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · en pausa hasta que Áureo diga (6-dic: «más adelante»)
 
 ## Por hacer
