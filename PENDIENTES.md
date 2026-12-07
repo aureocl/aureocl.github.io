@@ -4,10 +4,12 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
-- W1 (+ app.js común) · **Landing «Camiseta personalizada»** (`#camiseta`): tamaños Chica → Gigante (escala nueva: Mini · Chica · Mediana · Grande · Gigante), Messi y Ronaldo como ejemplo, bloques de conversión, pedido por WhatsApp con tamaño/equipo/nombre/número · Áureo (PC Windows) · en curso (6-dic)
+- W1 · **Landing de camiseta de jugador** (`vistaCamJug` en `js/vitrina.js`, datos en `LANDING_CAM`): primero solo **Ronaldo** (todos sus tamaños), con carrito y botón «Agregar las dos» con Messi. En local, sin subir, esperando que Áureo la revise · Áureo (PC Windows) · en curso (6-dic)
 - W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · en pausa hasta que Áureo diga (6-dic: «más adelante»)
 
 ## Por hacer
+- W1/W2 · **A futuro: «haz la tuya»** (Áureo, 6-dic): el cliente ve una camiseta de cierto tamaño y pide la suya con su equipo, nombre y número. No antes de tener más camisetas en esos tamaños. Borrador ya probado (configurador + mensaje de WhatsApp) en la historia de PROGRESS del repo privado, 6-dic · por hacer
+- W1/W2/W3 · Renombrar los tamaños de las camisetas a Chica · Mediana · Grande · Gigante (hoy Promo · Chica · Mediana · Grande): planilla web, PRECIOS y bandeja en el mismo cambio (la bandeja cruza por nombre) · espera a Áureo
 - W2/W3 · Región con número + comuna en desplegable (6-dic, Áureo): subido. Falta mirar la bandeja con la clave y pedidos reales (el aviso «Comuna escrita a mano» y la lista de comunas en Editar / + Manual) · Áureo · espera a Áureo
 - W3 · Bandeja: pegar `Codigo.gs` nuevo en Apps Script (Implementar → Nueva versión) para que lea `descPack` (descuento Pack Messi + Ronaldo del carrito) y lo reparta en las camisetas; mientras no se pegue, esos pedidos salen con el aviso «los productos suman… pero el total fue…» y el total igual está bien · Áureo · espera a Áureo
 
