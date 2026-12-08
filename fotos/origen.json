@@ -44,6 +44,24 @@
   "producto": "Argentina",
   "protegida": true
  },
+ "arsenal": {
+  "fecha": "2026-12-08T10:05:49",
+  "origen": "taller",
+  "producto": "Arsenal",
+  "protegida": true
+ },
+ "arsenal-gigante": {
+  "fecha": "2026-12-08T10:05:56",
+  "origen": "taller",
+  "producto": "Arsenal Gigante",
+  "protegida": true
+ },
+ "arsenal-grande": {
+  "fecha": "2026-12-08T10:05:51",
+  "origen": "taller",
+  "producto": "Arsenal Grande",
+  "protegida": true
+ },
  "as-roma": {
   "fecha": "2026-12-02T00:33:10",
   "origen": "taller",
@@ -658,6 +676,24 @@
   "fecha": "2026-11-29T00:06:42",
   "origen": "taller",
   "producto": "Malleco Unido Mini",
+  "protegida": true
+ },
+ "manchester-city": {
+  "fecha": "2026-12-08T10:05:34",
+  "origen": "taller",
+  "producto": "Manchester City",
+  "protegida": true
+ },
+ "manchester-city-grande": {
+  "fecha": "2026-12-08T10:05:47",
+  "origen": "taller",
+  "producto": "Manchester City Grande",
+  "protegida": true
+ },
+ "manchester-city-mediano": {
+  "fecha": "2026-12-08T10:05:45",
+  "origen": "taller",
+  "producto": "Manchester City Mediano",
   "protegida": true
  },
  "manchester-united": {
