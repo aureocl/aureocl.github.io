@@ -105,6 +105,42 @@
   "origen": "taller",
   "producto": "Bad Bunny · X 100pre"
  },
+ "balon-de-basquetbol": {
+  "fecha": "2026-12-09T10:50:23",
+  "origen": "taller",
+  "producto": "Balón de básquetbol",
+  "protegida": true
+ },
+ "balon-de-basquetbol-grande": {
+  "fecha": "2026-12-09T10:50:36",
+  "origen": "taller",
+  "producto": "Balón de básquetbol Grande",
+  "protegida": true
+ },
+ "balon-de-basquetbol-mediano": {
+  "fecha": "2026-12-09T10:50:29",
+  "origen": "taller",
+  "producto": "Balón de básquetbol Mediano",
+  "protegida": true
+ },
+ "balon-de-voleibol": {
+  "fecha": "2026-12-09T10:50:42",
+  "origen": "taller",
+  "producto": "Balón de vóleibol",
+  "protegida": true
+ },
+ "balon-de-voleibol-grande": {
+  "fecha": "2026-12-09T10:50:55",
+  "origen": "taller",
+  "producto": "Balón de vóleibol Grande",
+  "protegida": true
+ },
+ "balon-de-voleibol-mediano": {
+  "fecha": "2026-12-09T10:50:48",
+  "origen": "taller",
+  "producto": "Balón de vóleibol Mediano",
+  "protegida": true
+ },
  "barcelona": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
