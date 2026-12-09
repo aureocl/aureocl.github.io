@@ -369,6 +369,7 @@ body.cel header .menu-btn .t{display:none}
 .res a span{font-size:14px;color:var(--suave)}
 .res .tit{padding:10px 16px 6px;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--suave)}
 .res .nada{padding:16px;font-size:16px}
+.res a.todos{justify-content:center;background:var(--foto)}
 .res .nada a{display:inline;padding:0;border:0;font-weight:800;text-decoration:underline}
 .menu-cat details{border-bottom:1px solid var(--linea)}
 .menu-cat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:18px;font-weight:800;cursor:pointer}
@@ -586,7 +587,7 @@ body.cel .hero h1{min-height:0}
 <div class="marco">
   <!-- 0 · Barra de la época -->
   <div class="barra" id="barra"></div>
-  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo"><div class="busca"><input id="busca" type="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
+  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo"><div class="busca"><input id="busca" type="search" enterkeyhint="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
   <!-- 1 · Portada: fan y regalo -->
   <section class="hero"><div class="wrap">
     <div id="heroTxt">
@@ -1161,9 +1162,13 @@ $("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>
   const ps=VIS.filter(p=>plano(p.nombre+" "+p.cat+" "+(p.tema||"")).includes(q)).slice(0,6);
   R.innerHTML=(cats.length?`<div class="tit">Categorías</div>`+cats.map(([t,s])=>`<a href="${s.startsWith("#")?s:BASE+"#c/"+s}"><b>${t}</b></a>`).join(""):"")
     +(ps.length?`<div class="tit">Diseños</div>`+ps.map(p=>`<a href="${BASE}#p/${p.slug}"><img src="${fotoP(p)}" alt=""><div><b>${p.nombre}</b><span>${p.tam?p.tam+" · ":""}${clp(p.precio)}</span></div></a>`).join(""):"")
+    +(ps.length?`<a class="todos" href="${verTodos()}"><b>Ver todos los resultados para «${$("busca").value.trim().replace(/</g,"&lt;")}» →</b></a>`:"")
     +(!cats.length&&!ps.length?`<div class="nada">No tenemos «${$("busca").value.trim()}» todavía. <a href="${BASE}#c/a-pedido">Te lo diseñamos a pedido →</a></div>`:"");
   R.hidden=false},180)});
-$("busca").addEventListener("keydown",e=>{if(e.key==="Escape"){$("busca").value="";$("buscaRes").hidden=true}});
+/* Enter (o «Buscar»/«Ir» en el celular) = página del catálogo con TODAS las coincidencias (Áureo, 9-dic-2026) */
+const verTodos=()=>"/#b/"+encodeURIComponent($("busca").value.trim());
+$("busca").addEventListener("keydown",e=>{if(e.key==="Escape"){$("busca").value="";$("buscaRes").hidden=true}
+  if(e.key==="Enter"){e.preventDefault();if(!$("busca").value.trim())return;$("busca").blur();location.href=verTodos()}});
 document.addEventListener("click",e=>{if(!e.target.closest("header"))abreMenu(false),$("buscaRes").hidden=true});
 
 /* ---------- Frase de prueba social: opciones para elegir (la misma en la portada y en el bloque de clientes) ---------- */

@@ -36,6 +36,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 - Todos · Pasar este repo a privado y dejar aureocl.github.io redirigiendo al dominio nuevo · espera a Áureo
 
 ## Listo
+- Comunes + W1 · **Enter en el buscador = página con todas las coincidencias** (`/#b/<texto>`; portada `/inicio/` y catálogo) · Claude (Mac) · listo (9-dic)
 - W1 · Inter e Inter de Miami en Escudos internacionales (lista `INTL` de `js/vitrina.js`) · Claude (PC Windows) · listo (5-dic)
 - Comunes + W1 · **Tamaños automáticos**: «X» y «X Grande / Chico / Mini…» salen en una sola tarjeta y se elige el tamaño en la ficha (Cobresal, Inter, Dortmund, Maestro Roshi) · Claude (PC Windows) · listo (5-dic)
 - W1 + W2 + Común · Camisetas Messi Barcelona y Ronaldo Portugal (4 tamaños), pack Messi + Ronaldo y descuento automático en el carrito al llevar las dos · Claude (PC Windows) · listo (4-dic)
