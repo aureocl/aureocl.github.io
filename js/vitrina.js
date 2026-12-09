@@ -8,7 +8,7 @@ let cat="Todo";
 /* Tamaños/versiones (VARIANTES en config.js): solo el primero de cada grupo sale en el catálogo. */
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
 const esVarSec=p=>{const g=grupoDe(p.slug);return!!(g&&g[0][0]!==p.slug&&porSlug(g[0][0]))};
-const textoVar=p=>{const g=grupoDe(p.slug);return g?g.map(([s,l])=>(porSlug(s)?.nombre||"")+" "+l).join(" "):""};
+const textoVar=p=>{const g=grupoDe(p.slug);return g?g.map(([s,l])=>((porSlug(s)||{}).nombre||"")+" "+l).join(" "):""};
 const esTam=g=>g.some(([,l])=>/^(mini|chic[oa]s?|median[oa]s?|grandes?|gigantes?|promo)$/i.test(l));
 /* Buscador sin signos (Áureo, 24-nov-2026): «ohiggins», «o higgins» y «o'higgins» encuentran O'Higgins; «colocolo» encuentra Colo-Colo.
    Sin tildes, mayúsculas, apóstrofes, guiones ni puntos, en lo que se escribe y en el producto. */
@@ -441,7 +441,7 @@ function vistaFicha(s){
     <div class="f-info">
       <div class="eyebrow">${h?`Para el ${esc(h[0])}`:esc(p.tema||p.cat)}</div>
       <h1 class="serif">${titulo}</h1>
-      ${pl?`<div class="prueba-corta"><img src="${fp(pl,"cliente2")}" alt="">«${esc(pl.cita.split(",")[1]?.trim()||pl.cita)}…»</div>`:""}
+      ${pl?`<div class="prueba-corta"><img src="${fp(pl,"cliente2")}" alt="">«${esc((pl.cita.split(",")[1]||"").trim()||pl.cita)}…»</div>`:""}
       <div class="datos">${dimension(p)?`<span class="dato dato-dim">${dimension(p)==="3D"?"🧊 Figura 3D, de pie":"🖼️ 2D, para colgar"}</span>`:""}${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz?`<span class="dato">🧩 +${pz} piezas</span>`:""}${esEscudo(p)?`<span class="dato">⏳ 2 a 3 horas</span>`:""}</div>
       ${grp&&grp.filter(([s])=>porSlug(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlug(s);return v?`<button class="v-op${s===p.slug?" sel":""}" data-var="${s}"><b>${esc(l)}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
       ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde $20.000"} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}

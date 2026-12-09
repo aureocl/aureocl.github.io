@@ -388,7 +388,7 @@ function recEnlazar(){
     if(t.length<8||String(el.value).replace(/\D/g,"").length<8||t===recPedido||datos.rec||typeof API_BASE==="undefined"||!API_BASE)return;
     recTimer=setTimeout(()=>{recPedido=t;
       fetch(API_BASE+"/cliente",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tel:el.value})}).then(r=>r.ok?r.json():null).then(r=>{
-        if(!r||!r.encontrado||tel8w(document.getElementById("fTel")?.value)!==t||datos.rec)return;
+        if(!r||!r.encontrado||tel8w((document.getElementById("fTel")||{}).value)!==t||datos.rec)return;
         datos.recOf={t,nombre:r.nombre,region:r.region,comuna:r.comuna,dir:r.dir,mail:r.mail};recPintar();
         if(!(datos.nom||"").trim())document.getElementById("recompra").scrollIntoView({behavior:"smooth",block:"nearest"})}).catch(()=>{})},450)});
 }
