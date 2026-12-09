@@ -3,7 +3,7 @@
    Todos comparten las mismas variables globales (scripts clásicos, sin módulos). */
 /* ---------- Vistas ---------- */
 /* Pedidos que se muestran (Áureo, 25-nov-2026): se sube de 50 en 50 cuando corresponda (+400, +450…). */
-const PEDIDOS="+350";
+const PEDIDOS="+450";
 let cat="Todo";
 /* Tamaños/versiones (VARIANTES en config.js): solo el primero de cada grupo sale en el catálogo. */
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
@@ -62,6 +62,8 @@ const esIntl=p=>INTL.some(s=>p.slug===s||p.slug.startsWith(s+"-"));
 const esEsc=p=>p.cat==="Escudos de fútbol";
 const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
+/* Camisetas de jugador (Messi, Ronaldo y su pack): en la planilla van en «Figuras 2D · Fútbol», pero se muestran con las camisetas (6-dic-2026). */
+const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
 const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
 const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
 const visibles=()=>P.filter(p=>!esVarSec(p));
@@ -101,7 +103,7 @@ function armarPaginas(){
      categoría (ej. «Figuras 3D mini · Pokémon»); las figuras sin serie quedan en «Otros». */
   const pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
-  const ids=temas.map(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t),fig=p=>esFigura(p)&&temaDe(p)===t;
+  const ids=temas.map(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t),fig=p=>esFigura(p)&&!esCamJug(p)&&temaDe(p)===t;
     PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:t==="Otros"?"Más figuras para armar.":`Figuras de ${t} para armar.`,f:fig,tema:1};
     /* Temática que también es categoría (Fútbol): sus figuras + todo lo de esa categoría, por secciones (Áureo, 2-dic-2026) */
     const extra=SECCIONES_TEMA[t];if(extra){PAGS[id].frase="Figuras, escudos de tu club y camisetas con tu nombre.";PAGS[id].rep="colo-colo";
@@ -421,6 +423,7 @@ const precioFicha=(p,n)=>esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCam
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if(!p){location.hash="";return}
+  if(landingCam(p))return vistaCamJug(p);
   const sv=scrollVar;scrollVar=null;modo("en-ficha",p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
   const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||null;
   const grp=grupoDe(p.slug),base=grp&&porSlug(grp[0][0])||p;
@@ -507,4 +510,99 @@ function vistaFicha(s){
     document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
   }
+}
+
+/* ---------- Landing de camiseta de jugador (Áureo, 6-dic-2026) ----------
+   «Cada camiseta va a ser independiente, en distintas medidas; por ahora la landing solo de Ronaldo para ir viendo.»
+   Reemplaza la ficha corta en los productos de LANDING_CAM (todos sus tamaños). Va al carrito como siempre; el par con la
+   otra camiseta tiene el descuento automático de PACK_MR (pedido.js). Imágenes: landing/camisetas/ (las arma
+   Aureo/grillas-equipos/camisetas-barca-real/_borrador/landing_web.py). Para sumar otra camiseta: una entrada aquí + sus imágenes.
+   A futuro (no ahora): «haz la tuya» con tu equipo, nombre y número, cuando haya más camisetas en estos tamaños. */
+const LANDING_CAM={
+  "camiseta-ronaldo-portugal-":{k:"ronaldo",ceja:"Para el fan de CR7",titulo:"La 7 de Portugal,<br>armada por ti.",
+    version:"Es la del Mundial 2022: roja, con la diagonal verde y RONALDO 7 en amarillo. Sin logos ni parches.",
+    hist:["El 7 que todos conocen.","<em>Ahora en tu pared.</em>"],
+    histTx:["Cinco Balones de Oro, campeón de la Euro 2016 con Portugal y el goleador más grande de la historia de las selecciones. Su camiseta la reconoce cualquiera.",
+      "Esta no se compra hecha: la armas tú, fila por fila, y queda colgada en tu pieza, el living o la oficina."],
+    quien:[["⚽","Para el fan de CR7","Su camiseta en la pared, armada con sus manos."],["🎁","Para regalar","Al hijo, al sobrino o al amigo que grita «SIUUU». Se la mandamos directo."],
+      ["👨‍👦","Para armar juntos","Una tarde sin pantallas, y algo que queda colgado."],["🏆","Con la de Messi","Las dos leyendas, una al lado de la otra. Llevando las dos, $5.000 menos."]],
+    par:"camiseta-messi-barcelona-",parNom:"Messi"}};
+const landingCam=p=>{const k=Object.keys(LANDING_CAM).find(x=>p.slug.startsWith(x));return k?LANDING_CAM[k]:null};
+const PACK_TAM={mediana:"medianas",grande:"grandes",gigante:"gigantes"};
+function vistaCamJug(p){
+  const L=landingCam(p),D="landing/camisetas/";
+  const sv=scrollVar;scrollVar=null;modo("en-ficha",p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});
+  medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
+  const grp=grupoDe(p.slug)||[[p.slug,""]],V=grp.map(([s,l,pz])=>({s,l,pz,p:porSlug(s)})).filter(v=>v.p&&v.p.precio),yo=V.find(v=>v.s===p.slug)||{l:"",pz:null};
+  const base=porSlug(grp[0][0])||p,nombre=(NOMBRE_VARIANTES[base.slug]||base.nombre).replace(/ \(.*\)$/,"");
+  const tam=p.slug.split("-").pop(),otra=porSlug(L.par+tam),pack=porSlug("pack-messi-ronaldo-"+(PACK_TAM[tam]||tam));
+  const dPar=tam==="mediana"?PACK_MR.promo:PACK_MR.otro;
+  const gal=[`${D}${L.k}.jpg`,fotoDe(p),`${D}tamanos-${L.k}.jpg`].filter((x,i,a)=>x&&a.indexOf(x)===i);
+  let cant=1;
+  const cta=t=>`<button class="btn-grande oro cta-medio" data-cta>${t}</button>`;
+  document.getElementById("vista").innerHTML=`<div class="ficha cp">
+  <div class="f-top">
+    <div class="f-galeria cp-gal"><span class="cp-ref">Imagen referencial</span><img class="principal" id="fotoP" src="${esc(gal[0])}" alt="${esc(p.nombre)}">
+      <div class="miniaturas">${gal.map((g,i)=>`<img src="${esc(g)}" data-gal="${esc(g)}" class="${i?"":"sel"}" alt="">`).join("")}</div></div>
+    <div class="f-info">
+      <div class="eyebrow">${esc(L.ceja)}</div>
+      <h1 class="serif">${L.titulo}</h1>
+      <p class="cp-bajada">${esc(L.version)}</p>
+      <div class="datos"><span class="dato dato-dim">🖼️ 2D, para colgar</span>${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${yo.pz?`<span class="dato">🧩 +${yo.pz} piezas</span>`:""}</div>
+      ${V.length>1?`<div class="variantes"><div class="v-tit">Elige el tamaño</div><div class="v-ops">${V.map(v=>`<button class="v-op${v.s===p.slug?" sel":""}" data-var="${v.s}"><b>${esc(v.l)}</b>${v.p.tam?`<span>${esc(v.p.tam)}</span>`:""}<span class="v-precio">${clp(v.p.precio)}</span></button>`).join("")}</div></div>`:""}
+      <div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde "+clp(GRATIS_DESDE)} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>
+      <div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>
+      ${otra&&otra.precio?`<div class="cp-par"><img src="${esc(fotoDe(otra))}" alt=""><div><b>Llévala con la de ${esc(L.parNom)}</b><span>Las dos del mismo tamaño: ${clp(dPar)} menos, automático en tu pedido.</span></div><button class="btn-grande oro" data-par>Agregar las dos · ${clp(p.precio+otra.precio-dPar)}</button></div>`:""}
+      <ul class="confianza"><li>📦 Llega en caja, con las piezas separadas por color</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
+    </div>
+  </div>
+  <div class="bloque historia"><div><h3>${L.hist.join("<br>")}</h3>${L.histTx.map(t=>`<p>${esc(t)}</p>`).join("")}</div></div>
+  <div class="bloque"><h3>Elige el porte</h3><p>Los ${V.length} tamaños, a escala real entre sí. Mientras más grande, más detalle en el nombre y el número.</p>
+    <img class="foto-bloque" src="${D}tamanos-${L.k}.jpg" alt="Los tamaños de la camiseta, a escala" loading="lazy">
+    <div class="cp-tabla">${V.map(v=>`<button class="cp-fila${v.s===p.slug?" sel":""}" data-var="${v.s}"><b>${esc(v.l)}</b><span>${esc(v.p.tam||"")}</span><small>${v.pz?`+${v.pz} piezas`:""}</small><em>${clp(v.p.precio)}</em></button>`).join("")}</div></div>
+  <div class="bloque"><h3>Así de fácil</h3><div class="cp-pasos">
+    <div><i>1</i><b>Eliges el tamaño</b>Lo pides aquí y lo confirmas con nosotros por WhatsApp.</div>
+    <div><i>2</i><b>Te llega la caja</b>Piezas separadas por color, instructivo impreso y piezas de más.</div>
+    <div><i>3</i><b>La armas y la cuelgas</b>Fila por fila. El gancho se arma con las mismas piezas.</div></div>
+    ${cta("Lo quiero · "+clp(p.precio))}</div>
+  <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">${L.quien.map(([i,b,t])=>`<div><i>${i}</i><b>${esc(b)}</b>${esc(t)}</div>`).join("")}</div></div>
+  ${otra&&otra.precio?`<div class="bloque"><h3>Mejor de a dos</h3><p>Llevando la de ${esc(L.parNom)} del mismo tamaño, el par sale ${clp(dPar)} menos. Si las agregas por separado, el descuento igual se aplica solo.</p>
+    <div class="otros">${[otra,pack].filter(x=>x&&x.precio).map(tarjeta).join("")}</div></div>`:""}
+  <div class="bloque split inv"><div><img class="foto-bloque" src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas separadas por color" loading="lazy"></div><div><h3>Lo que llega en la caja</h3><div class="caja">
+    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Instructivo impreso, paso a paso</div>
+    <div><b>➕</b>Piezas de repuesto</div><div><b>🪝</b>Tarjeta para armar el gancho con las mismas piezas</div></div></div></div>
+  <div class="bloque"><h3>Ya armaron con Áureo</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${V.length}</b>tamaños para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div></div>
+  <div class="bloque obj"><h3>¿Y si…?</h3>
+    <details open><summary>¿Se parece a la de verdad?</summary><p>${esc(L.version)} En los tamaños más grandes, el nombre y el número salen más gruesos y con más detalle.</p></details>
+    <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. El instructivo va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details><summary>¿No es caro para unas piezas?</summary><p>${yo.pz?`Son más de ${yo.pz} piezas, `:""}una tarde de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo armaste tú.</p></details>
+    <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento.</p></details>
+    <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
+  <div class="bloque"><h3>Nuestras garantías</h3><div class="garantias">
+    <div><i>🧩</i><b>Piezas de más</b>Siempre enviamos piezas de repuesto. Y si igual te falta alguna, te la mandamos.</div>
+    <div><i>💬</i><b>Te ayudamos a armarla</b>Si te trabas, nos escribes y te guiamos.</div>
+    <div><i>📦</i><b>Seguimiento</b>Te mandamos el número apenas sale.</div>
+    <div><i>🛠️</i><b>Llega bien</b>Si algo llega dañado, te lo solucionamos.</div></div>
+    ${cta("Lo quiero · "+clp(p.precio))}</div>
+  <div class="bloque quienes"><div class="placeholder foto">[Foto de Javi y Caro armando o empacando]</div><div><h3>Quiénes somos</h3>
+    <p>Somos Javi y Caro. Diseñamos cada camiseta pieza por pieza, la empacamos nosotros y te atendemos por WhatsApp, de persona a persona.</p>
+    <p><a href="${INSTAGRAM}" target="_blank" rel="noopener">Míranos en Instagram @aureo.cl →</a></p></div></div>
+  <div class="bloque faq"><h3>Preguntas</h3>
+    <details><summary>¿Viene armada?</summary><p>No: la armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
+    <details><summary>¿Cómo se cuelga?</summary><p>Viene una tarjeta que enseña a armar el gancho con las mismas piezas.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
+    <details><summary>¿Es para regalo?</summary><p>La mandamos directo a quien la recibe. Márcalo al completar tus datos.</p></details></div>
+  </div>
+  <div class="barra-fija"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div>
+    <button class="btn-grande" data-cta id="agregarF">Agregar al pedido · ${clp(p.precio)}</button></div>`;
+  const Vw=document.getElementById("vista");
+  Vw.querySelectorAll("[data-var]").forEach(b=>b.onclick=()=>{if(b.dataset.var!==p.slug){scrollVar=window.scrollY;location.replace("#p/"+b.dataset.var)}});
+  if(sv!=null)window.scrollTo(0,sv);
+  Vw.querySelectorAll("[data-gal]").forEach(m=>m.onclick=()=>{document.getElementById("fotoP").src=m.dataset.gal;Vw.querySelectorAll("[data-gal]").forEach(x=>x.classList.toggle("sel",x===m))});
+  const upd=()=>{Vw.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);document.getElementById("agregarF").textContent=`Agregar al pedido · ${clp(p.precio*cant)}`};
+  Vw.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
+  Vw.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});
+  Vw.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
+  const bp=Vw.querySelector("[data-par]");if(bp)bp.onclick=()=>{agregar(p.slug,1,true);agregar(otra.slug,1,true);medir("OfertaAceptada",{oferta:"par-camisetas"});fijarMeta();paso=0;location.hash="#pedido"};
+  transiciones();
 }
