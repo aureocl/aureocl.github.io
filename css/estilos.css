@@ -619,3 +619,4 @@ body.final .quienes:has(>.placeholder){display:block}
 .recompra.ok{background:#EEF7EF;border-color:#BFDCC3}
 .recompra .rec-link{align-self:flex-start;margin-top:4px;padding:0;border:0;background:none;color:#3a3732;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
 .a-pedido .sin-res{margin:14px 0 0;font-size:14px;color:#6b655d}.a-pedido .sin-res a{color:inherit;font-weight:700}
+.card.card-cam{border-color:var(--oro)}
