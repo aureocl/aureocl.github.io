@@ -174,7 +174,7 @@ function vistaPedido(){
     const dedOps=[escudosEn().length?`Para el ${apodo} más grande de la casa`:"Para el más fan de la casa","Feliz cumpleaños. Que lo disfrutes armándolo","Feliz Navidad, con todo el cariño"];
     const minisFoto=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)).slice(0,3);
     const sel=(i)=>`<select data-serie="${i}"><option value="">Serie ${i+1}…</option>${SERIES.map(s=>`<option${(datos.series||[])[i]===s?" selected":""}>${s}</option>`).join("")}</select>`;
-    html=`<div class="panel"><h3>¿A dónde lo mandamos?</h3>
+    html=`<div class="panel datos-cli"><h3>¿A dónde lo mandamos?</h3>
     <label class="campo">Teléfono<input id="fTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="9 1234 5678"></label>
     ${EQUIPO||datos.rec?"":`<p class="nota rec-nota">¿Ya nos compraste? Con tu teléfono completamos el resto.</p>`}
     <div id="recompra">${recompraHTML()}</div>
@@ -185,8 +185,11 @@ function vistaPedido(){
       <label class="campo">Comuna<select id="fComSel"></select><input type="hidden" id="fCom"></label>
     <div id="comMano" hidden><label class="campo">Escribe tu comuna<input id="fComTxt" autocomplete="address-level2" placeholder="Ej.: Puerto Varas"></label></div>
     <p class="nota" id="comAviso" hidden></p><div class="chips-ded" id="comSug"></div>
-    <label class="campo" id="lDir">${punto?"Tu dirección (calle y número), para buscarte el punto más cercano":"Dirección (calle y número)"}<input id="fDir" autocomplete="address-line1" placeholder="Ej.: Av. Matta 1234"></label>
-    ${punto?"":`<label class="campo" id="lRef">Depto, casa, condominio o referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" autocomplete="address-line2" placeholder="Ej.: Depto 504, torre B"></label>`}
+    <div class="dir-bloque"><div class="dir-tit">Dirección</div>
+      <div class="fila"><label class="campo" style="flex:2">Calle<input id="fCalle" autocomplete="address-line1" placeholder="Ej.: Av. Matta"></label>
+        <label class="campo" style="flex:1">Número<input id="fNum" inputmode="text" placeholder="1234 o S/N"></label></div>
+      <label class="campo">Departamento, oficina, etc. <small style="color:var(--suave)">(opcional)</small><input id="fDep" autocomplete="address-line2" placeholder="Ej.: Depto 504, torre B"></label>
+      <label class="campo">Referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" placeholder="Ej.: Villa Los Aromos, cerca del colegio"></label></div>
     </div>
     <div class="envio-linea"><span style="font-size:22px">🚚</span><span id="envioLinea"></span></div>
     <label class="check"><input type="checkbox" id="fReg2" ${datos.regalo?"checked":""}> Es para regalo: lo mandamos directo</label>
@@ -203,7 +206,7 @@ function vistaPedido(){
       ${datos.miniSi===true?`<div class="series">${[0,1,2,3].map(sel).join("")}</div><button class="no-gracias" style="margin-top:6px" data-mini="no">No la quiero</button>`
         :datos.miniSi===false?`<p class="nota" style="margin:0">Elegiste no llevarla. <a href="#" data-mini="si">Cambiar: sí la quiero</a></p>`
         :`<div class="opciones"><button class="op sel" data-mini="si"><b>🎁 Sí, la quiero</b></button><button class="op" data-mini="no"><b>No, gracias</b></button></div>`}</div>`:""}
-    <div class="panel"><h3>Resumen</h3>
+    <div class="panel panel-pedido"><h3>Resumen de tu pedido</h3>
     ${I.map(x=>`<div class="res"><span>${esc(x.p.nombre)} × ${x.c}</span><span>${clp(x.p.precio*x.c)}</span></div>`).join("")}
     ${T.cam?`<div class="res"><span>Camisetas × ${camisetas.length}${camRegalo()?" + 1 de regalo":""} <small style="color:var(--verde)">pack</small></span><span>${clp(T.cam)}</span></div>`:""}
     ${T.descCol?`<div class="res"><span>Oferta de la colección</span><span style="color:var(--verde)">−${clp(T.descCol)}</span></div>`:""}
@@ -271,7 +274,7 @@ function vistaPedido(){
   if(etapa!=="entrega")return;
 
   const base=T.base;
-  [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fDir","dir"],["fRef","ref"],["fDe","de"],["fPara","para"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
+  [["fNom","nom"],["fTel","tel"],["fMail","mail"],["fReg","reg"],["fCom","com"],["fCalle","calle"],["fNum","num"],["fDep","dep"],["fRef","ref"],["fDe","de"],["fPara","para"]].forEach(([id,k])=>{const el=document.getElementById(id);if(!el)return;if(datos[k])el.value=datos[k];el.addEventListener("input",()=>{datos[k]=el.value;calc()});el.addEventListener("change",()=>{datos[k]=el.value;calc()})});
   recEnlazar();
   /* Comuna (6-dic-2026, Áureo): desplegable con las comunas de la región elegida (js/comunas.js, nombres de Blue).
      Última opción «No la encuentro / no sé mi región»: se escribe a mano; si coincide con una comuna de la lista se elige sola
@@ -327,14 +330,14 @@ function vistaPedido(){
   document.getElementById("alPago").onclick=()=>{
     const g=id=>document.getElementById(id).value.trim();
     const R=datos.rec&&datos.rec.t===tel8w(g("fTel"))?datos.rec:null;if(!R)datos.rec=null;
-    const falta=(R?[["fTel","teléfono"]]:[["fNom","nombre"],["fTel","teléfono"],...(EQUIPO?[]:[["fMail","correo"]]),["fCom","comuna"],["fDir","dirección"]]).filter(([id])=>!g(id)).map(([,n])=>n);
+    const falta=(R?[["fTel","teléfono"]]:[["fNom","nombre"],["fTel","teléfono"],...(EQUIPO?[]:[["fMail","correo"]]),["fCom","comuna"],["fCalle","calle"],["fNum","número (si no tiene, escribe S/N)"]]).filter(([id])=>!g(id)).map(([,n])=>n);
     if(falta.length){toast("Falta: "+falta.join(", "));return}
     if(ganaRegalo()&&datos.miniSi===undefined){toast("Dinos si quieres tu minifigura de regalo 🎁");document.querySelector(".mini-regalo").scrollIntoView({behavior:"smooth",block:"center"});return}
     if(llevaMini()&&!(datos.series||[]).some(Boolean)){toast("Elige al menos una serie para tu minifigura");return}
     if(g("fTel").replace(/\D/g,"").length<8){toast("Revisa el teléfono: debe tener al menos 8 números");return}
-    if(R){Object.assign(datos,{nom:R.nombre,tel:g("fTel"),mail:"",reg:R.region,com:R.comuna,dir:"",ref:"",mod:"Domicilio"});siguiente();return}
+    if(R){Object.assign(datos,{nom:R.nombre,tel:g("fTel"),mail:"",reg:R.region,com:R.comuna,calle:"",num:"",dep:"",ref:"",mod:"Domicilio"});siguiente();return}
     if((!EQUIPO||g("fMail"))&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("fMail"))){toast("Revisa el correo");return}
-    Object.assign(datos,{nom:g("fNom"),tel:g("fTel"),mail:g("fMail"),reg:g("fReg"),com:g("fCom"),dir:g("fDir"),ref:document.getElementById("fRef")?g("fRef"):"",mod:datos.mod||"Domicilio"});
+    Object.assign(datos,{nom:g("fNom"),tel:g("fTel"),mail:g("fMail"),reg:g("fReg"),com:g("fCom"),calle:g("fCalle"),num:g("fNum"),dep:g("fDep"),ref:g("fRef"),mod:datos.mod||"Domicilio"});
     siguiente();
   };
 }
@@ -390,9 +393,9 @@ function resumenCorto(F){
   L.push(`Envío ${F.mod==="Domicilio"?"a domicilio":"a punto Blue"}: ${F.e.c?clp(F.e.c):"gratis"}`);
   return L;
 }
-/* Dirección + depto/referencia (Áureo, 21-nov-2026: casilla aparte para que en «Dirección» pongan solo calle y número).
-   A la bandeja y a WhatsApp va todo junto en «dir» («Av. Matta 1234 · Depto 504»). En punto Blue no se pide referencia. */
-const dirCompleta=()=>[datos.dir,(datos.mod||"Domicilio")==="Domicilio"?datos.ref:""].map(s=>(s||"").trim()).filter(Boolean).join(" · ");
+/* Dirección en 4 casillas (Áureo, 8-dic-2026): calle, número, depto/oficina y referencia. A la bandeja y a WhatsApp va todo
+   junto en «dir» con armarDir (js/comunas.js): «Av. Matta 1234, Depto 504 · Ref: Villa Los Aromos». */
+const dirCompleta=()=>armarDir(datos);
 function nuevoId(){const d=new Date(),pad=n=>String(n).padStart(2,"0");return`AU-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.floor(100+Math.random()*900)}`}
 /* Modo equipo: espera la respuesta de la bandeja para decir si quedó guardado. El número se mantiene al reintentar (no duplica). */
 function guardarEquipo(b){

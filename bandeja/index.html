@@ -588,6 +588,17 @@
   .seg-op button.on.pk{background:var(--pk);border-color:var(--pk)}.seg-op button.on.bl{background:var(--bl);border-color:var(--bl)}
   .seg-op button.on.verde{background:var(--verde);border-color:var(--verde)}
   .m-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}
+  /* Datos del cliente en gris suave y el pedido en blanco, aparte (Áureo, 8-dic-2026), igual que en la web */
+  .datos-cli{background:#F1F0ED;border:1px solid #E2DED7;padding:4px 14px 14px;margin:12px 0 18px}
+  .datos-cli h3{margin-top:12px}
+  .datos-cli .e-grid{margin-top:4px}
+  .dir-tit{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--negro);margin-top:10px;padding-top:10px;border-top:1px solid #E2DED7}
+  .dir-4{display:grid;grid-template-columns:2fr 1fr;gap:8px 12px}.dir-4 .ancho{grid-column:1/-1}.dir-4 span.ancho{display:flex;flex-direction:column}
+  .m-cli{display:flex;flex-direction:column;gap:4px}
+  .m-cli:empty{display:none}
+  .m-cli button{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 10px;background:#FFF8E6;border:1px solid #E5D3A1;cursor:pointer;font:inherit;font-size:14px;text-align:left}
+  .m-cli button small{color:var(--gris);font-size:12.5px}
+  .m-cli .ya{font-size:13px;color:var(--verde)}
   .m-grid label,.m-libre label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444}
   #manCaja input,#manCaja select{border:1px solid #CFC8BA;padding:8px 10px;font:inherit;font-size:15px;min-height:40px;background:#fff;color:var(--negro);border-radius:0;width:100%;box-sizing:border-box}
   .m-res{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -651,15 +662,22 @@
 </div></div>
 <div class="modal" id="editar"><div class="caja ancha">
   <b id="eTit">Editar pedido</b>
-  <div class="e-grid">
+  <div class="datos-cli"><div class="e-grid">
     <label class="campo">Nombre y apellido<input id="eNom" autocomplete="off"></label>
     <label class="campo">Teléfono<input id="eTel" inputmode="tel" autocomplete="off"></label>
     <label class="campo">Correo<input id="eMail" type="email" autocomplete="off" placeholder="Si no dejó, queda vacío"></label>
     <label class="campo">Entrega<select id="eEnt"><option value="Domicilio">A domicilio</option><option value="Punto Bluexpress">Punto Blue</option></select></label>
     <label class="campo">Región<input id="eReg" list="regiones" autocomplete="off"></label>
-    <label class="campo">Comuna<input id="eCom" autocomplete="off"></label>
-    <label class="campo ancho"><span id="eDirL">Dirección</span><input id="eDir" autocomplete="off"></label>
-  </div>
+    <label class="campo">Comuna<input id="eCom" list="eComLista" autocomplete="off" placeholder="Escribe o elige"></label>
+    <div class="dir-tit" id="eDirL">Dirección</div>
+    <div class="ancho dir-4" id="eDir4">
+      <label class="campo">Calle<input id="eCalle" autocomplete="off"></label>
+      <label class="campo">Número<input id="eNum" autocomplete="off" placeholder="1234 o S/N"></label>
+      <label class="campo ancho">Departamento, oficina, etc. (opcional)<input id="eDep" autocomplete="off"></label>
+      <label class="campo ancho">Referencia (opcional)<input id="eRef" autocomplete="off" placeholder="Villa, cerca de…"></label>
+    </div>
+    <label class="campo ancho" id="ePuntoL" hidden>Punto Blue (o la dirección de referencia para buscarle el más cercano)<input id="eDir" autocomplete="off"></label>
+  </div></div>
   <div class="lbl" style="margin-top:16px">Productos (así quedan en el maestro)</div>
   <div class="filas" id="eFilas"></div>
   <button class="mas" id="eMas">+ agregar fila</button>
@@ -687,7 +705,8 @@
   <div class="botones"><button id="ayudaCerrar">Cerrar</button></div>
 </div></div>
 <div class="modal" id="manual"><div class="caja ancha" id="manCaja"></div></div>
-<datalist id="cat"></datalist><datalist id="regiones"></datalist>
+<datalist id="cat"></datalist><datalist id="regiones"></datalist><datalist id="eComLista"></datalist>
+<script src="/js/comunas.js?v=20261208a"></script>
 <script>
 window.onerror = (m, s, l, c) => { const e = document.getElementById("lista"); if (e) e.innerHTML = `<p class="vacio">Error en la página: ${m} (línea ${l})</p>`; };
 </script>
@@ -795,7 +814,7 @@ function tablaEnviados(L) {
       <td style="white-space:nowrap">${esc(p.enviadoEl.replace(/^'/, '').slice(0, 10))}</td>
       <td><b>${esc(p.numero)}</b><span class="chico">${esc(p.id)}</span></td>
       <td><b>${esc(p.cliente)}</b><span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel)}</span></td>
-      <td>${esc(p.comuna)}<span class="chico">${esc(p.region)}</span></td>
+      <td>${esc(p.comuna)}${p.comuna && !buscarComuna(p.comuna) ? ' ⚠️' : ''}<span class="chico">${esc(p.region)}</span></td>
       <td style="white-space:nowrap">${emp}</td>
       <td>${seg}</td>
       <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">pagó a ${esc(p.cuenta)}</span></td>
@@ -1095,6 +1114,7 @@ function tarjetaPaso(p) {
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
+  if (p.comuna && !buscarComuna(p.comuna)) chip('Comuna escrita a mano: revisarla con el cliente antes de mandar a Blue', 'amarillo');
   if (e === 'Descartado' && x.antes === 'Pagado') chip(`Había pagado a ${x.cuenta || p.cuenta}: devolver ${clp(p.total)}`, 'rojo');
   let det = '';
   if (ab) {
@@ -1172,20 +1192,12 @@ function copiador(p) {
 
 /* Excel automático de Blue (carga masiva): la plantilla oficial (bandeja/plantilla-bx.xlsx, la misma de /envios) con los pedidos
    a domicilio desde la fila 6, columnas C a R, igual que envios.py. Región y comuna con los nombres de Blue (hoja BBDD). */
-function partirDir(dir) {
-  const [base, ...resto] = String(dir || '').split(/\s+·\s+/);
-  const [princ, ...coma] = base.split(',');
-  const t = princ.trim().split(/\s+/).filter(Boolean);
-  let i = -1; for (let k = t.length - 1; k >= 0; k--) if (/\d/.test(t[k])) { i = k; break; }
-  const dep = xs => xs.map(s => String(s).trim()).filter(Boolean).join(', ');
-  if (i <= 0) return { calle: princ.trim(), num: '', dep: dep([...coma, ...resto]) };
-  return { calle: t.slice(0, i).join(' ').replace(/\s+(n[°º.]?|#|n[uú]mero)$/i, '').trim(), num: t[i].replace(/^(n[°º.]?|#)/i, '').replace(/[^0-9A-Za-z\-]/g, ''), dep: dep([t.slice(i + 1).join(' '), ...coma, ...resto]) };
-}
+/* partirDir está en /js/comunas.js (8-dic-2026): separa calle, número, depto/oficina y referencia. */
 function telBlue(t) { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9 && d[0] === '9') d = '56' + d; if (d.length === 8) d = '569' + d; return d; }
 const llaveComuna = s => norm(s).replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 function filaBlue(p, mapa) {
   const [nom, ape] = partirNombre(p.cliente), d = partirDir(p.dir), m = mapa[llaveComuna(p.comuna)];
-  return { v: [nom, ape, telBlue(p.tel), p.mail || '', 'Domicilio', m ? m[1] : p.region, m ? m[0] : p.comuna, d.calle, d.num, d.dep, '', 'Minifiguras', 50000, 'No', '', 'XS'],
+  return { v: [nom, ape, telBlue(p.tel), p.mail || '', 'Domicilio', m ? m[1] : p.region, m ? m[0] : p.comuna, d.calle, d.num, d.dep, d.ref, 'Minifiguras', 50000, 'No', '', 'XS'],
     mal: { ape: !ape, mail: !p.mail, com: !m, num: !d.num, calle: !d.calle || /\d|s\/n/i.test(d.calle) } };
 }
 const cargarScript = src => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('no pude cargar el armador de Excel (¿sin internet?)')); document.head.appendChild(s); });
@@ -1642,7 +1654,9 @@ function abrirEditar(p) {
   $('#eNom').value = p.cliente; $('#eTel').value = p.tel; $('#eMail').value = p.mail;
   $('#eEnt').value = p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress';
   $('#eReg').value = p.region; $('#eCom').value = p.comuna; $('#eDir').value = p.dir;
-  $('#regiones').innerHTML = [...new Set(TODOS.map(x => x.region).filter(Boolean))].sort().map(r => `<option value="${esc(r)}">`).join('');
+  const d4 = partirDir(p.dir); $('#eCalle').value = d4.calle; $('#eNum').value = d4.num; $('#eDep').value = d4.dep; $('#eRef').value = d4.ref;
+  $('#regiones').innerHTML = REGIONES_WEB.map(r => `<option value="${esc(r)}">${esc(r)} (${NUM_REGION[r]})</option>`).join('');
+  comunasEditar();
   $('#eFilas').innerHTML = (p.filas || []).map((f, i) => fila(f, i)).join('');
   ED.base = JSON.stringify(leerFilas($('#eFilas')));
   $('#eTot').value = p.total;
@@ -1650,7 +1664,15 @@ function abrirEditar(p) {
     : p.estado === 'Pendiente' ? '<p class="e-suma">Todavía no pagó: los productos que dejes aquí son los que se confirman con «Pagó a Javi/Caro».</p>' : '';
   dirE(); sumaE(); $('#editar').style.display = 'flex';
 }
-function dirE() { $('#eDirL').textContent = $('#eEnt').value === 'Domicilio' ? 'Dirección' : 'Punto Blue (o la dirección de referencia para buscarle el más cercano)'; }
+/* Dirección (8-dic-2026): a domicilio en 4 casillas (calle, número, depto/oficina, referencia; armarDir/partirDir de /js/comunas.js);
+   en Punto Blue, una sola (el punto o la dirección de referencia). Al cambiar de una a otra se pasa lo escrito. */
+function dirE() {
+  const dom = $('#eEnt').value === 'Domicilio', antes = !$('#ePuntoL').hidden;
+  if (dom && antes) { const d4 = partirDir($('#eDir').value); $('#eCalle').value = d4.calle; $('#eNum').value = d4.num; $('#eDep').value = d4.dep; $('#eRef').value = d4.ref; }
+  if (!dom && !antes) $('#eDir').value = dirEditar();
+  $('#eDir4').hidden = !dom; $('#ePuntoL').hidden = dom; $('#eDirL').hidden = !dom;
+}
+const dirEditar = () => armarDir({ calle: $('#eCalle').value, num: $('#eNum').value, dep: $('#eDep').value, ref: $('#eRef').value });
 function sumaE() {
   const F = leerFilas($('#eFilas')), e = $('#eSuma');
   if (!F.length) { e.textContent = 'Sin productos.'; e.className = 'e-suma mal'; return; }
@@ -1676,7 +1698,7 @@ $('#editar').addEventListener('click', async ev => {
   if (cambiaron && !F.length) { toast('Deja al menos un producto'); return; }
   const d = {
     cliente: { nombre: $('#eNom').value.trim(), tel: $('#eTel').value.trim(), mail: $('#eMail').value.trim(), entrega: $('#eEnt').value,
-      region: $('#eReg').value.trim(), comuna: $('#eCom').value.trim(), dir: $('#eDir').value.trim() },
+      region: $('#eReg').value.trim(), comuna: $('#eCom').value.trim(), dir: $('#eEnt').value === 'Domicilio' ? dirEditar() : $('#eDir').value.trim() },
     total: soloNum($('#eTot').value), filas: cambiaron ? F : null,
   };
   if (!d.cliente.nombre || !d.cliente.tel) { toast('Falta el nombre o el teléfono'); return; }
@@ -1698,7 +1720,10 @@ $('#ayudaCerrar').onclick = () => { $('#ayuda').style.display = 'none'; };
    vendió (regla del maestro); si es menos que la lista, la diferencia es «Descuento interno» con su motivo. */
 const CSV_CAT = 'https:\/\/docs.google.com/spreadsheets/d/e/2PACX-1vQpK1e9OMdtPyf5vG9DKsLMx9tUmnhjs_3ckbSN4UnbKXZhn7Jxz86oyfhc9xVWI7ZMDVq_aleGiCwL/pub?gid=390431306&single=true&output=csv';
 const API_CF_PEDIDOS = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/pedidos';
-const REGIONES_WEB = ['Metropolitana', 'Arica y Parinacota', 'Tarapacá', 'Antofagasta', 'Atacama', 'Coquimbo', 'Valparaíso', "O'Higgins", 'Maule', 'Ñuble', 'Biobío', 'Araucanía', 'Los Ríos', 'Los Lagos', 'Aysén', 'Magallanes'];
+/* Regiones y comunas: las mismas del pedido de la web (/js/comunas.js, 6-dic-2026; repuesto el 8-dic tras perderse el 7-dic). */
+const REGIONES_WEB = Object.keys(COMUNAS);
+function comunasEditar() { const r = REGIONES_WEB.find(x => norm(x) === norm($('#eReg').value)); $('#eComLista').innerHTML = (r ? COMUNAS[r] : Object.values(COMUNAS).flat()).map(c => `<option value="${esc(c)}">`).join(''); }
+document.addEventListener('change', ev => { if (ev.target.id === 'eReg') comunasEditar(); if (ev.target.id === 'eCom') { const f = buscarComuna(ev.target.value, $('#eReg').value); if (f) { ev.target.value = f.comuna; $('#eReg').value = f.region; comunasEditar(); } } });
 let MAN = null, CATP = null, REGLAS = null;
 /* Reglas de la web en el pedido manual (Caro, 3-dic-2026: «que se haga todo esto automático»). Se leen de los mismos archivos
    de la página (../js/config.js y ../js/base.js), así un club o una oferta nueva queda igual en los dos lados sin copiarla:
@@ -1805,9 +1830,44 @@ function calcManual() {
 }
 const envioTxtM = T => T.aMano ? (T.auto ? `Escrito a mano. Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} (${T.auto.porque}). Bórralo para usar el automático.` : 'Escrito a mano.')
   : T.auto ? `Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} · ${T.auto.porque}` : 'Calculando el envío…';
+/* Recompra (Áureo, 5-dic-2026: «que se suban automáticos sus datos solo colocando su nombre»; repuesto el 8-dic). Al escribir el
+   nombre en el pedido manual salen los clientes que ya pidieron (el pedido más reciente de cada teléfono); al tocar uno se llenan
+   teléfono, correo, entrega, región, comuna y la dirección en sus 4 casillas. Todo se puede corregir después. */
+let CLI_SUG = [];
+function clientesBandeja() {
+  const fecha = r => { const m = String(r || '').match(/(\d{2})-(\d{2})-(\d{4})\s+(\d{2}):(\d{2})/); return m ? m[3] + m[2] + m[1] + m[4] + m[5] : ''; };
+  const porTel = new Map();
+  TODOS.forEach(p => {
+    const t = String(p.tel || '').replace(/\D/g, '').slice(-8), n = String(p.cliente || '').trim();
+    if (!n || t.length < 8) return;
+    const f = fecha(p.recibido), ya = porTel.get(t), pago = p.estado === 'Pagado' || p.estado === 'Enviado';
+    if (!ya) { porTel.set(t, { p, f, n: 1, pagos: pago ? 1 : 0 }); return; }
+    ya.n++; if (pago) ya.pagos++;
+    if (f > ya.f) { ya.p = p; ya.f = f; }
+  });
+  return [...porTel.values()];
+}
+function cliManualHTML() {
+  const M = MAN; CLI_SUG = [];
+  if (!M) return '';
+  if (M.cliUsado) return `<span class="ya">✓ Datos de ${esc(M.cliUsado)} cargados de su pedido anterior. Revisa que sigan iguales.</span>`;
+  const q = norm(M.nom).trim(); if (q.length < 3) return '';
+  const palabras = q.split(/\s+/);
+  CLI_SUG = clientesBandeja().filter(c => { const h = norm(c.p.cliente); return palabras.every(w => h.includes(w)); })
+    .sort((a, b) => b.f.localeCompare(a.f)).slice(0, 5);
+  return CLI_SUG.map((c, i) => `<button type="button" data-mcli="${i}"><span><b>${esc(c.p.cliente)}</b> · ${esc(c.p.tel)}<br><small>${esc([c.p.comuna, c.p.region].filter(Boolean).join(', '))} · ${c.pagos ? c.pagos + (c.pagos > 1 ? ' compras' : ' compra') : 'pidió sin pagar'} · último ${esc(c.p.id)}</small></span><span>Usar sus datos ›</span></button>`).join('');
+}
+function usarCliente(c) {
+  if (!c || !MAN) return;
+  const p = c.p, M = MAN, d4 = partirDir(p.dir);
+  const reg = REGIONES_WEB.find(r => norm(r) === norm(p.region)) || REGIONES_WEB.find(r => norm(p.region).includes(norm(r))) || M.reg;
+  Object.assign(M, { nom: p.cliente, tel: p.tel, mail: p.mail || '', reg, com: p.comuna || '', mod: p.entrega === 'Domicilio' ? 'Domicilio' : 'Punto Bluexpress',
+    dir: p.dir || '', calle: d4.calle, num: d4.num, dep: d4.dep, ref: d4.ref, cliUsado: p.cliente });
+  pintarManual(); toast('Datos de ' + p.cliente + ' cargados');
+}
 function abrirManual() {
   if (!API_URL) { toast('El ingreso manual funciona en aureocl.github.io/bandeja'); return; }
-  if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
+  if (!MAN) MAN = { id: '', quien: quienGuardado(), canal: 'WhatsApp', nom: '', tel: '', mail: '', mod: 'Domicilio', reg: 'Metropolitana', com: '', dir: '', calle: '', num: '', dep: '', ref: '', emp: 'auto', q: '', filas: [], libreN: '', libreP: '', envio: '', motivo: '', pago: 'no', err: '' };
   pintarManual(); $('#manual').style.display = 'flex';
   cargarReglas().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarManual(); }).catch(() => { REGLAS = null; const e = $('#manEnv'); if (e) e.textContent = 'No pude leer las reglas de envío: escribe el monto a mano.'; });
   cargarCatalogo().then(() => { if (MAN && $('#manual').style.display === 'flex') pintarManual(); }).catch(() => { const r = $('#manRes'); if (r) r.innerHTML = '<span class="m-err">No pude leer el catálogo: agrega los productos con «Otra cosa».</span>'; });
@@ -1821,15 +1881,18 @@ function pintarManual() {
   $('#manCaja').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><b style="font-size:18px">Pedido manual</b><span style="font-size:13px;color:var(--gris)">Venta por chat o en persona${M.quien ? ' · lo ingresa ' + esc(M.quien) : ''}</span></div>
     <div class="m-grid">${M.quien ? '' : `<div><h3>Lo ingresa</h3>${seg('quien', [['Javi', 'Javi'], ['Caro', 'Caro']])}<small style="color:var(--gris)">Se pregunta una sola vez en este equipo.</small></div>`}<div><h3>Canal</h3>${seg('canal', [['WhatsApp', 'WhatsApp'], ['Instagram', 'Instagram'], ['Facebook', 'Facebook'], ['En persona', 'En persona']])}</div></div>
-    <h3>Cliente</h3>
+    <div class="datos-cli"><h3>Cliente</h3>
     <div class="m-grid">${campo('nom', 'Nombre y apellido', 'Josefa Torres', 'autocomplete="off"')}${campo('tel', 'Teléfono', '9 8765 4321', 'inputmode="tel" autocomplete="off"')}${campo('mail', 'Correo (opcional)', 'nombre@correo.cl', 'type="email" autocomplete="off"')}</div>
+    <div class="m-cli" id="manCli">${cliManualHTML()}</div>
     <h3>Entrega</h3>
     ${seg('mod', [['Domicilio', 'A domicilio'], ['Punto Bluexpress', 'Punto Blue']])}
-    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option ${r === M.reg ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select></label>
-      ${campo('com', 'Comuna', 'Ñuñoa', 'autocomplete="off"')}
-      ${campo('dir', M.mod === 'Domicilio' ? 'Calle y número' : 'Dirección de referencia (para buscar el punto)', 'Av. Matta 1234', 'autocomplete="off"')}
-      ${M.mod === 'Domicilio' ? campo('ref', 'Depto, casa o referencia (opcional)', 'Depto 504', 'autocomplete="off"') : ''}</div>
-    <div><h3>Va por</h3>${seg('emp', empOps)}</div>
+    <div class="m-grid"><label>Región<select data-mk="reg">${REGIONES_WEB.map(r => `<option value="${esc(r)}" ${r === M.reg ? 'selected' : ''}>${esc(r)} (${NUM_REGION[r]})</option>`).join('')}</select></label>
+      ${campo('com', 'Comuna', 'Escribe o elige', 'autocomplete="off" list="manComLista"')}<datalist id="manComLista">${(COMUNAS[M.reg] || []).map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      ${M.com && !comunaEnLista(M.reg, M.com) ? '<span class="m-err" style="grid-column:1/-1">⚠️ Esa comuna no está en la lista de Blue: revísala con el cliente.</span>' : ''}</div>
+    ${M.mod === 'Domicilio' ? `<div class="dir-tit">Dirección</div><div class="m-grid dir-4">${campo('calle', 'Calle', 'Av. Matta', 'autocomplete="off"')}${campo('num', 'Número', '1234 o S/N', 'autocomplete="off"')}
+      <span class="ancho">${campo('dep', 'Departamento, oficina, etc. (opcional)', 'Depto 504', 'autocomplete="off"')}</span><span class="ancho">${campo('ref', 'Referencia (opcional)', 'Villa, cerca de…', 'autocomplete="off"')}</span></div>`
+      : `<div class="m-grid" style="margin-top:8px">${campo('dir', 'Dirección de referencia (para buscar el punto)', 'Av. Matta 1234', 'autocomplete="off"')}</div>`}
+    <div><h3>Va por</h3>${seg('emp', empOps)}</div></div>
     <h3>Productos</h3>
     <label style="display:flex;flex-direction:column;gap:3px;font-size:13px;color:#444">Buscar en el catálogo<input data-mk="q" value="${esc(M.q)}" placeholder="Escribe: UC, Colo-Colo, camiseta, Goku…" autocomplete="off"></label>
     <div class="m-res" id="manRes"><span style="font-size:13px;color:var(--gris)">${CATP ? '' : 'Cargando el catálogo…'}</span></div>
@@ -1869,7 +1932,7 @@ function totalesManual() {
 }
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
-  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'nom') { M.cliUsado = ''; $('#manCli').innerHTML = cliManualHTML(); } if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
   if (t.dataset.fi !== undefined) {
     const f = M.filas[+t.dataset.fi];
     if (t.dataset.fj !== undefined) { ajustarCams(f); f.cams[+t.dataset.fj][t.dataset.fk] = t.value; return; }
@@ -1877,11 +1940,13 @@ $('#manual').addEventListener('input', ev => {
     totalesManual();
   }
 });
-$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); } });
+$('#manual').addEventListener('change', ev => { if (ev.target.dataset.mk === 'reg' && MAN) { MAN.reg = ev.target.value; pintarManual(); }
+  if (ev.target.dataset.mk === 'com' && MAN) { const f = buscarComuna(ev.target.value, MAN.reg); if (f) { MAN.com = f.comuna; MAN.reg = f.region; } pintarManual(); } });
 $('#manual').addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || !MAN) return;
   const M = MAN;
-  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }   // lo escrito queda guardado hasta guardar o recargar
+  if (b.id === 'manCerrar') { $('#manual').style.display = 'none'; return; }
+  if (b.dataset.mcli !== undefined) { usarCliente(CLI_SUG[+b.dataset.mcli]); return; }   // lo escrito queda guardado hasta guardar o recargar
   if (b.dataset.mset) { M[b.dataset.mset] = b.dataset.v; if (b.dataset.mset === 'quien') { try { localStorage.setItem('aureo-equipo', b.dataset.v); } catch (e) { } } M.err = ''; pintarManual(); return; }
   if (b.dataset.madd !== undefined) {
     const p = CATP[+b.dataset.madd];
@@ -1906,7 +1971,7 @@ $('#manual').addEventListener('click', async ev => {
 });
 async function guardarManual(btn) {
   const M = MAN, T = calcManual(), tel = String(M.tel).replace(/\D/g, '');
-  const falta = [['nom', 'el nombre'], ['com', 'la comuna'], ['dir', M.mod === 'Domicilio' ? 'la calle y número' : 'la dirección de referencia']].filter(([k]) => !String(M[k]).trim()).map(x => x[1]);
+  const falta = [['nom', 'el nombre'], ['com', 'la comuna'], ...(M.mod === 'Domicilio' ? [['calle', 'la calle'], ['num', 'el número (o S/N)']] : [['dir', 'la dirección de referencia']])].filter(([k]) => !String(M[k]).trim()).map(x => x[1]);
   M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length ? 'Agrega al menos un producto.'
     : !M.quien ? 'Elige quién lo ingresa (Javi o Caro).'
     : M.filas.some(f => f.cam && (ajustarCams(f), f.cams).some(k => !String(k.nom).trim())) ? 'Escribe el nombre y número de cada camiseta.'
@@ -1917,7 +1982,7 @@ async function guardarManual(btn) {
   M.id = M.id || nuevoIdM();
   const cams = M.filas.filter(f => f.cam), its = M.filas.filter(f => !f.cam);
   const p = { tipo: 'pedido', id: M.id,
-    cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.dir.trim() + (M.mod === 'Domicilio' && M.ref.trim() ? ' · ' + M.ref.trim() : ''), necesita: '' },
+    cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.mod === 'Domicilio' ? armarDir(M) : M.dir.trim(), necesita: '' },
     items: its.map(f => ({ n: f.n, c: f.c, pu: f.pu, escudo: !!f.escudo, col: false })),
     camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + ventaFila(f), 0),
       detalle: cams.flatMap(f => f.cams.slice(0, f.c).map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)),

@@ -10,7 +10,7 @@ Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · es
 ## Por hacer
 - W1/W2 · **A futuro: «haz la tuya»** (Áureo, 6-dic): el cliente ve una camiseta de cierto tamaño y pide la suya con su equipo, nombre y número. No antes de tener más camisetas en esos tamaños. Borrador ya probado (configurador + mensaje de WhatsApp) en la historia de PROGRESS del repo privado, 6-dic · por hacer
 - W1/W2/W3 · Renombrar los tamaños de las camisetas a Chica · Mediana · Grande · Gigante (hoy Promo · Chica · Mediana · Grande): planilla web, PRECIOS y bandeja en el mismo cambio (la bandeja cruza por nombre) · espera a Áureo
-- W2/W3 · Región con número + comuna en desplegable (6-dic, Áureo): subido. Falta mirar la bandeja con la clave y pedidos reales (el aviso «Comuna escrita a mano» y la lista de comunas en Editar / + Manual) · Áureo · espera a Áureo
+- W2/W3 · Región con número + comuna en desplegable (6-dic, Áureo): subido; en la bandeja se perdió el 7-dic y se repuso el 8-dic (junto con la dirección en 4 casillas). Falta mirar la bandeja con la clave y pedidos reales (el aviso «Comuna escrita a mano» y la lista de comunas en Editar / + Manual) · Áureo · espera a Áureo
 - W3 · Bandeja: pegar `Codigo.gs` nuevo en Apps Script (Implementar → Nueva versión) para que lea `descPack` (descuento Pack Messi + Ronaldo del carrito) y lo reparta en las camisetas; mientras no se pegue, esos pedidos salen con el aviso «los productos suman… pero el total fue…» y el total igual está bien · Áureo · espera a Áureo
 
 ### Juntado el 4-dic-2026 desde los chats de {AUREO} PÁGINA WEB (Windows) y lo que subió el Mac

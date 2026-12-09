@@ -7,8 +7,9 @@
    {libre:"Personalizado"|"Otro", n, c, pu}; a la bandeja sale «Personalizado · Nombre» u «Nombre» (ahí avisa que no está en el catálogo).
    Lo carga index.html después de pedido.js. Usa las globales de base.js y pedido.js (P, clp, esc, norm, img, envio, nuevoId…). */
 let R=null;
-function rNuevo(){return{items:[],cams:[],camTotal:null,mini:false,series:[],desc:0,motivo:"",envio:null,k:{nom:"",tel:"",mail:"",reg:"Metropolitana",com:"",dir:"",mod:"Domicilio"},buscar:""}}
-function rCargar(){if(R)return;try{R=JSON.parse(localStorage.getItem("aureo-rapido")||"null")}catch(e){}if(!R||!R.k)R=rNuevo()}
+function rNuevo(){return{items:[],cams:[],camTotal:null,mini:false,series:[],desc:0,motivo:"",envio:null,k:{nom:"",tel:"",mail:"",reg:"Metropolitana",com:"",calle:"",num:"",dep:"",ref:"",mod:"Domicilio"},buscar:""}}
+function rCargar(){if(R)return;try{R=JSON.parse(localStorage.getItem("aureo-rapido")||"null")}catch(e){}if(!R||!R.k)R=rNuevo();
+  if(R.k.dir&&R.k.calle===undefined){Object.assign(R.k,partirDir(R.k.dir));delete R.k.dir}} /* guardado antes del 8-dic: «dir» en un solo texto */
 function rGuardar(){try{localStorage.setItem("aureo-rapido",JSON.stringify(R))}catch(e){}}
 const rProd=x=>x.libre?{nombre:x.n||"",precio:0,libre:x.libre}:porSlug(x.s);
 const rNomLibre=x=>x.libre==="Personalizado"?"Personalizado · "+String(x.n||"").trim():String(x.n||"").trim();
@@ -70,14 +71,18 @@ function vistaRapido(){
       <div class="chips-ded">${["Cerrada por interno","Cliente frecuente","Reposición","Amigo/familia"].map(m=>`<button type="button" data-rmot="${m}">${m}</button>`).join("")}</div>
     </div>
 
-    <div class="panel"><h3>5 · Cliente y envío</h3>
+    <div class="panel datos-cli"><h3>5 · Cliente y envío</h3>
       <label class="campo">Nombre y apellido<input id="rNom" value="${esc(R.k.nom)}"></label>
       <div class="fila"><label class="campo" style="flex:1">Teléfono<input id="rTel" type="tel" inputmode="tel" value="${esc(R.k.tel)}"></label>
         <label class="campo" style="flex:1">Correo (opcional)<input id="rMail" type="email" value="${esc(R.k.mail)}"></label></div>
       <div class="fila"><label class="campo" style="flex:1">Región<select id="rReg">${REGIONES.map(r=>`<option value="${r}"${r===R.k.reg?" selected":""}>${r} (${NUM_REGION[r]})</option>`).join("")}</select></label>
         <label class="campo" style="flex:1">Comuna<input id="rCom" list="rComLista" autocomplete="off" value="${esc(R.k.com)}"><datalist id="rComLista">${(COMUNAS[R.k.reg]||[]).map(c=>`<option value="${c}">`).join("")}</datalist></label></div>
       ${R.k.com&&!comunaEnLista(R.k.reg,R.k.com)?`<p class="nota">⚠️ «${esc(R.k.com)}» no está en la lista de comunas de Blue: revísala con el cliente.</p>`:""}
-      <label class="campo">Dirección<input id="rDir" value="${esc(R.k.dir)}"></label>
+      <div class="dir-bloque"><div class="dir-tit">Dirección</div>
+        <div class="fila"><label class="campo" style="flex:2">Calle<input id="rCalle" value="${esc(R.k.calle||"")}" placeholder="Av. Matta"></label>
+          <label class="campo" style="flex:1">Número<input id="rNum" value="${esc(R.k.num||"")}" placeholder="1234 o S/N"></label></div>
+        <label class="campo">Departamento, oficina, etc. (opcional)<input id="rDep" value="${esc(R.k.dep||"")}" placeholder="Depto 504"></label>
+        <label class="campo">Referencia (opcional)<input id="rRef" value="${esc(R.k.ref||"")}" placeholder="Villa, cerca de…"></label></div>
       <label class="r-pu" style="margin-top:10px">Envío que paga $<input inputmode="numeric" id="rEnv" value="${X.env}"> <small>${R.envio!=null?`<a href="#" data-renvauto>volver a automático (${clp(X.auto.c)})</a>`:"automático"}</small></label>
     </div>
 
@@ -111,7 +116,7 @@ function vistaRapido(){
   document.getElementById("rDesc").onchange=e=>{R.desc=num(e.target.value);re()};
   const mo=document.getElementById("rMotivo");mo.oninput=()=>{R.motivo=mo.value;rGuardar()};
   v.querySelectorAll("[data-rmot]").forEach(x=>x.onclick=()=>{R.motivo=x.dataset.rmot;re()});
-  [["rNom","nom"],["rTel","tel"],["rMail","mail"],["rCom","com"],["rDir","dir"]].forEach(([id,k])=>{const el=document.getElementById(id);el.oninput=()=>{R.k[k]=el.value;rGuardar()};if(k==="com")el.onchange=()=>{const f=buscarComuna(el.value,R.k.reg);if(f){R.k.com=f.comuna;R.k.reg=f.region;rGuardar()}re()}});
+  [["rNom","nom"],["rTel","tel"],["rMail","mail"],["rCom","com"],["rCalle","calle"],["rNum","num"],["rDep","dep"],["rRef","ref"]].forEach(([id,k])=>{const el=document.getElementById(id);el.oninput=()=>{R.k[k]=el.value;rGuardar()};if(k==="com")el.onchange=()=>{const f=buscarComuna(el.value,R.k.reg);if(f){R.k.com=f.comuna;R.k.reg=f.region;rGuardar()}re()}});
   document.getElementById("rReg").onchange=e=>{R.k.reg=e.target.value;re()};
   v.querySelectorAll("[data-rmod]").forEach(x=>x.onclick=()=>{R.k.mod=x.dataset.rmod;re()});
   document.getElementById("rEnv").onchange=e=>{R.envio=num(e.target.value);re()};
@@ -123,7 +128,7 @@ function vistaRapido(){
 function rEnviar(btn){
   const X=rCuentas(),k=R.k,falta=[];
   if(!X.L.length&&!R.cams.length)falta.push("productos");
-  [["nom","nombre"],["tel","teléfono"],["com","comuna"],["dir","dirección"]].forEach(([c,n])=>{if(!String(k[c]||"").trim())falta.push(n)});
+  [["nom","nombre"],["tel","teléfono"],["com","comuna"],["calle","calle"],["num","número (o S/N)"]].forEach(([c,n])=>{if(!String(k[c]||"").trim())falta.push(n)});
   if(falta.length){toast("Falta: "+falta.join(", "));return}
   if(k.tel.replace(/\D/g,"").length<8){toast("Revisa el teléfono");return}
   if(k.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(k.mail.trim())){toast("Revisa el correo");return}
@@ -139,7 +144,7 @@ function rEnviar(btn){
   R.id=R.id||nuevoId();rGuardar();
   const eqB=rEqBase();
   const p={tipo:"pedido",id:R.id,
-    cliente:{nombre:k.nom.trim(),tel:k.tel.trim(),mail:(k.mail||"").trim(),entrega:k.mod,region:k.reg,comuna:k.com.trim(),dir:k.dir.trim(),necesita:""},
+    cliente:{nombre:k.nom.trim(),tel:k.tel.trim(),mail:(k.mail||"").trim(),entrega:k.mod,region:k.reg,comuna:k.com.trim(),dir:armarDir(k),necesita:""},
     items:X.L.map(x=>({n:x.libre?rNomLibre(x):x.p.nombre,c:x.c,pu:x.puF,escudo:x.libre?false:esEscudo(x.p),col:false})),
     camisetas:R.cams.length?{c:R.cams.length,total:X.cam,detalle:R.cams.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:""}:null,
     mini:null,regaloMini:!!R.mini,series:R.series.filter(Boolean).join(", "),

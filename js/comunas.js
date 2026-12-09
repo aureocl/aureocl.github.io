@@ -10,3 +10,19 @@ function buscarComuna(txt,reg){const n=normCom(txt);if(!n)return null;const regs
   for(const r of regs){const c=COMUNAS[r].find(c=>normCom(c)===n);if(c)return{region:r,comuna:c}}return null}
 /* ¿La comuna está en la lista de esa región? (si no, la escribieron a mano y hay que revisarla antes de mandar a Blue) */
 function comunaEnLista(reg,com){return !!(COMUNAS[reg]||[]).find(c=>normCom(c)===normCom(com))}
+/* Dirección en 4 partes (Áureo, 8-dic-2026): calle · número · depto/oficina (opcional) · referencia (opcional), las mismas 4 columnas
+   del Excel de Blue (Nombre Calle, N° Domicilio, Dpto / Oficina, Referencia Ayuda). A la planilla sigue yendo un solo texto «dir»
+   con forma fija: «Av. Matta 1234, Depto 504 · Ref: Villa Los Aromos». partirDir lo vuelve a separar (también los pedidos antiguos). */
+function armarDir(d){d=d||{};const t=k=>String(d[k]||"").trim();
+  const base=[t("calle"),t("num")].filter(Boolean).join(" ")+(t("dep")?", "+t("dep"):"");
+  return [base,t("ref")?"Ref: "+t("ref").replace(/^ref(erencia)?\s*:\s*/i,""):""].filter(Boolean).join(" · ")}
+function partirDir(dir){
+  const partes=String(dir||"").split(/\s+·\s+/),base=partes.shift()||"",refs=[],deps=[];
+  partes.forEach(s=>{s=s.trim();if(!s)return;if(/^ref(erencia)?\s*:/i.test(s))refs.push(s.replace(/^ref(erencia)?\s*:\s*/i,""));else deps.push(s)});
+  const [princ,...coma]=base.split(",");const t=princ.trim().split(/\s+/).filter(Boolean);
+  const DEP=/^(dep(to|artamento)?|dpto|of(icina)?|casa|torre|block|piso|parcela|lote|sitio)\.?$/i;
+  let i=-1;for(let k=t.length-1;k>=0;k--)if((/\d/.test(t[k])||/^s\/?n$/i.test(t[k]))&&!(k>0&&DEP.test(t[k-1]))){i=k;break}
+  const j=xs=>xs.map(s=>String(s).trim()).filter(Boolean).join(", ");
+  if(i<=0)return{calle:princ.trim(),num:"",dep:j([...coma,...deps]),ref:j(refs)};
+  return{calle:t.slice(0,i).join(" ").replace(/\s+(n[°º.]?|#|n[uú]mero)$/i,"").trim(),num:/^s\/?n$/i.test(t[i])?"S/N":t[i].replace(/^(n[°º.]?|#)/i,"").replace(/[^0-9A-Za-z\-]/g,""),
+    dep:j([t.slice(i+1).join(" "),...coma,...deps]),ref:j(refs)}}
