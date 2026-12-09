@@ -15,6 +15,16 @@ const precioCamsTot=n=>n?(conEscudo()?precioCams(n):solasPrecio(n)):0;
 /* Lo que costarían sin oferta: con escudo, como solas; sin escudo, una por una a precio de lista. */
 const camsSinOferta=n=>n?(conEscudo()?solasPrecio(n):(solaFila()?solaFila().precio*n:0)):0;
 const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
+/* Camisetas personalizadas Mediana, Grande y Gigante (Áureo, 9-dic-2026): entran al carro como producto (su precio y su costo en
+   el maestro). En «Lo que llevas» se escribe equipo, nombre y número de cada una; van al WhatsApp y al pedido (items[].det).
+   La Mini sigue en el pack de siempre. Letras máximas por tamaño = prototipo de tallas (grillas-equipos/tallas-camisetas-prototipo). */
+const CAM_LETRAS={mediana:9,grande:11,gigante:14};
+const tallaCam=p=>{const m=p&&p.slug&&p.slug.match(/^camiseta-personalizada-(mediana|grande|gigante)$/);return m?m[1]:""};
+let camG={};try{camG=JSON.parse(localStorage.getItem("aureo-camg")||"{}")||{}}catch(e){camG={}}
+const guardarCamG=()=>{try{localStorage.setItem("aureo-camg",JSON.stringify(camG))}catch(e){}};
+function camsG(){const L=[];items().forEach(x=>{const t=tallaCam(x.p);if(!t)return;const a=camG[x.s]=(camG[x.s]||[]).slice(0,x.c);
+  while(a.length<x.c)a.push({eq:"",n:"",d:""});a.forEach((c,i)=>L.push({s:x.s,i,t,c,nom:x.p.nombre}))});return L}
+const detCamG=s=>(camG[s]||[]).map(c=>`${c.n} ${c.d} - ${c.eq||eqBase()}`);
 /* Pack Messi + Ronaldo (Áureo, 4-dic-2026: «si alguien agrega por separado a Messi y después a Ronaldo, el descuento automático»).
    Cada par Messi + Ronaldo del carro queda a precio de pack: dos Medianas (ex Promo, 7-dic-2026) = $46.000 (−$4.000); cualquier otro par = −$5.000.
    Se emparejan de la más cara a la más barata. Los productos «Pack Messi + Ronaldo …» ya traen el precio rebajado y no suman aquí. */
@@ -80,6 +90,11 @@ function vistaPedido(){
     const g=enviadoReciente();
     html=`${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>`).join("")}
+      ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
+        const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
+        return `<p class="nota" style="margin:12px 0 4px"><b>Tus camisetas:</b> elige el equipo y escribe el nombre y el número de cada una.</p>`+G.map(({s,i,t,c,nom})=>`<div class="cam-fila"><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
+          <div><div class="et">${esc(nom.replace(/^Camiseta personalizada /,"Camiseta "))}${G.filter(g=>g.s===s).length>1?" "+(i+1):""} · hasta ${CAM_LETRAS[t]} letras</div><select data-geq="${s}|${i}">${ops(c.eq||"")}</select>
+          <div class="nn"><input maxlength="${CAM_LETRAS[t]}" placeholder="Nombre (máx. ${CAM_LETRAS[t]})" value="${esc(c.n)}" data-gn="${s}|${i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-gd="${s}|${i}"></div></div></div>`).join("")})()}
       ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
       ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
@@ -249,7 +264,7 @@ function vistaPedido(){
   v.innerHTML=`<div class="wrap pedido">${puntos()}${html}</div><div class="barra-fija">${pie}</div>`;
 
   // Eventos comunes
-  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&!e0&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.eq)){toast("Elige el equipo de cada camiseta");return}siguiente()});
+  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="pedido"&&camsG().some(({c})=>!c.eq||!c.n.trim()||c.d==="")){toast("Elige el equipo y escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&!e0&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.eq)){toast("Elige el equipo de cada camiseta");return}siguiente()});
   v.querySelectorAll("[data-nogracias]").forEach(b=>b.onclick=()=>{if(b.dataset.nogracias==="camisetas"){camisetas=[];guardar();if(!e0){vistaPedido();return}}siguiente()});
   v.querySelectorAll("[data-nuevo]").forEach(a=>a.onclick=ev=>{ev.preventDefault();pedidoNuevo()});
   v.querySelectorAll("[data-mirar]").forEach(b=>b.onclick=()=>{mirando=!mirando;vistaPedido()});
@@ -260,6 +275,10 @@ function vistaPedido(){
   v.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>{const k=+b.dataset.cam;camisetas=Array.from({length:k},(_,i)=>camisetas[i]||{n:"",d:""});const x=window.scrollY;vistaPedido();if(etapa==="camisetas")window.scrollTo(0,x)});
   v.querySelectorAll("[data-cn]").forEach(i=>i.oninput=()=>camDe(i.dataset.cn).n=i.value.toUpperCase());
   v.querySelectorAll("[data-cd]").forEach(i=>i.oninput=()=>camDe(i.dataset.cd).d=i.value.replace(/\D/g,""));
+  const gDe=k=>{const [s,i]=k.split("|");camsG();return camG[s][+i]};
+  v.querySelectorAll("[data-gn]").forEach(i=>i.oninput=()=>{gDe(i.dataset.gn).n=i.value.toUpperCase();guardarCamG()});
+  v.querySelectorAll("[data-gd]").forEach(i=>i.oninput=()=>{gDe(i.dataset.gd).d=i.value.replace(/\D/g,"");guardarCamG()});
+  v.querySelectorAll("[data-geq]").forEach(s=>s.onchange=()=>{gDe(s.dataset.geq).eq=s.value;guardarCamG();v.querySelector(`[data-gimg="${s.dataset.geq}"]`).src=fotoEq(s.value)});
   v.querySelectorAll("[data-ceq]").forEach(s=>s.onchange=()=>{camDe(s.dataset.ceq).eq=s.value;v.querySelector(`[data-fimg="${s.dataset.ceq}"]`).src=fotoEq(s.value)});
   v.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{const s=b.dataset.col;if(carro.some(c=>c.s===s)){carro=carro.filter(c=>c.s!==s);coleccion.delete(s);guardar()}else{agregar(s,1,true);coleccion.add(s);medir("OfertaAceptada",{oferta:"coleccion",item:s})}const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{agregar(b.dataset.seg,1,true);toast(`Descuento por ${nEscudos()} escudos: −${clp(descEscudos(nEscudos()))}`);siguiente()});
@@ -382,7 +401,7 @@ const eqBase=()=>{const e=escudosEn()[0];return e?(EQUIPOS_CAM.find(x=>norm(x[0]
 /* Tarjetita «De / Para» del regalo sin empaque (Áureo, 4-dic-2026). Con empaque va la dedicatoria escrita a mano. */
 const dePara=()=>{if(!datos.regalo||bumps.empaque)return"";const d=(datos.de||"").trim(),p=(datos.para||"").trim();return d||p?`De: ${d||"-"} / Para: ${p||"-"}`:""};
 function resumenCorto(F){
-  const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}`);
+  const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}${tallaCam(x.p)?`: ${detCamG(x.s).join(", ")}`:""}`);
   if(camisetas.length)L.push(`${camisetas.length} camiseta${camisetas.length>1?"s":""}${camRegalo()?" + 1 de regalo":""}: ${[...camisetas,...(camRegalo()?[datos.camReg||{}]:[])].map(c=>`${c.n} ${c.d}${(c.eq||eqBase())!==eqBase()?` (${c.eq})`:""}`).join(", ")}`);
   if(F.T.descPack)L.push(`${txtPackMR()}: -${clp(F.T.descPack)}`);
   if(F.T.mini)L.push(`Mini sorpresa x${minis}`);
@@ -445,7 +464,7 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
     const r=camRegalo()?(datos.camReg||{}):null;
     const p={tipo:"pedido",id,
       cliente:{nombre:g("fNom"),tel:g("fTel"),mail:g("fMail"),entrega:mod,region:g("fReg"),comuna:g("fCom"),dir:g("fDir"),necesita:""},
-      items:items().map(x=>({n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s)})),
+      items:items().map(x=>({n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})})),
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
       mini:T.mini?{c:minis,total:T.mini}:null,
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
@@ -483,7 +502,7 @@ function abrirWhatsApp(texto){
 }
 function avisoWA(){const a=document.getElementById("waAviso");if(!a)return;a.classList.add("fallo");const f=a.querySelector("[data-falla]");if(f)f.hidden=false;a.scrollIntoView({behavior:"smooth",block:"center"})}
 function enviadoReciente(){try{const x=JSON.parse(localStorage.getItem("aureo-enviado")||"null");return x&&Date.now()-x.t<2*864e5?x:null}catch(e){return null}}
-function pedidoNuevo(){carro=[];camisetas=[];guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
+function pedidoNuevo(){carro=[];camisetas=[];camG={};guardarCamG();guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
 
 function vistaListo(){
   modo("en-pedido","Pedido listo");window.scrollTo(0,0);

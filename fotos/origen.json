@@ -198,14 +198,14 @@
   "producto": "Calamardo F*ck you",
   "protegida": true
  },
- "camiseta-messi-barcelona-chica": {
-  "fecha": "2026-12-04T08:40:02",
+ "camiseta-messi-barcelona-gigante": {
+  "fecha": "2026-12-04T08:40:10",
   "origen": "taller",
-  "producto": "Camiseta Messi Barcelona Chica",
+  "producto": "Camiseta Messi Barcelona Gigante",
   "protegida": true
  },
  "camiseta-messi-barcelona-grande": {
-  "fecha": "2026-12-04T08:40:10",
+  "fecha": "2026-12-04T08:40:02",
   "origen": "taller",
   "producto": "Camiseta Messi Barcelona Grande",
   "protegida": true
@@ -222,20 +222,38 @@
   "producto": "Camiseta personalizada (con escudo)",
   "protegida": true
  },
+ "camiseta-personalizada-gigante": {
+  "fecha": "2026-12-09T12:00:00",
+  "origen": "claude",
+  "producto": "Camiseta personalizada Gigante",
+  "protegida": true
+ },
+ "camiseta-personalizada-grande": {
+  "fecha": "2026-12-09T12:00:00",
+  "origen": "claude",
+  "producto": "Camiseta personalizada Grande",
+  "protegida": true
+ },
+ "camiseta-personalizada-mediana": {
+  "fecha": "2026-12-09T12:00:00",
+  "origen": "claude",
+  "producto": "Camiseta personalizada Mediana",
+  "protegida": true
+ },
  "camiseta-personalizada-sola": {
   "fecha": "2026-11-13T01:17:39",
   "origen": "laboratorio",
   "producto": "Camiseta personalizada (sola)",
   "protegida": true
  },
- "camiseta-ronaldo-portugal-chica": {
-  "fecha": "2026-12-04T08:40:18",
+ "camiseta-ronaldo-portugal-gigante": {
+  "fecha": "2026-12-04T08:40:26",
   "origen": "taller",
-  "producto": "Camiseta Ronaldo Portugal Chica",
+  "producto": "Camiseta Ronaldo Portugal Gigante",
   "protegida": true
  },
  "camiseta-ronaldo-portugal-grande": {
-  "fecha": "2026-12-04T08:40:26",
+  "fecha": "2026-12-04T08:40:18",
   "origen": "taller",
   "producto": "Camiseta Ronaldo Portugal Grande",
   "protegida": true
@@ -848,14 +866,14 @@
   "producto": "Pack Huntrix + Derpy",
   "protegida": true
  },
- "pack-messi-ronaldo-chicas": {
-  "fecha": "2026-12-04T08:40:43",
+ "pack-messi-ronaldo-gigantes": {
+  "fecha": "2026-12-04T08:40:58",
   "origen": "taller",
-  "producto": "Pack Messi + Ronaldo Chicas",
+  "producto": "Pack Messi + Ronaldo Gigantes",
   "protegida": true
  },
  "pack-messi-ronaldo-grandes": {
-  "fecha": "2026-12-04T08:40:58",
+  "fecha": "2026-12-04T08:40:43",
   "origen": "taller",
   "producto": "Pack Messi + Ronaldo Grandes",
   "protegida": true

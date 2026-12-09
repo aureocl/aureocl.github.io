@@ -857,9 +857,9 @@ const VIDEOS=[
 const PARA=[
   {re:/música/i,f:p=>p.cat==="Música",ir:"musica"},
   {re:/mascota/i,f:p=>/mascota/i.test(p.nombre),ir:"mascotas"},
-  {re:/hincha|abuel|suegro/i,f:p=>["Escudos de fútbol","Camisetas personalizadas","Básquetbol"].includes(p.cat),ir:"escudos-chilenos"},
+  {re:/hincha|abuel|suegro/i,f:p=>["Escudos de fútbol","Camisetas","Camisetas personalizadas","Básquetbol"].includes(p.cat),ir:"escudos-chilenos"},
   {re:/niñ|sobrino|ahijado/i,f:p=>["Figuras 3D mini","Figuras 2D"].includes(p.cat),ir:"figuras-3d-mini"},
-  {re:/pareja/i,f:p=>["Camisetas personalizadas","Música","Figuras 2D","Escudos de fútbol"].includes(p.cat),ir:"camisetas"},
+  {re:/pareja/i,f:p=>["Camisetas","Camisetas personalizadas","Música","Figuras 2D","Escudos de fútbol"].includes(p.cat),ir:"camisetas"},
   {re:/amigo fan/i,f:p=>["Figuras 2D","Figuras 3D mini","Música","Básquetbol","Figuras 3D grandes"].includes(p.cat),ir:"figuras-2d"},
   {re:/./,f:()=>true}];
 const PRESUP=[["Cualquier precio",0,1e9],["Hasta $10.000",0,10000],["Hasta $20.000",0,20000],["Hasta $30.000",0,30000],["Más de $30.000",30001,1e9]];
@@ -920,7 +920,7 @@ function pon(o,v){b.classList.remove(...GRUPOS[o]);b.classList.add(o==="v"?v:o+v
   if(o==="v")ordenar(v==="cel");
   if(window.medirH1&&"vfs".includes(o))setTimeout(medirH1,50)}
 /* Celular: después de la portada van categorías, más vendidos y altiro la prueba social; luego el resultado, los videos y cómo funciona */
-const CAT_LINK={"Escudos de fútbol":"escudos-chilenos","Camisetas personalizadas":"camisetas","Música":"musica","Figuras 3D mini":"figuras-3d-mini","Figuras 2D":"figuras-2d","Básquetbol":"basquetbol"};
+const CAT_LINK={"Escudos de fútbol":"escudos-chilenos","Camisetas":"camisetas","Camisetas personalizadas":"camisetas","Música":"musica","Figuras 3D mini":"figuras-3d-mini","Figuras 2D":"figuras-2d","Básquetbol":"basquetbol"};
 const SEC=id=>document.querySelector(`[data-sec="${id}"]`).closest("section");
 const ORDEN_PC=[...document.querySelectorAll(".marco>section,.marco>.sellos")];
 const ORDEN_CEL=["cat","vend","banda","hist","resultado","videos","pasos"];
@@ -1092,13 +1092,13 @@ function conDatos(ok){
    NICHOS.forEach(n=>{const f=FOTOS[n.k];if(!f||f.collage)return;const ya=new Set([(f.cap||"").split("·")[0].trim()]);f.extra=(EX[n.k]||[]).map(x=>({src:fotoP(x),cap:x.nombre})).filter(x=>{const a=x.cap.split("·")[0].trim();if(x.src===f.src||ya.has(a))return false;ya.add(a);return true}).slice(0,2)})}
   const minDe=f=>{const ps=vis.filter(f).map(x=>x.precio);return ps.length?Math.min(...ps):0};
   const PRE={futbol:["Escudos",x=>x.cat==="Escudos de fútbol"],musica:["Cuadros de música",x=>x.cat==="Música"],figuras:["Figuras",x=>/^Figuras/.test(x.cat)],
-    camisetas:["Camisetas con tu nombre",x=>x.cat==="Camisetas personalizadas"],mascota:["Tu mascota en píxel",x=>/mascota/i.test(x.nombre)],basquet:["Escudos NBA",x=>x.cat==="Básquetbol"]};
+    camisetas:["Camisetas",x=>/^Camisetas/.test(x.cat)],mascota:["Tu mascota en píxel",x=>/mascota/i.test(x.nombre)],basquet:["Escudos NBA",x=>x.cat==="Básquetbol"]};
   if(ok)NICHOS.forEach(n=>{const [etq,f]=PRE[n.k];n.etq=etq;n.desde=minDe(f)});
   aplicaEpoca(EPOCAS.find(e=>e.id===sel.value));
   if(!ok)return;
   const desde=c=>{const ps=vis.filter(x=>x.cat===c).map(x=>x.precio);return ps.length?Math.min(...ps):0};
   /* Categorías: cada tarjeta va rotando las fotos de sus productos */
-  const CATS=[["Escudos de fútbol","Tu club, pieza por pieza"],["Camisetas personalizadas","Con tu nombre y tu número",camis],["Música","Tu disco favorito en la pared"],
+  const CATS=[["Escudos de fútbol","Tu club, pieza por pieza"],["Camisetas","Con tu nombre, o las de Messi y Ronaldo",camis],["Música","Tu disco favorito en la pared"],
     ["Figuras 3D mini","Tus personajes, en tu repisa"],["Figuras 2D","Anime, series y más"],["Básquetbol","Tu equipo de la NBA"]];
   $("cats").innerHTML=CATS.map(([c,s,fotos])=>{const ps=vis.filter(x=>x.cat===c);if(!ps.length)return"";
     const L=(fotos&&fotos.length?fotos:ps.map(fotoP)).slice(0,8);const n=fotos?"":`<span class="n">${ps.length} ${ps.length===1?"diseño":"diseños"}</span>`;
@@ -1133,10 +1133,10 @@ let MENU=[];
 function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]),F=T0.filter(esFigM),pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const T=[...new Set(F.map(temaM))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
   const sec=p=>typeof VARIANTES!=="undefined"&&VARIANTES.some(g=>g.some(([x])=>x===p.slug)&&g[0][0]!==p.slug);
-  const n=t=>F.filter(p=>temaM(p)===t&&!sec(p)).length+(t==="Fútbol"?T0.filter(p=>/^(Escudos de fútbol|Camisetas personalizadas)$/.test(p.cat)&&!sec(p)).length:0);
+  const n=t=>F.filter(p=>temaM(p)===t&&!sec(p)).length+(t==="Fútbol"?T0.filter(p=>/^(Escudos de fútbol|Camisetas|Camisetas personalizadas)$/.test(p.cat)&&!sec(p)).length:0);
   const n3=F.filter(p=>dimM(p)==="3D"&&!sec(p)).length,n2=F.filter(p=>dimM(p)==="2D"&&!sec(p)).length,c=s=>BASE+"#c/"+s;
-  MENU=[["Categorías",[["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas con tu nombre","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],["Temáticas","tematicas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros").map(t=>[t,idTemaM(t)])]]];
-  $("menuCat").innerHTML=`<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas con tu nombre</a></details>
+  MENU=[["Categorías",[["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],["Temáticas","tematicas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros").map(t=>[t,idTemaM(t)])]]];
+  $("menuCat").innerHTML=`<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas</a></details>
   <a class="solo" href="${c("basquetbol")}">🏀 Básquetbol</a><a class="solo" href="${c("musica")}">🎵 Música</a>
   <details><summary>🎬 Temáticas</summary><div class="tm">${T.map(t=>`<a href="${c(idTemaM(t))}">${TEMAS_ICO[t]||"🎬"} ${t}<span>${n(t)||""}</span></a>`).join("")}</div><a href="${c("tematicas")}"><b>Ver todas las temáticas →</b></a></details>
   <details class="ayuda"><summary><span>💡 ¿No sabes qué elegir?<small>Ideas para regalar y todo lo que hacemos</small></span></summary>

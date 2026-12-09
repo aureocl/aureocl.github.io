@@ -9,7 +9,7 @@ let cat="Todo";
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
 const esVarSec=p=>{const g=grupoDe(p.slug);return!!(g&&g[0][0]!==p.slug&&porSlug(g[0][0]))};
 const textoVar=p=>{const g=grupoDe(p.slug);return g?g.map(([s,l])=>(porSlug(s)?.nombre||"")+" "+l).join(" "):""};
-const esTam=g=>g.some(([,l])=>/^(mini|chic[oa]s?|median[oa]s?|grandes?|gigante|promo)$/i.test(l));
+const esTam=g=>g.some(([,l])=>/^(mini|chic[oa]s?|median[oa]s?|grandes?|gigantes?|promo)$/i.test(l));
 /* Buscador sin signos (Áureo, 24-nov-2026): «ohiggins», «o higgins» y «o'higgins» encuentran O'Higgins; «colocolo» encuentra Colo-Colo.
    Sin tildes, mayúsculas, apóstrofes, guiones ni puntos, en lo que se escribe y en el producto. */
 const plano=s=>norm(s).replace(/[^a-z0-9\s]/g,"");
@@ -72,7 +72,7 @@ const esFig3=p=>esFigura(p)&&dimension(p)==="3D",esFig2=p=>esFigura(p)&&dimensio
 const PAGS={
   "escudos-chilenos":{nom:"Escudos chilenos",ico:"🏟️",frase:"Tu club chileno, pieza por pieza.",f:p=>esEsc(p)&&!esIntl(p),rep:"colo-colo"},
   "escudos-internacionales":{nom:"Escudos internacionales",ico:"🌎",frase:"Los grandes del mundo, en tu pared.",f:p=>esEsc(p)&&esIntl(p),rep:"boca-juniors"},
-  "camisetas":{nom:"Camisetas con tu nombre",ico:"👕",frase:"Con tu nombre y tu número, en mini bloques.",f:p=>p.cat==="Camisetas personalizadas",img:()=>parCam(porSlug("colo-colo"))[0]},
+  "camisetas":{nom:"Camisetas",ico:"👕",frase:"Con tu nombre y tu número, o las de Messi y Ronaldo. En 4 tamaños: Mini, Mediana, Grande y Gigante.",f:p=>/^Camisetas/.test(p.cat),img:()=>parCam(porSlug("colo-colo"))[0]},
   "basquetbol":{nom:"Básquetbol",ico:"🏀",frase:"Tu equipo de la NBA, en tu pared.",f:p=>p.cat==="Básquetbol"},
   "musica":{nom:"Cuadros de música",ico:"🎵",frase:"Tu disco favorito, en tu pared.",f:p=>p.cat==="Música"},
   "figuras-3d":{nom:"Figuras 3D",ico:"🧸",corto:"Figuras 3D (de pie)",frase:"Figuras de pie, para la repisa o el escritorio.",f:esFig3,porTema:1},
@@ -303,6 +303,15 @@ function vistaElegir(){
   <footer><a class="avisame" target="_blank" href="${waLink("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a><br><br>Precios en pesos chilenos · Pago por transferencia, coordinado por WhatsApp.</footer>`;
   window.scrollTo({top:0,behavior:"instant"});transiciones();
 }
+/* Buscador: junto a cada escudo de fútbol, la camiseta con tu nombre de ese equipo (Áureo, 9-dic-2026: «cuando escriba Colo Colo,
+   que al lado salga la opción de las camisetas personalizadas»). Con la foto de la camiseta del club si la hay (CAM_PAR); si no, la genérica.
+   Con más de 4 escudos en los resultados (ej. «escudo») va UNA tarjeta de camiseta tras el primero, para no duplicar la página. */
+function tarjetaCamClub(e){const s=solaFila();if(!s)return"";const f=e?parCam(e)[0]:"",eq=e?(NOMBRE_VARIANTES[e.slug]||e.nombre).replace(/ \(.*\)$/,""):"";
+  let h=tarjeta(s).replace('<article class="card"','<article class="card card-cam"').replace(/<div class="nombre">.*?<\/div>/,`<div class="nombre">Camiseta ${eq?"de "+esc(eq):"de tu equipo"} con tu nombre</div>`);
+  return f?h.replace(/src="[^"]*"/,`src="${esc(f)}"`):h}
+function conCamisetas(L){const s=solaFila(),E=L.filter(esEscudo);if(!s||!E.length||L.some(p=>p.slug===s.slug))return L.map(tarjeta).join("");
+  const uno=E.length>4;let puesta=false;
+  return L.map(p=>{let h=tarjeta(p);if(esEscudo(p)&&(!uno||!puesta)){h+=tarjetaCamClub(uno?null:p);puesta=true}return h}).join("")}
 function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[];
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
@@ -332,7 +341,7 @@ function vistaCategoria(id){
       return `<div class="pc-sec"><h2 class="pc-sec-t">${esc(t)} <small>(${M.length})</small></h2>${s?`<a class="pc-sec-ver" href="#c/${s}">Ver todos →</a>`:""}</div>${enGrilla(muchos?M.slice(0,8):M)}${muchos?`<a class="pc-ver-mas" href="#c/${s}">Ver los ${M.length} ${esc(PAGS[s].nom.toLowerCase())} →</a>`:""}`}).join("")
     :pg.porTema?(()=>{const T=[...new Set(lista.map(temaDe))].sort((a,b)=>posTema(a)-posTema(b));
       return T.map(t=>{const M=lista.filter(p=>temaDe(p)===t),tid=idTema(t);return `<div class="pc-sec"><h2 class="pc-sec-t">${TEMAS_ICO[t]||"🎬"} ${esc(t)} <small>(${M.length})</small></h2>${tid?`<a class="pc-sec-ver" href="#c/${tid}">Ver todo ${esc(t)} →</a>`:""}</div>${enGrilla(M)}`}).join("")})()
-    :enGrilla(lista);
+    :id==="buscar"?`<div class="grilla">${conCamisetas(lista)}</div>`:enGrilla(lista);
   document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
   <div class="pc-top"><div class="h-wrap pc-top-in"><div><div class="pc-migas">${migas}</div>
     <h1>${pg.ico} ${esc(pg.nom)}</h1><p>${esc(pg.frase||"")}</p><span class="pc-cuenta">${esGrupo&&g.carpeta?`${herm.length} ${herm.length===1?"colección":"colecciones"}`:`${L.length} ${L.length===1?"producto":"productos"}`}${d?" · desde "+clp(d):""}</span></div>
