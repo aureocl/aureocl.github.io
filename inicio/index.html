@@ -714,7 +714,7 @@ body.cel .hero h1{min-height:0}
     <h2 data-t></h2><p class="sub" data-s></p>
     <div class="gars">
       <div class="gar"><b>Piezas completas</b><span>Siempre van piezas de más. Y si en 30 días te falta una, te la mandamos.</span></div>
-      <div class="gar"><b>Envío gratis</b><span class="num">A domicilio en Santiago desde $20.000 y en todo Chile desde $60.000.</span></div>
+      <div class="gar"><b>Envío gratis</b><span class="num">A domicilio en Santiago desde $20.000 y en todo Chile desde $50.000.</span></div>
       <div class="gar"><b>Seguimiento</b><span>Te mandamos el número apenas sale tu pedido.</span></div>
       <div class="gar"><b>Te ayudamos a armarlo</b><span>Si te trabas, nos escribes por WhatsApp y te guiamos.</span></div>
     </div>
@@ -787,43 +787,43 @@ const TIPO={
 const PERS_BASE=["Cumpleaños","Pareja","Niños","Amigo fan","Tiene mascota"];
 const EPOCAS=[
   {id:"navidad",n:"Navidad",desde:"11-01",hasta:"12-15",m:2/3,fila:"regalo",
-    barra:"🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad · Envío gratis desde <b>$20.000</b>",
+    barra:"🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Navidad",t:"El regalo que <em>no van a repetir</em>",s:"Elige por persona o por presupuesto. Pide hasta el 15 de diciembre y llega antes de Navidad, directo a quien lo recibe (excepto Arica, Aysén y Magallanes, donde ya no alcanza).",
     pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Exclusividad + urgencia real",cierre:"Pide hasta el 15 de diciembre y llega antes de Navidad. Si no lo encargas ahora, no alcanza para el 24."},
   {id:"ultimo",n:"Último minuto (16-24 dic)",desde:"12-16",hasta:"12-24",m:3/4,fila:"regalo",
-    barra:"🎁 Un regalo que se arma y se queda colgado · Envío gratis desde <b>$20.000</b>",  /* sin prometer fecha: cambiar cuando Áureo confirme qué llega antes del 24 */
+    barra:"🎁 Un regalo que se arma y se queda colgado · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",  /* sin prometer fecha: cambiar cuando Áureo confirme qué llega antes del 24 */
     ceja:"Para regalar",t:"El regalo que <em>no van a repetir</em>",s:"Elige por persona o por presupuesto. Te lo mandamos directo a quien lo recibe.",
     pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Exclusividad (sin fecha prometida)",cierre:"Un regalo que se arma y se queda colgado.",ojo:true},
   {id:"verano",n:"Verano (ene-feb)",desde:"12-25",hasta:"02-28",m:1/3,fila:"propio",
-    barra:"☀️ Panorama de verano: ármalo en vacaciones · Envío gratis desde <b>$20.000</b>",
+    barra:"☀️ Panorama de verano: ármalo en vacaciones · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Para regalar",t:"Un regalo para <em>cualquier fecha</em>",s:"Cumpleaños, aniversarios o porque sí. Te lo mandamos directo a quien lo recibe.",
     pers:PERS_BASE,g:"Facilidad",cierre:"Un panorama para estas vacaciones."},
   {id:"campeonato",n:"Campeonato (mar-abr)",desde:"03-01",hasta:"04-30",m:1/4,fila:"propio",
-    barra:"⚽ Volvió el campeonato: lleva a tu club a la pared · Envío gratis desde <b>$20.000</b>",
+    barra:"⚽ Volvió el campeonato: lleva a tu club a la pared · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Para regalar",t:"Un regalo para <em>cualquier fecha</em>",s:"Cumpleaños, aniversarios o porque sí. Te lo mandamos directo a quien lo recibe.",
     pers:PERS_BASE,g:"Facilidad",cierre:"Volvió el campeonato: que tu club esté en la pared."},
   {id:"madre",n:"Día de la Madre (may)",desde:"05-01",hasta:"05-10",m:1/2,fila:"regalo",
-    barra:"💐 Día de la Madre: pide con tiempo · Envío gratis desde <b>$20.000</b>",
+    barra:"💐 Día de la Madre: pide con tiempo · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Día de la Madre",t:"Para la mamá que <em>lo tiene todo</em>",s:"Su club, su música o su mascota, en mini bloques. Directo a su casa.",
     pers:["Mamá hincha","Mamá fan de la música","Mamá con mascota","Abuela"],g:"Identidad + fecha",cierre:"Día de la Madre: pide con tiempo."},
   {id:"padre",n:"Día del Padre (jun)",desde:"05-11",hasta:"06-21",m:2/3,fila:"regalo",
-    barra:"👔 Día del Padre: pide con tiempo y llega antes · Envío gratis desde <b>$20.000</b>",
+    barra:"👔 Día del Padre: pide con tiempo y llega antes · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Día del Padre",t:"Para el <em>papá hincha</em>",s:"El escudo de su club, para armar juntos y colgar. La fecha más fuerte del año para regalar un escudo.",
     pers:["Papá hincha","Papá fan de la música","Abuelo","Suegro"],g:"Identidad + fecha",cierre:"Día del Padre: pide con tiempo."},
   {id:"invierno",n:"Vacaciones de invierno (jul)",desde:"06-22",hasta:"07-31",m:1/3,fila:"propio",
-    barra:"🧩 Vacaciones de invierno: un panorama para armar con los niños · Envío gratis desde <b>$20.000</b>",
+    barra:"🧩 Vacaciones de invierno: un panorama para armar con los niños · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Panorama en familia",t:"Un panorama para <em>las vacaciones</em>",s:"Para armar con los niños en casa. Una tarde juntos y un recuerdo en la pared.",
     pers:["Para los niños","En familia","Cumpleaños","Amigo fan"],g:"Experiencia",cierre:"Un panorama para estas vacaciones."},
   {id:"nino",n:"Día del Niño (ago)",desde:"08-01",hasta:"08-12",m:2/3,fila:"regalo",
-    barra:"🎈 Día del Niño: pide con tiempo · Envío gratis desde <b>$20.000</b>",
+    barra:"🎈 Día del Niño: pide con tiempo · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Día del Niño",t:"Para el niño que <em>arma de todo</em>",s:"Mini figuras y personajes para armar. Un regalo que además es un panorama.",
     pers:["Niño","Niña","Sobrino","Ahijado"],g:"Identidad + fecha",cierre:"Día del Niño: pide con tiempo."},
   {id:"patrias",n:"Fiestas Patrias (sep)",desde:"08-13",hasta:"09-30",m:1/4,fila:"propio",
-    barra:"🇨🇱 Fiestas Patrias: tu club chileno en la pared · Envío gratis desde <b>$20.000</b>",
+    barra:"🇨🇱 Fiestas Patrias: tu club chileno en la pared · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Para regalar",t:"Un regalo para <em>cualquier fecha</em>",s:"Cumpleaños, aniversarios o porque sí. Te lo mandamos directo a quien lo recibe.",
     pers:PERS_BASE,g:"Facilidad",cierre:"Tu club chileno, en tu pared."},
   {id:"prenavidad",n:"Pre-Navidad (oct)",desde:"10-01",hasta:"10-31",m:1/2,fila:"regalo",
-    barra:"🎄 Se viene Navidad: pídelo con tiempo · Envío gratis desde <b>$20.000</b>",
+    barra:"🎄 Se viene Navidad: pídelo con tiempo · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b>",
     ceja:"Adelanta tu Navidad",t:"Adelanta <em>tu Navidad</em>",s:"Elige ahora y llega sin apuro. Te lo mandamos directo a quien lo recibe.",
     pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Anticipación",cierre:"Se viene Navidad: pídelo con tiempo."}];
 function epocaDeHoy(d=new Date()){const md=String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -1182,7 +1182,7 @@ $("frasesBtns").innerHTML=FRASES.map(([q,r],i)=>`<button type="button">${i?"":"�
 const FIN_NAV=new Date(((typeof URGENCIA!=="undefined"&&URGENCIA.hasta)||"2026-12-15")+"T23:59:59-03:00");
 function reloj(){const ms=FIN_NAV-new Date();if(ms<=0)return"";const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
   return `<span class="reloj" aria-label="Quedan ${d} días, ${h} horas y ${m} minutos"><span>${d} d</span><span>${String(h).padStart(2,"0")} h</span><span>${String(m).padStart(2,"0")} min</span></span>`}
-function barraNavidad(){return `🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad <small>(excepto Arica, Aysén y Magallanes)</small> ${reloj()}<span class="envio"> · Envío gratis desde <b>$20.000</b></span>`}
+function barraNavidad(){return `🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad <small>(excepto Arica, Aysén y Magallanes)</small> ${reloj()}<span class="envio"> · Envío gratis: RM desde <b>$20.000</b> · regiones desde <b>$50.000</b></span>`}
 setInterval(()=>{const r=document.querySelector(".barra .reloj");if(r)r.outerHTML=reloj()},30000);
 /* Barra fija: se muestra cuando el botón de la portada ya no se ve */
 (function(){const f=$("fija");if(!("IntersectionObserver" in window)){f.classList.add("ver");return}

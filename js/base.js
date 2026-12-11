@@ -5,11 +5,11 @@ let ultimo=null, coleccion=new Set();
 const SERIES = ["Anime","Pokémon","Harry Potter","Marvel","Mario Bros","Sonic","Disney","Star Wars","Sanrio","Zootopia","Minecraft","Bob Esponja","Los Simpsons"];
 /* REGLA DE ENVÍO (Áureo, 4-dic-2026). Solo a domicilio: se sacó el Punto Blue Express (buscar el punto de cada cliente tomaba mucho).
    1. Santiago: gratis desde $20.000 · $2.000 desde $18.000 · $3.000 bajo eso.
-   2. Regiones (todas, lleve lo que lleve): gratis desde $60.000 · $2.000 desde $40.000 · $3.000 bajo eso.
+   2. Regiones (todas, lleve lo que lleve): gratis desde $50.000 (Áureo, 11-dic-2026; antes $60.000) · $2.000 desde $40.000 · $3.000 bajo eso.
    Ya no hay envío gratis por llevar 2 camisetas ni por ser club de la región: rigen solo los montos.
    REGION_CLUB queda por si se vuelve a usar (hoy no cambia el envío). Cobreloa: solo Calama. */
 const REGION_CLUB = {"santiago-wanderers":"Valparaíso","everton":"Valparaíso","san-luis-de-quillota":"Valparaíso","union-la-calera":"Valparaíso","deportes-iquique":"Tarapacá","deportes-iquique-clasico":"Tarapacá","nublense":"Ñuble","huachipato":"Biobío","deportes-concepcion":"Biobío","deportes-concepcion-leon":"Biobío","universidad-de-concepcion":"Biobío","fernandez-vial":"Biobío","lota-schwager":"Biobío","rangers-de-talca":"Maule","curico-unido":"Maule","o-higgins":"O'Higgins","coquimbo-unido":"Coquimbo","deportes-la-serena":"Coquimbo","deportes-temuco":"Araucanía","cobreloa":"Antofagasta|calama","deportes-puerto-montt":"Los Lagos","san-marcos-de-arica":"Arica y Parinacota","deportes-antofagasta":"Antofagasta","malleco-unido-mini":"Araucanía"};
-const GRATIS_DESDE = 20000, GRATIS_CHILE = 60000, SANTIAGO_2000 = 18000, REGIONES_2000 = 40000;
+const GRATIS_DESDE = 20000, GRATIS_CHILE = 50000, SANTIAGO_2000 = 18000, REGIONES_2000 = 40000;
 /* Región (y comuna) de envío gratis del primer escudo chileno de regiones del pedido, o null. */
 function clubRegional(){const x=items().find(x=>esEscudo(x.p)&&REGION_CLUB[ALIAS[x.p.slug]||x.p.slug]);if(!x)return null;const[reg,com]=REGION_CLUB[ALIAS[x.p.slug]||x.p.slug].split("|");return{p:x.p,reg,com}}
 /* Texto corto que usan la barra y las ofertas. */
@@ -85,9 +85,9 @@ function regionClub(s,reg,com){const r=REGION_CLUB[ALIAS[s]||s];if(!r)return fal
 /* mod queda por compatibilidad (ingreso rápido); ya no cambia el precio. ctx: el ingreso rápido manda sus productos. */
 function envio(reg,com,mod,base,ctx){
   if(reg==="Metropolitana"){if(base>=GRATIS_DESDE)return{c:0,porque:"Envío gratis en Santiago (pedido desde $20.000)"};return{c:base>=SANTIAGO_2000?2000:3000,porque:"Desde $20.000 el envío en Santiago es gratis"}}
-  if(base>=GRATIS_CHILE)return{c:0,porque:"Envío gratis a todo Chile (pedido desde $60.000)"};
-  if(base>=REGIONES_2000)return{c:2000,porque:"Desde $60.000 el envío a regiones es gratis"};
-  return{c:3000,porque:"Desde $40.000 el envío a regiones baja a $2.000, y desde $60.000 es gratis"};
+  if(base>=GRATIS_CHILE)return{c:0,porque:`Envío gratis a todo Chile (pedido desde ${clp(GRATIS_CHILE)})`};
+  if(base>=REGIONES_2000)return{c:2000,porque:`Desde ${clp(GRATIS_CHILE)} el envío a regiones es gratis`};
+  return{c:3000,porque:`Desde $40.000 el envío a regiones baja a $2.000, y desde ${clp(GRATIS_CHILE)} es gratis`};
 }
 function guardar(){try{localStorage.setItem("aureo-pedido",JSON.stringify(carro));localStorage.setItem("aureo-cams",JSON.stringify(camisetas))}catch(e){}pintarFlot()}
 /* Las filas «Camiseta personalizada (sola)» y «(con escudo)» de la planilla NO van al carro como producto suelto (3-dic-2026:
