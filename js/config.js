@@ -97,9 +97,11 @@ const VARIANTES = [
   [["camiseta-personalizada-sola","Mini"],["camiseta-personalizada-mediana","Mediana","1.500"],["camiseta-personalizada-grande","Grande","2.100"],["camiseta-personalizada-gigante","Gigante","2.700"]],
   [["camiseta-messi-barcelona-mediana","Mediana","1.400"],["camiseta-messi-barcelona-grande","Grande","2.300"],["camiseta-messi-barcelona-gigante","Gigante","3.200"]],
   [["camiseta-ronaldo-portugal-mediana","Mediana","1.400"],["camiseta-ronaldo-portugal-grande","Grande","2.300"],["camiseta-ronaldo-portugal-gigante","Gigante","3.200"]],
+  /* Camiseta Argentina Messi 10 (11-dic-2026): Grande y Gigante; la Mediana se suma aquí (primera) cuando Áureo la apruebe. */
+  [["camiseta-argentina-messi-10-grande","Grande","2.300"],["camiseta-argentina-messi-10-gigante","Gigante","3.200"]],
   [["pack-messi-ronaldo-medianas","Medianas","2.900"],["pack-messi-ronaldo-grandes","Grandes","4.700"],["pack-messi-ronaldo-gigantes","Gigantes","6.500"]],
 ];
 /* Nombre del grupo en la tarjeta y en el título de la ficha cuando el primero del grupo tiene otro nombre en la planilla
    (Áureo, 29-nov-2026: «una sola que diga Malleco Unido»; sale el Mini primero para que la tarjeta muestre el precio más bajo). */
-const NOMBRE_VARIANTES = {"camiseta-personalizada-sola":"Camiseta con tu nombre","malleco-unido-mini":"Malleco Unido","liverpool-mini":"Liverpool","camiseta-messi-barcelona-mediana":"Camiseta Messi Barcelona","camiseta-ronaldo-portugal-mediana":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-medianas":"Pack Messi + Ronaldo"};
+const NOMBRE_VARIANTES = {"camiseta-personalizada-sola":"Camiseta con tu nombre","malleco-unido-mini":"Malleco Unido","liverpool-mini":"Liverpool","camiseta-messi-barcelona-mediana":"Camiseta Messi Barcelona","camiseta-argentina-messi-10-grande":"Camiseta Argentina Messi 10","camiseta-ronaldo-portugal-mediana":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-medianas":"Pack Messi + Ronaldo"};
 VARIANTES.forEach(g=>g.slice(1).forEach(([s])=>{if(!ALIAS[s])ALIAS[s]=ALIAS[g[0][0]]||g[0][0]}));
