@@ -943,6 +943,12 @@
   "producto": "pokebola-mini",
   "protegida": true
  },
+ "r2-d2-mini": {
+  "fecha": "2026-12-11T09:23:13",
+  "origen": "taller",
+  "producto": "R2-D2 mini",
+  "protegida": true
+ },
  "rangers-de-talca": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
