@@ -65,8 +65,12 @@ const CUENTAS = [
   { quien:"Javi", datos:[] },
   { quien:"Caro", datos:[] },
 ];
-/* Urgencia real (Navidad): se muestra hasta la fecha de corte. Fecha por confirmar con Áureo (15–18 dic). */
-const URGENCIA = { hasta:"2026-12-10", texto:"🎄 Haz tu pedido hasta el 10 de diciembre y te llega antes de Navidad" };
+/* Urgencia real (Navidad): se muestra hasta la fecha de corte (Áureo, 11-dic-2026: Santiago y regiones hasta el 15;
+   las zonas extremas ya no llegan antes de Navidad). «fuera» = nombres de REGIONES (base.js) a las que ya no llega. */
+const URGENCIA = { hasta:"2026-12-15", dia:"15 de diciembre",
+  texto:"🎄 Pide hasta el 15 de diciembre y llega antes de Navidad. Si no lo encargas ahora, no te llega antes del 24",
+  fuera:["Arica y Parinacota","Aysén","Magallanes"], fueraTxt:"A Arica, Aysén y Magallanes ya no alcanza a llegar" };
+const navidadVigente = () => typeof URGENCIA!=="undefined" && new Date()<=new Date(URGENCIA.hasta+"T23:59:59-03:00");
 /* Oferta única del paso 2: completar la colección del club con descuento. Lo «próximo» se muestra solo como ejemplo. */
 const PROXIMOS = {}; /* ej. {"colo-colo":[["Copa del Cacique","Próximamente"]]} */
 /* «Los más vendidos» (Áureo, 20-nov-2026): sale arriba en la portada (Todo, sin búsqueda), en este orden.

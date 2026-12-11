@@ -786,11 +786,11 @@ const TIPO={
 /* ---------- Calendario: la época decide la barra, la mezcla de la portada, los regalos y las reseñas que salen primero ---------- */
 const PERS_BASE=["Cumpleaños","Pareja","Niños","Amigo fan","Tiene mascota"];
 const EPOCAS=[
-  {id:"navidad",n:"Navidad",desde:"11-01",hasta:"12-10",m:2/3,fila:"regalo",
-    barra:"🎄 Pide hasta el <b>10 de diciembre</b> y llega antes de Navidad · Envío gratis desde <b>$20.000</b>",
-    ceja:"Navidad",t:"El regalo que <em>no van a repetir</em>",s:"Elige por persona o por presupuesto. Pide hasta el 10 de diciembre y llega antes de Navidad, directo a quien lo recibe.",
-    pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Exclusividad + urgencia real",cierre:"Pide hasta el 10 de diciembre y llega antes de Navidad."},
-  {id:"ultimo",n:"Último minuto (11-24 dic)",desde:"12-11",hasta:"12-24",m:3/4,fila:"regalo",
+  {id:"navidad",n:"Navidad",desde:"11-01",hasta:"12-15",m:2/3,fila:"regalo",
+    barra:"🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad · Envío gratis desde <b>$20.000</b>",
+    ceja:"Navidad",t:"El regalo que <em>no van a repetir</em>",s:"Elige por persona o por presupuesto. Pide hasta el 15 de diciembre y llega antes de Navidad, directo a quien lo recibe (menos Arica, Aysén y Magallanes, donde ya no alcanza).",
+    pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Exclusividad + urgencia real",cierre:"Pide hasta el 15 de diciembre y llega antes de Navidad. Si no lo encargas ahora, no alcanza para el 24."},
+  {id:"ultimo",n:"Último minuto (16-24 dic)",desde:"12-16",hasta:"12-24",m:3/4,fila:"regalo",
     barra:"🎁 Un regalo que se arma y se queda colgado · Envío gratis desde <b>$20.000</b>",  /* sin prometer fecha: cambiar cuando Áureo confirme qué llega antes del 24 */
     ceja:"Para regalar",t:"El regalo que <em>no van a repetir</em>",s:"Elige por persona o por presupuesto. Te lo mandamos directo a quien lo recibe.",
     pers:["Papá hincha","Pareja","Niños","Amigo fan","Tiene mascota"],g:"Exclusividad (sin fecha prometida)",cierre:"Un regalo que se arma y se queda colgado.",ojo:true},
@@ -1178,12 +1178,11 @@ function pintaFrase(i){const [q,r]=FRASES[i];$("pruebaTxt").innerHTML=`★ <b>M�
 $("frasesBtns").innerHTML=FRASES.map(([q,r],i)=>`<button type="button">${i?"":"✓ "}${i+1}. «…${q} ${r}»</button>`).join(" ");
 [...$("frasesBtns").children].forEach((x,i)=>x.onclick=()=>pintaFrase(i));pintaFrase(0);
 
-/* Cuenta regresiva real al corte de Navidad (URGENCIA de config.js, o 10 de diciembre) */
-/* Cuenta regresiva con reloj (días · horas · minutos) al corte de Navidad: URGENCIA de config.js o 10 de diciembre */
-const FIN_NAV=new Date(((typeof URGENCIA!=="undefined"&&URGENCIA.hasta)||"2026-12-10")+"T23:59:59-03:00");
+/* Cuenta regresiva con reloj (días · horas · minutos) al corte de Navidad: URGENCIA de config.js o 15 de diciembre */
+const FIN_NAV=new Date(((typeof URGENCIA!=="undefined"&&URGENCIA.hasta)||"2026-12-15")+"T23:59:59-03:00");
 function reloj(){const ms=FIN_NAV-new Date();if(ms<=0)return"";const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60;
   return `<span class="reloj" aria-label="Quedan ${d} días, ${h} horas y ${m} minutos"><span>${d} d</span><span>${String(h).padStart(2,"0")} h</span><span>${String(m).padStart(2,"0")} min</span></span>`}
-function barraNavidad(){return `🎄 Pide antes del <b>10 de diciembre</b> y llega antes de Navidad ${reloj()}<span class="envio"> · Envío gratis desde <b>$20.000</b></span>`}
+function barraNavidad(){return `🎄 Pide hasta el <b>15 de diciembre</b> y llega antes de Navidad <small>(menos Arica, Aysén y Magallanes)</small> ${reloj()}<span class="envio"> · Envío gratis desde <b>$20.000</b></span>`}
 setInterval(()=>{const r=document.querySelector(".barra .reloj");if(r)r.outerHTML=reloj()},30000);
 /* Barra fija: se muestra cuando el botón de la portada ya no se ve */
 (function(){const f=$("fija");if(!("IntersectionObserver" in window)){f.classList.add("ver");return}

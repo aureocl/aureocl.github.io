@@ -2,7 +2,7 @@
    Parte de: todos (cambios con cuidado). Lo carga index.html en este orden: config → medicion → base → vitrina → pedido → app.
    Todos comparten las mismas variables globales (scripts clásicos, sin módulos). */
 /* ---------- Navegación ---------- */
-(()=>{const u=document.getElementById("urgencia");if(URGENCIA&&new Date()<=new Date(URGENCIA.hasta+"T23:59:59")){u.textContent=URGENCIA.texto;u.style.display=""}})();
+(()=>{const u=document.getElementById("urgencia");if(navidadVigente()){u.innerHTML=`${esc(URGENCIA.texto)}. <small>${esc(URGENCIA.fueraTxt)}.</small>`;u.style.display=""}})();
 if(FINAL)document.body.classList.add("final");else document.getElementById("avisoProto").style.display="";
 function ruta(){document.getElementById("toast").classList.remove("ver");const h=location.hash;if(h==="#listo"){vistaListo();return}if(h==="#rapido"&&EQUIPO){vistaRapido();return}if(h.startsWith("#b/")){let q="";try{q=decodeURIComponent(h.slice(3))}catch(e){q=h.slice(3)}document.getElementById("buscar").value=q;if(q.trim())vistaCategoria("buscar");else location.replace("#c/todo");return}/* #b/<texto> = página con todos los resultados del buscador (Enter, 9-dic-2026) */if(h.startsWith("#p/"))vistaFicha(h.slice(3));else if(h.startsWith("#c/"))vistaCategoria(h.slice(3));else if(h==="#pedido")vistaPedido();else if(!EQUIPO&&!document.getElementById("buscar").value.trim())location.replace("/inicio/"+location.search);/* sin # = la home nueva (1-dic-2026) */else vistaCatalogo()}
 document.addEventListener("click",e=>{

@@ -225,7 +225,7 @@ function vistaInicio(){
       <a class="h-btn oro" href="#p/colo-colo">Ver el pack de Colo-Colo</a></div>
   </div></section>`:""}
   <section class="h-bloque" id="regalo"><div class="h-wrap">
-    <h2 class="h-t">¿Buscas regalo? Te ayudamos a elegir</h2><p class="h-sub">${new Date()<=new Date(URGENCIA.hasta+"T23:59:59")?"🎄 Pide hasta el 10 de diciembre y llega antes de Navidad. ":""}Te lo mandamos directo a quien lo recibe.</p>
+    <h2 class="h-t">¿Buscas regalo? Te ayudamos a elegir</h2><p class="h-sub">${navidadVigente()?`🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad. ${URGENCIA.fueraTxt}. `:""}Te lo mandamos directo a quien lo recibe.</p>
     <div class="h-regalo"><div><h3>¿Para quién es?</h3><div class="h-pills">${PERSONAS.map(([id,ico,,corto])=>`<a class="h-pill" href="#c/${id}">${ico} ${corto}</a>`).join("")}</div></div>
       <div><h3>¿Cuánto quieres gastar?</h3><div class="h-pills">${TRAMOS.map(([id,nom])=>`<a class="h-pill" href="#c/${id}">${nom}</a>`).join("")}</div></div></div>
   </div></section>

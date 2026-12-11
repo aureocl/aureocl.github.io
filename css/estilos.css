@@ -646,3 +646,8 @@ body.final .quienes:has(>.placeholder){display:block}
 @media(min-width:700px){.cp-pasos{grid-template-columns:repeat(3,1fr)}}
 .cp-gal{position:relative}
 .cp-ref{position:absolute;top:10px;left:10px;z-index:2;background:rgba(20,18,15,.72);color:#fff;font-size:11px;letter-spacing:.04em;padding:4px 9px;border-radius:999px;pointer-events:none}
+/* Navidad (11-dic-2026): aviso en el checkout y línea según la región */
+.urgencia small{font-weight:500;opacity:.85}
+.nav-aviso{border-color:#7a1f1f;background:#fff6f4}
+.nav-aviso.lejos,.nav-linea.lejos{background:#fff8e6;border-color:#d9a400}
+.nav-linea{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff6f4;border:1px solid #f0c9c2}

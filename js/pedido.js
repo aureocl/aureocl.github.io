@@ -88,7 +88,7 @@ function vistaPedido(){
 
   if(etapa==="pedido"){
     const g=enviadoReciente();
-    html=`${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
+    html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>`).join("")}
       ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
         const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
@@ -207,6 +207,7 @@ function vistaPedido(){
       <label class="campo">Referencia <small style="color:var(--suave)">(opcional)</small><input id="fRef" placeholder="Ej.: Villa Los Aromos, cerca del colegio"></label></div>
     </div>
     <div class="envio-linea"><span style="font-size:22px">🚚</span><span id="envioLinea"></span></div>
+    <p class="nota nav-linea" id="navLinea" hidden></p>
     <label class="check"><input type="checkbox" id="fReg2" ${datos.regalo?"checked":""}> Es para regalo: lo mandamos directo</label>
     ${datos.regalo&&PROP.empaque?`<label class="bump"><input type="checkbox" data-bump="empaque" ${bumps.empaque?"checked":""}><span>${tag("D")}<b>Empaque de regalo + tarjeta escrita a mano · ${clp(PROP.empaque)}</b>Llega listo para entregar.</span></label>
       ${bumps.empaque?`<div style="margin-top:8px"><input id="dedTxt" maxlength="50" placeholder="Tu dedicatoria (máx. 50 caracteres)" value="${esc(datos.ded||"")}" style="width:100%;padding:10px;border:1px solid var(--linea);border-radius:10px;font:inherit"><div class="cuenta" id="dedCuenta">${(datos.ded||"").length}/50</div>
@@ -242,7 +243,8 @@ function vistaPedido(){
   if(etapa==="pago"){
     const F=totalFinal(), C=cuentasListas(), sel=C.find(c=>c.quien===datos.cuenta)||C[0];
     const fila=(k,v)=>`<div class="dato-p"><div><span>${esc(k)}</span><br><b>${esc(v)}</b></div><button data-copiar="${esc(v)}">Copiar</button></div>`;
-    html=`<div class="panel"><h3>Paga por transferencia</h3>
+    const lejosP=navidadVigente()&&URGENCIA.fuera.indexOf(datos.reg)>=0;
+    html=`${navidadVigente()?`<div class="panel nav-aviso${lejosP?" lejos":""}"><p class="nota" style="margin:0">${lejosP?`⚠️ <b>A ${esc(datos.reg)} ya no alcanza a llegar antes de Navidad</b>: llega después del 24.`:`🎄 <b>Envíalo hoy y llega antes de Navidad.</b> Pedidos hasta el ${URGENCIA.dia}; después ya no alcanza.`}</p></div>`:""}<div class="panel"><h3>Paga por transferencia</h3>
       ${fila("Total a transferir",String(F.total)).replace(`<b>${F.total}</b>`,`<b>${clp(F.total)}</b>`)}
       ${C.length?`<p class="nota" style="margin:12px 0 6px">Transfiere a <b>una</b> de estas cuentas:</p>
         ${C.length>1?`<div class="opciones">${C.map(c=>`<button class="op${c===sel?" sel":""}" data-cuenta="${esc(c.quien)}"><b>Cuenta de ${esc(c.quien)}</b></button>`).join("")}</div>`:""}
@@ -327,6 +329,9 @@ function vistaPedido(){
     const dias=diasEnvio(reg);
     const donde=mod==="Domicilio"?`a domicilio${com?" en "+com:""}`:`a tu Punto Blue${com?" en "+com:""}`;
     document.getElementById("envioLinea").innerHTML=`<b>Envío ${donde}: ${e.c?clp(e.c):"Gratis"}</b>${e.porque?e.porque+" · ":""}llega en ${dias}`;
+    const nl=document.getElementById("navLinea");if(nl){nl.hidden=!navidadVigente();if(!nl.hidden){const lejos=URGENCIA.fuera.indexOf(reg)>=0;nl.className="nota nav-linea"+(lejos?" lejos":"");
+      nl.innerHTML=lejos?`⚠️ <b>A ${esc(reg)} ya no alcanza a llegar antes de Navidad.</b> Igual te lo mandamos, pero llega después del 24.`
+        :`🎄 <b>Pidiendo hasta el ${URGENCIA.dia}, llega antes de Navidad.</b> Si lo dejas para después, no alcanza.`}}
     document.getElementById("envioRes").textContent="Envío "+(mod==="Domicilio"?"a domicilio":"a Punto Blue");
     document.getElementById("envioTxt").textContent=e.c?clp(e.c):"Gratis";
     const pt=document.getElementById("prioTxt");if(pt)pt.textContent="Tu pedido pasa adelante de la fila: lo armamos y despachamos antes que los pedidos que están esperando.";
@@ -532,7 +537,7 @@ function vistaListo(){
     <div class="paso-l"><div class="n">2</div><div style="flex:1"><h3>Envíanos el comprobante y cerramos tu pedido</h3>
       <a class="btn-grande wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none;height:46px" ${cel?"":'target="_blank" rel="noopener"'} href="${esc(comp)}">Enviar comprobante por WhatsApp</a></div></div>
     <div class="paso-l"><div class="n">3</div><div><h3>Te confirmamos y despachamos</h3><p class="nota" style="margin:0">Javi o Caro revisan el pago, te confirman y te mandan el número de seguimiento cuando sale.</p></div></div>
-    ${URGENCIA&&new Date()<=new Date(URGENCIA.hasta+"T23:59:59")?`<p class="nota" style="text-align:center;margin-top:14px"><b>${esc(URGENCIA.texto)}</b></p>`:""}
+    ${navidadVigente()&&URGENCIA.fuera.indexOf(datos.reg)<0?`<p class="nota" style="text-align:center;margin-top:14px"><b>🎄 Si nos mandas el comprobante hoy, llega antes de Navidad.</b></p>`:""}
     <p style="text-align:center;margin-top:18px"><a class="avisame" target="_blank" href="${INSTAGRAM}">Síguenos en Instagram @aureo.cl</a></p>
     <p style="text-align:center;margin-top:10px"><button class="no-gracias" data-nuevo>Hacer un pedido nuevo</button></p>
   </div>`;
