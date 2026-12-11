@@ -192,6 +192,12 @@
   "origen": "taller",
   "producto": "Boca Juniors Mediano"
  },
+ "c-3po-mini": {
+  "fecha": "2026-12-11T09:22:20",
+  "origen": "taller",
+  "producto": "C-3PO mini",
+  "protegida": true
+ },
  "calamardo-enojado": {
   "fecha": "2026-11-30T13:43:23",
   "origen": "taller",
