@@ -1040,6 +1040,12 @@
   "producto": "stitch-mini",
   "protegida": true
  },
+ "stormtrooper-mini": {
+  "fecha": "2026-12-11T09:23:29",
+  "origen": "taller",
+  "producto": "Stormtrooper mini",
+  "protegida": true
+ },
  "talleres": {
   "fecha": "2026-11-17T00:01:04",
   "origen": "taller",
