@@ -361,6 +361,12 @@
   "origen": "taller",
   "producto": "curico-unido"
  },
+ "darth-vader-mini": {
+  "fecha": "2026-12-11T10:01:56",
+  "origen": "taller",
+  "producto": "Darth Vader mini",
+  "protegida": true
+ },
  "deportes-antofagasta": {
   "fecha": "2026-11-26T11:38:33",
   "origen": "taller",
