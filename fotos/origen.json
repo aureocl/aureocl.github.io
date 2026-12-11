@@ -756,6 +756,12 @@
   "producto": "Manchester United",
   "protegida": true
  },
+ "mandalorian-mini": {
+  "fecha": "2026-12-11T09:21:58",
+  "origen": "taller",
+  "producto": "Mandalorian mini",
+  "protegida": true
+ },
  "mandalorian-y-grogu-mini": {
   "fecha": "2026-12-11T09:21:43",
   "origen": "taller",
