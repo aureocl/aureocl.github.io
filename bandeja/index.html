@@ -40,6 +40,14 @@
   #resumen h3{font-size:13px;margin:14px 0 4px;color:var(--gris);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
   #resumen ul{margin:0;padding-left:18px;font-size:13px}
   #resumen li{margin:2px 0}
+  /* Checklist (8-dic): casillas grandes para marcar con el dedo; lo marcado queda tachado y gris */
+  #resumen ul.chk{list-style:none;padding-left:0}
+  #resumen ul.chk li{margin:0;border-top:1px solid var(--linea)}
+  #resumen .chk label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:5px 0}
+  #resumen .chk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--verde,#2e7d32);cursor:pointer}
+  #resumen table.chk td label{padding:0}
+  #resumen .chk .hecho label,#resumen tr.hecho td{color:var(--gris);text-decoration:line-through}
+  .chk-limpiar{margin-top:12px;background:none;border:1px solid var(--linea);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--gris);cursor:pointer}
   .pildoras{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .pil{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
   .pil.paket{background:var(--lila-suave);color:var(--lila)}
@@ -518,6 +526,15 @@
   }
   .guia{margin:0;padding:9px 12px;background:#fff;border:1px solid var(--linea);font-size:14px;color:#444}
   .guia b{color:var(--negro)}
+  /* Filtros de región y comuna + orden por lejanía (11-dic-2026) */
+  .filtros{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:flex-end;padding:9px 12px;background:#fff;border:1px solid var(--linea)}
+  .filtros.on{border-color:var(--oro);background:#FFF8E6}
+  .filtros label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.05em;min-width:0}
+  .filtros select{font:inherit;font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;min-height:40px;padding:6px 8px;border:1px solid #CFC8BA;background:#fff;color:var(--negro);max-width:100%}
+  .filtros #fQuitar{min-height:40px;padding:6px 12px;border:1px solid var(--negro);background:var(--negro);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .filtros .f-n{font-size:13px;color:#444;align-self:center}
+  .zona-h{margin:10px 0 6px;padding:5px 10px;background:var(--negro);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  @media (max-width:600px){.filtros label{flex:1 1 44%}.filtros select{width:100%}}
   .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
   .col{background:#fff;border:1px solid var(--linea);min-width:0}
   .col-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font-weight:800;font-size:13px;letter-spacing:.05em}
@@ -959,17 +976,32 @@ function pintar() {
   $('#nP').textContent = cuenta('Pendiente'); $('#nG').textContent = cuenta('Armar'); $('#nK').textContent = cuenta('Empacado'); $('#nX').textContent = cuenta('Despachar'); $('#nE').textContent = cuenta('Enviado'); $('#nD').textContent = cuenta('Descartado');
   $('#nR').textContent = listaRecuperar().pend.filter(p => !recupEscritos(p).length).length;
   const q = norm($('#buscar').value);
-  const L = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.seguimiento, p.numero].join(' ')).includes(q)));
+  const B = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.region, p.seguimiento, p.numero].join(' ')).includes(q)));
+  const L = B.filter(pasaFiltro);
   const vacios = { Enviado: 'Todavía no hay pedidos enviados.' };
   /* Sin el script versión 20, las fases, «Pasar a despachar» y «Anular» no se pueden guardar: se avisa en vez de fallar callado. */
   const sinV20 = TODOS.length && !TODOS.some(p => 'extra' in p) && ['Armar', 'Empacado', 'Despachar'].includes(FILTRO)
     ? '<p class="aviso" style="margin:0;font-size:14px"><b>Falta instalar el script nuevo (versión 20) en Google.</b> Hasta entonces las fases, «Pasar a despachar» y «Anular» no se guardan: al apretarlos, el pedido vuelve a como estaba.</p>' : '';
-  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
+  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Recuperar' ? '' : filtrosHtml(B, L.length)) + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
   const cuerpo = FILTRO === 'Recuperar' ? tablaRecuperar(q) : FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
   $('#lista').innerHTML = `<div class="ped">${arriba}${cuerpo}</div>`;
   pintarResumen();
   editando = false;
 }
+
+/* ---------- Checklist de «Lo que falta armar» (8-dic): se guarda en este equipo; lo de más de 14 días se borra solo ---------- */
+const CHK = (() => { try { const o = JSON.parse(localStorage.getItem('aureo-armar-chk') || '{}'), lim = Date.now() - 14 * 864e5;
+  Object.keys(o).forEach(k => { if (o[k] < lim) delete o[k]; }); return o; } catch (e) { return {}; } })();
+const guardarChk = () => { try { localStorage.setItem('aureo-armar-chk', JSON.stringify(CHK)); } catch (e) { } };
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('input[data-chk]'); if (!c) return;
+  if (c.checked) CHK[c.dataset.chk] = Date.now(); else delete CHK[c.dataset.chk];
+  guardarChk(); pintarResumen();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('[data-chk-limpiar]')) return;
+  Object.keys(CHK).forEach(k => delete CHK[k]); guardarChk(); pintarResumen();
+});
 
 /* ---------- Resumen: lo que falta armar (Por armar) o lo que ya está en bolsa (Empacados) ---------- */
 function pintarResumen() {
@@ -986,20 +1018,32 @@ function pintarResumen() {
   }
   const P = TODOS.filter(p => etapa(p) === 'Armar'), K = TODOS.filter(p => etapa(p) === 'Empacado').length;
   const paket = P.filter(p => p.empresa === 'Paket').length, blue = P.length - paket;
+  /* Checklist (8-dic, Áureo): cada línea se marca al armarla. Cada camiseta / mini / empaque lleva la llave de su pedido,
+     así no se cruza con otro; las filas del total llevan la cantidad, y si llega otro pedido con ese producto se desmarca sola. */
   const tot = {}, camisetas = [], regalos = [], empaques = [];
-  P.forEach(p => (p.armar || []).forEach(x => {
-    if (x.n === 'Camiseta con escudo') { camisetas.push(`${x.det} · ${p.cliente.split(' ')[0]}`); }
-    else if (x.n === 'Minifigura sorpresa de regalo') { regalos.push(p.cliente.split(' ')[0] + (x.det ? ` (${x.det})` : '')); }
-    else if (x.n === 'Empaque de regalo') { empaques.push(p.cliente.split(' ')[0] + (x.det ? ` ${x.det}` : '')); }
+  P.forEach(p => (p.armar || []).forEach((x, i) => {
+    const k = `${p.id}:${i}:${x.n}`;
+    if (x.n === 'Camiseta con escudo') { camisetas.push([k, `${x.det} · ${p.cliente.split(' ')[0]}`]); }
+    else if (x.n === 'Minifigura sorpresa de regalo') { regalos.push([k, p.cliente.split(' ')[0] + (x.det ? ` (${x.det})` : '')]); }
+    else if (x.n === 'Empaque de regalo') { empaques.push([k, p.cliente.split(' ')[0] + (x.det ? ` ${x.det}` : '')]); }
     tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0);
   }));
   const filas = Object.entries(tot).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const chk = k => CHK[k] ? 'checked' : '';
+  const item = ([k, t]) => `<li class="${chk(k) ? 'hecho' : ''}"><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}>${esc(t)}</label></li>`;
+  const lista = (titulo, L) => {
+    if (!L.length) return '';
+    const n = L.filter(([k]) => CHK[k]).length;
+    return `<h3>${titulo} (${n ? `${n}/${L.length}` : L.length})</h3><ul class="chk">${L.map(item).join('')}</ul>`;
+  };
+  const filaKey = (n, c) => `tot:${n}:${c}`;
   const cuerpo = !P.length ? '<p class="sub" style="margin:0">Cuando marquen «Pagó a Javi/Caro», lo que hay que armar aparece aquí.</p>' : `
     <div class="pildoras"><span class="pil paket">Santiago · Paket: ${paket}</span><span class="pil blue">Regiones · Blue: ${blue}</span></div>
-    <table>${filas.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>
-    ${camisetas.length ? `<h3>Camisetas (${camisetas.length})</h3><ul>${camisetas.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-    ${regalos.length ? `<h3>Mini sorpresa de regalo (${regalos.length})</h3><ul>${regalos.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-    ${empaques.length ? `<h3>Empaque de regalo (${empaques.length})</h3><ul>${empaques.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}`;
+    <table class="chk">${filas.map(([n, c]) => { const k = filaKey(n, c); return `<tr class="${chk(k) ? 'hecho' : ''}"><td><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}>${esc(n)}</label></td><td class="n">${c}</td></tr>`; }).join('')}</table>
+    ${lista('Camisetas', camisetas)}
+    ${lista('Mini sorpresa de regalo', regalos)}
+    ${lista('Empaque de regalo', empaques)}
+    ${Object.keys(CHK).length ? '<button class="chk-limpiar" data-chk-limpiar>Desmarcar todo</button>' : ''}`;
   const abierto = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
   const nf = n => P.filter(p => faseDe(p) === n).length;
   $('#resumen').innerHTML = `<details class="res-movil" ${abierto ? 'open' : ''}><summary><h2 style="display:inline">📋 Lo que falta armar</h2> · ${P.length} pedido${P.length === 1 ? '' : 's'} pagado${P.length === 1 ? '' : 's'}</summary>
@@ -1040,10 +1084,62 @@ function tilesHtml() {
   ].join('')}</div>`;
 }
 
+/* ---------- Filtros de región y comuna + orden «el que más demora en llegar» (11-dic-2026, Áureo: despachar primero
+   Punta Arenas y después lo que más demora, para que llegue antes de Navidad). El orden de lejanía es NUESTRO (Blue no publica
+   plazos por región): extremo sur, extremo norte, sur, centro y al final Santiago. Lo que no se reconoce va arriba, para revisarlo.
+   El filtro se mantiene al cambiar de paso (la franja queda en amarillo) y los botones «todos de una» actúan solo sobre lo que se ve. */
+const LEJANIA = [['magallanes', 'Magallanes'], ['aysen', 'Aysén'], ['arica', 'Arica y Parinacota'], ['tarapaca', 'Tarapacá'], ['antofagasta', 'Antofagasta'],
+  ['atacama', 'Atacama'], ['lagos', 'Los Lagos'], ['rios', 'Los Ríos'], ['araucania', 'Araucanía'], ['coquimbo', 'Coquimbo'], ['biobio', 'Biobío'],
+  ['nuble', 'Ñuble'], ['maule', 'Maule'], ['higgins', "O'Higgins"], ['valparaiso', 'Valparaíso'], ['metropolitana', 'Metropolitana'], ['santiago', 'Metropolitana']];
+let REG = '', COM = '', ORDEN = 'pago';
+const REG_VISTAS = new Map();
+function regionDe(p) {
+  const k = (p.region || '') + '|' + (p.comuna || '');
+  if (REG_VISTAS.has(k)) return REG_VISTAS.get(k);
+  const busca = t => { const n = norm(t).replace(/[^a-z]/g, ''); return n ? LEJANIA.findIndex(z => n.includes(z[0])) : -1; };
+  let i = busca(p.region);
+  if (i < 0 && p.comuna && typeof buscarComuna === 'function') { const f = buscarComuna(p.comuna); if (f) i = busca(f.region); }
+  const r = i < 0 ? { i: -1, nombre: String(p.region || '').trim() || 'Sin región' } : { i, nombre: LEJANIA[i][1] };
+  REG_VISTAS.set(k, r); return r;
+}
+const comunaDe = p => String(p.comuna || '').trim() || 'Sin comuna';
+const esIsla = p => /isla de pascua|rapa nui|juan fernandez/.test(norm(p.comuna));
+const lejania = p => esIsla(p) ? -2 : regionDe(p).i;
+const pasaFiltro = p => (!REG || regionDe(p).nombre === REG) && (!COM || norm(comunaDe(p)) === COM);
+const conLejos = f => ORDEN === 'lejos' && ['Armar', 'Empacado', 'Despachar'].includes(f);
+const zonaTxt = p => esUrgente(p) ? '🚨 Urgentes' : esIsla(p) ? 'Isla de Pascua / Juan Fernández' : regionDe(p).nombre;
+function filtrosHtml(B, n) {
+  const cuenta = (xs, f) => { const m = new Map(); xs.forEach(p => { const [k, t, o] = f(p), e = m.get(k) || { t, o, n: 0 }; e.n++; m.set(k, e); }); return [...m.entries()]; };
+  const regs = cuenta(B, p => { const r = regionDe(p); return [r.nombre, r.nombre, r.i]; }).sort((a, b) => a[1].o - b[1].o || a[0].localeCompare(b[0]));
+  if (REG && !regs.some(r => r[0] === REG)) regs.push([REG, { t: REG, n: 0 }]);
+  const coms = cuenta(B.filter(p => !REG || regionDe(p).nombre === REG), p => [norm(comunaDe(p)), comunaDe(p), 0]).sort((a, b) => a[0].localeCompare(b[0]));
+  if (COM && !coms.some(c => c[0] === COM)) coms.push([COM, { t: COM, n: 0 }]);
+  const op = (v, t, sel) => `<option value="${esc(v)}" ${sel ? 'selected' : ''}>${esc(t)}</option>`;
+  const activo = REG || COM, conOrden = ['Armar', 'Empacado', 'Despachar'].includes(FILTRO);
+  return `<div class="filtros ${activo ? 'on' : ''}">
+    <label>Región<select id="fReg">${op('', `Todas (${B.length})`, !REG)}${regs.map(([k, e]) => op(k, `${e.t} (${e.n})`, k === REG)).join('')}</select></label>
+    <label>Comuna<select id="fCom">${op('', 'Todas', !COM)}${coms.map(([k, e]) => op(k, `${e.t} (${e.n})`, k === COM)).join('')}</select></label>
+    ${conOrden ? `<label>Orden<select id="fOrd">${op('pago', 'El que pagó primero', ORDEN === 'pago')}${op('lejos', 'El que más demora en llegar', ORDEN === 'lejos')}</select></label>` : ''}
+    ${activo ? `<button id="fQuitar">✕ Quitar filtro</button><span class="f-n">Mostrando ${n} de ${B.length}</span>` : ''}</div>`;
+}
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'fReg') { REG = t.value; COM = ''; pintar(); }
+  else if (t.id === 'fCom') { COM = t.value; pintar(); }
+  else if (t.id === 'fOrd') { ORDEN = t.value; pintar(); }
+});
+/* Tarjetas de una lista; con el orden por lejanía, un título cada vez que cambia la región. */
+function tarjetas(G, f = tarjetaPaso) {
+  if (!conLejos(FILTRO)) return G.map(p => f(p)).join('');
+  let ant = null;
+  return G.map(p => { const z = zonaTxt(p), h = z !== ant ? `<div class="zona-h">${esc(z)} · ${G.filter(x => zonaTxt(x) === z).length}</div>` : ''; ant = z; return h + f(p); }).join('');
+}
+
 function ordenPaso(f) {
   const base = ordenBase(f);
   if (f === 'Descartado') return base;
-  return (a, b) => (esUrgente(b) - esUrgente(a)) || base(a, b);   // 🚨 Urgente siempre arriba (3-dic, Áureo)
+  const orden = conLejos(f) ? (a, b) => (lejania(a) - lejania(b)) || regionDe(a).nombre.localeCompare(regionDe(b).nombre) || base(a, b) : base;
+  return (a, b) => (esUrgente(b) - esUrgente(a)) || orden(a, b);   // 🚨 Urgente siempre arriba (3-dic, Áureo)
 }
 function ordenBase(f) {
   if (f === 'Pendiente') return (a, b) => (!!(b.panel && b.panel.declarado) - !!(a.panel && a.panel.declarado)) || claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));
@@ -1058,7 +1154,7 @@ function columnasPaso(L) {
   L = L.slice().sort(ordenPaso(FILTRO));
   if (FILTRO === 'Armar') {
     const pk = L.filter(p => p.empresa === 'Paket').length;
-    const cab = `<span>TODOS · DEL QUE PAGÓ PRIMERO AL ÚLTIMO</span><span class="cuenta"><span class="tag tp">PAKET ${pk}</span><span class="tag tb">BLUE ${L.length - pk}</span>· ${L.length}</span>`;
+    const cab = `<span>${conLejos('Armar') ? 'TODOS · DEL QUE MÁS DEMORA EN LLEGAR AL QUE MENOS' : 'TODOS · DEL QUE PAGÓ PRIMERO AL ÚLTIMO'}</span><span class="cuenta"><span class="tag tp">PAKET ${pk}</span><span class="tag tb">BLUE ${L.length - pk}</span>· ${L.length}</span>`;
     return `<section class="col unica"><div class="col-h">${cab}</div>${L.length ? gruposDe('unica', L) : '<p class="nada">Nada por armar.</p>'}</section>`;
   }
   const cols = [['paket', 'PAKET · SANTIAGO', L.filter(p => p.empresa === 'Paket')], ['blue', 'BLUE EXPRESS · REGIONES Y PUNTO BLUE', L.filter(p => p.empresa !== 'Paket')]];
@@ -1068,7 +1164,7 @@ const idsDe = G => esc(G.map(p => p.id).join(','));
 function grupoHtml(key, titulo, etq, etqCls, G, acc) {
   const ab = GRP[key] !== false;
   return `<button class="grp-h" data-grp="${key}" aria-expanded="${ab}"><span>${ab ? '▾' : '▸'} ${titulo} · ${G.length}</span><span class="etq ${etqCls}">${etq}</span></button>
-    ${ab ? (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(tarjetaPaso).join('') : ''}`;
+    ${ab ? (acc ? `<div class="grp-acc">${acc}</div>` : '') + tarjetas(G) : ''}`;
 }
 function gruposDe(c, G) {
   if (FILTRO === 'Armar') {
@@ -1080,10 +1176,10 @@ function gruposDe(c, G) {
     const b = (n, S, txt) => S.length > 1 ? `<button class="btn-col ${n === 1 ? 'lleno' : ''}" data-lote-fase="${n}" data-ids="${idsDe(S)}">${txt(S.length)}</button>` : '';
     const acc = b(0, sinPiezas, k => `1 · Piezas listas en los ${k} que faltan`) + b(1, conPiezas, k => `2 · Grilla, cupón y sticker listos en los ${k} con piezas (salen de Por armar)`);
     const marca = p => MARCA_PAPEL === p.id ? '<div class="marca-papel">📝 Hasta aquí anotado en el papel · lo de abajo es nuevo</div>' : '';
-    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + G.map(p => `<div class="col uno ${claseEmp(p)}">${tarjetaPaso(p)}</div>${marca(p)}`).join('');
+    return (acc ? `<div class="grp-acc">${acc}</div>` : '') + tarjetas(G, p => `<div class="col uno ${claseEmp(p)}">${tarjetaPaso(p)}</div>${marca(p)}`);
   }
   if (FILTRO === 'Empacado') {
-    return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Meter las ${G.length} en bolsa de envío y pasar a despachar</button></div>` : '') + G.map(tarjetaPaso).join('');
+    return (G.length > 1 ? `<div class="grp-acc"><button class="btn-col" data-lote-desp data-ids="${idsDe(G)}">Meter las ${G.length} en bolsa de envío y pasar a despachar</button></div>` : '') + tarjetas(G);
   }
   if (FILTRO === 'Despachar' && c === 'blue') {
     const dom = G.filter(p => !esPunto(p)), suc = G.filter(esPunto);
@@ -1094,7 +1190,7 @@ function gruposDe(c, G) {
         <button class="btn-col lleno" data-repartir data-ids="${idsDe(G)}">Repartir en cada pedido</button></div>` : ''}`;
     return (dom.length ? grupoHtml('D-dom', 'A domicilio', 'EXCEL AUTOMÁTICO', 'lleno', dom, accDom) : '') + (suc.length ? grupoHtml('D-suc', 'A sucursal (Punto Blue)', 'A MANO', 'mano', suc, '') : '');
   }
-  return G.map(tarjetaPaso).join('');
+  return tarjetas(G);
 }
 
 function resumenCorto(p) {
@@ -1474,6 +1570,7 @@ async function accion(card, fn, ...a) {
 document.addEventListener('click', async ev => {
   const b = ev.target.closest('button'); if (!b || b.closest('.modal')) return;
   if (b.id === 'manualBtn') { abrirManual(); return; }
+  if (b.id === 'fQuitar') { REG = COM = ''; pintar(); return; }
   if (b.classList.contains('tab')) { document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t === b)); FILTRO = b.dataset.f; pintar(); return; }
   if (b.dataset.irPaso) { FILTRO = b.dataset.irPaso; document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === FILTRO)); pintar(); return; }
   if (b.dataset.grp) { GRP[b.dataset.grp] = GRP[b.dataset.grp] === false; pintar(); return; }
@@ -2963,7 +3060,7 @@ document.addEventListener('focusin', ev => { if (ev.target.matches('[data-graf]'
 
 /* Se actualiza sola cada minuto (salvo que estén escribiendo o con una ventana abierta). */
 setInterval(() => {
-  const ocupado = editando || document.hidden || $('#modal').style.display === 'flex' || $('#ajustes').style.display === 'flex' || $('#editar').style.display === 'flex' || (document.activeElement && document.activeElement.matches('input,textarea'));
+  const ocupado = editando || document.hidden || $('#modal').style.display === 'flex' || $('#ajustes').style.display === 'flex' || $('#editar').style.display === 'flex' || (document.activeElement && document.activeElement.matches('input,textarea,select'));
   if (K && !ocupado) cargar();
 }, 60000);
 function pedirClave(error) {
