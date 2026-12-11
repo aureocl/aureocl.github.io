@@ -222,6 +222,12 @@
   "producto": "Camiseta Argentina Messi 10 Grande",
   "protegida": true
  },
+ "camiseta-argentina-messi-10-mediana": {
+  "fecha": "2026-12-11T11:29:24",
+  "origen": "taller",
+  "producto": "Camiseta Argentina Messi 10 Mediana",
+  "protegida": true
+ },
  "camiseta-messi-barcelona-gigante": {
   "fecha": "2026-12-04T08:40:10",
   "origen": "taller",
