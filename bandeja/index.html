@@ -1057,7 +1057,7 @@ const horasDesde = t => { const d = aFecha(t); return d ? Math.max(0, (ahoraChil
 const OPEN = new Set(), CP = {}, GRP = {};
 let LOTE = false;
 const MOTIVOS = ['No pagó', 'Se arrepintió', 'Pedido repetido', 'Sin stock', 'Otro'];
-const CORTE_NAVIDAD = new Date(2026, 11, 15); /* Áureo 11-dic-2026: pedidos hasta el 15 (menos Arica, Aysén y Magallanes) */
+const CORTE_NAVIDAD = new Date(2026, 11, 15); /* Áureo 11-dic-2026: pedidos hasta el 15 (excepto Arica, Aysén y Magallanes) */
 const esPunto = p => p.empresa !== 'Paket' && p.entrega !== 'Domicilio';
 
 function tilesHtml() {
