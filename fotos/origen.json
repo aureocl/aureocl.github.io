@@ -499,6 +499,12 @@
   "origen": "taller",
   "producto": "Golden State Warriors"
  },
+ "grogu-mini": {
+  "fecha": "2026-12-11T09:22:13",
+  "origen": "taller",
+  "producto": "Grogu mini",
+  "protegida": true
+ },
  "gta-vi": {
   "fecha": "2026-11-18T16:27:07",
   "origen": "taller",
