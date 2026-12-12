@@ -1782,7 +1782,11 @@ function camPartes(d) {
   const i = t.lastIndexOf(' - ');
   return { nom: i >= 0 ? t.slice(0, i).trim() : t, eq: i >= 0 ? t.slice(i + 3).trim() : '', reg };
 }
-const nCamsE = () => leerFilas($('#eFilas')).filter(f => /camiseta/i.test(f.Producto)).reduce((s, f) => s + f.Cantidad, 0);
+/* Solo las camisetas que llevan nombre, número y equipo del cliente (11-dic-2026, Áureo: la «Camiseta Argentina Messi 10 47x51»
+   de $35.000 entró como camiseta personalizada «MESSI 10 - argentina»). Las camisetas con nombre propio (Messi, Ronaldo,
+   Argentina Messi 10) son un producto más: van con su nombre y no piden nombre ni número. */
+const esCamPers = n => /camisetas? (personalizadas?|con escudo)/i.test(String(n || ''));
+const nCamsE = () => leerFilas($('#eFilas')).filter(f => esCamPers(f.Producto)).reduce((s, f) => s + f.Cantidad, 0);
 function pintarCamsE() {
   const n = nCamsE(), C = ED.cams, eqDef = (C.find(k => k.eq) || {}).eq || '';
   while (C.length < n) C.push({ nom: '', eq: eqDef, reg: false });
@@ -2141,7 +2145,7 @@ $('#manual').addEventListener('click', async ev => {
       if (pk) { pk.c++; pk.totMan = null; } else M.filas.push({ n: 'Camisetas personalizadas', pack: true, c: 1, lista: (filaCatM(/sola/i) || p).precio, pu: 0, det: '', escudo: false, cam: true, cams: [], totMan: null, foto: fotoM(filaCatM(/sola/i) || p) });
     } else {
       const ya = M.filas.find(f => f.n === p.nombre);
-      if (ya) { ya.c++; ya.totMan = null; } else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, det: p.det || '', escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: /camiseta/i.test(p.nombre), cams: [], totMan: null, foto: fotoM(p) });
+      if (ya) { ya.c++; ya.totMan = null; } else M.filas.push({ n: p.nombre, c: 1, lista: p.precio, pu: p.precio, det: p.det || '', escudo: p.cat === 'Escudos de fútbol' && !/a pedido/i.test(p.nombre), cam: esCamPers(p.nombre), cams: [], totMan: null, foto: fotoM(p) });
     }
     M.filas.forEach(f => { if (f.pack) f.totMan = null; });   // un escudo nuevo cambia el precio del pack
     M.q = ''; M.err = ''; pintarManual(); return;
@@ -2150,7 +2154,7 @@ $('#manual').addEventListener('click', async ev => {
   if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); M.filas.forEach(f => { if (f.pack) f.totMan = null; }); pintarManual(); return; }
   if ('mlibre' in b.dataset) {
     if (!M.libreN.trim()) { M.err = 'Escribe qué es lo que vas a agregar.'; pintarManual(); return; }
-    M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), det: '', escudo: false, cam: /camiseta/i.test(M.libreN), cams: [], totMan: null });
+    M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), det: '', escudo: false, cam: esCamPers(M.libreN), cams: [], totMan: null });
     M.libreN = ''; M.libreP = ''; M.err = ''; pintarManual(); return;
   }
   if (b.id === 'manGuardar') guardarManual(b);
