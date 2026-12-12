@@ -751,6 +751,12 @@
   "producto": "Maestro Roshi manos arriba mediano",
   "protegida": true
  },
+ "maestro-roshi-mini": {
+  "fecha": "2026-12-11T22:26:22",
+  "origen": "taller",
+  "producto": "Maestro Roshi mini",
+  "protegida": true
+ },
  "magallanes": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
