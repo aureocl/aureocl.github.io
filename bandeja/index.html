@@ -155,6 +155,10 @@
   .preparar .mano.quitado{background:#e5484d;color:#fff}
   .preparar li.quitado{color:#9a9a9a}
   .preparar .det{display:block;font-size:13px;font-weight:400;color:#cfcfcf}
+  /* Tamaño y medida del producto (11-dic-2026): Cobresal y Cobresal Grande ya no se confunden */
+  .tam{font-weight:700;color:var(--oro);white-space:nowrap}
+  .preparar .tam{font-size:14px;margin-left:4px}
+  #resumen .tam{color:#8a6d1f;font-size:12px;margin-left:4px}
   .copiar-todo{margin-top:6px;width:100%;border:0;background:var(--negro);color:#fff;border-radius:8px;padding:8px;font-weight:600;cursor:pointer}
   .seg{display:flex;gap:8px}
   .seg input{flex:1;min-width:0;border:1px solid var(--linea);border-radius:8px;padding:9px 10px;font-size:15px}
@@ -1013,7 +1017,7 @@ function pintarResumen() {
     const abiertoE = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
     $('#resumen').innerHTML = `<details class="res-movil" ${abiertoE ? 'open' : ''}><summary><h2 style="display:inline">📦 Armado, esperando el viaje</h2> · ${plural(E.length, 'caja', 'cajas')}</summary>
       <div class="sub">Ya no cuentan en «Por armar». Paket: ${E.filter(p => p.empresa === 'Paket').length} · Blue: ${E.filter(p => p.empresa !== 'Paket').length}</div>
-      ${E.length ? `<table>${filas.map(([n, c]) => `<tr><td>${esc(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>` : '<p class="sub" style="margin:0">Cuando metan una caja en la bolsa, aparece aquí.</p>'}</details>`;
+      ${E.length ? `<table>${filas.map(([n, c]) => `<tr><td>${esc(n)}${tamHtml(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>` : '<p class="sub" style="margin:0">Cuando metan una caja en la bolsa, aparece aquí.</p>'}</details>`;
     return;
   }
   const P = TODOS.filter(p => etapa(p) === 'Armar'), K = TODOS.filter(p => etapa(p) === 'Empacado').length;
@@ -1039,7 +1043,7 @@ function pintarResumen() {
   const filaKey = (n, c) => `tot:${n}:${c}`;
   const cuerpo = !P.length ? '<p class="sub" style="margin:0">Cuando marquen «Pagó a Javi/Caro», lo que hay que armar aparece aquí.</p>' : `
     <div class="pildoras"><span class="pil paket">Santiago · Paket: ${paket}</span><span class="pil blue">Regiones · Blue: ${blue}</span></div>
-    <table class="chk">${filas.map(([n, c]) => { const k = filaKey(n, c); return `<tr class="${chk(k) ? 'hecho' : ''}"><td><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}>${esc(n)}</label></td><td class="n">${c}</td></tr>`; }).join('')}</table>
+    <table class="chk">${filas.map(([n, c]) => { const k = filaKey(n, c); return `<tr class="${chk(k) ? 'hecho' : ''}"><td><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}><span>${esc(n)}${tamHtml(n)}</span></label></td><td class="n">${c}</td></tr>`; }).join('')}</table>
     ${lista('Camisetas', camisetas)}
     ${lista('Mini sorpresa de regalo', regalos)}
     ${lista('Empaque de regalo', empaques)}
@@ -1194,7 +1198,7 @@ function gruposDe(c, G) {
 }
 
 function resumenCorto(p) {
-  const L = (p.armar || []).filter(x => x.mano !== 'quitado').map(x => x.n.replace(/^Minifigura sorpresa de regalo$/, 'mini de regalo') + (Number(x.c) > 1 ? ' ×' + x.c : ''));
+  const L = (p.armar || []).filter(x => x.mano !== 'quitado').map(x => x.n.replace(/^Minifigura sorpresa de regalo$/, 'mini de regalo') + (tamTexto(x.n) ? ` (${tamTexto(x.n)})` : '') + (Number(x.c) > 1 ? ' ×' + x.c : ''));
   return L.length ? L.join(' + ') : String(p.resumen || '').split('\n')[0];
 }
 function tarjetaPaso(p) {
@@ -1243,7 +1247,7 @@ function tarjetaPaso(p) {
       <div class="acciones"><button class="javi" data-pago="Javi">Pagó a Javi</button><button class="caro" data-pago="Caro">Pagó a Caro</button><button class="descartar" data-anular>Anular</button></div>`;
   } else if (e === 'Armar') {
     const fz = faseDe(p), fb = (n, t, d) => `<button class="fase ${fz >= n ? 'hecha' : ''}" data-fase="${n}" aria-pressed="${fz >= n}"><b>${fz >= n ? '✓' : '○'} ${t}</b><small>${d}</small></button>`;
-    const piezas = (p.armar || []).filter(a => a.mano !== 'quitado' && !/Minifigura|Mini sorpresa|Empaque de regalo/.test(a.n)).map(a => a.n === 'Camiseta con escudo' ? 'camiseta' : a.n).join(' + ');
+    const piezas = (p.armar || []).filter(a => a.mano !== 'quitado' && !/Minifigura|Mini sorpresa|Empaque de regalo/.test(a.n)).map(a => a.n === 'Camiseta con escudo' ? 'camiseta' : a.n + (tamTexto(a.n) ? ` (${tamTexto(a.n)})` : '')).join(' + ');
     const extras = ['Grilla', 'cupón', 'sticker'].concat((p.armar || []).some(a => /Minifigura|Mini sorpresa/.test(a.n)) ? ['mini'] : []).concat((p.armar || []).some(a => a.n === 'Empaque de regalo') ? ['empaque de regalo'] : []);
     paso = `<div class="fases">${fb(1, '1 · Piezas pesadas y echadas', 'Piezas de: ' + esc(piezas || 'lo que pidió'))}</div>
       <button class="btn-paso ${fz >= 1 ? 'listo' : ''}" data-armado><b>2 · Grilla, cupón y sticker → Armado</b><small style="display:block;font-weight:400;font-size:12px">${extras.join(' + ')} · sale de «Por armar»</small></button>`;
@@ -1451,9 +1455,9 @@ function quePreparar(p) {
     if (x.n === 'Minifigura sorpresa de regalo') return [1, `Mini sorpresa de regalo${x.det ? `<span class="det">Series: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Dedicatoria: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Tarjeta De / Para') return [1, `🎁 Tarjetita de regalo<span class="det">${esc(x.det || '')}</span>`];
-    if (x.mano === 'agregado') return [Number(x.c || 1), `${esc(x.n)} <span class="mano">agregado a mano</span>`];
-    if (x.mano === 'quitado') return [Number(x.c || 1), `<s>${esc(x.n)}</s> <span class="mano quitado">quitado a mano: NO va</span>`, 'quitado'];
-    return [Number(x.c || 1), esc(x.n)];
+    if (x.mano === 'agregado') return [Number(x.c || 1), `${esc(x.n)}${tamHtml(x.n)} <span class="mano">agregado a mano</span>`];
+    if (x.mano === 'quitado') return [Number(x.c || 1), `<s>${esc(x.n)}</s>${tamHtml(x.n)} <span class="mano quitado">quitado a mano: NO va</span>`, 'quitado'];
+    return [Number(x.c || 1), esc(x.n) + tamHtml(x.n)];
   });
   if (!L.length) return '';
   return `<div class="preparar"><div class="tit">📦 Qué preparar</div><ul>${L.map(([c, t, cl]) => `<li class="${cl || ''}"><span class="cant">${c}×</span><span>${t}</span></li>`).join('')}</ul></div>`;
@@ -1940,6 +1944,55 @@ async function cargarCatalogo() {
     .filter(p => p.nombre && !['no', 'n', '0'].includes(p.mostrar));
   return CATP;
 }
+/* Tamaño de cada producto (Áureo, 11-dic-2026: «Cobresal lo tenemos en 2 tamaños… hay que buscar la transferencia para
+   ver cuál»). El nombre no se toca (es el mismo de la web, la grilla y el Recetario): al lado va la etiqueta que el cliente
+   eligió en la ficha (Chico, Grande, Borde café…) y la medida de la columna «Tamaño» del catálogo. La etiqueta sale con las
+   mismas reglas de la web: VARIANTES de ../js/config.js y los tamaños automáticos de tamanosSolos() en ../js/base.js
+   (si se cambia esa regla allá, cambiarla aquí también). */
+let TAMS = null;
+async function cargarTamanos() {
+  if (TAMS) return TAMS;
+  const [t, cfg] = await Promise.all([fetch(CSV_CAT + '&t=' + Date.now(), { cache: 'no-store' }), fetch('../js/config.js?t=' + Date.now(), { cache: 'no-store' })]
+    .map(pr => pr.then(r => { if (!r.ok) throw new Error('catálogo'); return r.text(); })));
+  const F = parseCSV(t).filter(f => f.some(x => String(x).trim())), H = F.shift().map(h => norm(h).trim());
+  const col = n => H.findIndex(h => h.startsWith(n)), K2 = { n: col('producto'), c: col('categoria'), t: col('tamano'), p: col('precio') };
+  const P = F.map(f => ({ nombre: String(f[K2.n] || '').trim(), cat: String(f[K2.c] || 'Otros').replace(/\s+·.*$/, '').trim(), med: K2.t >= 0 ? String(f[K2.t] || '').trim() : '', precio: numM(f[K2.p]) }))
+    .filter(p => p.nombre).map(p => ({ ...p, slug: slugM(p.nombre) }));
+  let VAR = [];
+  try { VAR = new Function(cfg + '\n;return VARIANTES;')(); } catch (e) { }
+  const lab = Object.create(null);
+  VAR.forEach(g => g.forEach(([s, l]) => { lab[s] = l; }));
+  const ORD = ['Mini', 'Chico', 'Mediano', 'Grande', 'Gigante'], grupos = {};
+  P.forEach(p => {
+    const m = p.nombre.match(/^(.+?)\s+(mini|chic[oa]|median[oa]|grande|gigante)$/i); if (!m) return;
+    const base = m[1].trim(), k = slugM(base) + '|' + p.cat;
+    (grupos[k] = grupos[k] || { base, cat: p.cat, ps: [] }).ps.push([p, m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()]);
+  });
+  Object.values(grupos).forEach(g => {
+    const solo = P.find(p => p.slug === slugM(g.base) && p.cat === g.cat), ms = g.ps.slice();
+    if (solo) {
+      const usados = ms.map(([, l]) => l.replace(/a$/, 'o')), orden = [...ms, [solo, '']].sort((a, b) => (a[0].precio || 0) - (b[0].precio || 0)), i = orden.findIndex(([p]) => p === solo);
+      const antes = orden.slice(0, i).map(([, l]) => ORD.indexOf(l.replace(/a$/, 'o'))), despues = orden.slice(i + 1).map(([, l]) => ORD.indexOf(l.replace(/a$/, 'o')));
+      const min = antes.length ? Math.max(...antes) + 1 : 0, max = despues.length ? Math.min(...despues) - 1 : ORD.length - 1;
+      const libres = ORD.filter((x, j) => j >= min && j <= max && !usados.includes(x));
+      ms.push([solo, libres.length ? (despues.length && !antes.length && libres.includes('Chico') ? 'Chico' : libres[0]) : 'Normal']);
+    }
+    if (ms.length < 2 || ms.some(([p]) => lab[p.slug])) return;
+    ms.forEach(([p, l]) => { lab[p.slug] = l; });
+  });
+  TAMS = Object.create(null);
+  P.forEach(p => { TAMS[p.slug] = { lab: lab[p.slug] || '', med: p.med }; });
+  return TAMS;
+}
+/* «Chico · 36 × 46 cm» (la etiqueta solo si el nombre no la dice ya). Busca por el nombre web y, si viene del maestro, sin «Escudo ». */
+function tamTexto(n) {
+  if (!TAMS || !n) return '';
+  const t = TAMS[slugM(n)] || TAMS[slugM(String(n).replace(/^escudo\s+/i, ''))];
+  if (!t) return '';
+  const lab = t.lab && !norm(n).includes(norm(t.lab)) ? t.lab : '';
+  return [lab, t.med].filter(Boolean).join(' · ');
+}
+const tamHtml = n => { const t = tamTexto(n); return t ? ` <span class="tam">${esc(t)}</span>` : ''; };
 /* Envío automático con la regla de la web (base.js, envio()): con 2+ camisetas y sin escudo, gratis; Santiago gratis desde
    $20.000; escudo de club de regiones gratis a punto Blue en su región desde $20.000; desde $40.000 gratis a punto Blue en todo
    Chile; a domicilio fuera de Santiago $3.000; Santiago desde $18.000, $2.000; bajo eso $3.000 domicilio / $2.000 punto. Se puede escribir otro monto a mano. */
@@ -3085,6 +3138,7 @@ if (K) {
   if (h) { HIST = h.r; HIST_VIEJO = true; }
   cargar();
 } else pedirClave(false);
+cargarTamanos().then(() => { if (!editando && TODOS.length) pintar(); }).catch(() => { });
 </script>
 </body>
 </html>
