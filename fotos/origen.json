@@ -1726,6 +1726,12 @@
   "producto": "Vegeta mini",
   "protegida": true
  },
+ "venusaur-pequeno-mini": {
+  "fecha": "2026-12-13T10:10:48",
+  "origen": "taller",
+  "producto": "Venusaur pequeño mini",
+  "protegida": true
+ },
  "zapdos-mini": {
   "fecha": "2026-12-13T09:21:43",
   "origen": "taller",
