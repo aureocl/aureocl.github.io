@@ -1086,6 +1086,12 @@
   "origen": "taller",
   "producto": "magallanes"
  },
+ "magikarp-mini": {
+  "fecha": "2026-12-13T10:07:46",
+  "origen": "taller",
+  "producto": "Magikarp mini",
+  "protegida": true
+ },
  "malleco-unido": {
   "fecha": "2026-11-28T23:44:05",
   "origen": "taller",
