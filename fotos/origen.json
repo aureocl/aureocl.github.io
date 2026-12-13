@@ -590,6 +590,12 @@
   "producto": "Dortmund Grande",
   "protegida": true
  },
+ "dragonite-mini": {
+  "fecha": "2026-12-13T10:05:18",
+  "origen": "taller",
+  "producto": "Dragonite mini",
+  "protegida": true
+ },
  "eevee-2d": {
   "fecha": "2026-11-27T14:51:39",
   "origen": "taller",
