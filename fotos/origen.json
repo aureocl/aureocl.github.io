@@ -1163,6 +1163,12 @@
   "origen": "taller",
   "producto": "mario-y-luigi"
  },
+ "masterball-mini": {
+  "fecha": "2026-12-13T10:07:54",
+  "origen": "taller",
+  "producto": "Masterball mini",
+  "protegida": true
+ },
  "messi": {
   "fecha": "2026-12-01T11:43:55",
   "origen": "taller",
