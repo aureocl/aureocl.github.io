@@ -1350,6 +1350,12 @@
   "origen": "taller",
   "producto": "uc"
  },
+ "ultra-ball-mini": {
+  "fecha": "2026-12-13T09:21:20",
+  "origen": "taller",
+  "producto": "Ultra Ball mini",
+  "protegida": true
+ },
  "union-espanola": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
