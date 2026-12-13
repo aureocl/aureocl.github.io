@@ -222,6 +222,12 @@
   "origen": "taller",
   "producto": "Boca Juniors Mediano"
  },
+ "brock-y-geodude-mini": {
+  "fecha": "2026-12-13T10:04:15",
+  "origen": "taller",
+  "producto": "Brock y Geodude mini",
+  "protegida": true
+ },
  "c-3po-mini": {
   "fecha": "2026-12-11T09:22:20",
   "origen": "taller",
