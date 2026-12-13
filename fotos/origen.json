@@ -1292,6 +1292,12 @@
   "producto": "Stormtrooper mini",
   "protegida": true
  },
+ "superball-mini": {
+  "fecha": "2026-12-13T09:20:38",
+  "origen": "taller",
+  "producto": "Superball mini",
+  "protegida": true
+ },
  "talleres": {
   "fecha": "2026-11-17T00:01:04",
   "origen": "taller",
