@@ -1171,6 +1171,12 @@
   "producto": "R2-D2 mini",
   "protegida": true
  },
+ "raichu-pequeno-mini": {
+  "fecha": "2026-12-13T09:20:06",
+  "origen": "taller",
+  "producto": "Raichu pequeño mini",
+  "protegida": true
+ },
  "rangers-de-talca": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
