@@ -1175,6 +1175,12 @@
   "producto": "Messi",
   "protegida": true
  },
+ "metagross-mini": {
+  "fecha": "2026-12-13T10:08:02",
+  "origen": "taller",
+  "producto": "Metagross mini",
+  "protegida": true
+ },
  "metro-de-santiago": {
   "fecha": "2026-12-04T22:13:02",
   "origen": "taller",
