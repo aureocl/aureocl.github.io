@@ -989,6 +989,12 @@
   "producto": "Metro de Santiago con texto",
   "protegida": true
  },
+ "mew-mini": {
+  "fecha": "2026-12-13T09:19:23",
+  "origen": "taller",
+  "producto": "Mew mini",
+  "protegida": true
+ },
  "miami-heat": {
   "fecha": "2026-11-17T00:02:21",
   "origen": "taller",
