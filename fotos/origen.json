@@ -1310,6 +1310,12 @@
   "producto": "Talleres",
   "protegida": true
  },
+ "torchic-mini": {
+  "fecha": "2026-12-13T09:20:52",
+  "origen": "taller",
+  "producto": "Torchic mini",
+  "protegida": true
+ },
  "tu-mascota-en-pixel": {
   "fecha": "2026-11-19T20:28:06",
   "origen": "taller",
