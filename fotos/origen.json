@@ -74,6 +74,12 @@
   "producto": "Arsenal Grande",
   "protegida": true
  },
+ "articuno-mini": {
+  "fecha": "2026-12-13T10:04:00",
+  "origen": "taller",
+  "producto": "Articuno mini",
+  "protegida": true
+ },
  "as-roma": {
   "fecha": "2026-12-02T00:33:10",
   "origen": "taller",
