@@ -405,6 +405,12 @@
   "origen": "laboratorio",
   "producto": "colo-colo"
  },
+ "combusken-mini": {
+  "fecha": "2026-12-13T09:17:43",
+  "origen": "taller",
+  "producto": "Combusken mini",
+  "protegida": true
+ },
  "coquimbo-unido": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
