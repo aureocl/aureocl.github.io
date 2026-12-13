@@ -371,6 +371,12 @@
   "producto": "celeste",
   "protegida": true
  },
+ "chansey-mini": {
+  "fecha": "2026-12-13T10:04:44",
+  "origen": "taller",
+  "producto": "Chansey mini",
+  "protegida": true
+ },
  "charizard-pequeno-mini": {
   "fecha": "2026-12-13T08:56:39",
   "origen": "taller",
