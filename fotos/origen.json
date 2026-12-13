@@ -1362,6 +1362,12 @@
   "producto": "Umbreon mini",
   "protegida": true
  },
+ "umbreon-pequeno-mini": {
+  "fecha": "2026-12-13T09:21:34",
+  "origen": "taller",
+  "producto": "Umbreon pequeño mini",
+  "protegida": true
+ },
  "union-espanola": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
