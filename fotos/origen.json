@@ -1440,6 +1440,12 @@
   "origen": "laboratorio",
   "producto": "rangers-de-talca"
  },
+ "rayquaza-mini": {
+  "fecha": "2026-12-13T10:09:09",
+  "origen": "taller",
+  "producto": "Rayquaza mini",
+  "protegida": true
+ },
  "real-madrid": {
   "fecha": "2026-11-03T20:30:14",
   "origen": "taller",
