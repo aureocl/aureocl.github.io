@@ -305,6 +305,12 @@
   "origen": "taller",
   "producto": "carabela-magallanes-grande"
  },
+ "caterpie-mini": {
+  "fecha": "2026-12-13T08:56:32",
+  "origen": "taller",
+  "producto": "Caterpie mini",
+  "protegida": true
+ },
  "celeste": {
   "fecha": "2026-11-20T11:54:25",
   "origen": "taller",
