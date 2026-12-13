@@ -401,6 +401,12 @@
   "producto": "Charizard pequeño mini",
   "protegida": true
  },
+ "charmander-grande-mini": {
+  "fecha": "2026-12-13T10:22:48",
+  "origen": "taller",
+  "producto": "Charmander grande mini",
+  "protegida": true
+ },
  "charmander-mini": {
   "fecha": "2026-11-20T11:53:38",
   "origen": "taller",
