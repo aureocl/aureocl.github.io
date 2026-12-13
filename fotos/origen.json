@@ -1708,6 +1708,12 @@
   "origen": "taller",
   "producto": "Universitario de Deportes"
  },
+ "vaporeon-mini": {
+  "fecha": "2026-12-13T10:10:33",
+  "origen": "taller",
+  "producto": "Vaporeon mini",
+  "protegida": true
+ },
  "vegeta-mini": {
   "fecha": "2026-12-05T20:30:40",
   "origen": "taller",
