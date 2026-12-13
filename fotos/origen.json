@@ -968,6 +968,12 @@
   "producto": "Leafeon mini",
   "protegida": true
  },
+ "leafeon-pequeno-mini": {
+  "fecha": "2026-12-13T10:07:25",
+  "origen": "taller",
+  "producto": "Leafeon pequeño mini",
+  "protegida": true
+ },
  "limache-fc": {
   "fecha": "2026-12-05T19:43:46",
   "origen": "taller",
