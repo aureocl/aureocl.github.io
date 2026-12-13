@@ -123,6 +123,12 @@
   "origen": "taller",
   "producto": "Bad Bunny · X 100pre"
  },
+ "bagon-mini": {
+  "fecha": "2026-12-13T10:04:07",
+  "origen": "taller",
+  "producto": "Bagon mini",
+  "protegida": true
+ },
  "balon-de-basquetbol": {
   "fecha": "2026-12-09T10:50:23",
   "origen": "taller",
