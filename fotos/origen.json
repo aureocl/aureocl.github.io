@@ -632,6 +632,12 @@
   "producto": "Equipo Rocket mini",
   "protegida": true
  },
+ "espeon-mini": {
+  "fecha": "2026-12-13T10:05:49",
+  "origen": "taller",
+  "producto": "Espeon mini",
+  "protegida": true
+ },
  "espeon-pequeno-mini": {
   "fecha": "2026-12-13T09:17:57",
   "origen": "taller",
