@@ -1598,6 +1598,12 @@
   "producto": "Sylveon mini",
   "protegida": true
  },
+ "sylveon-pequeno-mini": {
+  "fecha": "2026-12-13T10:10:03",
+  "origen": "taller",
+  "producto": "Sylveon pequeño mini",
+  "protegida": true
+ },
  "talleres": {
   "fecha": "2026-11-17T00:01:04",
   "origen": "taller",
