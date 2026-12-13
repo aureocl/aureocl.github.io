@@ -1592,6 +1592,12 @@
   "producto": "Swablu mini",
   "protegida": true
  },
+ "sylveon-mini": {
+  "fecha": "2026-12-13T10:09:56",
+  "origen": "taller",
+  "producto": "Sylveon mini",
+  "protegida": true
+ },
  "talleres": {
   "fecha": "2026-11-17T00:01:04",
   "origen": "taller",
