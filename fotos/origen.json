@@ -317,6 +317,12 @@
   "producto": "celeste",
   "protegida": true
  },
+ "charizard-pequeno-mini": {
+  "fecha": "2026-12-13T08:56:39",
+  "origen": "taller",
+  "producto": "Charizard pequeño mini",
+  "protegida": true
+ },
  "charmander-mini": {
   "fecha": "2026-11-20T11:53:38",
   "origen": "taller",
