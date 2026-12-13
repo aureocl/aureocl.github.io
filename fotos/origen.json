@@ -1492,6 +1492,12 @@
   "producto": "Rumi cuerpo entero",
   "protegida": true
  },
+ "salamence-mini": {
+  "fecha": "2026-12-13T10:09:26",
+  "origen": "taller",
+  "producto": "Salamence mini",
+  "protegida": true
+ },
  "san-luis-de-quillota": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
