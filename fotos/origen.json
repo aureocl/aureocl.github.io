@@ -27,6 +27,12 @@
   "producto": "Alien Mr. Burns",
   "protegida": true
  },
+ "ampharos-mini": {
+  "fecha": "2026-12-13T09:17:07",
+  "origen": "taller",
+  "producto": "Ampharos mini",
+  "protegida": true
+ },
  "arcade-mega-man": {
   "fecha": "2026-11-20T11:53:57",
   "origen": "taller",
