@@ -489,9 +489,7 @@
   /* 14-dic-2026 (Áureo): pedido con empaque de regalo = sello fucsia fijo (sale de lo que pidió, no hay botón para quitarlo).
      Fucsia y no dorado: el dorado ya es PAKET. */
   .tag.te{background:#C2185B;color:#fff;border:1px solid #C2185B}
-  .card.pc.empaque:not(.urgente){box-shadow:inset 0 0 0 2px #C2185B;background:#FFF7FA !important}   /* el borde izquierdo ya es Paket/Blue; urgente (rojo) manda */
-  .chip.regalo{background:#FCE4EC;color:#880E4F;font-weight:700}
-  .tile.regalo{border-color:#C2185B;background:#FDF0F5}.tile.regalo .v{color:#AD1457}
+  /* Sin marco ni fondo de color en la tarjeta ni en el cuadro (Áureo, 14-dic: el recuadro rojo es URGENTE): solo el sello. */
   .card.pc.urgente,.pc.card.urgente{box-shadow:inset 0 0 0 2px #C62828;background:#FDECEA !important}
   .card.pc.urgente .fases .fase,.card.pc.urgente .btn-paso{background-color:#FBDCD8}
   .card.pc.urgente .pc-cab .l2{color:#8C1D18}
@@ -1082,7 +1080,7 @@ function tilesHtml() {
     return a && b && b > a && ya - b < 30 * 864e5 ? (b - a) / HORA : null;
   }).filter(x => x != null);
   const med = mediana(env), nav = Math.ceil((CORTE_NAVIDAD - dia0(ya)) / 864e5);
-  const t = (l, v, s, ir, rojo) => `<button class="tile ${rojo === 'regalo' ? 'regalo' : rojo ? 'rojo' : ''}" data-ir-paso="${ir}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
+  const t = (l, v, s, ir, rojo) => `<button class="tile ${rojo ? 'rojo' : ''}" data-ir-paso="${ir}"><span class="l">${l}</span><span class="v">${v}</span><span class="s">${s}</span></button>`;
   /* 14-dic-2026 (Áureo): los de empaque de regalo, contados en cada paso y en su propio cuadro */
   const ce = L => L.filter(conEmpaque).length, gx = L => ce(L) ? ` · 🎁 ${ce(L)}` : '';
   const nE = ce(arm) + ce(emp) + ce(des);
@@ -1092,7 +1090,7 @@ function tilesHtml() {
     t('ATRASADOS +24 H', atras, 'ya pagaron y no salen', 'Armar', atras > 0),
     t('POR ARMAR', arm.length, `falta pesar ${f(0)} · falta grilla ${arm.length - f(0)}${gx(arm)}`, 'Armar'),
     t('EMPACADOS', emp.length, `armados, esperan el viaje${gx(emp)}`, 'Empacado'),
-    nE ? t('🎁 CON EMPAQUE', nE, `por armar ${ce(arm)} · empacados ${ce(emp)} · despachar ${ce(des)}`, ce(arm) ? 'Armar' : ce(emp) ? 'Empacado' : 'Despachar', 'regalo') : '',
+    nE ? t('🎁 CON EMPAQUE', nE, `por armar ${ce(arm)} · empacados ${ce(emp)} · despachar ${ce(des)}`, ce(arm) ? 'Armar' : ce(emp) ? 'Empacado' : 'Despachar') : '',
     t('PARA DESPACHAR', des.length, `Paket ${des.filter(p => p.empresa === 'Paket').length} · Blue ${des.filter(p => p.empresa !== 'Paket' && !esPunto(p)).length} dom. + ${des.filter(esPunto).length} suc.${gx(des)}`, 'Despachar'),
     t('PAGO → ENVÍO', med == null ? '—' : duracion(med), 'mediana de los últimos 30 días', 'Enviado'),
     nav >= 0 ? t('CORTE NAVIDAD', plural(nav, 'día', 'días'), 'pedidos hasta el 15-dic', 'Armar', nav <= 7) : '',
@@ -1226,7 +1224,7 @@ function tarjetaPaso(p) {
   if (e === 'Pendiente' && avisosVer.length) chip('⚠ ' + plural(avisosVer.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
   if (e === 'Pendiente' && h > 72) chip('Más de 3 días sin pagar', 'rojo');
   if (p.previo) chip('↺ ' + p.previo);
-  if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''), 'regalo');
+  if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''));
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
@@ -1281,7 +1279,7 @@ function tarjetaPaso(p) {
   }
   const arm = e === 'Armar', conPago = arm || e === 'Empacado' || e === 'Despachar';
   const der = conPago ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
-  return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''} ${conEmpaque(p) ? 'empaque' : ''}" data-id="${esc(p.id)}">
+  return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''}" data-id="${esc(p.id)}">
     <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? '<span class="tag te">🎁 EMPAQUE</span>' : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     ${arm ? `<div class="fila-mini"><button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button></div>` : ''}
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
