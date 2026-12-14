@@ -1363,6 +1363,12 @@
   "origen": "taller",
   "producto": "palestino"
  },
+ "patricio-mini": {
+  "fecha": "2026-12-14T14:35:37",
+  "origen": "taller",
+  "producto": "Patricio mini",
+  "protegida": true
+ },
  "pelota-de-futbol-mini": {
   "fecha": "2026-11-20T11:56:27",
   "origen": "taller",
