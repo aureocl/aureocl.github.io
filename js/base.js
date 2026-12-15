@@ -74,7 +74,7 @@ function hincha(p){const k=ALIAS[p.slug]||p.slug;return HINCHA[k]||null}
 /* Si el producto está oculto (o ya no existe) y es parte de un grupo de VARIANTES, se usa el que sí se ve: los links viejos
    (#p/colo-colo, más vendidos, portada) llevan al que está a la venta. porSlugX = el producto exacto. */
 const porSlugX=s=>P.find(p=>p.slug===s);
-const porSlug=s=>porSlugX(s)||(VARIANTES.find(g=>g.some(([x])=>x===s))||[]).map(([x])=>porSlugX(x)).find(p=>p&&!p.oculto);
+const porSlug=s=>porSlugX(s)||(VARIANTES.find(g=>g.some(([x])=>x===s))||[]).map(([x])=>porSlugX(x)).find(p=>p&&!p.oculto)||(REEMPLAZO_OCULTO[s]&&porSlugX(REEMPLAZO_OCULTO[s]));
 
 /* ---------- Pedido (solo productos se recuerdan; los datos personales nunca) ---------- */
 /* Modo equipo (Áureo, 20-nov-2026): Javi o Caro abren aureocl.github.io/?equipo=javi (o caro) en su celular e ingresan el
