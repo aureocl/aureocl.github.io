@@ -1090,6 +1090,7 @@ function pintarResumen() {
   P.forEach(p => (p.armar || []).forEach((x, i) => {
     const k = `${p.id}:${i}:${x.n}`;
     if (x.n === 'Camiseta con escudo') { camisetas.push([k, `${x.det} · ${p.cliente.split(' ')[0]}`]); }
+    else if (Array.isArray(x.det) && x.mano !== 'quitado') x.det.forEach((d, j) => camisetas.push([`${k}:${j}`, `${d} · ${x.n.replace(/^Camiseta personalizada /i, '')} · ${p.cliente.split(' ')[0]}`]));
     else if (x.n === 'Minifigura sorpresa de regalo') { regalos.push([k, p.cliente.split(' ')[0] + (x.det ? ` (${x.det})` : '')]); }
     else if (x.n === 'Empaque de regalo') { empaques.push([k, p.cliente.split(' ')[0] + (x.det ? ` ${x.det}` : '')]); }
     tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0);
@@ -1528,6 +1529,9 @@ function quePreparar(p) {
     if (x.n === 'Minifigura sorpresa de regalo') return [1, `Mini sorpresa de regalo${x.det ? `<span class="det">Series: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Dedicatoria: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Tarjeta De / Para') return [1, `🎁 Tarjetita de regalo<span class="det">${esc(x.det || '')}</span>`];
+    /* Camisetas Mediana / Grande / Gigante (15-dic-2026, caso Daniela Papadatos): nombre, número y equipo de cada una (script v31). */
+    const dets = Array.isArray(x.det) ? x.det.map(d => `<span class="det">${camisetaTxt(d)}</span>`).join('') : x.det && typeof x.det === 'string' ? `<span class="det">${esc(x.det)}</span>` : '';
+    if (dets && x.mano !== 'quitado') return [Number(x.c || 1), `${esc(x.n)}${tamHtml(x.n)}${x.mano === 'agregado' ? ' <span class="mano">agregado a mano</span>' : ''}${dets}`];
     if (x.mano === 'agregado') return [Number(x.c || 1), `${esc(x.n)}${tamHtml(x.n)} <span class="mano">agregado a mano</span>`];
     if (x.mano === 'quitado') return [Number(x.c || 1), `<s>${esc(x.n)}</s>${tamHtml(x.n)} <span class="mano quitado">quitado a mano: NO va</span>`, 'quitado'];
     return [Number(x.c || 1), esc(x.n) + tamHtml(x.n)];
@@ -1837,7 +1841,8 @@ function abrirEditar(p) {
   comunasEditar();
   $('#eFilas').innerHTML = (p.filas || []).map((f, i) => fila(f, i)).join('');
   ED.base = JSON.stringify(leerFilas($('#eFilas')));
-  ED.cams = (p.armar || []).filter(x => x.n === 'Camiseta con escudo' && x.mano !== 'quitado').map(x => camPartes(x.det));
+  ED.cams = (p.armar || []).filter(x => x.mano !== 'quitado' && (x.n === 'Camiseta con escudo' || (Array.isArray(x.det) && esCamPers(x.n))))
+    .flatMap(x => Array.isArray(x.det) ? x.det.map(camPartes) : [camPartes(x.det)]);
   ED.camsBase = JSON.stringify(ED.cams); ED.teniaCams = ED.cams.length > 0;
   pintarCamsE();
   $('#eTot').value = p.total;
