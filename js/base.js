@@ -35,8 +35,9 @@ async function cargar(){
   const H=F.shift().map(norm);const col=n=>H.findIndex(h=>h.startsWith(n));
   const K={m:col("mostrar"),c:col("categoria"),n:col("producto"),t:col("tamano"),p:col("precio"),a:col("precio antes"),e:col("etiqueta"),d:col("detalle"),f:col("foto")};
   P=F.map(f=>({mostrar:norm(f[K.m]||"si"),cat:(f[K.c]||"Otros").trim(),nombre:(f[K.n]||"").trim(),tam:(f[K.t]||"").trim(),precio:num(f[K.p]),antes:num(f[K.a]),etq:(f[K.e]||"").trim(),det:(f[K.d]||"").trim(),foto:(f[K.f]||"").trim()}))
-    /* Mostrar «No» = oculto a clientes. En modo equipo (?equipo=javi|caro) se ve igual, en gris y marcado «Oculto» (Áureo, 15-dic-2026). */
-    .map(p=>({...p,oculto:["no","n","0"].includes(p.mostrar)})).filter(p=>p.nombre&&(!p.oculto||EQUIPO)).map(p=>({...p,slug:slug(p.nombre)}))
+    /* Mostrar «Oculto» = no se ve para clientes; en modo equipo (?equipo=javi|caro) sale en gris y marcado «Oculto» (Áureo, 15-dic-2026).
+       «No» lo saca la pestaña Catálogo de la planilla (FILTER): ni el equipo lo ve. */
+    .map(p=>({...p,oculto:p.mostrar==="oculto"})).filter(p=>p.nombre&&!["no","n","0"].includes(p.mostrar)&&(!p.oculto||EQUIPO)).map(p=>({...p,slug:slug(p.nombre)}))
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
     .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p});
   tamanosSolos();

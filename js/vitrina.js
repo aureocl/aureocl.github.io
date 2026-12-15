@@ -435,7 +435,7 @@ function vistaFicha(s){
   const nEsc=P.filter(esEscudo).length;
   const fotoO=(k,ph,ratio="1/1")=>pl&&pl[k]?`<img class="foto-bloque" src="${fp(pl,pl[k])}" alt="" loading="lazy">`:`<div class="placeholder" style="aspect-ratio:${ratio}">${ph}</div>`;
   let cant=1;packN=PACK_N;
-  document.getElementById("vista").innerHTML=`${p.oculto?`<div class="aviso-oculto">👁️ Oculto para clientes (Mostrar «No» en la planilla). Solo lo ve el equipo.</div>`:""}<div class="ficha${p.oculto?" ficha-oculta":""}">
+  document.getElementById("vista").innerHTML=`${p.oculto?`<div class="aviso-oculto">👁️ Oculto para clientes (Mostrar «Oculto» en la planilla). Solo lo ve el equipo.</div>`:""}<div class="ficha${p.oculto?" ficha-oculta":""}">
   <div class="f-top">
     <div class="f-galeria">${pl?`<img class="principal" id="fotoP" src="${fp(pl,pl.galeria[0])}" alt="${esc(p.nombre)}">
       <div class="miniaturas">${pl.galeria.map((k,i)=>`<img src="${fp(pl,k)}" data-gal="${fp(pl,k)}" class="${i?"":"sel"}" alt="">`).join("")}</div>`:`<div class="f-hero">${img(p)}</div>`}</div>
