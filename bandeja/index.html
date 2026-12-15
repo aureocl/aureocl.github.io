@@ -3174,7 +3174,8 @@ function mpCargarContornos(archivo, listo) {
 function pedirMapa(forzar) {
   if (!COMUNAS_RM) { COMUNAS_RM = 'cargando'; mpCargarContornos('comunas-rm.json', c => { COMUNAS_RM = c; }).catch(() => { COMUNAS_RM = null; }); }
   if (MAPA_Z === 'chile' && !COMUNAS_CL) { COMUNAS_CL = 'cargando'; mpCargarContornos('comunas-chile.json', c => { COMUNAS_CL = c; }).catch(() => { COMUNAS_CL = null; }); }
-  if (MAPA === 'cargando' || (MAPA && !MAPA.error && !forzar && Date.now() - MAPA_T < 120000)) return;
+  // Ya pedido hace poco: con datos, 2 minutos; con error, 1 minuto (si no, cada dibujo volvía a pedir y quedaba en «Cargando…» para siempre).
+  if (MAPA === 'cargando' || (MAPA && !forzar && Date.now() - MAPA_T < (MAPA.error ? 60000 : 120000))) return;
   const antes = MAPA && MAPA !== 'cargando' && !MAPA.error ? MAPA : null;
   if (!antes) MAPA = 'cargando';
   llamar('mapa')
@@ -3183,7 +3184,7 @@ function pedirMapa(forzar) {
       // Quedan direcciones por ubicar: el script ubica unas 40 por vez. Se vuelve a pedir solo, hasta completar.
       if (r.faltan > 0 && MAPA_REINT < 60) { MAPA_REINT++; setTimeout(() => pedirMapa(true), 1500); } else MAPA_REINT = 0;
     })
-    .catch(e => { MAPA = antes || { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; })
+    .catch(e => { MAPA = antes || { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; MAPA_T = Date.now(); MAPA_REINT = 0; })
     .then(() => { if (VISTA === 'mapa') pintarMapa(); });
 }
 
@@ -3229,8 +3230,8 @@ function pintarMapa() {
     + (MAPA_Z === 'chile' ? '<br>Enviados de regiones: en el centro de su comuna' : '<br><span class="an" style="color:var(--verde)"></span>2,5 km a pie · <span class="an" style="color:var(--celeste)"></span>5 km en bici');
   let est = '';
   if (MAPA === 'cargando' || MAPA === null) est = 'Cargando pedidos…';
-  else if (MAPA.error === 'falta-script') est = '⚠ Falta instalar la versión 30 del script de Google (acción «mapa»).';
-  else if (MAPA.error) est = '⚠ No se pudo leer el mapa: ' + esc(MAPA.error);
+  else if (MAPA.error === 'falta-script') est = '⚠ Falta instalar la versión 30 del script de Google (acción «mapa»). · <button data-mz="recargar">Probar de nuevo</button>';
+  else if (MAPA.error) est = '⚠ No se pudo leer el mapa: ' + esc(MAPA.error) + ' · <button data-mz="recargar">Probar de nuevo</button>';
   else est = `Leído ${esc(MAPA.leido)}${MAPA.faltan ? ` · <b>ubicando ${MAPA.faltan} pedidos más…</b>` : ''}${MAPA.sinUbicar ? ` · ${plural(MAPA.sinUbicar, 'pedido sin dirección que se pueda ubicar', 'pedidos sin dirección que se pueda ubicar')}` : ''}${MAPA_Z === 'chile' && COMUNAS_CL === 'cargando' ? ' · cargando el mapa de Chile…' : ''} · <button data-mz="recargar">Actualizar</button>`;
   $('#mp-est').innerHTML = est;
   const clave = [MAPA && MAPA.leido, MAPA && MAPA.puntos && MAPA.puntos.length, MAPA_F, MAPA_Z, Array.isArray(COMUNAS_RM), Array.isArray(COMUNAS_CL), MAPA_SEL].join('|');
