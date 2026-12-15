@@ -471,6 +471,12 @@
   "origen": "laboratorio",
   "producto": "colo-colo"
  },
+ "colo-colo-azul-marino": {
+  "fecha": "2026-12-15T19:42:32",
+  "origen": "taller",
+  "producto": "Colo-Colo azul marino",
+  "protegida": true
+ },
  "combusken-mini": {
   "fecha": "2026-12-13T09:17:43",
   "origen": "taller",
