@@ -668,6 +668,12 @@
   "producto": "Everton",
   "protegida": true
  },
+ "everton-azul-marino": {
+  "fecha": "2026-12-15T20:17:24",
+  "origen": "taller",
+  "producto": "Everton azul marino",
+  "protegida": true
+ },
  "federacion-de-chile": {
   "fecha": "2026-12-05T16:44:44",
   "origen": "taller",
