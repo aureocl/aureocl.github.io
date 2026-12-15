@@ -47,6 +47,14 @@
   #resumen .chk input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--verde,#2e7d32);cursor:pointer}
   #resumen table.chk td label{padding:0}
   #resumen .chk .hecho label,#resumen tr.hecho td{color:var(--gris);text-decoration:line-through}
+  /* Contador de armadas (15-dic): − n + entre el producto y su cantidad */
+  #resumen td.cont{white-space:nowrap;text-align:right;width:92px;padding-right:6px}
+  #resumen td.cont button{width:26px;height:26px;border:1px solid var(--linea);background:#fff;border-radius:6px;font-size:15px;line-height:1;cursor:pointer;color:var(--negro);padding:0}
+  #resumen td.cont b{display:inline-block;min-width:22px;text-align:center;color:var(--gris);font-variant-numeric:tabular-nums}
+  #resumen td.cont b.va{color:var(--verde)}
+  #resumen .faltan{display:block;margin-left:26px;font-size:12px;color:var(--oro);font-weight:700;text-decoration:none}
+  #resumen .faltan.ok{color:var(--verde)}
+  #resumen tr.hecho td{text-decoration:none}#resumen tr.hecho td label span{text-decoration:line-through}
   .chk-limpiar{margin-top:12px;background:none;border:1px solid var(--linea);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--gris);cursor:pointer}
   .pildoras{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .pil{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
@@ -1065,7 +1073,26 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('click', e => {
   if (!e.target.closest || !e.target.closest('[data-chk-limpiar]')) return;
-  Object.keys(CHK).forEach(k => delete CHK[k]); guardarChk(); pintarResumen();
+  Object.keys(CHK).forEach(k => delete CHK[k]); guardarChk();
+  Object.keys(CONT).forEach(k => delete CONT[k]); guardarCont(); pintarResumen();
+});
+/* Contador de armadas (15-dic, Javier): al lado de la cantidad de cada producto, − / + para anotar cuántas van armadas
+   (ej. UC: 9, armé 4 → «faltan 5»). Se guarda en este equipo por producto: { n: armadas, t: total cuando se anotó, ts }.
+   Si el total baja porque pedidos salieron a «Empacados», esas salen de lo armado; si llega un pedido nuevo, lo armado se mantiene. */
+const CONT = (() => { try { const o = JSON.parse(localStorage.getItem('aureo-armar-cont') || '{}'), lim = Date.now() - 14 * 864e5;
+  Object.keys(o).forEach(k => { if (!o[k] || o[k].ts < lim) delete o[k]; }); return o; } catch (e) { return {}; } })();
+const guardarCont = () => { try { localStorage.setItem('aureo-armar-cont', JSON.stringify(CONT)); } catch (e) { } };
+const armadas = (n, c) => {
+  const g = CONT[n]; if (!g) return 0;
+  if (g.t !== c) { g.n = Math.max(0, Math.min(c, g.n - Math.max(0, g.t - c))); g.t = c; if (!g.n) delete CONT[n]; guardarCont(); }
+  return CONT[n] ? CONT[n].n : 0;
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button[data-cont]'); if (!b) return;
+  e.preventDefault();
+  const n = b.dataset.cont, c = Number(b.dataset.total) || 0, v = Math.max(0, Math.min(c, armadas(n, c) + Number(b.dataset.d)));
+  if (v) CONT[n] = { n: v, t: c, ts: Date.now() }; else delete CONT[n];
+  guardarCont(); pintarResumen();
 });
 
 /* ---------- Resumen: lo que falta armar (Por armar) o lo que ya está en bolsa (Empacados) ---------- */
@@ -1106,11 +1133,13 @@ function pintarResumen() {
   const filaKey = (n, c) => `tot:${n}:${c}`;
   const cuerpo = !P.length ? '<p class="sub" style="margin:0">Cuando marquen «Pagó a Javi/Caro», lo que hay que armar aparece aquí.</p>' : `
     <div class="pildoras"><span class="pil paket">Santiago · Paket: ${paket}</span><span class="pil blue">Regiones · Blue: ${blue}</span></div>
-    <table class="chk">${filas.map(([n, c]) => { const k = filaKey(n, c); return `<tr class="${chk(k) ? 'hecho' : ''}"><td><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}><span>${esc(n)}${tamHtml(n)}</span></label></td><td class="n">${c}</td></tr>`; }).join('')}</table>
+    <table class="chk">${filas.map(([n, c]) => { const k = filaKey(n, c), a = armadas(n, c);
+      const cont = `<td class="cont"><button data-cont="${esc(n)}" data-total="${c}" data-d="-1" aria-label="Una armada menos de ${esc(n)}">−</button><b class="${a ? 'va' : ''}" title="Armadas">${a}</b><button data-cont="${esc(n)}" data-total="${c}" data-d="1" aria-label="Una armada más de ${esc(n)}">+</button></td>`;
+      return `<tr class="${chk(k) || (a && a >= c) ? 'hecho' : ''}"><td><label><input type="checkbox" data-chk="${esc(k)}" ${chk(k)}><span>${esc(n)}${tamHtml(n)}</span></label>${a && a < c ? `<span class="faltan">armadas ${a} · faltan ${c - a}</span>` : a ? '<span class="faltan ok">✓ todas armadas</span>' : ''}</td>${cont}<td class="n">${c}</td></tr>`; }).join('')}</table>
     ${lista('Camisetas', camisetas)}
     ${lista('Mini sorpresa de regalo', regalos)}
     ${lista('Empaque de regalo', empaques)}
-    ${Object.keys(CHK).length ? '<button class="chk-limpiar" data-chk-limpiar>Desmarcar todo</button>' : ''}`;
+    ${Object.keys(CHK).length || Object.keys(CONT).length ? '<button class="chk-limpiar" data-chk-limpiar>Desmarcar todo</button>' : ''}`;
   const abierto = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
   const nf = n => P.filter(p => faseDe(p) === n).length;
   $('#resumen').innerHTML = `<details class="res-movil" ${abierto ? 'open' : ''}><summary><h2 style="display:inline">📋 Lo que falta armar</h2> · ${P.length} pedido${P.length === 1 ? '' : 's'} pagado${P.length === 1 ? '' : 's'}</summary>
