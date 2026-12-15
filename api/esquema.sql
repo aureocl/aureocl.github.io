@@ -68,3 +68,22 @@ CREATE INDEX IF NOT EXISTS colab_cambios_colab ON colab_cambios(colab_id);
 -- Lo carga kilos_recetas.py (repo Aureo, clientes-pedidos/metricas). Recetas de productos: no hay datos de clientes.
 CREATE TABLE IF NOT EXISTS kg_recetas (producto TEXT NOT NULL, color TEXT NOT NULL, hex TEXT, gramos REAL NOT NULL, PRIMARY KEY (producto, color));
 CREATE TABLE IF NOT EXISTS kg_sin_receta (producto TEXT PRIMARY KEY, motivo TEXT);
+
+-- Gastos (15-dic-2026): pestaña Gastos de la bandeja (bandeja/gastos.html, POST /api/gastos). El Worker las crea solas la primera vez.
+-- Lo que gastan Javi y Caro; nada de pedidos. Fotos de boletas en gasto_fotos (dataURL achicado); gastos.py (repo Aureo) las copia a Drive.
+CREATE TABLE IF NOT EXISTS gastos (
+  id TEXT PRIMARY KEY,                 -- GA-00001…
+  fecha TEXT NOT NULL, concepto TEXT NOT NULL,
+  tipo TEXT NOT NULL,                  -- Compra de piezas | Empaque | Envío | Publicidad | Operacional | Otros
+  monto INTEGER NOT NULL DEFAULT 0,
+  quien TEXT NOT NULL,                 -- Javi | Caro (Sin dato = gastos viejos importados del maestro)
+  debe INTEGER NOT NULL DEFAULT 0, devuelto_el TEXT,   -- 1 = lo puso de su bolsillo y falta devolvérselo
+  pendiente INTEGER NOT NULL DEFAULT 0,                -- 1 = «Solo foto»: Claude lo completa leyendo la boleta
+  nota TEXT, va_con TEXT, foto INTEGER NOT NULL DEFAULT 0, drive TEXT,
+  origen TEXT NOT NULL DEFAULT 'bandeja', llave TEXT,  -- origen maestro + llave = importado de la hoja GASTOS (no se repite)
+  borrado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT, actualizado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos(fecha);
+CREATE UNIQUE INDEX IF NOT EXISTS gastos_llave ON gastos(llave);
+CREATE TABLE IF NOT EXISTS gasto_fotos (gasto_id TEXT PRIMARY KEY, datos TEXT NOT NULL, bytes INTEGER, creado TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gasto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, gasto_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT);

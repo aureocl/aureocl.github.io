@@ -10,6 +10,7 @@
      POST /api/visitas  → lo que muestra la pestaña Visitas de la bandeja. Pide la clave de la bandeja: se compara su huella SHA-256,
                           guardada en la tabla config de D1 (la clave nunca está en el código).
      POST /api/colabs   → pestaña Colaboraciones de la bandeja (listar · crear · actualizar). Pide la clave de la bandeja.
+     POST /api/gastos   → pestaña Gastos de la bandeja (15-dic-2026): anotar, editar, fotos de boletas. Pide la clave de la bandeja.
      POST /api/metricas → pestaña Métricas de la bandeja (4-dic-2026): gramos de piezas por color de cada producto (leer ·
                           guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
@@ -42,6 +43,7 @@ export default {
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
       if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
+      if (url.pathname === '/api/gastos' && req.method === 'POST') return await gastos(req, env, cors);
       if (url.pathname === '/api/metricas' && req.method === 'POST') return await metricas(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
@@ -370,4 +372,158 @@ async function listarColabs(env) {
   const h = {};
   ca.forEach(x => { (h[x.colab_id] = h[x.colab_id] || []).push([x.cuando, x.quien || '', x.detalle || '']); });
   return results.map(r => Object.assign(r, { hist: h[r.id] || [] }));
+}
+
+/* ---------- Gastos (15-dic-2026): bandeja/gastos.html ----------
+   Lo que gastan Javi y Caro (no los pedidos: esos siguen en su tabla y no se tocan aquí). Todo pide la clave de la bandeja.
+   Acciones: listar · crear · actualizar · borrar · restaurar · foto (ver) · subirFoto · marcarDrive · importar (gastos viejos del maestro).
+   La foto de la boleta llega achicada desde el navegador (JPEG ~200 KB) y queda en gasto_fotos; gastos.py (repo Aureo) la copia a Drive.
+   «Solo foto» = gasto pendiente (sin monto) que Claude completa después leyendo la boleta. Las tablas se crean solas la primera vez. */
+const TIPOS_G = ['Compra de piezas', 'Empaque', 'Envío', 'Publicidad', 'Operacional', 'Otros'];
+const QUIENES_G = ['Javi', 'Caro'];
+const MAX_FOTO = 1500000;   // caracteres del dataURL (~1,1 MB de imagen); el navegador la manda de ~200 KB
+let tablasGastos = false;
+
+async function crearTablasGastos(env) {
+  if (tablasGastos) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS gastos (
+      id TEXT PRIMARY KEY, fecha TEXT NOT NULL, concepto TEXT NOT NULL, tipo TEXT NOT NULL, monto INTEGER NOT NULL DEFAULT 0,
+      quien TEXT NOT NULL, debe INTEGER NOT NULL DEFAULT 0, devuelto_el TEXT, pendiente INTEGER NOT NULL DEFAULT 0,
+      nota TEXT, va_con TEXT, foto INTEGER NOT NULL DEFAULT 0, drive TEXT, origen TEXT NOT NULL DEFAULT 'bandeja', llave TEXT,
+      borrado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT, actualizado TEXT NOT NULL)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos(fecha)'),
+    env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS gastos_llave ON gastos(llave)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS gasto_fotos (gasto_id TEXT PRIMARY KEY, datos TEXT NOT NULL, bytes INTEGER, creado TEXT NOT NULL)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS gasto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, gasto_id TEXT NOT NULL, cuando TEXT NOT NULL,
+      quien TEXT, accion TEXT NOT NULL, detalle TEXT)`),
+  ]);
+  tablasGastos = true;
+}
+
+/** Revisa y limpia los campos de un gasto. parcial = solo los que vienen (para actualizar). Devuelve [campos, error]. */
+function camposGasto(g, parcial, quienesOk = QUIENES_G) {
+  const c = {}, tiene = k => g && Object.prototype.hasOwnProperty.call(g, k);
+  if (!parcial || tiene('fecha')) { if (!FECHA_C.test(String(g.fecha))) return [null, 'fecha']; c.fecha = g.fecha; }
+  if (!parcial || tiene('concepto')) { c.concepto = txt(g.concepto, 120); if (!c.concepto) return [null, 'falta qué fue']; }
+  if (!parcial || tiene('tipo')) { if (!TIPOS_G.includes(g.tipo)) return [null, 'tipo']; c.tipo = g.tipo; }
+  if (!parcial || tiene('quien')) { if (!quienesOk.includes(g.quien)) return [null, 'quién pagó']; c.quien = g.quien; }
+  if (!parcial || tiene('monto')) { const m = Math.round(Number(g.monto)); if (!(m >= 0 && m <= 50000000)) return [null, 'monto']; c.monto = m; }
+  if (!parcial || tiene('debe')) c.debe = g.debe ? 1 : 0;
+  if (!parcial || tiene('pendiente')) c.pendiente = g.pendiente ? 1 : 0;
+  if (!parcial || tiene('nota')) c.nota = txt(g.nota, 300) || null;
+  if (!parcial || tiene('va_con')) c.va_con = txt(g.va_con, 80) || null;
+  if (tiene('devuelto_el')) c.devuelto_el = g.devuelto_el ? (FECHA_C.test(String(g.devuelto_el)) ? g.devuelto_el : null) : null;
+  if (c.pendiente === 0 && c.monto === 0 && !parcial) return [null, 'falta el monto'];
+  return [c, ''];
+}
+const fotoOk = f => typeof f === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(f) && f.length <= MAX_FOTO;
+
+async function gastos(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 1700000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  await crearTablasGastos(env);
+  const quien = QUIENES_G.includes(p.quien) ? p.quien : (p.quien === 'Claude' ? 'Claude' : 'equipo');
+  const ahora = ahoraChile();
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+  const cambio = (id, accion, detalle) => env.DB.prepare('INSERT INTO gasto_cambios (gasto_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
+    .bind(id, ahora, quien, accion, txt(detalle, 300));
+  const lista = async () => json({ ok: true, gastos: await listarGastos(env) }, 200, cors);
+  const existe = async id => env.DB.prepare('SELECT * FROM gastos WHERE id = ?').bind(String(id || '')).first();
+
+  if (p.accion === 'listar') return lista();
+
+  if (p.accion === 'crear') {
+    const [c, err] = camposGasto(p.gasto || {}, false);
+    if (err) return mal(err);
+    const foto = p.foto ? String(p.foto) : '';
+    if (foto && !fotoOk(foto)) return mal('foto');
+    if (c.pendiente && !foto) return mal('«Solo foto» necesita la foto');
+    const ult = await env.DB.prepare("SELECT id FROM gastos WHERE id LIKE 'GA-%' ORDER BY id DESC LIMIT 1").first();
+    const id = 'GA-' + String((ult ? parseInt(ult.id.slice(3), 10) : 0) + 1).padStart(5, '0');
+    const st = [env.DB.prepare(`INSERT INTO gastos (id, fecha, concepto, tipo, monto, quien, debe, pendiente, nota, va_con, foto, origen, creado, creado_por, actualizado)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'bandeja', ?, ?, ?)`)
+      .bind(id, c.fecha, c.concepto, c.tipo, c.monto, c.quien, c.debe, c.pendiente, c.nota, c.va_con, foto ? 1 : 0, ahora, quien, ahora),
+      cambio(id, 'creado', c.pendiente ? 'Solo foto: falta completarlo' : `${c.concepto} · $${c.monto}`)];
+    if (foto) st.push(env.DB.prepare('INSERT INTO gasto_fotos (gasto_id, datos, bytes, creado) VALUES (?, ?, ?, ?)').bind(id, foto, Math.round(foto.length * 0.75), ahora));
+    await env.DB.batch(st);
+    return json({ ok: true, id, gastos: await listarGastos(env) }, 200, cors);
+  }
+
+  if (p.accion === 'actualizar') {
+    const g = await existe(p.id);
+    if (!g) return mal('no existe');
+    const [c, err] = camposGasto(p.campos || {}, true);
+    if (err) return mal(err);
+    const fin = Object.assign({}, g, c);
+    if (!fin.pendiente && !(fin.monto > 0)) return mal('falta el monto');
+    const k = Object.keys(c);
+    if (!k.length) return lista();
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE gastos SET ${k.map(x => x + ' = ?').join(', ')}, actualizado = ? WHERE id = ?`).bind(...k.map(x => c[x]), ahora, g.id),
+      cambio(g.id, 'actualizado', txt(p.nota, 200) || k.join(', ')),
+    ]);
+    return lista();
+  }
+
+  if (p.accion === 'borrar' || p.accion === 'restaurar') {
+    const g = await existe(p.id);
+    if (!g) return mal('no existe');
+    const b = p.accion === 'borrar' ? 1 : 0;
+    await env.DB.batch([env.DB.prepare('UPDATE gastos SET borrado = ?, actualizado = ? WHERE id = ?').bind(b, ahora, g.id), cambio(g.id, p.accion, '')]);
+    return lista();
+  }
+
+  if (p.accion === 'foto') {
+    const f = await env.DB.prepare('SELECT datos FROM gasto_fotos WHERE gasto_id = ?').bind(String(p.id || '')).first();
+    return f ? json({ ok: true, foto: f.datos }, 200, cors) : mal('sin foto');
+  }
+
+  if (p.accion === 'subirFoto') {
+    const g = await existe(p.id);
+    if (!g) return mal('no existe');
+    if (!fotoOk(p.foto)) return mal('foto');
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO gasto_fotos (gasto_id, datos, bytes, creado) VALUES (?, ?, ?, ?) ON CONFLICT(gasto_id) DO UPDATE SET datos = excluded.datos, bytes = excluded.bytes, creado = excluded.creado')
+        .bind(g.id, p.foto, Math.round(p.foto.length * 0.75), ahora),
+      env.DB.prepare('UPDATE gastos SET foto = 1, drive = NULL, actualizado = ? WHERE id = ?').bind(ahora, g.id),
+      cambio(g.id, 'foto', 'Subió la foto de la boleta'),
+    ]);
+    return lista();
+  }
+
+  if (p.accion === 'marcarDrive') {   // gastos.py, después de copiar la foto a Drive
+    const g = await existe(p.id);
+    if (!g) return mal('no existe');
+    await env.DB.prepare('UPDATE gastos SET drive = ? WHERE id = ?').bind(txt(p.ruta, 300) || null, g.id).run();
+    return json({ ok: true }, 200, cors);
+  }
+
+  if (p.accion === 'importar') {      // gastos viejos de la hoja GASTOS del maestro (gastos.py). No repite: llave = fecha|concepto|monto|n
+    const filas = Array.isArray(p.filas) ? p.filas : [];
+    if (!filas.length || filas.length > 3000) return mal('filas');
+    const ult = await env.DB.prepare("SELECT id FROM gastos WHERE id LIKE 'GA-%' ORDER BY id DESC LIMIT 1").first();
+    let n = ult ? parseInt(ult.id.slice(3), 10) : 0;
+    const st = [];
+    for (const f of filas) {
+      const [c, err] = camposGasto(Object.assign({ debe: 0, pendiente: 0 }, f), false, QUIENES_G.concat('Sin dato'));
+      if (err) return mal('fila ' + (st.length + 1) + ': ' + err);
+      const llave = txt(f.llave, 200);
+      if (!llave) return mal('falta la llave');
+      const id = 'GA-' + String(++n).padStart(5, '0');
+      st.push(env.DB.prepare(`INSERT OR IGNORE INTO gastos (id, fecha, concepto, tipo, monto, quien, debe, pendiente, nota, origen, llave, creado, creado_por, actualizado)
+          VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, 'maestro', ?, ?, ?, ?)`).bind(id, c.fecha, c.concepto, c.tipo, c.monto, c.quien, c.nota, llave, ahora, quien, ahora));
+    }
+    const r = await env.DB.batch(st);
+    return json({ ok: true, nuevas: r.reduce((a, x) => a + ((x.meta && x.meta.changes) || 0), 0) }, 200, cors);
+  }
+  return mal('acción desconocida');
+}
+
+async function listarGastos(env) {
+  const { results } = await env.DB.prepare(`SELECT id, fecha, concepto, tipo, monto, quien, debe, devuelto_el, pendiente, nota, va_con, foto, drive, origen, creado_por
+      FROM gastos WHERE borrado = 0 ORDER BY fecha DESC, id DESC LIMIT 5000`).all();
+  return results;
 }
