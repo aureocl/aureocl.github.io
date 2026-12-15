@@ -286,6 +286,7 @@ function vistaPedido(){
   v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{agregar(b.dataset.seg,1,true);toast(`Descuento por ${nEscudos()} escudos: −${clp(descEscudos(nEscudos()))}`);siguiente()});
   v.querySelectorAll("[data-mas]").forEach(b=>b.onclick=()=>{agregar(b.dataset.mas,1);vistaPedido()});
   v.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copiar);b.textContent="✓ Copiado"}catch(e){b.textContent="Mantén apretado para copiar"}});
+  if(etapa==="pago")pedirNumero();
   if(etapa==="pago"&&EQUIPO){document.getElementById("guardarEq").onclick=ev=>guardarEquipo(ev.currentTarget);return}
   if(etapa==="pago"){
     v.querySelectorAll("[data-cuenta]").forEach(b=>b.onclick=()=>{datos.cuenta=b.dataset.cuenta;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
@@ -420,18 +421,39 @@ function resumenCorto(F){
 /* Dirección en 4 casillas (Áureo, 8-dic-2026): calle, número, depto/oficina y referencia. A la bandeja y a WhatsApp va todo
    junto en «dir» con armarDir (js/comunas.js): «Av. Matta 1234, Depto 504 · Ref: Villa Los Aromos». */
 const dirCompleta=()=>armarDir(datos);
+/* N° de pedido correlativo (15-dic-2026, Áureo: «que siga un orden, no al azar»): AU-571, AU-572… lo da Cloudflare (/api/numero).
+   Se pide al llegar al paso de pago, porque al apretar «Enviar» WhatsApp tiene que abrirse en el mismo toque (no se puede esperar).
+   Uno por carro: se reusa si se reenvía y se suelta con «Hacer un pedido nuevo». Si no llegó a tiempo, va el N° de antes con fecha
+   (nuevoId); si ese choca con otro pedido, el Worker y Google lo guardan aparte como AU-…-2 en vez de botarlo. */
+let numPidiendo=null;
+function pedirNumero(){
+  if(datos.num)return Promise.resolve(datos.num);
+  if(numPidiendo)return numPidiendo;
+  const d=datos;
+  numPidiendo=numeroNuevo().then(n=>{if(n&&!d.num)d.num=n;return d.num||""}).finally(()=>{numPidiendo=null});
+  return numPidiendo;
+}
+/** Pide a Cloudflare el siguiente N° («» si no responde). También lo usa ⚡ Ingreso rápido (interno.js). */
+function numeroNuevo(){
+  if(typeof API_BASE==="undefined"||!API_BASE)return Promise.resolve("");
+  return fetch(API_BASE+"/numero",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:"{}"})
+    .then(r=>r.json()).then(r=>r&&r.ok&&/^AU-\d+$/.test(r.id)?r.id:"").catch(()=>"");
+}
+/** El N° de este carro: el correlativo si ya llegó; si no, el de respaldo con fecha (queda fijo para reenvíos). */
+const numeroPedido=()=>datos.num||(datos.num=nuevoId());
 function nuevoId(){const d=new Date(),pad=n=>String(n).padStart(2,"0");return`AU-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.floor(100+Math.random()*900)}`}
 /* Modo equipo: espera la respuesta de la bandeja para decir si quedó guardado. El número se mantiene al reintentar (no duplica). */
-function guardarEquipo(b){
-  const F=totalFinal();datos.idEq=datos.idEq||nuevoId();const id=datos.idEq;
-  const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
+async function guardarEquipo(b){
   b.disabled=true;b.textContent="Guardando…";
+  if(!datos.num)await pedirNumero();   // modo equipo sí puede esperar: no abre WhatsApp
+  const F=totalFinal();datos.idEq=datos.idEq||numeroPedido();const id=datos.idEq;
+  const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
   guardarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:""},true)
     .then(r=>{if(!r||!r.ok)throw new Error((r&&r.error)||"");ultimo={id,total:F.total,link:"",equipo:true};location.hash="#listo"})
     .catch(()=>{b.disabled=false;b.textContent="No se pudo guardar · Reintentar";toast("No se guardó. Revisa la señal y aprieta de nuevo.")});
 }
 function enviarPedido(pagado){
-  const F=totalFinal(),id=nuevoId();
+  const F=totalFinal(),id=numeroPedido();
   const cta=pagado&&cuentasListas().length?(cuentasListas().find(c=>c.quien===datos.cuenta)||cuentasListas()[0]).quien:"";
   /* Mensaje corto (Áureo, 20-nov-2026): el detalle completo (correo, teléfono, descuentos) queda en la bandeja de pedidos. */
   const M=[`Hola! Hice el pedido ${id} en la web`,"",...resumenCorto(F).map(l=>"- "+l),"",

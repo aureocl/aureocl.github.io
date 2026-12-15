@@ -125,7 +125,7 @@ function vistaRapido(){
   document.getElementById("rGuardar").onclick=ev=>rEnviar(ev.currentTarget);
 }
 
-function rEnviar(btn){
+async function rEnviar(btn){
   const X=rCuentas(),k=R.k,falta=[];
   if(!X.L.length&&!R.cams.length)falta.push("productos");
   [["nom","nombre"],["tel","teléfono"],["com","comuna"],["calle","calle"],["num","número (o S/N)"]].forEach(([c,n])=>{if(!String(k[c]||"").trim())falta.push(n)});
@@ -141,7 +141,8 @@ function rEnviar(btn){
     ...(X.descReal?[`Descuento −${clp(X.descReal)} (${R.motivo})`]:[]),`Envío: ${X.env?clp(X.env):"gratis"}`,`TOTAL ${clp(X.total)}`];
   if(!confirm(`¿Guardar el pedido de ${k.nom} en la bandeja?\n\n${resumen.join("\n")}`))return;
   if(!PEDIDOS_URL){toast("La bandeja está apagada");return}
-  R.id=R.id||nuevoId();rGuardar();
+  btn.disabled=true;btn.textContent="Guardando…";
+  R.id=R.id||await numeroNuevo()||nuevoId();rGuardar();   // N° correlativo (15-dic-2026); el de fecha si Cloudflare no responde
   const eqB=rEqBase();
   const p={tipo:"pedido",id:R.id,
     cliente:{nombre:k.nom.trim(),tel:k.tel.trim(),mail:(k.mail||"").trim(),entrega:k.mod,region:k.reg,comuna:k.com.trim(),dir:armarDir(k),necesita:""},

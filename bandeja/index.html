@@ -2247,7 +2247,10 @@ async function guardarManual(btn) {
     : T.desc && !M.motivo.trim() ? 'Escribe el motivo del descuento (vendiste bajo el precio de lista).'
     : !T.aMano && !T.auto ? 'No se pudo calcular el envío: escribe cuánto se cobró.' : '';
   if (M.err) { pintarManual(); return; }
-  M.id = M.id || nuevoIdM();
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  // N° correlativo (15-dic-2026, AU-571…): lo da Cloudflare; si no responde, el de antes con fecha.
+  if (!M.id) M.id = await fetch(API_CF_PEDIDOS.replace(/\/pedidos$/, '/numero'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{}' })
+    .then(x => x.json()).then(r => r && r.ok && /^AU-\d+$/.test(r.id) ? r.id : '').catch(() => '') || nuevoIdM();
   const cams = M.filas.filter(f => f.cam), its = M.filas.filter(f => !f.cam);
   const p = { tipo: 'pedido', id: M.id,
     cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.mod === 'Domicilio' ? armarDir(M) : M.dir.trim(), necesita: '' },

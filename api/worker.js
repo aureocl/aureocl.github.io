@@ -2,6 +2,8 @@
    Este Worker sirve la página de siempre (archivos del repo) y, solo en /api/*, el backend:
      POST /api/pedidos  → guarda el pedido en la base D1 «aureo-pedidos» (binding DB). Público: solo puede AGREGAR pedidos.
      GET  /api/salud    → {ok:true} para revisar que está vivo (no muestra datos).
+     POST /api/numero   → N° de pedido correlativo (15-dic-2026, Áureo: «que siga un orden»): AU-571, AU-572… Sigue el «Pedido N°» que iba
+                          en VENTAS (570). La página lo pide al llegar al paso de pago y lo usa al enviar. Público: solo da el siguiente número.
      POST /api/cliente  → recompra (5-dic-2026): con el teléfono devuelve los datos del pedido anterior TAPADOS (nombre de pila,
                           región, comuna, «Av. Ma••• 12••», «j•••@gmail.com»). Nunca la dirección ni el correo completos: la página es
                           pública y cualquiera podría probar números. Si el cliente elige «Usar mis datos», el pedido llega con
@@ -28,7 +30,11 @@ const MAX_POR_10_MIN = 40;             // freno contra abuso (pedidos nuevos en 
 
 /* La bandeja de Google (Apps Script «Aureo · Pedidos web»). La misma dirección pública que usa la página en js/config.js. */
 const GOOGLE_PEDIDOS = 'https://script.google.com/macros/s/AKfycbyJwpVPwnc0EVQPGTlspepBK-zva0MWBjMAvwbXVlOlazQt22XV7UJyCg_qh-M9lYxu/exec';
-const MAX_INTENTOS_GOOGLE = 40;        // cada 5 min = ~3 horas insistiendo; después queda a la vista en /api/salud
+const MAX_INTENTOS_GOOGLE = 40;
+/* N° de pedido: el correlativo nuevo (AU-571) o el de antes con fecha (AU-261215-933, también es el de respaldo si /api/numero no
+   responde). «-2», «-3»… = el mismo N° llegó con otro pedido (otro teléfono u otro total) y se guardó aparte en vez de botarlo. */
+const ID_PEDIDO = /^AU-(\d{6}-\d{3}|\d{3,7})(-\d)?$/;
+const PRIMER_NUMERO = 571;              // el «Pedido N°» de VENTAS iba en 570 el 15-dic-2026        // cada 5 min = ~3 horas insistiendo; después queda a la vista en /api/salud
 
 export default {
   async fetch(req, env, ctx) {
@@ -39,6 +45,7 @@ export default {
     try {
       if (url.pathname === '/api/salud') return json({ ok: true, faltanEnGoogle: await faltanEnGoogle(env) }, 200, cors);
       if (url.pathname === '/api/pedidos' && req.method === 'POST') return await guardarPedido(req, env, cors, ctx);
+      if (url.pathname === '/api/numero' && req.method === 'POST') return await darNumero(req, env, cors);
       if (url.pathname === '/api/cliente' && req.method === 'POST') return await buscarCliente(req, env, cors);
       if (url.pathname === '/api/evento' && req.method === 'POST') return await evento(req, env, cors);
       if (url.pathname === '/api/visitas' && req.method === 'POST') return await leerVisitas(req, env, cors);
@@ -71,7 +78,8 @@ async function aGoogle(env, id, cuerpo) {
   }
   error = error || txt(r && r.error, 60) || 'sin respuesta';
   // «demasiados» o caída de Google: se reintenta. Otro error (datos malos): se deja anotado y no se insiste.
-  const reintentar = error === 'sin respuesta' || error === 'demasiados';
+  // «id» también se reintenta (15-dic-2026): si Google aún no tiene Codigo.gs v32, rechaza el N° nuevo (AU-571) hasta que se instale.
+  const reintentar = error === 'sin respuesta' || error === 'demasiados' || error === 'id';
   await env.DB.prepare('UPDATE pedidos SET google = ?, google_intentos = google_intentos + 1 WHERE id = ?').bind(reintentar ? null : 'error: ' + error, id).run();
   if (!reintentar) await env.DB.prepare('INSERT INTO cambios (pedido_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)').bind(id, ahoraChile(), 'worker', 'google rechazó', error).run();
   return error;
@@ -109,17 +117,27 @@ async function guardarPedido(req, env, cors, ctx) {
   let p;
   try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
   if (!p || p.tipo !== 'pedido') return json({ ok: false, error: 'tipo' }, 400, cors);
-  if (!/^AU-\d{6}-\d{3}$/.test(String(p.id))) return json({ ok: false, error: 'id' }, 400, cors);
+  if (!ID_PEDIDO.test(String(p.id))) return json({ ok: false, error: 'id' }, 400, cors);
   const k = p.cliente || {};
   if (!txt(k.nombre) || !txt(k.tel)) return json({ ok: false, error: 'faltan datos' }, 400, cors);
 
   const ahora = ahoraChile(), hace10 = new Date(Date.now() - 10 * 60e3);
-  const ya = await env.DB.prepare('SELECT id FROM pedidos WHERE id = ?').bind(p.id).first();
-  if (ya) return json({ ok: true, repetido: true }, 200, cors);
+  /* N° que ya existe (15-dic-2026, caso AU-261215-933): si es el mismo pedido (mismo teléfono y total) es un reenvío y se ignora;
+     si es OTRO pedido, antes se botaba sin avisar. Ahora se guarda como AU-…-2 (o -3…) con el aviso en «necesita». */
+  let cuerpoFinal = cuerpo;
+  const ya = await env.DB.prepare('SELECT tel, total FROM pedidos WHERE id = ?').bind(p.id).first();
+  if (ya) {
+    if (mismoPedido(ya, k, p)) return json({ ok: true, repetido: true }, 200, cors);
+    const otro = await idLibre(env, p, k);
+    if (!otro) return json({ ok: false, error: 'id' }, 409, cors);
+    if (otro.repetido) return json({ ok: true, repetido: true, id: otro.id }, 200, cors);
+    p.idCliente = p.id; p.id = otro.id;
+    k.necesita = txt(`N° REPETIDO: el cliente lo envió como ${p.idCliente} (ese N° ya era de otro pedido)` + (k.necesita ? ' · ' + k.necesita : ''), 200);
+    cuerpoFinal = JSON.stringify(p);
+  }
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM pedidos WHERE recibido >= ?").bind(ahoraChileDe(hace10)).first();
   if (n >= MAX_POR_10_MIN) return json({ ok: false, error: 'demasiados' }, 429, cors);
 
-  let cuerpoFinal = cuerpo;
   if (p.recompra === true) { await completarRecompra(env, p); cuerpoFinal = JSON.stringify(p); }
   const origen = p.rapido ? 'rapido' : p.ingresadoPor ? 'equipo' : 'web';
   const st = [env.DB.prepare(`INSERT OR IGNORE INTO pedidos (id, recibido, estado, origen, cliente, tel, mail, entrega, region, comuna, dir, envio, total, pago_declarado, ingresado_por, es_regalo, datos)
@@ -135,7 +153,45 @@ async function guardarPedido(req, env, cors, ctx) {
   await env.DB.batch(st);  // todo o nada
   // Ya está a salvo en D1: se responde al tiro y se le pasa a Google por detrás (si falla, lo reintenta el cron).
   if (ctx) ctx.waitUntil(aGoogle(env, p.id, cuerpoFinal).catch(e => console.log('aGoogle', p.id, e && e.message)));
-  return json({ ok: true }, 200, cors);
+  return json({ ok: true, id: p.id }, 200, cors);
+}
+/** Mismo pedido = mismo teléfono (8 últimos dígitos) y mismo total: es la misma persona reenviando. */
+const mismoPedido = (fila, k, p) => tel8(fila.tel) === tel8(k.tel) && Number(fila.total) === num(p.total);
+/** Primer AU-…-2…-9 libre para un pedido distinto que llegó con un N° ya usado (o el que ya tiene ese mismo pedido). */
+async function idLibre(env, p, k) {
+  const base = String(p.id).replace(/(-\d{3,})-\d$/, '$1');   // AU-571-2 → AU-571 · AU-261215-933-2 → AU-261215-933
+  for (let i = 2; i <= 9; i++) {
+    const id = `${base}-${i}`;
+    const f = await env.DB.prepare('SELECT tel, total FROM pedidos WHERE id = ?').bind(id).first();
+    if (!f) return { id };
+    if (mismoPedido(f, k, p)) return { id, repetido: true };
+  }
+  return null;
+}
+
+/* ---------- N° de pedido correlativo (15-dic-2026) ---------- */
+/** Cuenta una consulta pública por conexión y hora (la IP no se guarda: solo su huella). Devuelve {mio, todos} de esta hora. */
+let tablaConsultas = false;
+async function contarConsulta(env, req, sal) {
+  if (!tablaConsultas) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS consultas_tel (quien TEXT NOT NULL, hora TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, hora))').run(); tablaConsultas = true; }
+  const hora = ahoraChile().slice(0, 13), ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
+  const quien = sal + [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('aureo-' + sal + '|' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  const r = await env.DB.batch([
+    env.DB.prepare('INSERT INTO consultas_tel (quien, hora, n) VALUES (?, ?, 1) ON CONFLICT(quien, hora) DO UPDATE SET n = n + 1').bind(quien, hora),
+    env.DB.prepare('SELECT (SELECT n FROM consultas_tel WHERE quien = ? AND hora = ?) AS mio, (SELECT COALESCE(SUM(n), 0) FROM consultas_tel WHERE hora = ? AND quien LIKE ?) AS todos').bind(quien, hora, hora, sal + '%'),
+    env.DB.prepare('DELETE FROM consultas_tel WHERE hora < ?').bind(ahoraChileDe(new Date(Date.now() - 2 * 3600e3)).slice(0, 13)),
+  ]);
+  return (r[1].results || [])[0] || {};
+}
+/** El siguiente N° (AU-571, AU-572…). Uno por carro: la página lo guarda y lo reusa. Los que se piden y no se envían quedan sin usar. */
+async function darNumero(req, env, cors) {
+  const c = await contarConsulta(env, req, 'num');
+  if (c.mio > 30 || c.todos > 600) return json({ ok: false, error: 'demasiados' }, 429, cors);
+  await env.DB.prepare("INSERT OR IGNORE INTO config (k, v) VALUES ('ultimo_pedido', ?)").bind(String(PRIMER_NUMERO - 1)).run();
+  const r = await env.DB.prepare("UPDATE config SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT) WHERE k = 'ultimo_pedido' RETURNING v").first();
+  const n = Number(r && r.v);
+  if (!(n >= PRIMER_NUMERO)) return json({ ok: false, error: 'interno' }, 500, cors);
+  return json({ ok: true, id: 'AU-' + n }, 200, cors);
 }
 
 /* ---------- Recompra por teléfono (5-dic-2026) ---------- */
@@ -159,7 +215,6 @@ const tapar = s => String(s || '').split(/(\s+)/).map(w => {
 }).join('');
 const taparMail = m => { const [u, d] = String(m || '').split('@'); return u && d ? u[0] + '•••@' + d : ''; };
 const nombrePila = n => { const w = String(n || '').trim().split(/\s+/)[0] || ''; return w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ''; };
-let tablaConsultas = false;
 async function buscarCliente(req, env, cors) {
   const cuerpo = await req.text();
   if (cuerpo.length > 500) return json({ ok: false }, 413, cors);
@@ -167,15 +222,7 @@ async function buscarCliente(req, env, cors) {
   const t = tel8(p && p.tel);
   if (t.length !== 8) return json({ ok: true, encontrado: false }, 200, cors);
   // Freno contra quien prueba números: 12 consultas por hora por conexión y 400 por hora en total. La IP no se guarda: solo su huella.
-  if (!tablaConsultas) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS consultas_tel (quien TEXT NOT NULL, hora TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (quien, hora))').run(); tablaConsultas = true; }
-  const hora = ahoraChile().slice(0, 13), ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
-  const quien = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('aureo-tel|' + ip)))].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
-  const r = await env.DB.batch([
-    env.DB.prepare('INSERT INTO consultas_tel (quien, hora, n) VALUES (?, ?, 1) ON CONFLICT(quien, hora) DO UPDATE SET n = n + 1').bind(quien, hora),
-    env.DB.prepare('SELECT (SELECT n FROM consultas_tel WHERE quien = ? AND hora = ?) AS mio, (SELECT COALESCE(SUM(n), 0) FROM consultas_tel WHERE hora = ?) AS todos').bind(quien, hora, hora),
-    env.DB.prepare('DELETE FROM consultas_tel WHERE hora < ?').bind(ahoraChileDe(new Date(Date.now() - 2 * 3600e3)).slice(0, 13)),
-  ]);
-  const c = (r[1].results || [])[0] || {};
+  const c = await contarConsulta(env, req, 'tel');
   if (c.mio > 12 || c.todos > 400) return json({ ok: false, error: 'demasiados' }, 429, cors);
   const a = await pedidoAnterior(env, t);
   if (!a) return json({ ok: true, encontrado: false }, 200, cors);
@@ -211,7 +258,7 @@ async function evento(req, env, cors) {
   const s = (v, max) => (v === null || v === undefined || typeof v === 'object' ? '' : String(v)).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
   const lista = (L, max) => (Array.isArray(L) ? L : []).slice(0, max).map(x => String(x || '').replace(/[|\u0000-\u001f]/g, ' ').trim().slice(0, 80)).filter(Boolean).join(' | ');
   const n = (v, max) => { const x = Number(v); return Number.isFinite(x) && x >= 0 ? Math.min(x, max) : null; };
-  const pedido = /^AU-\d{6}-\d{3}$/.test(String(p.pedido || '')) ? String(p.pedido) : '';
+  const pedido = ID_PEDIDO.test(String(p.pedido || '')) ? String(p.pedido) : '';
   // Misma visita = misma fila: se actualiza y la hora de inicio se conserva.
   await env.DB.prepare(`INSERT INTO visitas (id, visitante, inicio, actualizado, origen, disp, entrada, carga, paso, vio, agrego, of_v, of_a, busq, pedido, compro, errores, fotos, corte, dur)
       VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)
