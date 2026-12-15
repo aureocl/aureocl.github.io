@@ -1176,6 +1176,12 @@
   "producto": "Manchester City Mediano",
   "protegida": true
  },
+ "manchester-city-mediano-azul-marino": {
+  "fecha": "2026-12-15T20:17:20",
+  "origen": "taller",
+  "producto": "Manchester City Mediano azul marino",
+  "protegida": true
+ },
  "manchester-united": {
   "fecha": "2026-11-22T14:46:54",
   "origen": "taller",
