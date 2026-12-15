@@ -44,6 +44,12 @@
   .form-cuerpo{padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
   .solofoto{min-height:50px;border:2px dashed #BDB4A4;background:#F7F5F1;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;text-align:left}
   .solofoto small{color:#5E584E;font-size:13px}
+  .boleta-arriba{display:flex;gap:12px;align-items:center;background:#F7F5F1;border:2px solid #BDB4A4;border-radius:10px;padding:8px}
+  .boleta-arriba .mini{border:0;padding:0;background:none;flex:none}
+  .boleta-arriba img{width:64px;height:84px;object-fit:cover;border-radius:6px;display:block}
+  .boleta-arriba p{margin:0;font-size:13px;color:#4A443A}
+  .solo{width:100%;min-height:44px;border:2px dashed #BDB4A4;background:#fff;border-radius:10px;color:#4A443A;font-weight:600}
+  .solo small{display:block;font-weight:400;color:#5E584E;font-size:12px}
   .et{font-size:13px;color:#5E584E}
   .et-b{font-size:12px;color:#5E584E;font-weight:600}
   label.c{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5E584E}
@@ -343,7 +349,7 @@ function filaHtml(g) {
     <td><span class="cpt">${esc(g.concepto)}${g.pendiente ? '<span class="pendchip">Por completar · Claude</span>' : ''}${g.foto ? `<button class="boleta" data-acc="verFoto" data-id="${g.id}" aria-label="Ver la boleta" title="Ver la boleta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5E584E" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></button>` : ''}${g.nota ? `<span title="${esc(g.nota)}" style="font-size:12px;color:#5E584E">· ${esc(g.nota.slice(0, 40))}</span>` : ''}</span></td>
     <td><span class="tchip" style="background:${TINTE[g.tipo]}">${punto(COLOR[g.tipo])}${g.tipo}</span></td>
     <td><span class="qchip" style="background:${PERSONA[g.quien] || '#ECEAE6'}">${esc(g.quien)}</span></td>
-    <td class="der"><span style="display:flex;flex-direction:column;align-items:flex-end"><b>${g.pendiente ? '—' : clp(g.monto)}</b>${g.debe ? `<button class="devolver" data-acc="devolver" data-id="${g.id}">Por devolver · ya se devolvió</button>` : ''}</span></td>
+    <td class="der"><span style="display:flex;flex-direction:column;align-items:flex-end"><b>${g.pendiente && !g.monto ? '—' : clp(g.monto)}</b>${g.debe ? `<button class="devolver" data-acc="devolver" data-id="${g.id}">Por devolver · ya se devolvió</button>` : ''}</span></td>
     <td class="der"><button class="editar" data-acc="editar" data-id="${g.id}" aria-label="${g.pendiente ? 'Completar' : 'Editar'} ${esc(g.concepto)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4A443A" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></td>
   </tr>`;
 }
@@ -356,9 +362,10 @@ function htmlForm() {
   return `<aside class="form" id="anotar" aria-label="${ed ? 'Editar gasto' : 'Anotar un gasto'}">
     <div class="form-cab${ed ? ' edit' : ''}"><h3>${ed ? (g && g.pendiente ? 'Completar gasto' : 'Editar gasto') : 'Anotar un gasto'}</h3>${ed ? '<button class="link" style="color:inherit" data-acc="cancelar">Cancelar</button>' : ''}</div>
     <div class="form-cuerpo">
-      ${ed ? '' : `<button class="solofoto" data-acc="soloFoto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span><b>Solo foto</b> <small>· apurados: Claude lo completa después</small></span></button>
+      ${ed ? '' : `${FORM.foto ? fotoArriba() : `<button class="solofoto" data-acc="elegirFoto"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span><b>Foto de la boleta</b> <small>· llenan lo que alcancen; lo que falte lo completa Claude</small></span></button>`}
       ${frec.length ? `<div style="display:flex;flex-direction:column;gap:6px"><span class="et-b">Los de siempre (un toque y listo)</span><div class="chips">${frec.map(c => `<button class="frec" data-acc="frec" data-c="${esc(c.x.concepto)}">${esc(c.x.concepto)} <span>${clp(c.x.monto)}</span></button>`).join('')}</div></div>` : ''}`}
-      ${ed && g && g.foto ? `<div class="foto-lista"><span>Esta boleta tiene foto.</span><button class="link" data-acc="verFoto" data-id="${g.id}">Ver la boleta</button></div>` : ''}
+      ${ed && FORM.foto ? fotoArriba() : ''}
+      ${ed && g && g.foto && !FORM.foto ? `<div class="foto-lista"><span>Esta boleta tiene foto.</span><button class="link" data-acc="verFoto" data-id="${g.id}">Ver la boleta</button></div>` : ''}
       <label class="c">Qué fue<input id="fConcepto" value="${esc(FORM.concepto)}" placeholder="Ej.: bolsas de género x50" maxlength="120" class="${FORM.malo.concepto ? 'malo' : ''}"></label>
       <label class="c">Cuánto pagamos<input id="fMonto" value="${esc(FORM.monto)}" inputmode="numeric" placeholder="$ 0" class="grande${FORM.malo.monto ? ' malo' : ''}"></label>
       <div role="group" aria-label="Tipo de gasto" style="display:flex;flex-direction:column;gap:6px"><span class="et">Tipo</span>
@@ -369,20 +376,26 @@ function htmlForm() {
         <div class="chips">${['Javi', 'Caro'].map(q => `<button class="per" data-acc="per" data-q="${q}" aria-pressed="${FORM.quien === q}" style="${FORM.quien === q ? `background:${PERSONA[q]}` : ''}">${q}</button>`).join('')}</div>
       </div>
       <label class="bolsillo"><input type="checkbox" id="fDebe" ${FORM.debe ? 'checked' : ''}>De su bolsillo: hay que devolvérselo</label>
-      <details ${FORM.fecha || FORM.nota || FORM.va_con || FORM.foto ? 'open' : ''}><summary>Más: fecha, boleta, a qué va</summary>
+      <details ${FORM.fecha || FORM.nota || FORM.va_con ? 'open' : ''}><summary>Más: fecha, boleta, a qué va</summary>
         <div class="mas">
           <label class="c">Fecha (si no la tocas, es hoy)<input type="date" id="fFecha" value="${esc(FORM.fecha || hoyChile())}" max="${hoyChile()}"></label>
-          ${FORM.foto ? `<div class="foto-lista"><img src="${FORM.foto}" alt="Boleta elegida"><span style="flex:1">Foto lista</span><button class="link" data-acc="quitarFoto">Quitar</button></div>`
-            : `<button class="fotobtn" data-acc="elegirFoto">${ed && g && g.foto ? 'Cambiar la foto de la boleta' : 'Foto de la boleta (queda en Drive)'}</button>`}
+          ${FORM.foto ? '' : `<button class="fotobtn" data-acc="elegirFoto">${ed && g && g.foto ? 'Cambiar la foto de la boleta' : 'Foto de la boleta (queda en Drive)'}</button>`}
           <label class="c">Va con…<select id="fVa">${['', 'Una colaboración', 'Un pedido'].map(v => `<option value="${v}" ${FORM.va_con === v ? 'selected' : ''}>${v || 'Nada en particular'}</option>`).join('')}</select></label>
           <label class="c">Nota<input id="fNota" value="${esc(FORM.nota)}" placeholder="Opcional (ej.: @cuenta del creador, N° de pedido)" maxlength="300"></label>
         </div>
       </details>
       ${ERR ? `<p class="error" role="alert">${esc(ERR)}</p>` : ''}
       <div class="acciones"><button class="guardar" data-acc="guardar" ${GUARDANDO ? 'disabled' : ''}>${GUARDANDO ? 'Guardando…' : ed ? 'Guardar cambios' : 'Guardar gasto'}</button>${ed ? '<button class="borrar" data-acc="borrar">Borrar</button>' : ''}</div>
+      ${!ed && FORM.foto ? `<button class="solo" data-acc="guardarFoto" ${GUARDANDO ? 'disabled' : ''}>Guardar la foto y que Claude complete el resto<small>se guarda lo que ya llenaron; queda «por completar»</small></button>` : ''}
       ${AVISO ? `<div class="aviso${AVISO.malo ? ' malo' : ''}" role="status"><span>${esc(AVISO.txt)}</span>${AVISO.deshacer ? '<button data-acc="deshacer">Deshacer</button>' : ''}</div>` : ''}
     </div>
   </aside>`;
+}
+
+function fotoArriba() {
+  return `<div class="boleta-arriba"><button class="mini" data-acc="verFotoForm" aria-label="Ver la boleta en grande"><img src="${FORM.foto}" alt="Boleta elegida"></button>
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px"><b style="font-size:14px">Boleta lista</b><p>Llenen abajo lo que puedan y guarden. Si están apurados, «Guardar la foto» y Claude completa lo que falte.</p>
+    <span style="display:flex;gap:14px"><button class="link" data-acc="elegirFoto">Cambiar</button><button class="link" data-acc="quitarFoto">Quitar</button></span></div></div>`;
 }
 
 /* ---------- Acciones ---------- */
@@ -416,6 +429,21 @@ async function guardarGasto() {
   } catch (e) { fallo(e); }
   GUARDANDO = false; HW = 7; pintar();
 }
+async function guardarFoto() {
+  leerForm();
+  if (!FORM.foto) return;
+  ERR = ''; FORM.malo = {}; GUARDANDO = true; pintar();
+  const monto = numDe(FORM.monto);
+  const datos = { fecha: FORM.fecha || hoyChile(), concepto: FORM.concepto || 'Boleta por completar', tipo: FORM.tipo, quien: FORM.quien, monto, debe: FORM.debe, nota: FORM.nota, va_con: FORM.va_con, pendiente: true };
+  try {
+    const r = await api('crear', { gasto: datos, foto: FORM.foto });
+    avisar('Foto guardada. Queda «por completar»: Claude (o ustedes) llenan lo que falta.', () => api('borrar', { id: r.id }));
+    MES = datos.fecha.slice(0, 7);
+    const tipo = FORM.tipo, quien = FORM.quien;
+    FORM = formVacio(); FORM.tipo = tipo; FORM.quien = quien;
+  } catch (e) { fallo(e); }
+  GUARDANDO = false; HW = 7; pintar();
+}
 async function comprimir(archivo) {
   const img = await new Promise((ok, mal) => { const u = URL.createObjectURL(archivo), i = new Image(); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => mal(new Error('No pude abrir la foto')); i.src = u; });
   const lado = 1600, k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
@@ -425,21 +453,13 @@ async function comprimir(archivo) {
   while (d.length > 1400000 && q > 0.35) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
   return d;
 }
-let MODO_FOTO = 'form';
 $('#archivo').addEventListener('change', async ev => {
   const a = ev.target.files && ev.target.files[0]; ev.target.value = '';
   if (!a) return;
   let foto;
   try { foto = await comprimir(a); } catch (e) { avisar(e.message, null, true); pintar(); return; }
-  if (MODO_FOTO === 'form') { leerForm(); FORM.foto = foto; pintar(); return; }
-  // «Solo foto»: queda pendiente y Claude lo completa leyendo la boleta
-  GUARDANDO = true; avisar('Subiendo la foto…'); pintar();
-  try {
-    const r = await api('crear', { gasto: { fecha: hoyChile(), concepto: 'Boleta por completar', tipo: 'Otros', quien: YO, monto: 0, debe: false, pendiente: true }, foto });
-    avisar('Foto guardada. Queda «por completar» hasta que Claude (o ustedes) la llenen.', () => api('borrar', { id: r.id }));
-    MES = hoyChile().slice(0, 7);
-  } catch (e) { fallo(e); }
-  GUARDANDO = false; pintar();
+  FORM.foto = foto; AVISO = null; pintar();
+  const c = $('#fConcepto'); if (c && !c.value) c.focus({ preventScroll: true });
 });
 async function verFoto(id) {
   const v = $('#visor'), img = v.querySelector('img');
@@ -466,7 +486,7 @@ $('#principal').addEventListener('click', async ev => {
   const b = ev.target.closest('[data-acc]'); if (!b) return;
   const acc = b.dataset.acc, id = b.dataset.id;
   const deshacerCon = fn => async () => { AVISO = null; pintar(); try { await fn(); } catch (e) { fallo(e); } pintar(); };
-  if (!['guardar', 'deshacer', 'elegirFoto', 'soloFoto'].includes(acc)) leerForm();
+  if (!['guardar', 'guardarFoto', 'deshacer'].includes(acc)) leerForm();
   switch (acc) {
     case 'mes': { const [a, m] = MES.split('-').map(Number), d = new Date(a, m - 1 + +b.dataset.d, 1); MES = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); F.debe = F.pend = false; break; }
     case 'semana': marcarSemana(+b.dataset.i); return;
@@ -484,7 +504,7 @@ $('#principal').addEventListener('click', async ev => {
     case 'cancelar': FORM = formVacio(); ERR = ''; break;
     case 'editar': {
       const g = G.find(x => x.id === id); if (!g) return;
-      FORM = { concepto: g.pendiente ? '' : g.concepto, monto: g.pendiente ? '' : fmtMonto(g.monto), tipo: g.pendiente ? 'Empaque' : g.tipo, quien: g.quien === 'Sin dato' ? YO : g.quien, debe: !!g.debe,
+      FORM = { concepto: g.concepto === 'Boleta por completar' ? '' : g.concepto, monto: g.monto ? fmtMonto(g.monto) : '', tipo: g.tipo, quien: g.quien === 'Sin dato' ? YO : g.quien, debe: !!g.debe,
         fecha: g.fecha === hoyChile() ? '' : g.fecha, nota: g.nota || '', va_con: g.va_con || '', foto: '', editId: g.id, malo: {} };
       ERR = ''; AVISO = null; pintar(); $('#anotar').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('#fConcepto').focus({ preventScroll: true }); return;
     }
@@ -494,8 +514,9 @@ $('#principal').addEventListener('click', async ev => {
       try { await api('actualizar', { id: g.id, campos: { debe: false, devuelto_el: hoyChile() }, nota: 'Ya se le devolvió a ' + g.quien }); avisar('Listo: ' + clp(g.monto) + ' devuelto a ' + g.quien + '.', () => api('actualizar', { id: g.id, campos: { debe: true, devuelto_el: null } })); } catch (e) { fallo(e); } break; }
     case 'deshacer': if (AVISO && AVISO.deshacer) return deshacerCon(AVISO.deshacer)();
       break;
-    case 'soloFoto': MODO_FOTO = 'solo'; $('#archivo').click(); return;
-    case 'elegirFoto': leerForm(); MODO_FOTO = 'form'; $('#archivo').click(); return;
+    case 'elegirFoto': $('#archivo').click(); return;
+    case 'guardarFoto': return guardarFoto();
+    case 'verFotoForm': { const v = $('#visor'); v.querySelector('img').src = FORM.foto; v.classList.remove('oculto'); v.focus(); return; }
     case 'quitarFoto': FORM.foto = ''; break;
     case 'verFoto': return verFoto(id);
   }
