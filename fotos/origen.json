@@ -1158,6 +1158,12 @@
   "producto": "Manchester City",
   "protegida": true
  },
+ "manchester-city-azul-marino": {
+  "fecha": "2026-12-15T20:17:18",
+  "origen": "taller",
+  "producto": "Manchester City azul marino",
+  "protegida": true
+ },
  "manchester-city-grande": {
   "fecha": "2026-12-08T10:05:47",
   "origen": "taller",
