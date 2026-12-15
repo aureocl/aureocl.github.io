@@ -926,6 +926,12 @@
   "producto": "Inter Grande",
   "protegida": true
  },
+ "inter-grande-azul-marino": {
+  "fecha": "2026-12-15T20:17:16",
+  "origen": "taller",
+  "producto": "Inter Grande azul marino",
+  "protegida": true
+ },
  "iron-man-mini": {
   "fecha": "2026-11-20T11:55:32",
   "origen": "taller",
