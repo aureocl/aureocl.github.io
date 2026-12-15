@@ -399,6 +399,7 @@
   #vistas button.on{color:var(--oro);background:#2a2824}
   #vistas a.ir-colab{color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}
   #vistas a.ir-colab:hover{color:#fff}
+  #vistas .corto{display:none}
   #vistas .globo{display:inline-block;min-width:18px;margin-left:5px;padding:1px 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;text-align:center}
   #panel{max-width:1180px;margin:0 auto;padding:16px 16px 60px}
   body:not([data-vista="pedidos"]) .barra,body:not([data-vista="pedidos"]) .layout{display:none}
@@ -465,9 +466,10 @@
   @media (max-width:760px){
     .pnl{grid-template-columns:minmax(0,1fr)}
     .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(7,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+    #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(8,1fr);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
     #vistas button{min-height:48px}
-    #vistas button,#vistas a.ir-colab{padding:8px 1px;font-size:11px;min-width:0;overflow-wrap:anywhere;text-align:center}  /* 7 secciones desde Gastos (15-dic) */
+    #vistas button,#vistas a.ir-colab{padding:8px 0;font-size:10.5px;min-width:0;overflow-wrap:anywhere;text-align:center}  /* 8 secciones desde Gastos y Mapa (15-dic) */
+    #vistas .largo{display:none}#vistas .corto{display:inline}
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
     .barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
@@ -654,11 +656,56 @@
   #manGuardar{background:var(--negro);color:#fff;border:0}#manCerrar{background:#fff;border:1px solid #CFC8BA}
   .m-err{margin:0;color:var(--rojo);font-weight:700;font-size:14px}
   @media (max-width:600px){.m-fila{grid-template-columns:minmax(0,1fr) auto;}.m-fila label.pu{grid-column:1/2}.m-fila .cam{grid-template-columns:1fr}}
+  /* ---------- Mapa (15-dic-2026, script v29): pedidos de Santiago como puntos ---------- */
+  .mp{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
+  @media (max-width:900px){.mp{grid-template-columns:minmax(0,1fr)}}
+  .mp-cab{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .mp-cab .periodo{grid-template-columns:repeat(3,minmax(0,1fr));flex:1;min-width:280px;max-width:520px}
+  .mp-cab .periodo button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .mp-est{color:var(--gris);font-size:12px}
+  .mp-est button{border:0;background:none;color:var(--gris);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+  .mp-caja{position:relative;background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+  .mp-caja svg{display:block;width:100%;height:68vh;min-height:360px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#F6F3EC}
+  @media (max-width:900px){.mp-caja svg{height:58vh}}
+  .mp-caja svg.arrastra{cursor:grabbing}
+  .mp-com{fill:#fff;stroke:#CFC6B5;stroke-width:1;vector-effect:non-scaling-stroke}
+  .mp-nom{fill:#9A9182;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+  .mp-ani{fill:none;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:6 5}
+  .mp-ani.pie{stroke:var(--verde);fill:rgba(30,123,74,.05)}
+  .mp-ani.bici{stroke:var(--celeste);fill:rgba(47,134,200,.04)}
+  .mp-ani-t{font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#F6F3EC;stroke-width:3px}
+  .mp-p{stroke:#fff;vector-effect:non-scaling-stroke;stroke-width:1.5}
+  .mp-p.env{fill:#8A94A6}
+  .mp-p.por{fill:#D9480F}
+  .mp-p.sel{stroke:var(--negro);stroke-width:3}
+  .mp-ctr{fill:var(--negro);stroke:var(--oro);stroke-width:2;vector-effect:non-scaling-stroke}
+  .mp-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+  .mp-zoom button{width:40px;height:40px;border:1px solid var(--linea);border-radius:10px;background:#fff;font:700 18px/1 inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .mp-zoom button.txt{font-size:11px;font-weight:600}
+  .mp-ley{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--linea);border-radius:10px;padding:6px 9px;font-size:11px;color:var(--gris);line-height:1.6}
+  .mp-ley i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+  .mp-ley .an{display:inline-block;width:16px;border-top:2px dashed;margin-right:5px;vertical-align:3px}
+  .mp-lado{display:flex;flex-direction:column;gap:12px}
+  .mp-lado .pz h3{margin:12px 0 2px;font-size:12px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+  .mp-it{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 0;border:0;border-top:1px solid var(--linea);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:48px;align-items:center}
+  .mp-it small{display:block;color:var(--gris);font-size:12px}
+  .mp-it b.km{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .mp-fi .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;color:#fff}
+  .mp-fi .chip.env{background:#8A94A6}.mp-fi .chip.por{background:#D9480F}
+  .mp-fi dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
+  .mp-fi dt{color:var(--gris)}.mp-fi dd{margin:0;font-weight:600}
+  .mp-fi ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+  .mp-dir{margin-top:12px;padding:10px;border-radius:10px;background:var(--pista);font-size:14px}
+  .mp-dir .aprox{color:var(--rojo);font-size:12px;margin-top:4px}
+  .mp-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+  .mp-acc a,.mp-acc button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;border-radius:10px;border:1px solid var(--linea);background:#fff;color:inherit;text-decoration:none;font:600 13px/1.2 inherit;cursor:pointer}
+  .mp-acc .copiar{grid-column:1/-1;background:var(--negro);color:#fff;border-color:var(--negro)}
+  .mp-x{float:right;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--gris);padding:0 2px}
 </style>
 </head>
 <body data-k="" data-vista="inicio">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="metricas">Métricas</button><button data-vista="visitas">Visitas</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html">Colaboraciones</a><a class="ir-colab" href="https://aureocl.github.io/bandeja/gastos.html">Gastos</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
+  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="metricas">Métricas</button><button data-vista="visitas">Visitas</button><button data-vista="mapa">Mapa</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html"><span class="largo">Colaboraciones</span><span class="corto">Colabs</span></a><a class="ir-colab" href="https://aureocl.github.io/bandeja/gastos.html">Gastos</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
   <div class="barra">
     <button class="tab manual" id="manualBtn" title="Venta cerrada por WhatsApp, Instagram o en persona">+ Manual</button>
     <button class="tab paso on" data-f="Pendiente">Por confirmar <b id="nP">·</b></button>
@@ -3081,6 +3128,216 @@ function tablaMetricas(M, signo) {
     fil.map(([n, f]) => `<tr><td>${n}</td>${M.map(m => `<td>${f(m)}</td>`).join('')}</tr>`).join('')}</table></div><p class="mt-s">* mes en curso.</p></details>`;
 }
 
+/* ---------- Mapa (15-dic-2026, script v29) ----------
+   Un punto por pedido de la Región Metropolitana. Los datos los entrega el script con la clave (acción «mapa»): N° de pedido,
+   fecha, comuna, productos y coordenadas (guardadas en la pestaña oculta MAPA COORDS del maestro). La dirección viene solo en
+   los por enviar. Sin nombres ni teléfonos. En este archivo (público) no hay ningún dato de clientes: solo el código.
+   Los contornos de las comunas (comunas-rm.json, geografía de la BCN simplificada) son públicos y no tienen datos de clientes.
+   Coordenadas del dibujo en km desde el centro de Santiago: así los anillos de 2,5 y 5 km se dibujan tal cual. */
+let MAPA = null, MAPA_T = 0, MAPA_F = 'todos', MAPA_SEL = null, MAPA_REINT = 0, COMUNAS_RM = null, MAPA_VB = null, MAPA_DIB = '';
+const MAPA_GEO = /github\.io|localhost|127\.0\.0\.1/.test(location.hostname) ? 'comunas-rm.json' : 'https:\/\/aureocl.github.io/bandeja/comunas-rm.json';
+const MP_LAT0 = -33.45, MP_LON0 = -70.65, MP_KX = 111.32 * Math.cos(MP_LAT0 * Math.PI / 180), MP_KY = 110.57;
+const mpX = lo => (lo - MP_LON0) * MP_KX, mpY = la => -(la - MP_LAT0) * MP_KY;
+function mpKm(a, b) {   // distancia en línea recta (haversine), km
+  const r = Math.PI / 180, dLa = (b.la - a.la) * r, dLo = (b.lo - a.lo) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.la * r) * Math.cos(b.la * r) * Math.sin(dLo / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+const mpKmTxt = k => k.toLocaleString('es-CL', { maximumFractionDigits: 1, minimumFractionDigits: 1 }) + ' km';
+const mpFecha = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') ? `${f.slice(8)}-${f.slice(5, 7)}-${f.slice(0, 4)}` : (f || '—');
+
+function pedirMapa(forzar) {
+  if (MAPA === 'cargando' || (MAPA && !MAPA.error && !forzar && Date.now() - MAPA_T < 120000)) return;
+  const antes = MAPA && MAPA !== 'cargando' && !MAPA.error ? MAPA : null;
+  if (!antes) MAPA = 'cargando';
+  llamar('mapa')
+    .then(r => {
+      MAPA = r; MAPA_T = Date.now();
+      // Quedan direcciones por ubicar: el script ubica unas 40 por vez. Se vuelve a pedir solo, hasta completar.
+      if (r.faltan > 0 && MAPA_REINT < 40) { MAPA_REINT++; setTimeout(() => pedirMapa(true), 1500); } else MAPA_REINT = 0;
+    })
+    .catch(e => { MAPA = antes || { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; })
+    .then(() => { if (VISTA === 'mapa') pintarMapa(); });
+  if (!COMUNAS_RM) {
+    COMUNAS_RM = 'cargando';
+    fetch(MAPA_GEO).then(r => r.json()).then(c => {
+      COMUNAS_RM = c.map(x => {
+        const A = x.a.map(an => an.map(([lo, la]) => [mpX(lo), mpY(la)]));
+        const big = A.reduce((m, an) => an.length > m.length ? an : m, []);
+        return { n: x.n, A, cx: big.reduce((s, p) => s + p[0], 0) / big.length, cy: big.reduce((s, p) => s + p[1], 0) / big.length };
+      });
+      MAPA_DIB = ''; if (VISTA === 'mapa') pintarMapa();
+    }).catch(() => { COMUNAS_RM = null; });
+  }
+}
+
+/** Puntos con su distancia al centro (si el script ya ubicó el centro). */
+function mpPuntos() {
+  const c = MAPA && MAPA.centro;
+  return (MAPA && MAPA.puntos || []).map(p => Object.assign({}, p, { km: c ? mpKm(c, p) : null, x: mpX(p.lo), y: mpY(p.la) }));
+}
+
+function pintarMapa() {
+  pedirMapa(false);
+  const P = $('#panel');
+  if (P.dataset.pintada !== 'mapa' || !$('#mp-svg')) {
+    P.dataset.pintada = 'mapa'; MAPA_DIB = '';
+    P.innerHTML = `<div class="mp">
+      <div class="mp-cab"><div class="periodo" id="mp-filtro"></div><div class="mp-est" id="mp-est"></div></div>
+      <div class="mp-caja"><svg id="mp-svg" role="img" aria-label="Mapa de pedidos de Santiago"><g id="mp-com"></g><g id="mp-ani"></g><g id="mp-pts"></g><g id="mp-ctr"></g></svg>
+        <div class="mp-zoom"><button data-mz="in" aria-label="Acercar">+</button><button data-mz="out" aria-label="Alejar">−</button><button class="txt" data-mz="centro" aria-label="Volver al centro de operaciones">Centro</button><button class="txt" data-mz="rm" aria-label="Ver toda la región">RM</button></div>
+        <div class="mp-ley"><i style="background:#D9480F"></i>Por enviar · <i style="background:#8A94A6"></i>Enviados<br><span class="an" style="color:var(--verde)"></span>2,5 km a pie · <span class="an" style="color:var(--celeste)"></span>5 km en bici</div>
+      </div>
+      <div class="mp-lado" id="mp-lado"></div></div>`;
+    mpEventos($('#mp-svg'));
+  }
+  const pts = mpPuntos(), nE = pts.filter(p => p.e === 'env').length, nP = pts.filter(p => p.e === 'por').length;
+  $('#mp-filtro').innerHTML = [['todos', 'Todos', pts.length, ''], ['env', 'Enviados', nE, '#8A94A6'], ['por', 'Por enviar', nP, '#D9480F']]
+    .map(([k, n, c, col]) => `<button class="${MAPA_F === k ? 'on' : ''}" data-mf="${k}">${col ? `<i style="background:${col}"></i>` : ''}${n} · ${c}</button>`).join('');
+  let est = '';
+  if (MAPA === 'cargando' || MAPA === null) est = 'Cargando pedidos…';
+  else if (MAPA.error === 'falta-script') est = '⚠ Falta instalar la versión 29 del script de Google (acción «mapa»).';
+  else if (MAPA.error) est = '⚠ No se pudo leer el mapa: ' + esc(MAPA.error);
+  else est = `Leído ${esc(MAPA.leido)}${MAPA.faltan ? ` · <b>ubicando ${MAPA.faltan} pedidos más…</b>` : ''}${MAPA.sinUbicar ? ` · ${plural(MAPA.sinUbicar, 'pedido sin dirección que se pueda ubicar', 'pedidos sin dirección que se pueda ubicar')}` : ''} · <button data-mz="recargar">Actualizar</button>`;
+  $('#mp-est').innerHTML = est;
+  const clave = [MAPA && MAPA.leido, MAPA && MAPA.puntos && MAPA.puntos.length, MAPA_F, COMUNAS_RM && COMUNAS_RM.length, MAPA_SEL].join('|');
+  if (clave !== MAPA_DIB) { MAPA_DIB = clave; mpDibujar(pts); }
+  mpLado(pts);
+}
+
+function mpDibujar(pts) {
+  const svg = $('#mp-svg'); if (!svg) return;
+  if (Array.isArray(COMUNAS_RM)) $('#mp-com').innerHTML = COMUNAS_RM.map(c => `<path class="mp-com" d="${c.A.map(an => 'M' + an.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join('L') + 'Z').join('')}"/>`).join('')
+    + COMUNAS_RM.map(c => `<text class="mp-nom" x="${c.cx.toFixed(2)}" y="${c.cy.toFixed(2)}">${esc(c.n)}</text>`).join('');
+  const c = MAPA && MAPA.centro;
+  if (c) {
+    const x = mpX(c.lo), y = mpY(c.la);
+    $('#mp-ani').innerHTML = `<circle class="mp-ani bici" cx="${x}" cy="${y}" r="5"/><circle class="mp-ani pie" cx="${x}" cy="${y}" r="2.5"/>`
+      + `<text class="mp-ani-t" data-dy="5" x="${x}" y="${y - 5}" style="fill:var(--celeste)">5 km</text><text class="mp-ani-t" data-dy="2.5" x="${x}" y="${y - 2.5}" style="fill:var(--verde)">2,5 km</text>`;
+    $('#mp-ctr').innerHTML = `<rect class="mp-ctr" data-cx="${x}" data-cy="${y}"/>`;
+  } else { $('#mp-ani').innerHTML = ''; $('#mp-ctr').innerHTML = ''; }
+  const vis = pts.filter(p => MAPA_F === 'todos' || p.e === MAPA_F).sort((a, b) => (a.e === 'por') - (b.e === 'por'));   // por enviar encima
+  $('#mp-pts').innerHTML = vis.map(p => `<circle class="mp-p ${p.e}${MAPA_SEL === p.n ? ' sel' : ''}" cx="${p.x.toFixed(3)}" cy="${p.y.toFixed(3)}"/>`).join('');
+  if (!MAPA_VB) mpVer(c ? mpX(c.lo) : 0, c ? mpY(c.la) : 0, svg.clientWidth < 600 ? 14 : 24); else mpAplicar();
+}
+
+/* Vista: centro (km) + ancho visible (km). El alto sale de la proporción del recuadro. */
+function mpVer(cx, cy, ancho) { MAPA_VB = { cx, cy, w: Math.max(0.4, Math.min(220, ancho)) }; mpAplicar(); }
+function mpAplicar() {
+  const svg = $('#mp-svg'); if (!svg || !MAPA_VB) return;
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 400, w = MAPA_VB.w, h = w * H / W, k = w / W;   // k = km por pixel
+  svg.setAttribute('viewBox', `${MAPA_VB.cx - w / 2} ${MAPA_VB.cy - h / 2} ${w} ${h}`);
+  svg.querySelectorAll('.mp-p').forEach(e => e.setAttribute('r', (e.classList.contains('sel') ? 9 : 6) * k));
+  const nom = svg.querySelectorAll('.mp-nom'), verNom = w < 70;
+  nom.forEach(e => { e.style.display = verNom ? '' : 'none'; e.setAttribute('font-size', 11 * k); e.style.strokeWidth = 3 * k; });
+  svg.querySelectorAll('.mp-ani-t').forEach(e => { e.setAttribute('font-size', 11 * k); e.style.strokeWidth = 3 * k; });
+  const r = svg.querySelector('.mp-ctr');
+  if (r) { const s = 12 * k; r.setAttribute('x', r.dataset.cx - s / 2); r.setAttribute('y', r.dataset.cy - s / 2); r.setAttribute('width', s); r.setAttribute('height', s); r.setAttribute('transform', `rotate(45 ${r.dataset.cx} ${r.dataset.cy})`); }
+}
+/** Pixel de la pantalla → km del dibujo. */
+function mpAKm(svg, px, py) {
+  const b = svg.getBoundingClientRect(), w = MAPA_VB.w, h = w * b.height / b.width;
+  return [MAPA_VB.cx - w / 2 + (px - b.left) / b.width * w, MAPA_VB.cy - h / 2 + (py - b.top) / b.height * h];
+}
+function mpZoom(svg, f, px, py) {   // f > 1 acerca, alrededor del punto (px, py) de la pantalla
+  const [x, y] = mpAKm(svg, px, py), w2 = Math.max(0.4, Math.min(220, MAPA_VB.w / f)), r = w2 / MAPA_VB.w;
+  MAPA_VB = { cx: x + (MAPA_VB.cx - x) * r, cy: y + (MAPA_VB.cy - y) * r, w: w2 }; mpAplicar();
+}
+
+/* Arrastrar con un dedo o el mouse, pellizcar con dos dedos, rueda del mouse. Un toque sin moverse elige el punto más cercano. */
+function mpEventos(svg) {
+  const dedos = new Map(); let mov = 0, pinza = null;
+  svg.addEventListener('wheel', ev => { ev.preventDefault(); mpZoom(svg, Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
+  svg.addEventListener('pointerdown', ev => {
+    svg.setPointerCapture(ev.pointerId); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (dedos.size === 1) mov = 0;
+    if (dedos.size === 2) { const [a, b] = [...dedos.values()]; pinza = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; mov = 99; }
+    svg.classList.add('arrastra');
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!dedos.has(ev.pointerId)) return;
+    const antes = dedos.get(ev.pointerId); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (dedos.size === 1) {
+      const dx = ev.clientX - antes[0], dy = ev.clientY - antes[1]; mov += Math.abs(dx) + Math.abs(dy);
+      const k = MAPA_VB.w / svg.getBoundingClientRect().width;
+      MAPA_VB.cx -= dx * k; MAPA_VB.cy -= dy * k; mpAplicar();
+    } else if (dedos.size === 2 && pinza) {
+      const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const k = MAPA_VB.w / svg.getBoundingClientRect().width;
+      MAPA_VB.cx -= (m[0] - pinza.m[0]) * k; MAPA_VB.cy -= (m[1] - pinza.m[1]) * k;
+      if (pinza.d > 0) mpZoom(svg, d / pinza.d, m[0], m[1]); else mpAplicar();
+      pinza = { d, m };
+    }
+  });
+  const fin = ev => {
+    if (!dedos.has(ev.pointerId)) return;
+    dedos.delete(ev.pointerId);
+    if (dedos.size < 2) pinza = null;
+    if (!dedos.size) {
+      svg.classList.remove('arrastra');
+      if (mov < 8 && ev.type === 'pointerup') mpTocar(svg, ev.clientX, ev.clientY);
+    }
+  };
+  svg.addEventListener('pointerup', fin); svg.addEventListener('pointercancel', fin);
+  window.addEventListener('resize', () => { if (VISTA === 'mapa') mpAplicar(); });
+}
+function mpTocar(svg, px, py) {
+  const [x, y] = mpAKm(svg, px, py), tol = 16 * MAPA_VB.w / svg.getBoundingClientRect().width;
+  let mejor = null, dm = tol;
+  mpPuntos().filter(p => MAPA_F === 'todos' || p.e === MAPA_F).forEach(p => { const d = Math.hypot(p.x - x, p.y - y); if (d <= dm || (d === dm && p.e === 'por')) { dm = d; mejor = p; } });
+  MAPA_SEL = mejor ? mejor.n : null; pintarMapa();
+  if (mejor && matchMedia('(max-width:900px)').matches) { const f = $('#mp-lado'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+function mpLado(pts) {
+  const L = $('#mp-lado'); if (!L) return;
+  const sel = MAPA_SEL && pts.find(p => p.n === MAPA_SEL);
+  const c = MAPA && MAPA.centro;
+  let ficha = '';
+  if (sel) {
+    const dest = encodeURIComponent(`${sel.d || ''}, ${sel.c}, Región Metropolitana, Chile`), orig = c ? `${c.la},${c.lo}` : '';
+    const ruta = m => `https:\/\/www.google.com/maps/dir/?api=1${orig ? '&origin=' + orig : ''}&destination=${dest}&travelmode=${m}`;
+    ficha = `<section class="pz mp-fi"><button class="mp-x" data-mz="cerrar" aria-label="Cerrar">×</button>
+      <span class="chip ${sel.e}">${sel.e === 'por' ? 'Por enviar' : 'Enviado'}</span>${sel.w ? ' <small style="color:var(--gris)">pedido web</small>' : ''}
+      <dl><dt>Pedido</dt><dd>${esc(sel.n)}</dd><dt>Fecha</dt><dd>${mpFecha(sel.f)}</dd><dt>Comuna</dt><dd>${esc(sel.c)}</dd>
+      <dt>Distancia</dt><dd>${sel.km === null ? '—' : mpKmTxt(sel.km) + ' del centro'}</dd></dl>
+      <b style="font-size:13px">Productos</b><ul>${(sel.pr || []).map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>
+      ${sel.e === 'por' && sel.d ? `<div class="mp-dir">📍 ${esc(sel.d)}, ${esc(sel.c)}
+        ${sel.q === 'comuna' ? '<div class="aprox">No se encontró la dirección exacta: el punto está en el centro de la comuna.</div>' : sel.q === 'aprox' ? '<div class="aprox">Ubicación aproximada (calle, sin número exacto).</div>' : ''}
+        <div class="mp-acc"><button class="copiar" data-mcopiar="${esc(sel.d + ', ' + sel.c)}">Copiar dirección</button>
+        <a href="${ruta('walking')}" target="_blank" rel="noopener">🚶 A pie</a><a href="${ruta('bicycling')}" target="_blank" rel="noopener">🚲 Bici</a><a href="${ruta('driving')}" target="_blank" rel="noopener">🚗 Auto</a></div></div>`
+      : sel.q === 'comuna' ? '<p class="mp-est" style="margin-top:10px">Punto en el centro de la comuna (no se encontró la dirección).</p>' : ''}
+    </section>`;
+  }
+  const por = pts.filter(p => p.e === 'por' && p.km !== null).sort((a, b) => a.km - b.km);
+  const item = p => `<button class="mp-it" data-msel="${esc(p.n)}"><span><b>${esc(p.n)}</b><small>${esc(p.c)} · ${mpFecha(p.f)}${p.q === 'comuna' ? ' · aprox.' : ''}</small></span><b class="km">${mpKmTxt(p.km)}</b></button>`;
+  const pie = por.filter(p => p.km <= 2.5), bici = por.filter(p => p.km > 2.5 && p.km <= 5), lejos = por.length - pie.length - bici.length;
+  const lista = !c ? '' : `<section class="pz"><h2>Por enviar cerca del centro</h2><p class="nota">Desde ${esc(c.d)}. Distancia en línea recta.</p>
+    <h3>A pie · hasta 2,5 km (${pie.length})</h3>${pie.map(item).join('') || '<p class="mp-est">Ninguno.</p>'}
+    <h3>En bici · 2,5 a 5 km (${bici.length})</h3>${bici.map(item).join('') || '<p class="mp-est">Ninguno.</p>'}
+    ${lejos ? `<p class="mp-est" style="margin-top:10px">${plural(lejos, 'pedido por enviar queda', 'pedidos por enviar quedan')} a más de 5 km.</p>` : ''}</section>`;
+  L.innerHTML = ficha + lista;
+}
+
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('#panel [data-mf],#panel [data-mz],#panel [data-msel],#panel [data-mcopiar]');
+  if (!b) return;
+  const svg = $('#mp-svg');
+  if (b.dataset.mf) { MAPA_F = b.dataset.mf; if (MAPA_SEL && !mpPuntos().some(p => p.n === MAPA_SEL && (MAPA_F === 'todos' || p.e === MAPA_F))) MAPA_SEL = null; pintarMapa(); return; }
+  if (b.dataset.msel) {
+    MAPA_SEL = b.dataset.msel; const p = mpPuntos().find(x => x.n === MAPA_SEL);
+    if (p) { if (MAPA_F !== 'todos' && p.e !== MAPA_F) MAPA_F = 'todos'; MAPA_DIB = ''; pintarMapa(); mpVer(p.x, p.y, Math.min(MAPA_VB.w, 6)); }
+    $('#mp-svg').scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+  }
+  if (b.dataset.mcopiar) { b.textContent = (await copiarTexto(b.dataset.mcopiar)) ? '✓ Copiada' : 'Mantén apretado el texto para copiarlo'; setTimeout(() => { b.textContent = 'Copiar dirección'; }, 1600); return; }
+  const z = b.dataset.mz, r = svg && svg.getBoundingClientRect();
+  if (z === 'in' || z === 'out') mpZoom(svg, z === 'in' ? 1.6 : 1 / 1.6, r.left + r.width / 2, r.top + r.height / 2);
+  else if (z === 'centro') { const c = MAPA && MAPA.centro; mpVer(c ? mpX(c.lo) : 0, c ? mpY(c.la) : 0, 12); }
+  else if (z === 'rm') mpVer(-15, 0, 150);
+  else if (z === 'cerrar') { MAPA_SEL = null; pintarMapa(); }
+  else if (z === 'recargar') { MAPA_REINT = 0; pedirMapa(true); pintarMapa(); }
+});
+
 function pintarPanel() {
   document.body.classList.toggle('sin-clave', !K);
   document.body.dataset.vista = K ? VISTA : 'pedidos';
@@ -3089,6 +3346,7 @@ function pintarPanel() {
   const n = TODOS.filter(p => p.estado === 'Pendiente').length;
   $('#nVista').textContent = n; $('#nVista').hidden = !n;
   if (VISTA === 'pedidos') return;
+  if (VISTA === 'mapa') { pintarMapa(); return; }
   if (!CARGADO) { $('#panel').innerHTML = '<p class="vacio">Cargando ventas…</p>'; return; }
   const abiertas = [...$('#panel').querySelectorAll('details')].map(d => d.open), vista = $('#panel').dataset.pintada;
   $('#panel').innerHTML = VISTA === 'inicio' ? htmlInicio() : VISTA === 'visitas' ? htmlVisitas() : VISTA === 'metricas' ? htmlMetricas() : htmlVentas();
