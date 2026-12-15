@@ -651,3 +651,10 @@ body.final .quienes:has(>.placeholder){display:block}
 .nav-aviso{border-color:#7a1f1f;background:#fff6f4}
 .nav-aviso.lejos,.nav-linea.lejos{background:#fff8e6;border-color:#d9a400}
 .nav-linea{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:#fff6f4;border:1px solid #f0c9c2}
+
+/* Oculto a clientes: solo en modo equipo (15-dic-2026) */
+.card.oculto{filter:grayscale(1);opacity:.55}
+.etq.etq-oculto{background:#666;color:#fff}
+.v-op.oculto{filter:grayscale(1);opacity:.6;border-style:dashed}
+.ficha-oculta .f-galeria{filter:grayscale(1);opacity:.6}
+.aviso-oculto{background:#555;color:#fff;font:600 13px/1.3 system-ui;padding:8px 16px;text-align:center;border-radius:10px;margin:10px auto;max-width:1100px}

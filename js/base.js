@@ -35,7 +35,8 @@ async function cargar(){
   const H=F.shift().map(norm);const col=n=>H.findIndex(h=>h.startsWith(n));
   const K={m:col("mostrar"),c:col("categoria"),n:col("producto"),t:col("tamano"),p:col("precio"),a:col("precio antes"),e:col("etiqueta"),d:col("detalle"),f:col("foto")};
   P=F.map(f=>({mostrar:norm(f[K.m]||"si"),cat:(f[K.c]||"Otros").trim(),nombre:(f[K.n]||"").trim(),tam:(f[K.t]||"").trim(),precio:num(f[K.p]),antes:num(f[K.a]),etq:(f[K.e]||"").trim(),det:(f[K.d]||"").trim(),foto:(f[K.f]||"").trim()}))
-    .filter(p=>p.nombre&&!["no","n","0"].includes(p.mostrar)).map(p=>({...p,slug:slug(p.nombre)}))
+    /* Mostrar «No» = oculto a clientes. En modo equipo (?equipo=javi|caro) se ve igual, en gris y marcado «Oculto» (Áureo, 15-dic-2026). */
+    .map(p=>({...p,oculto:["no","n","0"].includes(p.mostrar)})).filter(p=>p.nombre&&(!p.oculto||EQUIPO)).map(p=>({...p,slug:slug(p.nombre)}))
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
     .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p});
   tamanosSolos();
@@ -69,7 +70,10 @@ const comboFila=()=>P.find(p=>/camiseta/i.test(p.nombre)&&/con escudo/i.test(p.n
 const solaFila=()=>P.find(p=>/camiseta/i.test(p.nombre)&&/sola/i.test(p.nombre));
 function tramosCombo(){const c=comboFila();if(!c)return null;const n=(c.det.match(/\$[\d.]+/g)||[]).map(num);return{1:c.precio,2:n[0]||c.precio*2,3:n[1]||c.precio*3,extra:n[2]||c.precio}}
 function hincha(p){const k=ALIAS[p.slug]||p.slug;return HINCHA[k]||null}
-const porSlug=s=>P.find(p=>p.slug===s);
+/* Si el producto está oculto (o ya no existe) y es parte de un grupo de VARIANTES, se usa el que sí se ve: los links viejos
+   (#p/colo-colo, más vendidos, portada) llevan al que está a la venta. porSlugX = el producto exacto. */
+const porSlugX=s=>P.find(p=>p.slug===s);
+const porSlug=s=>porSlugX(s)||(VARIANTES.find(g=>g.some(([x])=>x===s))||[]).map(([x])=>porSlugX(x)).find(p=>p&&!p.oculto);
 
 /* ---------- Pedido (solo productos se recuerdan; los datos personales nunca) ---------- */
 /* Modo equipo (Áureo, 20-nov-2026): Javi o Caro abren aureocl.github.io/?equipo=javi (o caro) en su celular e ingresan el

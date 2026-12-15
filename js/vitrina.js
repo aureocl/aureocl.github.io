@@ -23,9 +23,9 @@ const dimension=p=>/3d/i.test(p.cat+" "+p.nombre)?"3D":(p.cat==="Personalizados"
 const selloDim=p=>{const d=dimension(p);return d?`<span class="dim dim-${d.toLowerCase()}">${d}</span>`:""};
 function tarjeta(p){
   const tc=tramosCombo();
-  return `<article class="card" data-ir="${p.slug}">
-    <div class="foto">${img(p)}${p.etq?`<span class="etq">${esc(p.etq)}</span>`:""}${selloDim(p)}</div>
-    <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}${grupoDe(p.slug)&&!esVarSec(p)?` · ${grupoDe(p.slug).filter(([s])=>porSlug(s)).length} ${esTam(grupoDe(p.slug))?"tamaños":"versiones"}`:""}</div>`:""}
+  return `<article class="card${p.oculto?" oculto":""}" data-ir="${p.slug}">
+    <div class="foto">${img(p)}${p.oculto?`<span class="etq etq-oculto">Oculto</span>`:""}${p.etq&&!p.oculto?`<span class="etq">${esc(p.etq)}</span>`:""}${selloDim(p)}</div>
+    <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}${grupoDe(p.slug)&&!esVarSec(p)&&grupoDe(p.slug).filter(([s])=>porSlugX(s)).length>1?` · ${grupoDe(p.slug).filter(([s])=>porSlugX(s)).length} ${esTam(grupoDe(p.slug))?"tamaños":"versiones"}`:""}</div>`:""}
     ${p.precio?`<div class="precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}${p.antes>p.precio?(/lanzamiento/i.test(p.etq)?`<span class="nota-lanz">Precio de lanzamiento · después ${clp(p.antes)}</span>`:`<span class="nota-lanz">Ahorras ${clp(p.antes-p.precio)}</span>`):""}</div>`:`<div class="precio consultar">${esc(p.det||"Precio a consultar")}</div>`}
     ${p.precio?`<button class="btn-agregar" data-add="${p.slug}">+ Agregar</button>`:""}</div></article>`;
 }
@@ -423,6 +423,7 @@ const precioFicha=(p,n)=>esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCam
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if(!p){location.hash="";return}
+  if(p.slug!==s){location.replace("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
   const sv=scrollVar;scrollVar=null;modo("en-ficha",p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
   const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||null;
@@ -434,7 +435,7 @@ function vistaFicha(s){
   const nEsc=P.filter(esEscudo).length;
   const fotoO=(k,ph,ratio="1/1")=>pl&&pl[k]?`<img class="foto-bloque" src="${fp(pl,pl[k])}" alt="" loading="lazy">`:`<div class="placeholder" style="aspect-ratio:${ratio}">${ph}</div>`;
   let cant=1;packN=PACK_N;
-  document.getElementById("vista").innerHTML=`<div class="ficha">
+  document.getElementById("vista").innerHTML=`${p.oculto?`<div class="aviso-oculto">👁️ Oculto para clientes (Mostrar «No» en la planilla). Solo lo ve el equipo.</div>`:""}<div class="ficha${p.oculto?" ficha-oculta":""}">
   <div class="f-top">
     <div class="f-galeria">${pl?`<img class="principal" id="fotoP" src="${fp(pl,pl.galeria[0])}" alt="${esc(p.nombre)}">
       <div class="miniaturas">${pl.galeria.map((k,i)=>`<img src="${fp(pl,k)}" data-gal="${fp(pl,k)}" class="${i?"":"sel"}" alt="">`).join("")}</div>`:`<div class="f-hero">${img(p)}</div>`}</div>
@@ -443,7 +444,7 @@ function vistaFicha(s){
       <h1 class="serif">${titulo}</h1>
       ${pl?`<div class="prueba-corta"><img src="${fp(pl,"cliente2")}" alt="">«${esc((pl.cita.split(",")[1]||"").trim()||pl.cita)}…»</div>`:""}
       <div class="datos">${dimension(p)?`<span class="dato dato-dim">${dimension(p)==="3D"?"🧊 Figura 3D, de pie":"🖼️ 2D, para colgar"}</span>`:""}${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz?`<span class="dato">🧩 +${pz} piezas</span>`:""}${esEscudo(p)?`<span class="dato">⏳ 2 a 3 horas</span>`:""}</div>
-      ${grp&&grp.filter(([s])=>porSlug(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlug(s);return v?`<button class="v-op${s===p.slug?" sel":""}" data-var="${s}"><b>${esc(l)}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
+      ${grp&&grp.filter(([s])=>porSlugX(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlugX(s);return v?`<button class="v-op${s===p.slug?" sel":""}${v.oculto?" oculto":""}" data-var="${s}"><b>${esc(l)}${v.oculto?" · Oculto":""}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
       ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde $20.000"} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}
       ${p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
       ${esEscudo(p)&&p.precio?ofertaCam(p):""}
