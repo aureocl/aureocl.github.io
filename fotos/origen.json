@@ -1745,6 +1745,12 @@
   "producto": "Unión La Calera",
   "protegida": true
  },
+ "union-la-calera-azul-marino": {
+  "fecha": "2026-12-15T20:17:12",
+  "origen": "taller",
+  "producto": "Unión La Calera azul marino",
+  "protegida": true
+ },
  "universidad-de-concepcion": {
   "fecha": "2026-11-13T09:11:24",
   "origen": "taller",
