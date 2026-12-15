@@ -91,6 +91,8 @@ const VARIANTES = [
   [["deportes-concepcion","Actual"],["deportes-concepcion-leon","León","2.100"]],
   [["san-marcos-de-arica","Mediano","2.700"],["san-marcos-de-arica-grande","Grande","4.700"]],
   [["barcelona-borde-amarillo","Borde amarillo","2.400"],["barcelona","Borde café","2.400"]],
+  /* Colo-Colo azul marino (15-dic-2026, Áureo): misma grilla y precio, solo cambia el azul (AZM-01). */
+  [["colo-colo","Azul","2.500"],["colo-colo-azul-marino","Azul marino","2.500"]],
   [["chelsea","Chico","1.900"],["chelsea-grande","Grande","2.800"]],
   [["malleco-unido-mini","Mini","2.200"],["malleco-unido-chico","Chico","2.800"],["malleco-unido-mediano","Mediano","5.000"],["malleco-unido","Grande","8.400"]],
   [["liverpool-mini","Mini","1.900"],["liverpool-chico","Chico","2.200"],["liverpool-mediano","Mediano","2.700"],["liverpool-grande","Grande","4.800"],["liverpool-gigante","Gigante","8.100"]],
