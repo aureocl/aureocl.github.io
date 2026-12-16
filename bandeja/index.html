@@ -657,6 +657,9 @@
   .m-fila .cam{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .m-libre{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;background:var(--crema);border:1px dashed #CFC8BA}
   .m-libre label{flex:1 1 220px}.m-libre label.chico{flex:0 1 140px}
+  .m-emp{padding:10px;background:#FFF4FA;border:1px dashed #E7A6C8;margin-top:8px}
+  .m-emp-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.m-emp-cab small{color:var(--gris)}
+  .m-emp-uno{margin-top:8px;padding-top:8px;border-top:1px solid #F2D3E3}.m-emp-uno>b{font-size:13px}
   .m-libre button{min-height:40px;padding:6px 14px;background:#fff;border:1px solid var(--negro);font:inherit;font-weight:700;cursor:pointer}
   .m-total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--linea)}
   .m-total .t{font-size:20px}.m-total small{display:block;font-size:13px;color:var(--gris)}
@@ -2121,12 +2124,18 @@ function envioAutoM(base) {
   if (base >= R.chile) return dom ? { c: 3000, porque: `Desde ${clp(R.chile)}: gratis a punto Blue; a domicilio $3.000` } : { c: 0, porque: `Desde ${clp(R.chile)}: gratis a punto Blue en todo Chile` };
   return { ...pago, porque: `Fuera de Santiago bajo ${clp(R.chile)}` };
 }
+/* Empaques de regalo en el pedido manual (16-dic-2026, Áureo: «no me da la opción de poner empaques»): cantidad − n + y, por cada
+   empaque, De / Para / mensaje (su tarjeta). Precio = PROP.empaque de la web (hoy $2.000). Va al script como en la web: «empaques». */
+const precioEmpM = () => (REGLAS && REGLAS.prop && REGLAS.prop.empaque) || 2000;
+const textoEmpM = e => { const d = String(e.de || '').trim(), pa = String(e.para || '').trim(), m = String(e.ded || '').trim();
+  return [d || pa ? `De: ${d || '-'} / Para: ${pa || '-'}` : '', m ? `"${m}"` : ''].filter(Boolean).join(' · '); };
 function calcManual() {
   const M = MAN, sub = M.filas.reduce((s, f) => s + ventaFila(f), 0), lista = M.filas.reduce((s, f) => s + listaFila(f), 0);
   const nE = nEscudosM(), descEsc = nE >= 2 ? (nE - 1) * DESC_ESCUDO : 0;
   const auto = envioAutoM(sub - descEsc), aMano = String(M.envio ?? '').trim() !== '';
   const envio = aMano ? numM(M.envio) : auto ? auto.c : 0;
-  return { sub, desc: Math.max(0, lista - sub), nE, descEsc, envio, auto, aMano, total: sub - descEsc + envio };
+  const emp = (M.emps || []).length * precioEmpM();   // 16-dic-2026: empaques de regalo, $2.000 c/u (no da envío gratis)
+  return { sub, desc: Math.max(0, lista - sub), nE, descEsc, envio, auto, aMano, emp, total: sub - descEsc + envio + emp };
 }
 const envioTxtM = T => T.aMano ? (T.auto ? `Escrito a mano. Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} (${T.auto.porque}). Bórralo para usar el automático.` : 'Escrito a mano.')
   : T.auto ? `Automático: ${T.auto.c ? clp(T.auto.c) : 'gratis'} · ${T.auto.porque}` : 'Calculando el envío…';
@@ -2207,6 +2216,12 @@ function pintarManual() {
       </div>`).join('') || '<p style="margin:4px 0;font-size:13px;color:var(--gris)">Todavía no hay productos: búscalos arriba o agrega «Otra cosa».</p>'}</div>
     <div class="m-libre"><label>Otra cosa (mini de regalo, canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Mini sorpresa de regalo"></label>
       <label class="chico">Precio ($, puede ser 0)<input data-mk="libreP" value="${esc(M.libreP)}" inputmode="numeric" placeholder="0"></label><button type="button" data-mlibre>+ Agregar</button></div>
+    <div class="m-emp"><div class="m-emp-cab"><b>🎁 Empaque de regalo</b><span class="m-cant"><button type="button" data-memp="-1" aria-label="Un empaque menos">−</button><b>${(M.emps || []).length}</b><button type="button" data-memp="1" aria-label="Un empaque más">+</button></span>
+      <small>${(M.emps || []).length ? `${clp(T.emp)} · ${clp(precioEmpM())} c/u` : `${clp(precioEmpM())} c/u, cada uno con su tarjeta De / Para y mensaje`}</small></div>
+      ${(M.emps || []).map((e, i) => `<div class="m-emp-uno">${M.emps.length > 1 ? `<b>Regalo ${i + 1}</b>` : ''}<div class="m-grid">
+        <label>De<input data-ei="${i}" data-ek="de" value="${esc(e.de || '')}" maxlength="30" placeholder="Tu tía Caro" autocomplete="off"></label>
+        <label>Para<input data-ei="${i}" data-ek="para" value="${esc(e.para || '')}" maxlength="30" placeholder="Benja" autocomplete="off"></label>
+        <label>Mensaje (máx. 50)<input data-ei="${i}" data-ek="ded" value="${esc(e.ded || '')}" maxlength="50" placeholder="Feliz Navidad, con todo el cariño" autocomplete="off"></label></div></div>`).join('')}</div>
     <div class="m-grid"><div>${campo('envio', 'Envío cobrado ($, 0 = gratis)', T.auto ? String(T.auto.c) : '', 'inputmode="numeric"')}<div class="m-env" id="manEnv">${esc(envioTxtM(T))}</div></div>
       <label id="manMotL" ${T.desc ? '' : 'hidden'}>Motivo del descuento (<span id="manDesc">${clp(T.desc)}</span>)<input data-mk="motivo" value="${esc(M.motivo)}" placeholder="Canje con creador, cliente antiguo…"></label></div>
     <div><h3>¿Ya pagó?</h3>${seg('pago', [['no', 'Todavía no'], ['Javi', 'Pagó a Javi', 'verde'], ['Caro', 'Pagó a Caro', 'verde']])}</div>
@@ -2233,6 +2248,7 @@ function totalesManual() {
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
   if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'nom') { M.cliUsado = ''; $('#manCli').innerHTML = cliManualHTML(); } if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.ei !== undefined) { (M.emps || [])[+t.dataset.ei][t.dataset.ek] = t.value; return; }
   if (t.dataset.fi !== undefined) {
     const f = M.filas[+t.dataset.fi];
     if (t.dataset.fj !== undefined) { ajustarCams(f); f.cams[+t.dataset.fj][t.dataset.fk] = t.value; return; }
@@ -2260,6 +2276,7 @@ $('#manual').addEventListener('click', async ev => {
     M.filas.forEach(f => { if (f.pack) f.totMan = null; });   // un escudo nuevo cambia el precio del pack
     M.q = ''; M.err = ''; pintarManual(); return;
   }
+  if (b.dataset.memp !== undefined) { M.emps = M.emps || []; if (+b.dataset.memp > 0 && M.emps.length < 10) M.emps.push({}); else if (+b.dataset.memp < 0) M.emps.pop(); pintarManual(); return; }
   if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); f.totMan = null; pintarManual(); return; }
   if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); M.filas.forEach(f => { if (f.pack) f.totMan = null; }); pintarManual(); return; }
   if ('mlibre' in b.dataset) {
@@ -2290,8 +2307,9 @@ async function guardarManual(btn) {
     camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + ventaFila(f), 0),
       detalle: cams.flatMap(f => f.cams.slice(0, f.c).map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)),
       regalo: cams.filter(camRegaloM).map(f => { const k = f.cams[f.c]; return `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`; }).join(', ') } : null,
-    mini: null, regaloMini: false, series: '', empaque: 0, dedicatoria: '', descEscudos: T.descEsc, descCol: 0,
-    descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: false,
+    mini: null, regaloMini: false, series: '', empaque: T.emp || 0, dedicatoria: (M.emps || []).map(textoEmpM).filter(Boolean).join(' | ').slice(0, 120),
+    empaques: (M.emps || []).map(e => ({ de: String(e.de || '').trim(), para: String(e.para || '').trim(), ded: String(e.ded || '').trim() })), descEscudos: T.descEsc, descCol: 0,
+    descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: (M.emps || []).length > 0,
     pagoDeclarado: M.pago === 'no' ? '' : M.pago, ingresadoPor: M.quien, rapido: true, canal: M.canal, desdeBandeja: true };
   btn.disabled = true; btn.textContent = 'Guardando…';
   try { fetch(API_CF_PEDIDOS, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).catch(() => { }); } catch (e) { }
