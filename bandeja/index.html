@@ -1317,7 +1317,7 @@ function tarjetaPaso(p) {
   if (p.previo) chip('↺ ' + p.previo);
   if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaquesDe(p).length > 1 ? ` ×${empaquesDe(p).length}` : empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''));
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
-  if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
+  if (p.necesita) chip(necTxt(p.necesita), 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
   if (p.comuna && !buscarComuna(p.comuna)) chip('Comuna escrita a mano: revisarla con el cliente antes de mandar a Blue', 'amarillo');
   if (e === 'Descartado' && x.antes === 'Pagado') chip(`Había pagado a ${x.cuenta || p.cuenta}: devolver ${clp(p.total)}`, 'rojo');
@@ -1489,6 +1489,9 @@ const conEmpaque = p => !!empaqueDe(p);
 const esManual = p => !!(p.panel && p.panel.origen === 'Equipo');
 /* N° del pedido web al lado del nombre, en dorado suave (Áureo, 16-dic-2026: «para tener más orden»).
    El correlativo va entero (AU-583); los antiguos con fecha (AU-261215-933) solo con sus 3 últimas cifras (…933). */
+/* «necesita» también guarda notas del N° (N° antes: …, N° REPETIDO…, REINGRESADO…): esas van sin «Lo necesita para:». */
+const notaN = t => /^(N° |REINGRESADO)/.test(String(t || ''));
+const necTxt = t => notaN(t) ? String(t) : 'Lo necesita para: ' + t;
 function nPed(p) {
   const id = String(p.id || ''); if (!id) return '';
   const t = /^AU-\d{6}-(\d{3})(-\d)?$/.test(id) ? '…' + id.replace(/^AU-\d{6}-/, '') : id;
@@ -1525,7 +1528,7 @@ function tarjeta(p) {
     <div class="det-cols"><div class="det-copiar">${datosEnvio(p)}${p.estado !== 'Descartado' ? quePreparar(p) : ''}</div><div class="det-pedido">
     <div class="tit">Pedido</div>
     <div class="pidio">${esc(p.resumen)}\nEnvío: ${p.envio ? clp(p.envio) : 'gratis'}</div>
-    ${p.necesita ? `<div class="info">Lo necesita para: <b>${esc(p.necesita)}</b></div>` : ''}${p.esRegalo ? '<div class="info">🎁 Es regalo</div>' : ''}`;
+    ${p.necesita ? `<div class="info">${notaN(p.necesita) ? '' : 'Lo necesita para: '}<b>${esc(p.necesita)}</b></div>` : ''}${p.esRegalo ? '<div class="info">🎁 Es regalo</div>' : ''}`;
   if (p.previo) h += `<div class="info">↺ ${esc(p.previo)}</div>`;
   if (p.estado === 'Pendiente') {
     if (p.panel && p.panel.declarado) h += `<div class="info">Dice que transfirió a ${esc(p.panel.declarado)}: míralo en el banco antes de confirmar.</div>`;
