@@ -2,8 +2,9 @@
    Este Worker sirve la página de siempre (archivos del repo) y, solo en /api/*, el backend:
      POST /api/pedidos  → guarda el pedido en la base D1 «aureo-pedidos» (binding DB). Público: solo puede AGREGAR pedidos.
      GET  /api/salud    → {ok:true} para revisar que está vivo (no muestra datos).
-     POST /api/numero   → N° de pedido correlativo (15-dic-2026, Áureo: «que siga un orden»): AU-571, AU-572… Sigue el «Pedido N°» que iba
-                          en VENTAS (570). La página lo pide al llegar al paso de pago y lo usa al enviar. Público: solo da el siguiente número.
+     POST /api/numero   → N° de pedido correlativo del día (16-dic-2026, Áureo: «que sean correlativos… que siga una lógica creciente»):
+                          AU-261216-001, AU-261216-002… El contador parte de nuevo cada día (hora de Chile). Mismo formato con fecha de
+                          siempre (el 15-dic se probó AU-571 y se volvió a este). No calza con «Pedido N°» de VENTAS. La página lo pide al llegar al paso de pago y lo usa al enviar. Público: solo da el siguiente número.
      POST /api/cliente  → recompra (5-dic-2026): con el teléfono devuelve los datos del pedido anterior TAPADOS (nombre de pila,
                           región, comuna, «Av. Ma••• 12••», «j•••@gmail.com»). Nunca la dirección ni el correo completos: la página es
                           pública y cualquiera podría probar números. Si el cliente elige «Usar mis datos», el pedido llega con
@@ -34,7 +35,7 @@ const MAX_INTENTOS_GOOGLE = 40;
 /* N° de pedido: el correlativo nuevo (AU-571) o el de antes con fecha (AU-261215-933, también es el de respaldo si /api/numero no
    responde). «-2», «-3»… = el mismo N° llegó con otro pedido (otro teléfono u otro total) y se guardó aparte en vez de botarlo. */
 const ID_PEDIDO = /^AU-(\d{6}-\d{3}|\d{3,7})(-\d)?$/;
-const PRIMER_NUMERO = 571;              // el «Pedido N°» de VENTAS iba en 570 el 15-dic-2026        // cada 5 min = ~3 horas insistiendo; después queda a la vista en /api/salud
+const MAX_DIA = 899;                   // 900-999 quedan para el respaldo de la página (si /api/numero no responde)
 
 export default {
   async fetch(req, env, ctx) {
@@ -183,15 +184,17 @@ async function contarConsulta(env, req, sal) {
   ]);
   return (r[1].results || [])[0] || {};
 }
-/** El siguiente N° (AU-571, AU-572…). Uno por carro: la página lo guarda y lo reusa. Los que se piden y no se envían quedan sin usar. */
+/** El siguiente N° del día (AU-261216-001, -002…). Uno por carro: la página lo guarda y lo reusa. Los que se piden y no se envían
+    quedan sin usar (saltos), pero siempre crece. Contador en config, clave «num_261216». */
 async function darNumero(req, env, cors) {
   const c = await contarConsulta(env, req, 'num');
   if (c.mio > 30 || c.todos > 600) return json({ ok: false, error: 'demasiados' }, 429, cors);
-  await env.DB.prepare("INSERT OR IGNORE INTO config (k, v) VALUES ('ultimo_pedido', ?)").bind(String(PRIMER_NUMERO - 1)).run();
-  const r = await env.DB.prepare("UPDATE config SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT) WHERE k = 'ultimo_pedido' RETURNING v").first();
+  const f = ahoraChile(), dia = f.slice(2, 4) + f.slice(5, 7) + f.slice(8, 10), k = 'num_' + dia;
+  await env.DB.prepare("INSERT OR IGNORE INTO config (k, v) VALUES (?, '0')").bind(k).run();
+  const r = await env.DB.prepare("UPDATE config SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT) WHERE k = ? RETURNING v").bind(k).first();
   const n = Number(r && r.v);
-  if (!(n >= PRIMER_NUMERO)) return json({ ok: false, error: 'interno' }, 500, cors);
-  return json({ ok: true, id: 'AU-' + n }, 200, cors);
+  if (!(n >= 1 && n <= MAX_DIA)) return json({ ok: false, error: n > MAX_DIA ? 'lleno' : 'interno' }, 500, cors);
+  return json({ ok: true, id: `AU-${dia}-${String(n).padStart(3, '0')}` }, 200, cors);
 }
 
 /* ---------- Recompra por teléfono (5-dic-2026) ---------- */
