@@ -91,6 +91,13 @@
   .k2{background:#DAD4C9}.k2 .t,.k2 .s{color:#4A443A}
   .k3{background:#D5EEDC;color:#0F3D21}.k3 .t,.k3 .s{color:#1C5A33}
   .k4{background:#F7D9D4;color:#4A160F}.k4 .t,.k4 .s{color:#7A2A20}
+  .comidas{display:flex;flex-direction:column;gap:10px;border-left:6px solid #6a4ce2}
+  .comidas .barra-t{position:relative;height:16px;background:#F0ECE5;border-radius:4px;overflow:hidden}
+  .comidas .barra-t i{display:block;height:100%;border-radius:4px}
+  .estado{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+  .tope-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .tope-form input{height:40px;width:150px;padding:0 10px;border:1px solid #D3CCBF;background:#F7F5F1;border-radius:8px;font-size:15px}
+  .tope-form button{height:40px;padding:0 14px;border-radius:8px;border:0;background:#2B2A28;color:#fff;font-weight:600}
   .k4 .v{font-size:15px;font-weight:700;margin-top:2px;line-height:1.35}
   .pz{background:#fff;border-radius:14px;padding:16px 20px}
   .pz-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
@@ -176,11 +183,12 @@ const API = 'https://aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/ap
 /* El script de Google de la bandeja: solo se usa para LEER el historial (margen y Meta), igual que Métricas. */
 const API_HIST = 'https://script.google.com/macros/s/AKfycbyJwpVPwnc0EVQPGTlspepBK-zva0MWBjMAvwbXVlOlazQt22XV7UJyCg_qh-M9lYxu/exec';
 
-const TIPOS = ['Compra de piezas', 'Empaque', 'Envío', 'Publicidad', 'Operacional', 'Otros'];
-const COLOR = { 'Compra de piezas': '#257de0', 'Empaque': '#f47230', 'Envío': '#00b894', 'Publicidad': '#f2a600', 'Operacional': '#ee7fac', 'Otros': '#8A8478' };
-const TINTE = { 'Compra de piezas': '#E2EEFB', 'Empaque': '#FDE9DE', 'Envío': '#D9F4EE', 'Publicidad': '#FDF1D3', 'Operacional': '#FCE6EF', 'Otros': '#ECEAE6' };
+const TIPOS = ['Compra de piezas', 'Empaque', 'Envío', 'Publicidad', 'Operacional', 'Comidas', 'Otros'];
+const COLOR = { 'Compra de piezas': '#257de0', 'Empaque': '#f47230', 'Envío': '#00b894', 'Publicidad': '#f2a600', 'Operacional': '#ee7fac', 'Comidas': '#6a4ce2', 'Otros': '#8A8478' };
+const TINTE = { 'Compra de piezas': '#E2EEFB', 'Empaque': '#FDE9DE', 'Envío': '#D9F4EE', 'Publicidad': '#FDF1D3', 'Operacional': '#FCE6EF', 'Comidas': '#ECE8FC', 'Otros': '#ECEAE6' };
 const PERSONA = { Javi: '#DCE3EE', Caro: '#F3DDE4', 'Sin dato': '#ECEAE6' };
 const PISTA = {
+  'Comidas': 'Comidas y bebidas entre nosotros: es parte de cómo nos pagamos. Tiene tope semanal.',
   'Compra de piezas': 'Se ve aquí, pero no resta de la ganancia: el margen ya descuenta el costo de cada producto vendido.',
   'Envío': 'Solo materiales y envíos sueltos (a creadores, al proveedor). El envío de cada pedido ya va en el pedido.',
   'Publicidad': 'El cobro de Meta no se anota: entra solo. Aquí va el pago a creadores, impresos u otra plataforma.'
@@ -204,6 +212,7 @@ function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
 let K = leer('aureo-bandeja');
 let YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
+let CONFIG = { tope_comidas_semana: 0 }, EDIT_TOPE = false;
 let G = [], MES = hoyChile().slice(0, 7), HW = 7, HIST = null, CARGADO = false;
 let F = { quien: 'Todos', debe: false, pend: false, tipo: '' };
 let FORM = formVacio(), ERR = '', AVISO = null, GUARDANDO = false;
@@ -215,6 +224,7 @@ async function api(accion, datos) {
   if (r.status === 401) { pedirClave(true); throw new Error('clave'); }
   if (!j.ok) throw new Error(j.error || 'error');
   if (j.gastos) G = j.gastos;
+  if (j.config) CONFIG = j.config;
   return j;
 }
 function avisar(txt, deshacer, malo) { AVISO = { txt, deshacer, malo }; }
@@ -308,6 +318,7 @@ function pintar() {
         <a class="kpi k3" href="./"><div class="t">Ganancia del mes</div><div class="v">${ganTxt}</div><div class="s">${ganSub} · Métricas en la bandeja ›</div></a>
         <button class="kpi k4" data-acc="verDebe"><div class="t">Por devolver</div><div class="v">Javi ${clp(debe('Javi'))}<br>Caro ${clp(debe('Caro'))}</div><div class="s">ver cuáles ›</div></button>
       </div>
+      ${htmlComidas()}
       <section class="pz" aria-label="Plata que salió por semana">
         <div class="pz-cab"><h3>Plata que salió por semana</h3><span id="semTxt" aria-live="polite" style="font-size:13px;color:#4A443A">${semTxt()}</span></div>
         <div class="barras">${sem.map((w, i) => `<button class="col${i === HW ? ' on' : ''}" data-acc="semana" data-i="${i}" aria-label="Semana del ${etiqueta(w.ini)}: ${clp(w.total)}">${TIPOS.filter(t => w.t[t]).reverse().map(t => `<i style="height:${Math.max(3, w.t[t] / maxS * 156)}px;background:${COLOR[t]}"></i>`).join('')}</button>`).join('')}</div>
@@ -370,7 +381,7 @@ function htmlForm() {
       <label class="c">Cuánto pagamos<input id="fMonto" value="${esc(FORM.monto)}" inputmode="numeric" placeholder="$ 0" class="grande${FORM.malo.monto ? ' malo' : ''}"></label>
       <div role="group" aria-label="Tipo de gasto" style="display:flex;flex-direction:column;gap:6px"><span class="et">Tipo</span>
         <div class="chips">${TIPOS.map(t => `<button class="tipo" data-acc="tipo" data-t="${t}" aria-pressed="${FORM.tipo === t}" style="${FORM.tipo === t ? `background:${TINTE[t]};border-color:${COLOR[t]}` : ''}">${punto(COLOR[t])}${t}</button>`).join('')}</div>
-        ${PISTA[FORM.tipo] ? `<p class="pista">${PISTA[FORM.tipo]}</p>` : ''}
+        ${PISTA[FORM.tipo] ? `<p class="pista">${PISTA[FORM.tipo]}${FORM.tipo === 'Comidas' ? ' ' + textoComidas() : ''}</p>` : ''}
       </div>
       <div role="group" aria-label="Quién pagó" style="display:flex;flex-direction:column;gap:6px"><span class="et">Quién pagó</span>
         <div class="chips">${['Javi', 'Caro'].map(q => `<button class="per" data-acc="per" data-q="${q}" aria-pressed="${FORM.quien === q}" style="${FORM.quien === q ? `background:${PERSONA[q]}` : ''}">${q}</button>`).join('')}</div>
@@ -398,6 +409,47 @@ function fotoArriba() {
     <span style="display:flex;gap:14px"><button class="link" data-acc="elegirFoto">Cambiar</button><button class="link" data-acc="quitarFoto">Quitar</button></span></div></div>`;
 }
 
+/* ---------- Comidas: tope semanal (lunes a domingo) ---------- */
+function comidasSemana() {
+  const base = lunes(hoyChile()), sem = 7 * 864e5, vivas = G.filter(g => !g.pendiente && g.tipo === 'Comidas');
+  const de = ini => vivas.filter(g => dia(g.fecha) >= ini && dia(g.fecha) < ini + sem).reduce((a, g) => a + g.monto, 0);
+  const prev = [];
+  for (let i = 1; i <= 8; i++) prev.push(de(base - i * sem));
+  const conGasto = prev.filter(v => v > 0);
+  return { esta: de(base), pasada: prev[0], promedio: conGasto.length ? Math.round(conGasto.reduce((a, v) => a + v, 0) / conGasto.length / 1000) * 1000 : 0,
+           dias: 7 - Math.round((dia(hoyChile()) - base) / 864e5) };
+}
+function textoComidas() {
+  const c = comidasSemana(), t = CONFIG.tope_comidas_semana;
+  return t ? `Esta semana van ${clp(c.esta)} de ${clp(t)}.` : `Esta semana van ${clp(c.esta)} (sin tope todavía).`;
+}
+function htmlComidas() {
+  const c = comidasSemana(), t = CONFIG.tope_comidas_semana;
+  const sugerido = c.promedio ? `En las últimas 8 semanas, cuando hubo comidas, fueron unos ${clp(c.promedio)} por semana.` : '';
+  const formTope = `<div class="tope-form"><label for="fTope" class="et">Tope semanal</label><input id="fTope" inputmode="numeric" value="${t ? fmtMonto(t) : ''}" placeholder="$ 0">
+      <button data-acc="guardarTope">Guardar tope</button>${t ? '<button class="link" data-acc="quitarTope" style="background:none;color:#5E584E">Sin tope</button>' : ''}${EDIT_TOPE ? '<button class="link" data-acc="cancelarTope" style="background:none;color:#5E584E">Cancelar</button>' : ''}</div>`;
+  if (!t || EDIT_TOPE) {
+    return `<section class="pz comidas" aria-label="Comidas de la semana"><div class="pz-cab"><h3>Comidas de la semana</h3><span class="nota">van ${clp(c.esta)}</span></div>
+      <p class="nota">${t ? 'Cambien el tope cuando quieran: lo ven los dos.' : 'Pongan un tope semanal para las comidas: lo ven los dos y avisa cuando se acercan.'} ${sugerido}</p>${formTope}</section>`;
+  }
+  const pct = c.esta / t, queda = t - c.esta;
+  const est = pct > 1 ? { txt: '✕ Pasados por ' + clp(-queda), bg: '#F7D9D4', fg: '#8E1F17', barra: '#dc3c3d' }
+    : pct >= 0.8 ? { txt: '! Cerca del tope', bg: '#FFF1CC', fg: '#6B4A00', barra: '#f2a600' }
+    : { txt: '✓ Vamos bien', bg: '#D5EEDC', fg: '#0F3D21', barra: '#6a4ce2' };
+  return `<section class="pz comidas" aria-label="Comidas de la semana">
+    <div class="pz-cab"><h3>Comidas de la semana</h3><span class="estado" style="background:${est.bg};color:${est.fg}">${est.txt}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><span style="font-size:22px;font-weight:800">${clp(c.esta)} <span style="font-size:15px;font-weight:400;color:#5E584E">de ${clp(t)}</span></span>
+      <span class="nota">${queda >= 0 ? `quedan ${clp(queda)} · ${c.dias === 1 ? 'último día' : c.dias + ' días'} hasta el domingo` : 'el lunes parte de cero'}</span></div>
+    <div class="barra-t" role="img" aria-label="${Math.round(pct * 100)} % del tope"><i style="width:${Math.min(100, pct * 100)}%;background:${est.barra}"></i></div>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span class="nota">La semana pasada: ${clp(c.pasada)}${c.pasada > t ? ' (pasados)' : ''}</span><button class="link" data-acc="editarTope">Cambiar tope</button></div>
+  </section>`;
+}
+async function guardarTope(valor) {
+  try { await api('tope', { tope: valor }); EDIT_TOPE = false; avisar(valor ? 'Tope de comidas: ' + clp(valor) + ' por semana.' : 'Comidas sin tope.'); }
+  catch (e) { fallo(e); }
+  pintar();
+}
+
 /* ---------- Acciones ---------- */
 function leerForm() {
   const v = id => { const e = $(id); return e ? e.value : ''; };
@@ -421,7 +473,8 @@ async function guardarGasto() {
       avisar('Cambios guardados.', () => api('actualizar', { id: g.id, campos: antes }));
     } else {
       const r = await api('crear', { gasto: Object.assign(datos, { pendiente: false }), foto: FORM.foto || undefined });
-      avisar('Guardado: ' + FORM.concepto + ', ' + clp(monto) + '.', () => api('borrar', { id: r.id }));
+      const c = comidasSemana(), tope = CONFIG.tope_comidas_semana;
+      avisar('Guardado: ' + FORM.concepto + ', ' + clp(monto) + '.' + (datos.tipo === 'Comidas' && tope && c.esta > tope ? ' Ojo: esta semana ya pasaron el tope de comidas por ' + clp(c.esta - tope) + '.' : ''), () => api('borrar', { id: r.id }));
       MES = datos.fecha.slice(0, 7);
     }
     const tipo = FORM.tipo, quien = FORM.quien;
@@ -470,10 +523,12 @@ $('#visor').addEventListener('click', () => $('#visor').classList.add('oculto'))
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { if (!$('#visor').classList.contains('oculto')) $('#visor').classList.add('oculto'); else if (FORM.editId !== null) { FORM = formVacio(); ERR = ''; pintar(); } }
   if (ev.key === 'Enter' && ev.target.id === 'clave') entrar();
+  if (ev.key === 'Enter' && ev.target.id === 'fTope') { const v = numDe(ev.target.value); if (v) guardarTope(v); }
   if (ev.key === 'Enter' && (ev.target.id === 'fConcepto' || ev.target.id === 'fMonto' || ev.target.id === 'fNota')) { ev.preventDefault(); guardarGasto(); }
 });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'fMonto') { const f = fmtMonto(ev.target.value); ev.target.value = f; FORM.monto = f; }
+  if (ev.target.id === 'fTope') ev.target.value = fmtMonto(ev.target.value);
   if (ev.target.id === 'fConcepto') FORM.concepto = ev.target.value;
 });
 /* Pasar el mouse (o el foco) por una semana solo cambia el gráfico: no se redibuja el formulario mientras escriben. */
@@ -516,6 +571,10 @@ $('#principal').addEventListener('click', async ev => {
       break;
     case 'elegirFoto': $('#archivo').click(); return;
     case 'guardarFoto': return guardarFoto();
+    case 'editarTope': EDIT_TOPE = true; break;
+    case 'cancelarTope': EDIT_TOPE = false; break;
+    case 'guardarTope': { const v = numDe(($('#fTope') || {}).value || ''); if (!v) { avisar('Escriban el tope (por ejemplo $ 40.000).', null, true); break; } return guardarTope(v); }
+    case 'quitarTope': return guardarTope(0);
     case 'verFotoForm': { const v = $('#visor'); v.querySelector('img').src = FORM.foto; v.classList.remove('oculto'); v.focus(); return; }
     case 'quitarFoto': FORM.foto = ''; break;
     case 'verFoto': return verFoto(id);

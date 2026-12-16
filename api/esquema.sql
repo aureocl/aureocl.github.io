@@ -74,7 +74,7 @@ CREATE TABLE IF NOT EXISTS kg_sin_receta (producto TEXT PRIMARY KEY, motivo TEXT
 CREATE TABLE IF NOT EXISTS gastos (
   id TEXT PRIMARY KEY,                 -- GA-00001…
   fecha TEXT NOT NULL, concepto TEXT NOT NULL,
-  tipo TEXT NOT NULL,                  -- Compra de piezas | Empaque | Envío | Publicidad | Operacional | Otros
+  tipo TEXT NOT NULL,                  -- Compra de piezas | Empaque | Envío | Publicidad | Operacional | Comidas | Otros
   monto INTEGER NOT NULL DEFAULT 0,
   quien TEXT NOT NULL,                 -- Javi | Caro (Sin dato = gastos viejos importados del maestro)
   debe INTEGER NOT NULL DEFAULT 0, devuelto_el TEXT,   -- 1 = lo puso de su bolsillo y falta devolvérselo
@@ -87,3 +87,4 @@ CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos(fecha);
 CREATE UNIQUE INDEX IF NOT EXISTS gastos_llave ON gastos(llave);
 CREATE TABLE IF NOT EXISTS gasto_fotos (gasto_id TEXT PRIMARY KEY, datos TEXT NOT NULL, bytes INTEGER, creado TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS gasto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, gasto_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT);
+CREATE TABLE IF NOT EXISTS gastos_config (clave TEXT PRIMARY KEY, valor TEXT, actualizado TEXT, quien TEXT);   -- tope_comidas_semana (16-dic)

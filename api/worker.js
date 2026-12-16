@@ -429,7 +429,7 @@ async function listarColabs(env) {
    Acciones: listar · crear · actualizar · borrar · restaurar · foto (ver) · subirFoto · marcarDrive · importar (gastos viejos del maestro).
    La foto de la boleta llega achicada desde el navegador (JPEG ~200 KB) y queda en gasto_fotos; gastos.py (repo Aureo) la copia a Drive.
    «Solo foto» = gasto pendiente (sin monto) que Claude completa después leyendo la boleta. Las tablas se crean solas la primera vez. */
-const TIPOS_G = ['Compra de piezas', 'Empaque', 'Envío', 'Publicidad', 'Operacional', 'Otros'];
+const TIPOS_G = ['Compra de piezas', 'Empaque', 'Envío', 'Publicidad', 'Operacional', 'Comidas', 'Otros'];   // Comidas desde 16-dic (tiene tope semanal)
 const QUIENES_G = ['Javi', 'Caro'];
 const MAX_FOTO = 1500000;   // caracteres del dataURL (~1,1 MB de imagen); el navegador la manda de ~200 KB
 let tablasGastos = false;
@@ -445,6 +445,7 @@ async function crearTablasGastos(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS gastos_fecha ON gastos(fecha)'),
     env.DB.prepare('CREATE UNIQUE INDEX IF NOT EXISTS gastos_llave ON gastos(llave)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS gasto_fotos (gasto_id TEXT PRIMARY KEY, datos TEXT NOT NULL, bytes INTEGER, creado TEXT NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS gastos_config (clave TEXT PRIMARY KEY, valor TEXT, actualizado TEXT, quien TEXT)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS gasto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, gasto_id TEXT NOT NULL, cuando TEXT NOT NULL,
       quien TEXT, accion TEXT NOT NULL, detalle TEXT)`),
   ]);
@@ -480,7 +481,7 @@ async function gastos(req, env, cors) {
   const mal = e => json({ ok: false, error: e }, 400, cors);
   const cambio = (id, accion, detalle) => env.DB.prepare('INSERT INTO gasto_cambios (gasto_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
     .bind(id, ahora, quien, accion, txt(detalle, 300));
-  const lista = async () => json({ ok: true, gastos: await listarGastos(env) }, 200, cors);
+  const lista = async () => json({ ok: true, gastos: await listarGastos(env), config: await configGastos(env) }, 200, cors);
   const existe = async id => env.DB.prepare('SELECT * FROM gastos WHERE id = ?').bind(String(id || '')).first();
 
   if (p.accion === 'listar') return lista();
@@ -523,6 +524,14 @@ async function gastos(req, env, cors) {
     if (!g) return mal('no existe');
     const b = p.accion === 'borrar' ? 1 : 0;
     await env.DB.batch([env.DB.prepare('UPDATE gastos SET borrado = ?, actualizado = ? WHERE id = ?').bind(b, ahora, g.id), cambio(g.id, p.accion, '')]);
+    return lista();
+  }
+
+  if (p.accion === 'tope') {          // tope semanal de comidas; 0 = sin tope
+    const t = Math.round(Number(p.tope));
+    if (!(t >= 0 && t <= 10000000)) return mal('tope');
+    await env.DB.prepare('INSERT INTO gastos_config (clave, valor, actualizado, quien) VALUES (?, ?, ?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor, actualizado = excluded.actualizado, quien = excluded.quien')
+      .bind('tope_comidas_semana', String(t), ahora, quien).run();
     return lista();
   }
 
@@ -570,6 +579,13 @@ async function gastos(req, env, cors) {
     return json({ ok: true, nuevas: r.reduce((a, x) => a + ((x.meta && x.meta.changes) || 0), 0) }, 200, cors);
   }
   return mal('acción desconocida');
+}
+
+async function configGastos(env) {
+  const { results } = await env.DB.prepare('SELECT clave, valor, actualizado, quien FROM gastos_config').all();
+  const c = {};
+  results.forEach(r => { c[r.clave] = { valor: r.valor, actualizado: r.actualizado, quien: r.quien }; });
+  return { tope_comidas_semana: c.tope_comidas_semana ? Number(c.tope_comidas_semana.valor) : 0, tope_por: c.tope_comidas_semana ? c.tope_comidas_semana.quien + ' · ' + c.tope_comidas_semana.actualizado : '' };
 }
 
 async function listarGastos(env) {
