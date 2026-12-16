@@ -535,6 +535,7 @@
   .pago-el{display:block;font-size:12px;font-weight:700;color:var(--negro);text-align:right;font-variant-numeric:tabular-nums}
   .pc-cab .der{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
   .pc-cab .num{font-size:12px;color:var(--gris);font-weight:400}
+  .nped{margin-left:6px;font-size:12px;font-weight:600;color:#9A7B3F;letter-spacing:.2px;white-space:nowrap}
   .anotar{background:none;border:0;padding:4px 0 0;font:inherit;font-size:12px;color:var(--gris);text-decoration:underline;cursor:pointer}
   .marca-papel{display:flex;align-items:center;gap:8px;padding:6px 14px;background:#FFF4D6;color:#6B4E00;font-size:13px;font-weight:700;border-bottom:1px solid #E8D49A}
   @media (max-width:760px){
@@ -993,7 +994,7 @@ function tablaRecuperar(q) {
     return `<tr class="${claseEmp(p)}" data-id="${esc(p.id)}">
       <td>${esc2}</td>
       <td style="white-space:nowrap">${esc(String(p.recibido).slice(0, 10))}<span class="chico">hace ${h == null ? '—' : duracion(h)}</span></td>
-      <td><b>${esc(p.cliente)}</b><span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel || 'sin teléfono')}</span></td>
+      <td><b>${esc(p.cliente)}</b>${nPed(p)}<span class="chico">${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)}</a>` : esc(p.tel || 'sin teléfono')}</span></td>
       <td>${esc(resumenCorto(p))}<span class="chico">${esc(p.comuna || p.region)}</span></td>
       <td style="white-space:nowrap;text-align:right">${clp(p.total)}<span class="chico">${estado}</span></td>
       <td><div class="acc">${wa ? `<a class="wsp recup ${u ? 'hecho' : ''}" data-recup="${esc(p.id)}" target="_blank" href="${waTexto(wa, mensajeRecuperar(p))}" title="${u ? 'Ya le escribió ' + esc(u.quien || 'alguien') + ' (' + esc(u.el) + '). Puedes apretarlo otra vez.' : 'Escribirle por WhatsApp (el mensaje va escrito; lo mandas tú)'}">💬</a>` : ''}</div></td>
@@ -1370,7 +1371,7 @@ function tarjetaPaso(p) {
   const arm = e === 'Armar', conPago = arm || e === 'Empacado' || e === 'Despachar';
   const der = conPago ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
   return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''}" data-id="${esc(p.id)}">
-    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? `<span class="tag te">🎁 EMPAQUE${nEmpTxt(p)}</span>` : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? `<span class="tag te">🎁 EMPAQUE${nEmpTxt(p)}</span>` : ''}${tagManual(p)}${esc(p.cliente)}${nPed(p)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     ${arm ? `<div class="fila-mini"><button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button></div>` : ''}
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
@@ -1486,6 +1487,13 @@ const empaquesDe = p => (p.armar || []).filter(x => x.n === 'Empaque de regalo' 
 const nEmpTxt = p => empaquesDe(p).length > 1 ? ` ×${empaquesDe(p).length}` : '';
 const conEmpaque = p => !!empaqueDe(p);
 const esManual = p => !!(p.panel && p.panel.origen === 'Equipo');
+/* N° del pedido web al lado del nombre, en dorado suave (Áureo, 16-dic-2026: «para tener más orden»).
+   El correlativo va entero (AU-583); los antiguos con fecha (AU-261215-933) solo con sus 3 últimas cifras (…933). */
+function nPed(p) {
+  const id = String(p.id || ''); if (!id) return '';
+  const t = /^AU-\d{6}-(\d{3})(-\d)?$/.test(id) ? '…' + id.replace(/^AU-\d{6}-/, '') : id;
+  return ` <span class="nped" title="${esc(id)}">${esc(t)}</span>`;
+}
 function tagManual(p) {
   if (!esManual(p)) return '';
   const m = (p.avisos || []).map(a => /lo ingresó (Javi|Caro)/.exec(a)).find(Boolean);
@@ -1499,7 +1507,7 @@ const tagEmp = p => p.porFuera ? '<span class="tag tf">EN MANO</span>' : p.empre
 const diaMes = v => String(v || '').replace(/^'/, '').slice(0, 5);
 function itemLista(p) {
   const cuando = p.pagadoEl ? 'pagó ' + diaMes(p.pagadoEl) : 'llegó ' + diaMes(p.recibido);
-  return `<button class="it ${p.id === SEL ? 'on' : ''}" data-sel="${esc(p.id)}">${tagEmp(p)}${tagManual(p)}<b>${esc(p.cliente)}</b>
+  return `<button class="it ${p.id === SEL ? 'on' : ''}" data-sel="${esc(p.id)}">${tagEmp(p)}${tagManual(p)}<b>${esc(p.cliente)}</b>${nPed(p)}
     <span class="it-s">${esc(p.comuna || p.region)} · ${cuando}<span>${clp(p.total)}</span></span></button>`;
 }
 function maestroDetalle(L) {
@@ -1511,7 +1519,7 @@ function tarjeta(p) {
   const tel = String(p.tel).replace(/\D/g, '');
   const wa = tel ? WA + telWa(tel) : '';
   let h = `<div class="card det ${p.estado.toLowerCase()}" data-id="${esc(p.id)}">
-    <div class="det-cab"><div>${tagEmp(p)}${tagManual(p)}<b class="det-nom">${esc(p.cliente)}</b>
+    <div class="det-cab"><div>${tagEmp(p)}${tagManual(p)}<b class="det-nom">${esc(p.cliente)}</b>${nPed(p)}
       <div class="det-sub">${esc(p.id)}${p.numero ? ' · N° ' + esc(p.numero) : ''} · llegó ${esc(p.recibido)}${wa ? ` · <a href="${wa}" target="_blank">WhatsApp ${esc(p.tel)}</a>` : ''}${p.cambiada ? ' · empresa cambiada a mano' : ''}</div></div>
       <div class="det-der"><div class="total">${clp(p.total)}</div><button class="suave" data-editar>✏️ Editar</button>${btnEmpresa(p)}</div></div>
     <div class="det-cols"><div class="det-copiar">${datosEnvio(p)}${p.estado !== 'Descartado' ? quePreparar(p) : ''}</div><div class="det-pedido">
@@ -2486,7 +2494,7 @@ function htmlInicio() {
     return { v: vendido(L), n: L.length, corto: DIAS[d.getDay()], largo: etiquetaDia(d) };
   });
   const NOMBRE = { Pendiente: 'Esperando pago', Armar: 'Por armar', Empacado: 'Empacado', Despachar: 'Para despachar', Enviado: 'Enviado', Descartado: 'Anulado' };
-  const ult = TODOS.slice(0, 5).map(p => `<button class="ultimo" data-ir-pedidos="${esc(etapa(p))}" data-buscar="${esc(p.id)}"><span class="tx"><b>${esc(p.cliente)}</b><small>${esc(p.recibido)} · ${esc(NOMBRE[etapa(p)] || etapa(p))}</small></span><span class="der">${clp(p.total)}</span></button>`).join('');
+  const ult = TODOS.slice(0, 5).map(p => `<button class="ultimo" data-ir-pedidos="${esc(etapa(p))}" data-buscar="${esc(p.id)}"><span class="tx"><b>${esc(p.cliente)}${nPed(p)}</b><small>${esc(p.recibido)} · ${esc(NOMBRE[etapa(p)] || etapa(p))}</small></span><span class="der">${clp(p.total)}</span></button>`).join('');
   return `<div class="pnl">
     <section class="pz hero"><div class="et">Vendido hoy · ${etiquetaDia(ya)}</div><div class="grande">${clp(vendido(H))}</div>${variacion(vendido(H), vendido(A), hoy.vs)}
       <div class="trio"><div><b>${H.length}</b><span>pagados hoy</span></div><div><b>${H.length ? clp(vendido(H) / H.length) : '—'}</b><span>ticket de hoy</span></div><div><b>${clp(vendido(S))}</b><span>últimos 7 días</span></div></div></section>
