@@ -1105,7 +1105,7 @@ function pintarResumen() {
     const abiertoE = matchMedia('(min-width:981px)').matches || $('#resumen details') && $('#resumen details').open;
     $('#resumen').innerHTML = `<details class="res-movil" ${abiertoE ? 'open' : ''}><summary><h2 style="display:inline">📦 Armado, esperando el viaje</h2> · ${plural(E.length, 'caja', 'cajas')}</summary>
       <div class="sub">Ya no cuentan en «Por armar». Paket: ${E.filter(p => p.empresa === 'Paket').length} · Blue: ${E.filter(p => p.empresa !== 'Paket').length}</div>
-      ${E.some(conEmpaque) ? `<h3>🎁 Con empaque de regalo (${E.filter(conEmpaque).length})</h3><ul class="chk">${E.filter(conEmpaque).map(p => `<li>${esc(p.cliente)}${empaqueDe(p).det ? ` <span class="det">${esc(empaqueDe(p).det)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+      ${E.some(conEmpaque) ? `<h3>🎁 Con empaque de regalo (${E.filter(conEmpaque).length})</h3><ul class="chk">${E.filter(conEmpaque).map(p => `<li>${esc(p.cliente)}${nEmpTxt(p)}${empaquesDe(p).filter(x => x.det).map(x => ` <span class="det">${esc(x.det)}</span>`).join('')}</li>`).join('')}</ul>` : ''}
       ${E.length ? `<table>${filas.map(([n, c]) => `<tr><td>${esc(n)}${tamHtml(n)}</td><td class="n">${c}</td></tr>`).join('')}</table>` : '<p class="sub" style="margin:0">Cuando metan una caja en la bolsa, aparece aquí.</p>'}</details>`;
     return;
   }
@@ -1311,7 +1311,7 @@ function tarjetaPaso(p) {
   if (e === 'Pendiente' && avisosVer.length) chip('⚠ ' + plural(avisosVer.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
   if (e === 'Pendiente' && h > 72) chip('Más de 3 días sin pagar', 'rojo');
   if (p.previo) chip('↺ ' + p.previo);
-  if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''));
+  if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaquesDe(p).length > 1 ? ` ×${empaquesDe(p).length}` : empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''));
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
   if (p.necesita) chip('Lo necesita para: ' + p.necesita, 'amarillo');
   if (p.cambiada) chip('Empresa cambiada a mano');
@@ -1367,7 +1367,7 @@ function tarjetaPaso(p) {
   const arm = e === 'Armar', conPago = arm || e === 'Empacado' || e === 'Despachar';
   const der = conPago ? `<span class="der">${reloj}<span class="pago-el">Pagó ${esc(String(p.pagadoEl || '').replace(/^'/, '').replace(/-\d{4}/, ''))}</span></span>` : reloj;
   return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''}" data-id="${esc(p.id)}">
-    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? '<span class="tag te">🎁 EMPAQUE</span>' : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
+    <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? `<span class="tag te">🎁 EMPAQUE${nEmpTxt(p)}</span>` : ''}${tagManual(p)}${esc(p.cliente)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     ${arm ? `<div class="fila-mini"><button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button></div>` : ''}
     ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
@@ -1478,6 +1478,9 @@ const pagoPrioridad = p => !!(p.panel && p.panel.ofertas && p.panel.ofertas.prio
 const esUrgente = p => { const u = p.extra && p.extra.urgente; return u === true || (u !== false && pagoPrioridad(p)); };
 /* Empaque de regalo (14-dic-2026): se lee de lo que pidió; no se puede desmarcar desde la bandeja. */
 const empaqueDe = p => (p.armar || []).find(x => x.n === 'Empaque de regalo' && x.mano !== 'quitado');
+/* Varios empaques (16-dic-2026): uno por línea de «lo que pidió», cada uno con su De / Para y su mensaje. */
+const empaquesDe = p => (p.armar || []).filter(x => x.n === 'Empaque de regalo' && x.mano !== 'quitado');
+const nEmpTxt = p => empaquesDe(p).length > 1 ? ` ×${empaquesDe(p).length}` : '';
 const conEmpaque = p => !!empaqueDe(p);
 const esManual = p => !!(p.panel && p.panel.origen === 'Equipo');
 function tagManual(p) {
@@ -1556,7 +1559,7 @@ function quePreparar(p) {
   const L = (p.armar || []).map(x => {
     if (x.n === 'Camiseta con escudo') return [1, `Camiseta: ${camisetaTxt(x.det)}`];
     if (x.n === 'Minifigura sorpresa de regalo') return [1, `Mini sorpresa de regalo${x.det ? `<span class="det">Series: ${esc(x.det)}</span>` : ''}`];
-    if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Dedicatoria: ${esc(x.det)}</span>` : ''}`];
+    if (x.n === 'Empaque de regalo') return [1, `Empaque de regalo${x.det ? `<span class="det">Tarjeta: ${esc(x.det)}</span>` : ''}`];
     if (x.n === 'Tarjeta De / Para') return [1, `🎁 Tarjetita de regalo<span class="det">${esc(x.det || '')}</span>`];
     /* Camisetas Mediana / Grande / Gigante (15-dic-2026, caso Daniela Papadatos): nombre, número y equipo de cada una (script v31). */
     const dets = Array.isArray(x.det) ? x.det.map(d => `<span class="det">${camisetaTxt(d)}</span>`).join('') : x.det && typeof x.det === 'string' ? `<span class="det">${esc(x.det)}</span>` : '';

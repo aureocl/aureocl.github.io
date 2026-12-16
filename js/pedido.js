@@ -35,9 +35,13 @@ function paresMR(){
 }
 const descPackMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
 const txtPackMR=()=>{const n=paresMR().length;return`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`};
+/* Empaques de regalo (16-dic-2026): hasta uno por producto del carro (máx. 10). datos.emps = [{de, para, ded}, …]. */
+const maxEmp=()=>Math.min(10,Math.max(1,items().reduce((a,x)=>a+x.c,0)+camisetas.length));
+function empaques(){if(!Array.isArray(datos.emps)||!datos.emps.length)datos.emps=[{}];if(datos.emps.length>maxEmp())datos.emps.length=maxEmp();return datos.emps}
+const nEmp=()=>empaques().length;
 function totales(){
   const cam=precioCamsTot(camisetas.length), mini=minis*5000;
-  const desc=descEscudos(nEscudos()), emp=bumps.empaque?PROP.empaque:0;
+  const desc=descEscudos(nEscudos()), emp=bumps.empaque?PROP.empaque*nEmp():0;
   const descCol=Math.round(items().filter(x=>coleccion.has(x.s)).reduce((s,x)=>s+x.p.precio*PROP.coleccionDesc,0)/10)*10;
   /* prod = solo productos (sin empaque): es lo que cuenta para el envío gratis (Áureo, 3-dic-2026: el empaque no da envío gratis). */
   const descPack=descPackMR();
@@ -209,9 +213,13 @@ function vistaPedido(){
     <div class="envio-linea"><span style="font-size:22px">🚚</span><span id="envioLinea"></span></div>
     <p class="nota nav-linea" id="navLinea" hidden></p>
     <label class="check"><input type="checkbox" id="fReg2" ${datos.regalo?"checked":""}> Es para regalo: lo mandamos directo</label>
-    ${datos.regalo&&PROP.empaque?`<label class="bump"><input type="checkbox" data-bump="empaque" ${bumps.empaque?"checked":""}><span>${tag("D")}<b>Empaque de regalo + tarjeta escrita a mano · ${clp(PROP.empaque)}</b>Llega listo para entregar.</span></label>
-      ${bumps.empaque?`<div style="margin-top:8px"><input id="dedTxt" maxlength="50" placeholder="Tu dedicatoria (máx. 50 caracteres)" value="${esc(datos.ded||"")}" style="width:100%;padding:10px;border:1px solid var(--linea);border-radius:10px;font:inherit"><div class="cuenta" id="dedCuenta">${(datos.ded||"").length}/50</div>
-        <div class="chips-ded">${dedOps.map(d=>`<button type="button" data-ded="${esc(d)}">“${esc(d)}”</button>`).join("")}</div></div>`:""}`:""}
+    ${datos.regalo&&PROP.empaque?`<label class="bump"><input type="checkbox" data-bump="empaque" ${bumps.empaque?"checked":""}><span>${tag("D")}<b>Empaque de regalo + tarjeta escrita a mano · ${clp(PROP.empaque)} c/u</b>Llega listo para entregar. Cada empaque va con su tarjeta de mensaje y su tarjetita «De / Para».</span></label>
+      ${bumps.empaque?`<div class="emp-cant"><span>¿Cuántos empaques?</span><button type="button" data-emp="-1" ${nEmp()<=1?"disabled":""} aria-label="Uno menos">−</button><b>${nEmp()}</b><button type="button" data-emp="1" ${nEmp()>=maxEmp()?"disabled":""} aria-label="Uno más">+</button><small>${clp(PROP.empaque*nEmp())}</small></div>
+        ${empaques().map((e,i)=>`<div class="emp-regalo">${nEmp()>1?`<div class="emp-tit">🎁 Regalo ${i+1}</div>`:""}
+        <div class="fila"><label class="campo" style="flex:1">De<input data-ek="de" data-ei="${i}" maxlength="30" placeholder="Ej.: Tu tía Caro" value="${esc(e.de||"")}"></label>
+        <label class="campo" style="flex:1">Para<input data-ek="para" data-ei="${i}" maxlength="30" placeholder="Ej.: Benja" value="${esc(e.para||"")}"></label></div>
+        <input data-ek="ded" data-ei="${i}" maxlength="50" placeholder="Tu mensaje (máx. 50 caracteres)" value="${esc(e.ded||"")}" class="emp-ded"><div class="cuenta" data-cuenta="${i}">${(e.ded||"").length}/50</div>
+        <div class="chips-ded">${dedOps.map(d=>`<button type="button" data-ded="${esc(d)}" data-ei="${i}">“${esc(d)}”</button>`).join("")}</div></div>`).join("")}`:""}`:""}
     ${datos.regalo&&!bumps.empaque?`<div class="de-para"><p class="nota" style="margin:8px 0 4px">🎁 Va con una tarjetita «De / Para», sin costo. ¿Qué le escribimos?</p>
       <div class="fila"><label class="campo" style="flex:1">De<input id="fDe" maxlength="30" placeholder="Ej.: Tu tía Caro"></label>
       <label class="campo" style="flex:1">Para<input id="fPara" maxlength="30" placeholder="Ej.: Benja"></label></div></div>`:""}
@@ -229,7 +237,7 @@ function vistaPedido(){
     ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
     ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
     ${T.mini?`<div class="res"><span>Mini sorpresa × ${minis}</span><span>${clp(T.mini)}</span></div>`:""}
-    ${T.emp?`<div class="res"><span>Empaque de regalo</span><span>${clp(T.emp)}</span></div>`:""}
+    ${T.emp?`<div class="res"><span>Empaque de regalo${nEmp()>1?` × ${nEmp()}`:""}</span><span>${clp(T.emp)}</span></div>`:""}
     ${llevaMini()?`<div class="res"><span>🎁 Minifigura sorpresa</span><span style="color:var(--verde)">$0</span></div>`:""}
     <div class="res"><span id="envioRes"></span><span id="envioTxt"></span></div>
     ${PROP.prioridad?`<label class="prio"><input type="checkbox" id="fPrio" ${datos.prio?"checked":""}><span><b>⚡ Prioridad en el despacho +${clp(PROP.prioridad)}</b><span id="prioTxt"></span></span></label>`:""}
@@ -322,8 +330,10 @@ function vistaPedido(){
   pintarCom(datos.com||"");
   const fr=document.getElementById("fReg2");fr.onchange=()=>{datos.regalo=fr.checked;if(!fr.checked)bumps.empaque=false;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)};
   v.querySelectorAll("[data-bump]").forEach(b=>b.onchange=()=>{bumps[b.dataset.bump]=b.checked;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
-  const de=document.getElementById("dedTxt");if(de)de.oninput=()=>{datos.ded=de.value;document.getElementById("dedCuenta").textContent=de.value.length+"/50"};
-  v.querySelectorAll("[data-ded]").forEach(b=>b.onclick=()=>{datos.ded=b.dataset.ded;de.value=datos.ded;document.getElementById("dedCuenta").textContent=datos.ded.length+"/50"});
+  /* Varios empaques (16-dic-2026): cada uno con su De / Para y su mensaje (datos.emps). */
+  v.querySelectorAll("[data-emp]").forEach(b=>b.onclick=()=>{const L=empaques(),n=Math.min(Math.max(L.length+ +b.dataset.emp,1),maxEmp());while(L.length<n)L.push({});L.length=n;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
+  v.querySelectorAll("[data-ek]").forEach(el=>el.oninput=()=>{const e=empaques()[+el.dataset.ei];e[el.dataset.ek]=el.value;if(el.dataset.ek==="ded")v.querySelector(`[data-cuenta="${el.dataset.ei}"]`).textContent=el.value.length+"/50"});
+  v.querySelectorAll("[data-ded]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ei,e=empaques()[i],el=v.querySelector(`[data-ek="ded"][data-ei="${i}"]`);e.ded=b.dataset.ded;el.value=e.ded;v.querySelector(`[data-cuenta="${i}"]`).textContent=e.ded.length+"/50"});
   v.querySelectorAll("[data-mini]").forEach(b=>b.onclick=ev=>{ev.preventDefault();datos.miniSi=b.dataset.mini==="si";const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value});
   var calc=()=>{const reg=document.getElementById("fReg").value,com=document.getElementById("fCom").value,mod=datos.mod||"Domicilio",e=envio(reg,com,mod,T.prod);
@@ -405,6 +415,9 @@ function totalFinal(){const T=totales(),mod=datos.mod||"Domicilio",e=envio(datos
 const eqBase=()=>{const e=escudosEn()[0];return e?(EQUIPOS_CAM.find(x=>norm(x[0])===norm(e.p.nombre))||[e.p.nombre])[0]:""};
 /* Líneas cortas del pedido: las usa la pantalla de pago y el mensaje de WhatsApp. */
 /* Tarjetita «De / Para» del regalo sin empaque (Áureo, 4-dic-2026). Con empaque va la dedicatoria escrita a mano. */
+/* Varios empaques de regalo (Áureo, 16-dic-2026): la persona elige cuántos (hasta uno por producto, máx. 10) y cada uno lleva
+   su tarjeta de mensaje y su tarjetita «De / Para». textoEmp = «De: Caro / Para: Benja · "Feliz Navidad"». */
+const textoEmp=e=>{const d=(e.de||"").trim(),p=(e.para||"").trim(),m=(e.ded||"").trim();return[d||p?`De: ${d||"-"} / Para: ${p||"-"}`:"",m?`"${m}"`:""].filter(Boolean).join(" · ")};
 const dePara=()=>{if(!datos.regalo||bumps.empaque)return"";const d=(datos.de||"").trim(),p=(datos.para||"").trim();return d||p?`De: ${d||"-"} / Para: ${p||"-"}`:""};
 function resumenCorto(F){
   const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}${tallaCam(x.p)?`: ${detCamG(x.s).join(", ")}`:""}`);
@@ -412,7 +425,7 @@ function resumenCorto(F){
   if(F.T.descPack)L.push(`${txtPackMR()}: -${clp(F.T.descPack)}`);
   if(F.T.mini)L.push(`Mini sorpresa x${minis}`);
   if(llevaMini())L.push(`Mini de regalo${(datos.series||[]).filter(Boolean).length?` (${datos.series.filter(Boolean).join(", ")})`:""}`);
-  if(F.T.emp)L.push(`Empaque de regalo${datos.ded?`: "${datos.ded}"`:""}`);
+  if(F.T.emp)empaques().forEach((e,i)=>L.push(`Empaque de regalo${nEmp()>1?` ${i+1}`:""}${textoEmp(e)?`: ${textoEmp(e)}`:""}`));
   if(dePara())L.push(`Tarjeta ${dePara()}`);
   if(datos.prio)L.push("Prioridad en el despacho");
   L.push(`Envío ${F.mod==="Domicilio"?"a domicilio":"a punto Blue"}: ${F.e.c?clp(F.e.c):"gratis"}`);
@@ -498,7 +511,8 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
       mini:T.mini?{c:minis,total:T.mini}:null,
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
-      empaque:T.emp||0,dedicatoria:(T.emp?datos.ded:dePara())||"",descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
+      empaque:T.emp||0,dedicatoria:(T.emp?empaques().map(textoEmp).filter(Boolean).join(" | ").slice(0,120):dePara())||"",
+      empaques:T.emp?empaques().map(e=>({de:(e.de||"").trim(),para:(e.para||"").trim(),ded:(e.ded||"").trim()})):[],descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
     /* Recompra: la página solo conoce los datos tapados; los completa Cloudflare. Por eso NO se manda directo a Google (llegaría
        sin dirección y Google se queda con el primero que llega): solo si Cloudflare falla 5 veces, con el aviso para pedirlos. */

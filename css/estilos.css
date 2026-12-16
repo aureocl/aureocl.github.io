@@ -658,3 +658,12 @@ body.final .quienes:has(>.placeholder){display:block}
 .v-op.oculto{filter:grayscale(1);opacity:.6;border-style:dashed}
 .ficha-oculta .f-galeria{filter:grayscale(1);opacity:.6}
 .aviso-oculto{background:#555;color:#fff;font:600 13px/1.3 system-ui;padding:8px 16px;text-align:center;border-radius:10px;margin:10px auto;max-width:1100px}
+/* Varios empaques de regalo (16-dic-2026) */
+.emp-cant{display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-size:13.5px}
+.emp-cant button{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--oro);background:#fff;font-size:18px;line-height:1}
+.emp-cant button:disabled{opacity:.35}
+.emp-cant b{min-width:18px;text-align:center;font-size:16px}
+.emp-cant small{color:var(--suave)}
+.emp-regalo{border:1px solid var(--linea);border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff}
+.emp-tit{font-weight:700;font-size:13px;margin-bottom:2px}
+.emp-ded{width:100%;padding:10px;border:1px solid var(--linea);border-radius:10px;font:inherit;margin-top:6px}
