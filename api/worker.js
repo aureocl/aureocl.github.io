@@ -35,7 +35,7 @@ const MAX_INTENTOS_GOOGLE = 40;
 /* N° de pedido: el correlativo nuevo (AU-571) o el de antes con fecha (AU-261215-933, también es el de respaldo si /api/numero no
    responde). «-2», «-3»… = el mismo N° llegó con otro pedido (otro teléfono u otro total) y se guardó aparte en vez de botarlo. */
 const ID_PEDIDO = /^AU-(\d{6}-\d{3}|\d{3,7})(-\d)?$/;
-const PRIMER_NUMERO = 584;             // 16-dic-2026: los 13 pedidos del contador por día (15-dic noche y 16-dic) se renumeraron a mano AU-571…583
+const PRIMER_NUMERO = 582;             // 16-dic-2026: los 11 pedidos del contador por día (15-dic noche y 16-dic) se renumeraron a mano AU-571…581
 const CLAVE_NUMERO = 'pedido_n';        // contador en config. NO usar 'ultimo_pedido', 'correlativo' ni 'num_aammdd' (contadores abandonados)
 
 export default {
