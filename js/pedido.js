@@ -424,13 +424,15 @@ const dirCompleta=()=>armarDir(datos);
 /* N° de pedido correlativo (15-dic-2026, Áureo: «que siga un orden, no al azar»): AU-571, AU-572… lo da Cloudflare (/api/numero).
    Se pide al llegar al paso de pago, porque al apretar «Enviar» WhatsApp tiene que abrirse en el mismo toque (no se puede esperar).
    Uno por carro: se reusa si se reenvía y se suelta con «Hacer un pedido nuevo». Si no llegó a tiempo, va el N° de antes con fecha
-   (nuevoId); si ese choca con otro pedido, el Worker y Google lo guardan aparte como AU-…-2 en vez de botarlo. */
+   (nuevoId); si ese choca con otro pedido, el Worker y Google lo guardan aparte como AU-…-2 en vez de botarlo.
+   OJO (16-dic-2026): va en datos.nPed. Antes iba en datos.num, que es el NÚMERO DE LA CASA (fNum): el pedido salía con «1981» como N°,
+   Google y Cloudflare lo rechazaban por formato y se perdía (todos los pedidos a domicilio entre el 15-dic 20:40 y el arreglo). */
 let numPidiendo=null;
 function pedirNumero(){
-  if(datos.num)return Promise.resolve(datos.num);
+  if(datos.nPed)return Promise.resolve(datos.nPed);
   if(numPidiendo)return numPidiendo;
   const d=datos;
-  numPidiendo=numeroNuevo().then(n=>{if(n&&!d.num)d.num=n;return d.num||""}).finally(()=>{numPidiendo=null});
+  numPidiendo=numeroNuevo().then(n=>{if(n&&!d.nPed)d.nPed=n;return d.nPed||""}).finally(()=>{numPidiendo=null});
   return numPidiendo;
 }
 /** Pide a Cloudflare el siguiente N° («» si no responde). También lo usa ⚡ Ingreso rápido (interno.js). */
@@ -440,12 +442,12 @@ function numeroNuevo(){
     .then(r=>r.json()).then(r=>r&&r.ok&&/^AU-\d+$/.test(r.id)?r.id:"").catch(()=>"");
 }
 /** El N° de este carro: el correlativo si ya llegó; si no, el de respaldo con fecha (queda fijo para reenvíos). */
-const numeroPedido=()=>datos.num||(datos.num=nuevoId());
+const numeroPedido=()=>(/^AU-\d/.test(datos.nPed||"")?datos.nPed:(datos.nPed=nuevoId()));
 function nuevoId(){const d=new Date(),pad=n=>String(n).padStart(2,"0");return`AU-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.floor(100+Math.random()*900)}`}
 /* Modo equipo: espera la respuesta de la bandeja para decir si quedó guardado. El número se mantiene al reintentar (no duplica). */
 async function guardarEquipo(b){
   b.disabled=true;b.textContent="Guardando…";
-  if(!datos.num)await pedirNumero();   // modo equipo sí puede esperar: no abre WhatsApp
+  if(!datos.nPed)await pedirNumero();   // modo equipo sí puede esperar: no abre WhatsApp
   const F=totalFinal();datos.idEq=datos.idEq||numeroPedido();const id=datos.idEq;
   const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
   guardarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:""},true)
