@@ -434,11 +434,11 @@ function resumenCorto(F){
 /* Dirección en 4 casillas (Áureo, 8-dic-2026): calle, número, depto/oficina y referencia. A la bandeja y a WhatsApp va todo
    junto en «dir» con armarDir (js/comunas.js): «Av. Matta 1234, Depto 504 · Ref: Villa Los Aromos». */
 const dirCompleta=()=>armarDir(datos);
-/* N° de pedido correlativo del día (16-dic-2026, Áureo: «que sigan una lógica creciente»): AU-261216-001, -002… lo da Cloudflare
-   (/api/numero). El 15-dic se probó AU-571 y se volvió al formato con fecha.
+/* N° de pedido correlativo (16-dic-2026, Áureo: «AU- el número que sea correlativo, que no sea al azar, que no se repitan»): AU-571, AU-572…
+   lo da Cloudflare (/api/numero), un solo contador que nunca se reinicia (el contador por día del 15-dic volvía a 001 cada medianoche).
    Se pide al llegar al paso de pago, porque al apretar «Enviar» WhatsApp tiene que abrirse en el mismo toque (no se puede esperar).
    Uno por carro: se reusa si se reenvía y se suelta con «Hacer un pedido nuevo». Si no llegó a tiempo, va el de respaldo con fecha
-   y 900-999 al azar (nuevoId), que el contador nunca usa; si ese choca con otro pedido, el Worker y Google lo guardan aparte como AU-…-2 en vez de botarlo.
+   (nuevoId, AU-aammdd-nnn: se distingue a la vista del correlativo y solo sale si Cloudflare no contestó ni al segundo intento); si ese choca con otro pedido, el Worker y Google lo guardan aparte como AU-…-2 en vez de botarlo.
    OJO (16-dic-2026): va en datos.nPed. Antes iba en datos.num, que es el NÚMERO DE LA CASA (fNum): el pedido salía con «1981» como N°,
    Google y Cloudflare lo rechazaban por formato y se perdía (todos los pedidos a domicilio entre el 15-dic 20:40 y el arreglo). */
 let numPidiendo=null;
@@ -452,8 +452,9 @@ function pedirNumero(){
 /** Pide a Cloudflare el siguiente N° («» si no responde). También lo usa ⚡ Ingreso rápido (interno.js). */
 function numeroNuevo(){
   if(typeof API_BASE==="undefined"||!API_BASE)return Promise.resolve("");
-  return fetch(API_BASE+"/numero",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:"{}"})
-    .then(r=>r.json()).then(r=>r&&r.ok&&/^AU-\d{6}-\d{3}$/.test(r.id)?r.id:"").catch(()=>"");
+  const pedir=()=>fetch(API_BASE+"/numero",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:"{}"})
+    .then(r=>r.json()).then(r=>r&&r.ok&&/^AU-\d{3,7}$/.test(r.id)?r.id:"").catch(()=>"");
+  return pedir().then(n=>n||new Promise(ok=>setTimeout(ok,1500)).then(pedir));   // un segundo intento antes de caer al respaldo
 }
 /** El N° de este carro: el correlativo si ya llegó; si no, el de respaldo con fecha (queda fijo para reenvíos). */
 const numeroPedido=()=>(/^AU-\d/.test(datos.nPed||"")?datos.nPed:(datos.nPed=nuevoId()));

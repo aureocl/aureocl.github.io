@@ -2037,7 +2037,7 @@ const eqDefM = () => String((MAN.filas.find(x => x.escudo) || {}).n || '').repla
   .replace(/\s+(borde|grande|mini|chico|versi[oó]n|con|sin|dorado|plateado|nuevo|antiguo|cl[aá]sico|retro|hist[oó]rico)\b.*$/i, '').trim();   // «Barcelona borde amarillo» → «Barcelona»
 const ajustarCams = f => { if (!f.cam) return; const n = f.c + (camRegaloM(f) ? 1 : 0); f.cams = f.cams || []; while (f.cams.length < n) f.cams.push({ nom: '', eq: null }); f.cams.length = n; };
 const eqCam = k => k.eq != null ? k.eq : eqDefM();
-const nuevoIdM = () => { const d = ahoraChile(); return `AU-${String(d.getFullYear()).slice(2)}${dd(d.getMonth() + 1)}${dd(d.getDate())}-${Math.floor(900 + Math.random() * 100)}`; };   // respaldo: 900-999 (el contador del día de Cloudflare usa 001-899)
+const nuevoIdM = () => { const d = ahoraChile(); return `AU-${String(d.getFullYear()).slice(2)}${dd(d.getMonth() + 1)}${dd(d.getDate())}-${Math.floor(900 + Math.random() * 100)}`; };   // respaldo con fecha, solo si Cloudflare no responde (el correlativo es AU-571…)
 const numM = v => Number(String(v ?? '').replace(/\D/g, '')) || 0;
 function parseCSV(t) {
   const filas = []; let fila = [], v = '', q = false;
@@ -2297,9 +2297,9 @@ async function guardarManual(btn) {
     : !T.aMano && !T.auto ? 'No se pudo calcular el envío: escribe cuánto se cobró.' : '';
   if (M.err) { pintarManual(); return; }
   btn.disabled = true; btn.textContent = 'Guardando…';
-  // N° correlativo del día (16-dic-2026, AU-261216-001…): lo da Cloudflare; si no responde, el de respaldo (900-999).
+  // N° correlativo (16-dic-2026, AU-571, AU-572…, nunca se reinicia): lo da Cloudflare; si no responde, el de respaldo con fecha.
   if (!M.id) M.id = await fetch(API_CF_PEDIDOS.replace(/\/pedidos$/, '/numero'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{}' })
-    .then(x => x.json()).then(r => r && r.ok && /^AU-\d{6}-\d{3}$/.test(r.id) ? r.id : '').catch(() => '') || nuevoIdM();
+    .then(x => x.json()).then(r => r && r.ok && /^AU-\d{3,7}$/.test(r.id) ? r.id : '').catch(() => '') || nuevoIdM();
   const cams = M.filas.filter(f => f.cam), its = M.filas.filter(f => !f.cam);
   const p = { tipo: 'pedido', id: M.id,
     cliente: { nombre: M.nom.trim(), tel: M.tel.trim(), mail: M.mail.trim(), entrega: M.mod, region: M.reg, comuna: M.com.trim(), dir: M.mod === 'Domicilio' ? armarDir(M) : M.dir.trim(), necesita: '' },
