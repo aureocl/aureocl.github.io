@@ -473,6 +473,12 @@
   "producto": "Chimchar mini",
   "protegida": true
  },
+ "chopper-mini": {
+  "fecha": "2026-12-18T01:15:04",
+  "origen": "taller",
+  "producto": "Chopper mini",
+  "protegida": true
+ },
  "cobreloa": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
