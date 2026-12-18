@@ -915,6 +915,12 @@
   "origen": "taller",
   "producto": "Harry Styles · Kiss All the Time"
  },
+ "hedwig-mini": {
+  "fecha": "2026-12-18T01:14:23",
+  "origen": "taller",
+  "producto": "Hedwig mini",
+  "protegida": true
+ },
  "hello-kitty-mini-azul": {
   "fecha": "2026-11-20T11:55:08",
   "origen": "taller",
