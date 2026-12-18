@@ -2710,6 +2710,12 @@
   "producto": "Waluigi mini",
   "protegida": true
  },
+ "wario-mini": {
+  "fecha": "2026-12-18T02:16:47",
+  "origen": "taller",
+  "producto": "Wario mini",
+  "protegida": true
+ },
  "wartortle-mini": {
   "fecha": "2026-12-13T10:10:54",
   "origen": "taller",
