@@ -116,6 +116,8 @@ function agregar(s,c=1,silencio){const p0=porSlug(s);
 const items=()=>carro.map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
 const subtotal=()=>items().reduce((a,x)=>a+(x.p.precio||0)*x.c,0);
 function pintarFlot(){const nc=camisetas.length,n=items().reduce((a,x)=>a+x.c,0)+nc;const cam=nc&&typeof precioCamsTot==="function"?precioCamsTot(nc):0;
+  /* Carrito arriba (Áureo, 18-dic-2026: «agrega el carrito arriba para ir rápido»): siempre visible, con la cantidad. */
+  const ct=document.getElementById("carroTopN");if(ct){ct.hidden=!n;ct.textContent=n>99?"99+":n}
   const b=document.getElementById("carroFlot");b.classList.toggle("ver",n>0);b.textContent=`Mi pedido · ${n} · ${clp(subtotal()+cam-(typeof descPackMR==="function"?descPackMR():0))}`}
 let tt;function toast(t){document.getElementById("toastTxt").textContent=t;const el=document.getElementById("toast");el.classList.add("ver");clearTimeout(tt);tt=setTimeout(()=>el.classList.remove("ver"),3500)}
 

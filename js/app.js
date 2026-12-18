@@ -15,6 +15,7 @@ document.getElementById("buscar").addEventListener("input",()=>{if(!location.has
 document.getElementById("buscar").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const b=e.target,q=b.value.trim();if(!q)return;b.blur();const h="#b/"+encodeURIComponent(q);if(location.hash===h)ruta();else location.hash=h});
 document.getElementById("volver").onclick=()=>{if(location.hash==="#pedido"&&paso>0){paso--;vistaPedido();return}history.length>1?history.back():(location.hash="")};
 document.getElementById("carroFlot").onclick=()=>{paso=0;location.hash="#pedido"};
+document.getElementById("carroTop").onclick=()=>{paso=0;location.hash="#pedido"};
 document.getElementById("toastVer").onclick=()=>{document.getElementById("toast").classList.remove("ver");paso=0;location.hash="#pedido"};
 window.addEventListener("hashchange",()=>{if(hayNueva&&seguro()&&recargar())return;ruta();if(location.hash==="#pedido")revisarVersion()});
 if(EQUIPO){const d=document.createElement("div");d.style.cssText="background:#2b2540;color:#fff;font:600 13px/1.3 system-ui;padding:8px 16px;text-align:center";d.innerHTML=`Modo equipo · ${esc(EQUIPO)}: los pedidos van a la bandeja · <a href="#rapido" style="color:#ffd76a">⚡ Ingreso rápido</a> · <a href="?equipo=salir" style="color:#e8d9ff">Salir</a>`;document.body.prepend(d)}
