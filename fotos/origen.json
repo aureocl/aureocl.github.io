@@ -491,6 +491,12 @@
   "producto": "Chavo mini",
   "protegida": true
  },
+ "chelo-mini": {
+  "fecha": "2026-12-18T02:11:40",
+  "origen": "taller",
+  "producto": "Chelo mini",
+  "protegida": true
+ },
  "chelsea": {
   "fecha": "2026-12-02T00:09:27",
   "origen": "taller",
