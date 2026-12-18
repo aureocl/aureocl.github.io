@@ -1715,6 +1715,12 @@
   "origen": "taller",
   "producto": "mario-y-luigi"
  },
+ "mario-y-luigi-mini": {
+  "fecha": "2026-12-18T02:16:01",
+  "origen": "taller",
+  "producto": "Mario y Luigi mini",
+  "protegida": true
+ },
  "masterball-mini": {
   "fecha": "2026-12-13T10:07:54",
   "origen": "taller",
