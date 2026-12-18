@@ -674,6 +674,12 @@
   "producto": "Espeon pequeño mini",
   "protegida": true
  },
+ "eva-mini": {
+  "fecha": "2026-12-18T01:13:00",
+  "origen": "taller",
+  "producto": "Eva mini",
+  "protegida": true
+ },
  "everton": {
   "fecha": "2026-11-26T09:51:21",
   "origen": "taller",
