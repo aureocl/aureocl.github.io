@@ -1058,6 +1058,12 @@
   "producto": "Franky pequeño mini",
   "protegida": true
  },
+ "fred-mini": {
+  "fecha": "2026-12-18T02:21:02",
+  "origen": "taller",
+  "producto": "Fred mini",
+  "protegida": true
+ },
  "freezer-mini": {
   "fecha": "2026-12-18T01:13:32",
   "origen": "taller",
