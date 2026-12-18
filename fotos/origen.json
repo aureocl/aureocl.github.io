@@ -479,6 +479,12 @@
   "producto": "Cartman mediano",
   "protegida": true
  },
+ "cartman-pequeno-mini": {
+  "fecha": "2026-12-18T02:22:11",
+  "origen": "taller",
+  "producto": "Cartman pequeño mini",
+  "protegida": true
+ },
  "caterpie-mini": {
   "fecha": "2026-12-13T08:56:32",
   "origen": "taller",
