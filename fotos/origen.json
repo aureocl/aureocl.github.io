@@ -680,6 +680,12 @@
   "producto": "Coyote mini",
   "protegida": true
  },
+ "creeper-mini": {
+  "fecha": "2026-12-18T02:19:45",
+  "origen": "taller",
+  "producto": "Creeper mini",
+  "protegida": true
+ },
  "cruzeiro": {
   "fecha": "2026-11-25T16:36:50",
   "origen": "taller",
