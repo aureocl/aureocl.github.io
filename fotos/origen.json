@@ -294,6 +294,12 @@
   "origen": "taller",
   "producto": "Boca Juniors Mediano"
  },
+ "bomberman-mini": {
+  "fecha": "2026-12-18T02:24:03",
+  "origen": "taller",
+  "producto": "Bomberman mini",
+  "protegida": true
+ },
  "bowser-kart-mini": {
   "fecha": "2026-12-18T02:16:55",
   "origen": "taller",
