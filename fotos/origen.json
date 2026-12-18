@@ -933,6 +933,12 @@
   "producto": "hello-kitty-mini-rosada",
   "protegida": true
  },
+ "hermione-granger-mini": {
+  "fecha": "2026-12-18T01:14:30",
+  "origen": "taller",
+  "producto": "Hermione Granger mini",
+  "protegida": true
+ },
  "ho-oh-mini": {
   "fecha": "2026-12-13T09:18:46",
   "origen": "taller",
