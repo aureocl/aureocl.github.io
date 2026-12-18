@@ -1022,6 +1022,12 @@
   "producto": "Freezer mini",
   "protegida": true
  },
+ "gamora-mini": {
+  "fecha": "2026-12-18T02:18:10",
+  "origen": "taller",
+  "producto": "Gamora mini",
+  "protegida": true
+ },
  "garchomp-mini": {
   "fecha": "2026-12-13T09:18:25",
   "origen": "taller",
