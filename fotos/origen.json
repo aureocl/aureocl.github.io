@@ -632,6 +632,12 @@
   "producto": "Coraje Triste mini",
   "protegida": true
  },
+ "correcaminos-mini": {
+  "fecha": "2026-12-18T02:14:50",
+  "origen": "taller",
+  "producto": "Correcaminos mini",
+  "protegida": true
+ },
  "cruzeiro": {
   "fecha": "2026-11-25T16:36:50",
   "origen": "taller",
