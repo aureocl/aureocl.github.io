@@ -2438,6 +2438,12 @@
   "producto": "Shizuka mini",
   "protegida": true
  },
+ "skeleton-mini": {
+  "fecha": "2026-12-18T02:20:01",
+  "origen": "taller",
+  "producto": "Skeleton mini",
+  "protegida": true
+ },
  "snoopy-abrazado": {
   "fecha": "2026-12-05T00:06:34",
   "origen": "taller",
