@@ -656,6 +656,12 @@
   "producto": "Eevee pequeño mini",
   "protegida": true
  },
+ "elsa-mini": {
+  "fecha": "2026-12-18T01:13:20",
+  "origen": "taller",
+  "producto": "Elsa mini",
+  "protegida": true
+ },
  "entei-mini": {
   "fecha": "2026-12-13T10:05:33",
   "origen": "taller",
