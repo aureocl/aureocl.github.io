@@ -2492,6 +2492,12 @@
   "producto": "stan-mini",
   "protegida": true
  },
+ "steve-mini": {
+  "fecha": "2026-12-18T02:20:07",
+  "origen": "taller",
+  "producto": "Steve mini",
+  "protegida": true
+ },
  "stitch-mini": {
   "fecha": "2026-11-20T11:57:34",
   "origen": "taller",
