@@ -270,6 +270,12 @@
   "origen": "taller",
   "producto": "Boca Juniors Mediano"
  },
+ "bowser-kart-mini": {
+  "fecha": "2026-12-18T02:16:55",
+  "origen": "taller",
+  "producto": "Bowser Kart mini",
+  "protegida": true
+ },
  "bowser-mini": {
   "fecha": "2026-12-18T02:15:39",
   "origen": "taller",
