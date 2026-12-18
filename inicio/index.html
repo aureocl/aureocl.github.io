@@ -475,7 +475,7 @@ body.cel .numeros .wrap:has(#numDis:not([hidden])){grid-auto-flow:row;grid-templ
 body.cel .numeros .wrap:has(#numDis:not([hidden])) .num-i:nth-child(odd){border-left:0}
 .num-i[hidden]{display:none}
 .numeros .num-i b .n{font:inherit;font-size:1em;line-height:inherit;color:inherit;letter-spacing:inherit;text-transform:none}
-/* El +450 ya está en la banda: en el bloque de clientes no se repite */
+/* El +600 ya está en la banda: en el bloque de clientes no se repite */
 .cifra{display:none}
 
 /* Transiciones: los bloques aparecen suave al bajar (se apagan con «reducir movimiento») */
@@ -598,7 +598,7 @@ body.cel .hero h1{min-height:0}
         <span class="obj"><b>Rompe:</b> «¿Qué es esto? ¿Es para mí?»</span>
         <div class="top" id="heroBtns"></div>
         <div><span class="tag">Llamar al comprador</span>Las fotos van siempre en orden: fútbol → básquet → música → camisetas → figuras → mascota (una cada 2 s). Los títulos son generales y alternan dos públicos: el fan («Lo que amas, en tu pared») y el que regala («El regalo que no van a repetir»). Cuántos de cada uno sale según la época: <b id="mezclaTxt"></b>. El botón dice adónde lleva y cambia con la foto: «Ver escudos», «Ver cuadros de música», «Ver camisetas»… (y «… para regalar» en los títulos de regalo). Nada de «Quiero el mío»: el que recién nos conoce todavía no sabe qué es «el mío».</div>
-        <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. La cifra es «+450» (Áureo, 5-dic-2026).</span></div>
+        <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. La cifra es «+600» (Áureo, 18-dic-2026).</span></div>
       <div class="tit-h" id="titH"><span class="ceja" id="heroCeja">Mini bloques para armar</span>
       <h1 id="h1">Escudos de fútbol y figuras en mini bloques para armar</h1></div>
       <p class="precio-h" id="heroPrecio"></p>
@@ -631,9 +631,9 @@ body.cel .hero h1{min-height:0}
     <div class="fila" id="vendidos"></div>
   </div></section>
 
-  <!-- Banda de 3 números reales (idea de Alturex; Áureo la eligió el 1-dic). El +450 sale de aquí y no se repite en clientes. El número de diseños se cuenta solo desde la planilla -->
+  <!-- Banda de 3 números reales (idea de Alturex; Áureo la eligió el 1-dic). El +600 sale de aquí y no se repite en clientes. El número de diseños se cuenta solo desde la planilla -->
   <section class="numeros"><div class="wrap" data-sec="banda">
-    <div class="num-i"><b><small class="mas">+</small>450</b><span>personas ya<br>lo armaron</span></div>
+    <div class="num-i"><b><small class="mas">+</small>600</b><span>personas ya<br>lo armaron</span></div>
     <div class="num-i" id="numDis" hidden><b><small class="mas">+</small><span class="n" id="numDisN"></span></b><span>diseños para<br>elegir</span></div>
     <div class="num-i"><b class="txt">Todo Chile</b><span>envíos con<br>seguimiento</span></div>
     <div class="num-i"><b class="txt">Ayuda</b><span>si te trabas,<br>por WhatsApp</span></div>
@@ -675,7 +675,7 @@ body.cel .hero h1{min-height:0}
   <section class="osc"><div class="wrap" data-sec="hist" data-obj="«¿A otros les gustó? ¿Es real?»">
     <span class="ceja">Ellos ya lo armaron</span>
     <h2 data-t></h2><p class="sub" data-s></p>
-    <div class="cifra"><span class="grande">+450</span><span class="peq" id="cifraTxt"></span></div>
+    <div class="cifra"><span class="grande">+600</span><span class="peq" id="cifraTxt"></span></div>
     <div class="filtro" role="group" aria-label="Elegir fila"><button type="button" data-fila="regalo">🎁 Lo regalaron</button><button type="button" data-fila="propio">🏠 Se lo armaron</button></div>
     <div class="cuadro" id="cuadro" aria-roledescription="carrusel" aria-label="Clientes que ya lo armaron"></div>
     <div class="cuadro-nav"><button type="button" class="fle" id="resPrev" aria-label="Cliente anterior">‹</button><div class="dots" id="dots"></div><button type="button" class="fle" id="resSig" aria-label="Cliente siguiente">›</button></div>
@@ -1178,7 +1178,7 @@ document.addEventListener("click",e=>{if(!e.target.closest("header"))abreMenu(fa
 
 /* ---------- Frase de prueba social: opciones para elegir (la misma en la portada y en el bloque de clientes) ---------- */
 const FRASES=[["personas","ya armaron lo que aman"],["personas","ya nos eligieron"],["hinchas y fans","ya armaron el suyo"],["pedidos","despachados a todo Chile"]];
-function pintaFrase(i){const [q,r]=FRASES[i];$("pruebaTxt").innerHTML=`★ <b>Más de 450 ${q}</b> ${r}`;$("cifraTxt").textContent=`${q} ${r}`;
+function pintaFrase(i){const [q,r]=FRASES[i];$("pruebaTxt").innerHTML=`★ <b>Más de 600 ${q}</b> ${r}`;$("cifraTxt").textContent=`${q} ${r}`;
   [...$("frasesBtns").children].forEach((x,k)=>x.setAttribute("aria-pressed",String(k===i)))}
 $("frasesBtns").innerHTML=FRASES.map(([q,r],i)=>`<button type="button">${i?"":"✓ "}${i+1}. «…${q} ${r}»</button>`).join(" ");
 [...$("frasesBtns").children].forEach((x,i)=>x.onclick=()=>pintaFrase(i));pintaFrase(0);
