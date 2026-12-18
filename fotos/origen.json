@@ -1537,6 +1537,12 @@
   "producto": "pelota-de-futbol-mini",
   "protegida": true
  },
+ "piccolo-mini": {
+  "fecha": "2026-12-18T01:13:51",
+  "origen": "taller",
+  "producto": "Piccolo mini",
+  "protegida": true
+ },
  "pichu-mini": {
   "fecha": "2026-12-13T09:19:45",
   "origen": "taller",
