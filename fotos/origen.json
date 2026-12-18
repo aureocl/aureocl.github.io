@@ -2307,5 +2307,11 @@
   "origen": "taller",
   "producto": "Zoro pequeño mini",
   "protegida": true
+ },
+ "zuko-mini": {
+  "fecha": "2026-12-18T02:07:33",
+  "origen": "taller",
+  "producto": "Zuko mini",
+  "protegida": true
  }
 }
