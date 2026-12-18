@@ -106,7 +106,9 @@ const esCamisa=p=>!!p&&/camiseta/i.test(p.nombre)&&/con escudo|sola/i.test(p.nom
 /* Una línea por producto (Áureo, 18-dic-2026: 3 Medianas salían en 3 líneas y sin la oferta): un código viejo que hoy abre otro
    producto (Messi/Ronaldo/Argentina → Camiseta personalizable del mismo tamaño, REEMPLAZO_OCULTO) se pasa a ese producto y las
    líneas iguales se juntan, así la oferta 2 y 3 se aplica siempre, se agreguen juntas, por separado o desde un link viejo. */
-function unirCarro(){const m=new Map();let cambio=false;carro.forEach(x=>{const p=porSlug(x.s),s=p?p.slug:x.s;if(s!==x.s)cambio=true;
+/* Lo que ya no existe en el catálogo (ej. «Pack 2 camisetas…» de prueba, 18-dic) se saca del carro guardado: no salía en el pedido
+   pero sí sumaba en el contador del carrito. Solo con el catálogo ya cargado (P con productos). */
+function unirCarro(){const m=new Map();let cambio=false;carro.forEach(x=>{const p=porSlug(x.s),s=p?p.slug:x.s;if(!p&&P.length){cambio=true;return}if(s!==x.s)cambio=true;
   if(m.has(s)){m.get(s).c+=x.c;cambio=true}else m.set(s,{...x,s})});if(cambio){carro=[...m.values()];try{localStorage.setItem("aureo-pedido",JSON.stringify(carro))}catch(e){}}}
 function pasarCamisetas(){unirCarro();let n=0;carro=carro.filter(x=>{const p=porSlug(x.s);if(esCamisa(p)){n+=x.c;return false}return true});
   if(n){for(let i=0;i<n;i++)camisetas.push({n:"",d:""});guardar()}return n}
