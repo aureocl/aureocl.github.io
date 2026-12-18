@@ -200,6 +200,12 @@
   "producto": "Barcelona borde amarillo",
   "protegida": true
  },
+ "batman-mini": {
+  "fecha": "2026-12-18T02:08:46",
+  "origen": "taller",
+  "producto": "Batman mini",
+  "protegida": true
+ },
  "blastoise-mini": {
   "fecha": "2026-11-20T11:54:06",
   "origen": "taller",
