@@ -1490,6 +1490,12 @@
   "producto": "Jean Kirschtein mini",
   "protegida": true
  },
+ "jessie-mini": {
+  "fecha": "2026-12-18T02:23:43",
+  "origen": "taller",
+  "producto": "Jessie mini",
+  "protegida": true
+ },
  "jigglypuff-mini": {
   "fecha": "2026-12-13T10:06:56",
   "origen": "taller",
