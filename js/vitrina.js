@@ -318,7 +318,8 @@ function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=t
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
   if(ordenCat==="nuevo")return[...L].sort((a,b)=>nuevo(a)-nuevo(b));
-  return[...L].sort((a,b)=>((mv.indexOf(a.slug)+1||99)-(mv.indexOf(b.slug)+1||99))||((b.antes>b.precio)-(a.antes>a.precio)))}
+  const cp=p=>(typeof CAM_PRIMERO!=="undefined"?CAM_PRIMERO.indexOf(p.slug)+1:0)||99;
+  return[...L].sort((a,b)=>((mv.indexOf(a.slug)+1||99)-(mv.indexOf(b.slug)+1||99))||(cp(a)-cp(b))||((b.antes>b.precio)-(a.antes>a.precio)))}
 function vistaCategoria(id){
   armarMenu();
   if(id==="regalos")id="elegir"; /* links viejos */

@@ -108,7 +108,10 @@ const VARIANTES = [
      personalizada de siempre (pack, nombre hasta 5 letras); Mediana, Grande y Gigante entran al carro como producto y el nombre y
      número se escriben en «Lo que llevas» (pedido.js, camsG). Messi y Ronaldo: la Chica pasó a Grande y la Grande a Gigante.
      El descuento al llevar Messi + Ronaldo sueltas lo hace pedido.js (PACK_MR). */
-  [["camiseta-personalizada-sola","Mini"],["camiseta-personalizada-mediana","Mediana","1.500"],["camiseta-personalizada-grande","Grande","2.100"],["camiseta-personalizada-gigante","Gigante","2.700"]],
+  /* Camiseta personalizable, UNA tarjeta por tamaño (Áureo, 18-dic-2026: «todas son personalizables… cada una por separada»):
+     grupos de uno solo, para que el agrupado automático (base.js) no las vuelva a juntar. Foto de ejemplo: Mini = las de clientes,
+     Mediana = Messi, Grande = Ronaldo, Gigante = Mbappé. Los nombres de la planilla no cambian (los slugs los usa la bandeja). */
+  [["camiseta-personalizada-sola","Mini"]],[["camiseta-personalizada-mediana","Mediana","1.500"]],[["camiseta-personalizada-grande","Grande","2.100"]],[["camiseta-personalizada-gigante","Gigante","2.700"]],
   [["camiseta-messi-barcelona-mediana","Mediana","1.400"],["camiseta-messi-barcelona-grande","Grande","2.300"],["camiseta-messi-barcelona-gigante","Gigante","3.200"]],
   [["camiseta-ronaldo-portugal-mediana","Mediana","1.400"],["camiseta-ronaldo-portugal-grande","Grande","2.300"],["camiseta-ronaldo-portugal-gigante","Gigante","3.200"]],
   /* Camiseta Argentina Messi 10 (11-dic-2026): misma escalera que Messi Barcelona. */
@@ -117,7 +120,9 @@ const VARIANTES = [
 ];
 /* Nombre del grupo en la tarjeta y en el título de la ficha cuando el primero del grupo tiene otro nombre en la planilla
    (Áureo, 29-nov-2026: «una sola que diga Malleco Unido»; sale el Mini primero para que la tarjeta muestre el precio más bajo). */
-const NOMBRE_VARIANTES = {"colo-colo-azul-marino":"Colo-Colo","union-la-calera-azul-marino":"Unión La Calera","everton-azul-marino":"Everton","inter-azul-marino":"Inter","manchester-city-azul-marino":"Manchester City","camiseta-personalizada-sola":"Camiseta con tu nombre","malleco-unido-mini":"Malleco Unido","liverpool-mini":"Liverpool","camiseta-messi-barcelona-mediana":"Camiseta Messi Barcelona","camiseta-argentina-messi-10-mediana":"Camiseta Argentina Messi 10","camiseta-ronaldo-portugal-mediana":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-medianas":"Pack Messi + Ronaldo"};
+/* Orden en «Destacados» (18-dic-2026): las camisetas personalizables primero y juntas, de la más chica a la más grande. */
+const CAM_PRIMERO = ["camiseta-personalizada-sola","camiseta-personalizada-con-escudo","camiseta-personalizada-mediana","camiseta-personalizada-grande","camiseta-personalizada-gigante"];
+const NOMBRE_VARIANTES = {"colo-colo-azul-marino":"Colo-Colo","union-la-calera-azul-marino":"Unión La Calera","everton-azul-marino":"Everton","inter-azul-marino":"Inter","manchester-city-azul-marino":"Manchester City","camiseta-personalizada-sola":"Camiseta personalizable Mini","camiseta-personalizada-con-escudo":"Camiseta personalizable Mini (con escudo)","camiseta-personalizada-mediana":"Camiseta personalizable Mediana","camiseta-personalizada-grande":"Camiseta personalizable Grande","camiseta-personalizada-gigante":"Camiseta personalizable Gigante","malleco-unido-mini":"Malleco Unido","liverpool-mini":"Liverpool","camiseta-messi-barcelona-mediana":"Camiseta Messi Barcelona","camiseta-argentina-messi-10-mediana":"Camiseta Argentina Messi 10","camiseta-ronaldo-portugal-mediana":"Camiseta Ronaldo Portugal","pack-messi-ronaldo-medianas":"Pack Messi + Ronaldo"};
 /* Original oculta → su reemplazo, para que un link viejo (#p/inter) abra la versión a la venta (15-dic-2026). */
 const REEMPLAZO_OCULTO = {"inter":"inter-azul-marino","inter-grande":"inter-grande-azul-marino","manchester-city":"manchester-city-azul-marino","manchester-city-mediano":"manchester-city-mediano-azul-marino","manchester-city-grande":"manchester-city-grande-azul-marino"};
 VARIANTES.forEach(g=>g.slice(1).forEach(([s])=>{if(!ALIAS[s])ALIAS[s]=ALIAS[g[0][0]]||g[0][0]}));
