@@ -306,6 +306,12 @@
   "producto": "Bombero mini",
   "protegida": true
  },
+ "bombero-v2-mini": {
+  "fecha": "2026-12-18T02:24:17",
+  "origen": "taller",
+  "producto": "Bombero V2 mini",
+  "protegida": true
+ },
  "bowser-kart-mini": {
   "fecha": "2026-12-18T02:16:55",
   "origen": "taller",
