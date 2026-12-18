@@ -408,7 +408,7 @@ function ofertaCam(p){
 }
 /* Enciende los botones de la oferta (cantidad y «Lo quiero»); al cambiar la cantidad se redibuja solo el recuadro. */
 function ofertaCamBotones(p,cant){
-  const box=document.querySelector(".oferta-cam");if(!box)return;
+  const box=document.querySelector(".oferta-cam:not(.of-cam-talla)");if(!box)return;
   box.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{packN=+b.dataset.pn;box.outerHTML=ofertaCam(p);ofertaCamBotones(p,cant)});
   box.querySelector("[data-pack]").onclick=()=>{agregar(p.slug,cant(),true);camisetas=Array.from({length:packN},(_,i)=>camisetas[i]||{n:"",d:""});medir("OfertaAceptada",{oferta:"pack-ficha",camisetas:packN});fijarMeta();paso=0;location.hash="#pedido"};
 }
@@ -420,7 +420,21 @@ function restaurar(){const r=retorno;retorno=null;if(!r||r.cat!==cat||r.q!==docu
   document.querySelectorAll(".franja").forEach((f,i)=>{if(r.fr[i]!=null)f.scrollLeft=r.fr[i]});
   window.scrollTo({top:r.y,behavior:"instant"});requestAnimationFrame(()=>window.scrollTo({top:r.y,behavior:"instant"}))}
 /* Camisetas: el botón muestra el precio de pack (2 = $22.000…), no el unitario por la cantidad (3-dic-2026). */
-const precioFicha=(p,n)=>esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
+/* Oferta 1 · 2 · 3 en la ficha de la camiseta personalizable Mediana/Grande/Gigante (Áureo, 18-dic-2026: «al seleccionar 2 o 3 se
+   hagan los descuentos y que se marquen como oferta, como la oferta del escudo»). Foto: el ejemplo de 2 o 3 camisetas. */
+function ofertaTalla(p,n){const t=tallaCam(p),u=p.precio,ahora=precioTallaN(t,n),antes=u*n,fotos={2:`fotos/pack-2-camisetas-personalizadas-${t}.jpg`,3:`fotos/pack-3-camisetas-personalizadas-${t}.jpg`};
+  return `<div class="oferta-cam of-cam-talla"><div class="oc-tag">🔥 Oferta especial</div>
+    ${n>1?`<div class="oc-montaje"><img class="oc-pack" src="${fotos[n]}" alt="${n} camisetas personalizables" loading="lazy"></div>`:""}
+    <b class="oc-tit">${n>1?`Llévate ${n} camisetas ${esc(t[0].toUpperCase()+t.slice(1))}`:`1 camiseta ${esc(t[0].toUpperCase()+t.slice(1))}`}</b>
+    <p>${n>1?"Cada una con el nombre y el número que quieras":"Con el nombre y el número que quieras"}: ${n>1?"los escribes":"lo escribes"} en el paso siguiente.</p>
+    <div class="oc-cuantas"><span>¿Cuántas camisetas?</span><div>${[1,2,3].map(k=>`<button class="${k===n?"sel":""}" data-tn="${k}">${k}</button>`).join("")}</div></div>
+    <div class="oc-cuantas-ofs">${[2,3].filter(k=>PRECIO_PACK_CAM[t+k]).map(k=>`<span>${k} por <b>${clp(PRECIO_PACK_CAM[t+k])}</b></span>`).join("")}</div>
+    <div class="oc-precio">${antes>ahora?`<s>${clp(antes)}</s>`:""}<b>${clp(ahora)}</b>${antes>ahora?`<span>Ahorras ${clp(antes-ahora)}</span>`:""}</div>
+    <button class="btn-grande oc-btn" data-tpack="${n}">Lo quiero con ${n>1?n+" camisetas":"1 camiseta"}</button></div>`}
+function ofertaTallaBotones(p,set){const box=document.getElementById("ofTalla");if(!box)return;
+  box.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>set(+b.dataset.tn));
+  box.querySelector("[data-tpack]").onclick=()=>{const n=+box.querySelector("[data-tpack]").dataset.tpack;agregar(p.slug,n,true);medir("OfertaAceptada",{oferta:"camisetas-"+tallaCam(p),camisetas:n});fijarMeta();paso=0;location.hash="#pedido"}}
+const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if(!p){location.hash="";return}
@@ -448,7 +462,7 @@ function vistaFicha(s){
       ${grp&&grp.filter(([s])=>porSlugX(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlugX(s);return v?`<button class="v-op${s===p.slug?" sel":""}${v.oculto?" oculto":""}" data-var="${s}"><b>${esc(l)}${v.oculto?" · Oculto":""}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
       ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde $20.000"} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}
       ${p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
-      ${esEscudo(p)&&p.precio?ofertaCam(p):""}
+      ${esEscudo(p)&&p.precio?ofertaCam(p):""}${tallaCam(p)&&p.precio?`<div id="ofTalla">${ofertaTalla(p,1)}</div>`:""}
       <ul class="confianza"><li>📦 Llega en caja, con las piezas separadas por color</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div>
   </div>
@@ -511,6 +525,9 @@ function vistaFicha(s){
     document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p))upd();
     document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
+    if(tallaCam(p)){const of=document.getElementById("ofTalla"),set=k=>{cant=k;upd();of.innerHTML=ofertaTalla(p,Math.min(3,Math.max(1,k)));ofertaTallaBotones(p,set)};
+      document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1)set(cant-1)});document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>set(cant+1));
+      ofertaTallaBotones(p,set);upd()}
   }
 }
 

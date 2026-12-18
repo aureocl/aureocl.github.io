@@ -40,6 +40,9 @@ async function cargar(){
     .map(p=>({...p,oculto:p.mostrar==="oculto"})).filter(p=>p.nombre&&!["no","n","0"].includes(p.mostrar)&&(!p.oculto||EQUIPO)).map(p=>({...p,slug:slug(p.nombre)}))
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
     .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p});
+  /* Ofertas de camisetas personalizables (Áureo, 18-dic-2026: «no hagas publicaciones aparte»): las filas «Pack 2|3 camisetas
+     personalizadas <talla>» de la planilla NO salen como producto; solo dan el precio de la oferta 2 y 3 en la ficha y el carro. */
+  PRECIO_PACK_CAM={};P=P.filter(p=>{const m=p.slug.match(/^pack-([23])-camisetas-personalizadas-(mediana|grande|gigante)$/);if(!m)return true;if(p.precio)PRECIO_PACK_CAM[m[2]+m[1]]=p.precio;return false});
   tamanosSolos();
 }
 /* Tamaños automáticos (Áureo, 5-dic-2026: «todos los productos deben ser así, sino salen publicados demasiadas veces»):
@@ -83,6 +86,7 @@ const porSlug=s=>porSlugX(s)||(VARIANTES.find(g=>g.some(([x])=>x===s))||[]).map(
 let EQUIPO="";try{const q=(new URLSearchParams(location.search).get("equipo")||"").toLowerCase();if(q==="salir")localStorage.removeItem("aureo-equipo");else if(q==="javi"||q==="caro")localStorage.setItem("aureo-equipo",q==="javi"?"Javi":"Caro");EQUIPO=localStorage.getItem("aureo-equipo")||""}catch(e){}
 let carro=[];try{carro=JSON.parse(localStorage.getItem("aureo-pedido")||"[]")}catch(e){}
 /* Camisetas (Áureo, 3-dic-2026): se guardan en el navegador igual que el carro, para que no se pierdan al recargar. */
+let PRECIO_PACK_CAM={};
 let camisetas=[];try{camisetas=JSON.parse(localStorage.getItem("aureo-cams")||"[]");if(!Array.isArray(camisetas))camisetas=[]}catch(e){camisetas=[]}
 let minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
 function regionClub(s,reg,com){const r=REGION_CLUB[ALIAS[s]||s];if(!r)return false;const[rr,cc]=r.split("|");return rr===reg&&(!cc||norm(com)===cc)}

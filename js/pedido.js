@@ -19,9 +19,9 @@ const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
    el maestro). En «Lo que llevas» se escribe equipo, nombre y número de cada una; van al WhatsApp y al pedido (items[].det).
    La Mini sigue en el pack de siempre. Letras máximas por tamaño = prototipo de tallas (grillas-equipos/tallas-camisetas-prototipo). */
 const CAM_LETRAS={mediana:9,grande:11,gigante:14};
-const tallaCam=p=>{const m=p&&p.slug&&p.slug.match(/^(?:camiseta-personalizada|pack-[23]-camisetas-personalizadas)-(mediana|grande|gigante)$/);return m?m[1]:""};
+const tallaCam=p=>{const m=p&&p.slug&&p.slug.match(/^camiseta-personalizada-(mediana|grande|gigante)$/);return m?m[1]:""};
 /* Packs de 2 o 3 personalizables (18-dic-2026): cada unidad del pack son 2 o 3 camisetas, cada una con su nombre y número. */
-const camPorUnidad=p=>{const m=p&&p.slug&&p.slug.match(/^pack-([23])-camisetas-personalizadas-/);return m?+m[1]:1};
+const camPorUnidad=p=>1;
 let camG={};try{camG=JSON.parse(localStorage.getItem("aureo-camg")||"{}")||{}}catch(e){camG={}}
 const guardarCamG=()=>{try{localStorage.setItem("aureo-camg",JSON.stringify(camG))}catch(e){}};
 function camsG(){const L=[];items().forEach(x=>{const t=tallaCam(x.p);if(!t)return;const k=x.c*camPorUnidad(x.p),a=camG[x.s]=(camG[x.s]||[]).slice(0,k);
@@ -36,13 +36,18 @@ function paresMR(){
   const m=u("messi"),r=u("ronaldo");return m.slice(0,Math.min(m.length,r.length)).map((x,i)=>[x,r[i]]);
 }
 const descMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
-/* Personalizables sueltas del mismo tamaño (18-dic-2026): 2 o 3 en el carro = precio del pack «Pack 2/3 camisetas personalizadas <talla>»
-   de la planilla, automático. Con 4 o más se arma la mejor combinación de packs de 2 y 3. */
-function descCP(){let d=0;["mediana","grande","gigante"].forEach(t=>{const x=items().find(y=>y.s==="camiseta-personalizada-"+t);if(!x||x.c<2)return;
-  const u=x.p.precio||0,ah=k=>{const q=porSlugX(`pack-${k}-camisetas-personalizadas-${t}`);return q&&q.precio?k*u-q.precio:0};
-  const a2=ah(2),a3=ah(3),best=[0,0];for(let n=2;n<=x.c;n++)best[n]=Math.max(best[n-1],best[n-2]+a2,n>=3?best[n-3]+a3:0);d+=best[x.c]});return d}
+/* Oferta de camisetas personalizables (18-dic-2026): 2 o 3 del mismo tamaño en el carro = precio de oferta de la planilla
+   (filas «Pack 2/3 camisetas personalizadas <talla>», en PRECIO_PACK_CAM), automático. Con 4 o más, la mejor combinación de 2 y 3. */
+function precioTallaN(t,n){const x=porSlugX("camiseta-personalizada-"+t),u=x&&x.precio||0,a2=PRECIO_PACK_CAM[t+"2"]?2*u-PRECIO_PACK_CAM[t+"2"]:0,a3=PRECIO_PACK_CAM[t+"3"]?3*u-PRECIO_PACK_CAM[t+"3"]:0;
+  const b=[0,0];for(let k=2;k<=n;k++)b[k]=Math.max(b[k-1],b[k-2]+a2,k>=3?b[k-3]+a3:0);return n*u-(b[n]||0)}
+function descCP(){let d=0;["mediana","grande","gigante"].forEach(t=>{const x=items().find(y=>y.s==="camiseta-personalizada-"+t);if(x&&x.c>1)d+=x.c*(x.p.precio||0)-precioTallaN(t,x.c)});return d}
 const descPackMR=()=>descMR()+descCP();
-const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;return descCP()?(n?"Packs de camisetas":"Pack de camisetas personalizables"):mr};
+/* Aviso en «Lo que llevas»: con 1 o 2 personalizables del mismo tamaño, la oferta de agregar una más; con 2 o 3, la oferta ya aplicada. */
+function avisoOfertaTalla(x){const t=tallaCam(x.p);if(!t)return"";const n=x.c,u=x.p.precio||0,sig=n+1;
+  const ya=n>1&&n*u>precioTallaN(t,n)?`<div class="of-talla ok">🔥 Oferta aplicada: ${n} por ${clp(precioTallaN(t,n))} · ahorras ${clp(n*u-precioTallaN(t,n))}</div>`:"";
+  const mas=sig<=3&&PRECIO_PACK_CAM[t+sig]?`<button class="of-talla" data-q="${x.s}" data-d="1">🔥 Agrega 1 más y llévate ${sig} por ${clp(PRECIO_PACK_CAM[t+sig])} <b>+ Agregar</b></button>`:"";
+  return ya+mas}
+const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;return descCP()?(n?"Ofertas de camisetas":"Oferta camisetas personalizables"):mr};
 /* Empaques de regalo (16-dic-2026): hasta uno por producto del carro (máx. 10). datos.emps = [{de, para, ded}, …]. */
 const maxEmp=()=>Math.min(10,Math.max(1,items().reduce((a,x)=>a+x.c,0)+camisetas.length));
 function empaques(){if(!Array.isArray(datos.emps)||!datos.emps.length)datos.emps=[{}];if(datos.emps.length>maxEmp())datos.emps.length=maxEmp();return datos.emps}
@@ -101,7 +106,7 @@ function vistaPedido(){
   if(etapa==="pedido"){
     const g=enviadoReciente();
     html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
-      <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>`).join("")}
+      <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>${avisoOfertaTalla(x)}`).join("")}
       ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
         const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
         return `<p class="nota" style="margin:12px 0 4px"><b>Tus camisetas:</b> elige el equipo y escribe el nombre y el número de cada una.</p>`+G.map(({s,i,t,c,nom})=>`<div class="cam-fila"><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
