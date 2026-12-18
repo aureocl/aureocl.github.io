@@ -1652,6 +1652,12 @@
   "producto": "Limache FC Mini",
   "protegida": true
  },
+ "link-mini": {
+  "fecha": "2026-12-18T02:23:23",
+  "origen": "taller",
+  "producto": "Link mini",
+  "protegida": true
+ },
  "lisa-simpson": {
   "fecha": "2026-12-18T01:51:15",
   "origen": "taller",
