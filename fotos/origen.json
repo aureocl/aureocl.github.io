@@ -1716,6 +1716,12 @@
   "producto": "marciano-mini",
   "protegida": true
  },
+ "mario-kart-mini": {
+  "fecha": "2026-12-18T02:17:10",
+  "origen": "taller",
+  "producto": "Mario Kart mini",
+  "protegida": true
+ },
  "mario-mini": {
   "fecha": "2026-12-18T02:15:54",
   "origen": "taller",
