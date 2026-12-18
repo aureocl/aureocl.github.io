@@ -1873,6 +1873,12 @@
   "producto": "pelota-de-futbol-mini",
   "protegida": true
  },
+ "piano-mini": {
+  "fecha": "2026-12-18T02:11:53",
+  "origen": "taller",
+  "producto": "Piano mini",
+  "protegida": true
+ },
  "piccolo-mini": {
   "fecha": "2026-12-18T01:13:51",
   "origen": "taller",
