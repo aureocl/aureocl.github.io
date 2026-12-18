@@ -1460,6 +1460,12 @@
   "origen": "taller",
   "producto": "O'Higgins"
  },
+ "olaf-mini": {
+  "fecha": "2026-12-18T01:13:26",
+  "origen": "taller",
+  "producto": "Olaf mini",
+  "protegida": true
+ },
  "pack-huntrix-chibi": {
   "fecha": "2026-11-26T22:54:12",
   "origen": "taller",
