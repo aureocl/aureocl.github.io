@@ -1112,6 +1112,12 @@
   "producto": "Inter Grande azul marino",
   "protegida": true
  },
+ "iroh-mini": {
+  "fecha": "2026-12-18T02:07:07",
+  "origen": "taller",
+  "producto": "Iroh mini",
+  "protegida": true
+ },
  "iron-man-mini": {
   "fecha": "2026-11-20T11:55:32",
   "origen": "taller",
