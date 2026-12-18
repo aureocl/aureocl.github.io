@@ -1262,6 +1262,12 @@
   "origen": "taller",
   "producto": "huachipato"
  },
+ "hulk-mini": {
+  "fecha": "2026-12-18T02:18:17",
+  "origen": "taller",
+  "producto": "Hulk mini",
+  "protegida": true
+ },
  "iberia-los-angeles": {
   "fecha": "2026-12-04T22:13:21",
   "origen": "taller",
