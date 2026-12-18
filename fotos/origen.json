@@ -206,6 +206,12 @@
   "producto": "Barcelona borde amarillo",
   "protegida": true
  },
+ "bateria-mini": {
+  "fecha": "2026-12-18T02:11:33",
+  "origen": "taller",
+  "producto": "Bateria mini",
+  "protegida": true
+ },
  "batman-mini": {
   "fecha": "2026-12-18T02:08:46",
   "origen": "taller",
