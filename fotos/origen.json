@@ -33,6 +33,12 @@
   "producto": "Ampharos mini",
   "protegida": true
  },
+ "anna-mini": {
+  "fecha": "2026-12-18T01:13:13",
+  "origen": "taller",
+  "producto": "Anna mini",
+  "protegida": true
+ },
  "arcade-mega-man": {
   "fecha": "2026-11-20T11:53:57",
   "origen": "taller",
