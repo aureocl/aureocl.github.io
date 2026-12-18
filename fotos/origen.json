@@ -746,6 +746,12 @@
   "producto": "Flareon pequeño mini",
   "protegida": true
  },
+ "freezer-mini": {
+  "fecha": "2026-12-18T01:13:32",
+  "origen": "taller",
+  "producto": "Freezer mini",
+  "protegida": true
+ },
  "garchomp-mini": {
   "fecha": "2026-12-13T09:18:25",
   "origen": "taller",
