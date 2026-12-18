@@ -129,7 +129,7 @@ function vistaPedido(){
           return `<div class="cam-modelos"><p class="nota"><b>¿Quieres alguno de nuestros modelos?</b> Marca cuántas de cada uno${L.length>1?"; las demás las personalizas abajo":""}.</p>`+
             MODELOS_CAM.map(M=>{const n=L.filter(g=>g.c.ej===M.k).length;return `<div class="cm${n?" si":""}"><img src="${M.f(t)}" alt=""><span><b>${n?"✓ ":""}${esc(M.t)}</b><small>${esc(M.eq)} · N° ${M.d}</small></span>
               <div class="cant"><button data-gm="${s}|${M.k}" data-d="-1"${n?"":" disabled"}>−</button><span>${n}</span><button data-gm="${s}|${M.k}" data-d="1">+</button></div></div>`}).join("")+`</div>`+
-            (libres?`<p class="nota" style="margin:12px 0 4px"><b>${libres<L.length?(libres>1?`Las ${libres} personalizadas`:"La personalizada"):"Tus camisetas"}:</b> elige el equipo y escribe el nombre y el número${libres>1?" de cada una":""}.</p>`:"")+L.map(fila).join("")}).join("")})()}
+            L.map((g,j)=>(j===L.length-libres?`<p class="nota" style="margin:12px 0 4px"><b>${libres<L.length?(libres>1?`Las ${libres} personalizadas`:"La personalizada"):"Tus camisetas"}:</b> elige el equipo y escribe el nombre y el número${libres>1?" de cada una":""}.</p>`:"")+fila(g)).join("")}).join("")})()}
       ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
       ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}

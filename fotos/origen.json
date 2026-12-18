@@ -1568,6 +1568,12 @@
   "producto": "Liverpool Mini",
   "protegida": true
  },
+ "loki-mini": {
+  "fecha": "2026-12-18T02:18:24",
+  "origen": "taller",
+  "producto": "Loki mini",
+  "protegida": true
+ },
  "los-vasquez": {
   "fecha": "2026-11-06T23:35:43",
   "origen": "taller",
