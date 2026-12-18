@@ -2938,6 +2938,12 @@
   "producto": "Zoey cuerpo entero",
   "protegida": true
  },
+ "zombie-mini": {
+  "fecha": "2026-12-18T02:20:15",
+  "origen": "taller",
+  "producto": "Zombie mini",
+  "protegida": true
+ },
  "zoro-mini": {
   "fecha": "2026-12-18T01:16:44",
   "origen": "taller",
