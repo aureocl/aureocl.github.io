@@ -218,6 +218,12 @@
   "producto": "Blaziken mini",
   "protegida": true
  },
+ "bmo-mini": {
+  "fecha": "2026-12-18T02:10:43",
+  "origen": "taller",
+  "producto": "BMO mini",
+  "protegida": true
+ },
  "bob-esponja-mini": {
   "fecha": "2026-11-20T11:54:15",
   "origen": "taller",
