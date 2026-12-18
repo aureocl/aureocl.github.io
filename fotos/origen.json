@@ -1885,6 +1885,12 @@
   "origen": "taller",
   "producto": "palestino"
  },
+ "panda-mini": {
+  "fecha": "2026-12-18T02:12:48",
+  "origen": "taller",
+  "producto": "Panda mini",
+  "protegida": true
+ },
  "patricio-mini": {
   "fecha": "2026-12-14T14:35:37",
   "origen": "taller",
