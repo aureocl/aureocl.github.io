@@ -1130,6 +1130,12 @@
   "producto": "Iberia Los Ángeles",
   "protegida": true
  },
+ "ice-king-mini": {
+  "fecha": "2026-12-18T02:10:58",
+  "origen": "taller",
+  "producto": "Ice King mini",
+  "protegida": true
+ },
  "iguro-obanai-pequeno-mini": {
   "fecha": "2026-12-18T01:10:53",
   "origen": "taller",
