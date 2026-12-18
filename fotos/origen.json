@@ -2876,6 +2876,12 @@
   "producto": "This is Fine",
   "protegida": true
  },
+ "thor-mini": {
+  "fecha": "2026-12-18T02:25:35",
+  "origen": "taller",
+  "producto": "Thor mini",
+  "protegida": true
+ },
  "thousand-sunny-ship-mediano": {
   "fecha": "2026-12-18T01:16:17",
   "origen": "taller",
