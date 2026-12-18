@@ -2240,6 +2240,12 @@
   "producto": "Olaf mini",
   "protegida": true
  },
+ "optimus-prime-mediano": {
+  "fecha": "2026-12-18T02:25:09",
+  "origen": "taller",
+  "producto": "Optimus Prime mediano",
+  "protegida": true
+ },
  "pack-huntrix-chibi": {
   "fecha": "2026-11-26T22:54:12",
   "origen": "taller",
