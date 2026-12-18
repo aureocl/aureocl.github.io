@@ -1117,6 +1117,12 @@
   "origen": "taller",
   "producto": "Golden State Warriors"
  },
+ "goofy-y-pluto-mini": {
+  "fecha": "2026-12-18T02:19:14",
+  "origen": "taller",
+  "producto": "Goofy y Pluto mini",
+  "protegida": true
+ },
  "greninja-mini": {
   "fecha": "2026-12-13T10:06:18",
   "origen": "taller",
