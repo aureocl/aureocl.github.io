@@ -473,6 +473,12 @@
   "origen": "taller",
   "producto": "carabela-magallanes-grande"
  },
+ "cartman-mediano": {
+  "fecha": "2026-12-18T02:22:04",
+  "origen": "taller",
+  "producto": "Cartman mediano",
+  "protegida": true
+ },
  "caterpie-mini": {
   "fecha": "2026-12-13T08:56:32",
   "origen": "taller",
