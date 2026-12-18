@@ -614,6 +614,12 @@
   "producto": "Dobby mini",
   "protegida": true
  },
+ "dobby-pequeno-mini": {
+  "fecha": "2026-12-18T01:14:10",
+  "origen": "taller",
+  "producto": "Dobby pequeño mini",
+  "protegida": true
+ },
  "doduo-mini": {
   "fecha": "2026-12-13T09:17:50",
   "origen": "taller",
