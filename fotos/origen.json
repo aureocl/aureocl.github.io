@@ -1994,6 +1994,12 @@
   "producto": "Thousand Sunny Ship mediano",
   "protegida": true
  },
+ "thousand-sunny-ship-pequeno-mini": {
+  "fecha": "2026-12-18T01:16:24",
+  "origen": "taller",
+  "producto": "Thousand Sunny Ship pequeño mini",
+  "protegida": true
+ },
  "torchic-mini": {
   "fecha": "2026-12-13T09:20:52",
   "origen": "taller",
