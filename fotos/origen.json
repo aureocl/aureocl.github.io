@@ -2110,6 +2110,12 @@
   "origen": "taller",
   "producto": "Universitario de Deportes"
  },
+ "usopp-pequeno-mini": {
+  "fecha": "2026-12-18T01:16:30",
+  "origen": "taller",
+  "producto": "Usopp pequeño mini",
+  "protegida": true
+ },
  "vaporeon-mini": {
   "fecha": "2026-12-13T10:10:33",
   "origen": "taller",
