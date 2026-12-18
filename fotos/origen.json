@@ -2690,6 +2690,12 @@
   "producto": "Snoopy Bus mini",
   "protegida": true
  },
+ "snoopy-mini": {
+  "fecha": "2026-12-18T02:25:28",
+  "origen": "taller",
+  "producto": "Snoopy mini",
+  "protegida": true
+ },
  "snoopy-trineo-mini": {
   "fecha": "2026-12-18T02:21:43",
   "origen": "taller",
