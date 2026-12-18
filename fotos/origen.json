@@ -2498,6 +2498,12 @@
   "producto": "Toad mini",
   "protegida": true
  },
+ "toad-pequeno-mini": {
+  "fecha": "2026-12-18T02:16:31",
+  "origen": "taller",
+  "producto": "Toad pequeño mini",
+  "protegida": true
+ },
  "tobio-kageyama-mini": {
   "fecha": "2026-12-18T02:10:08",
   "origen": "taller",
