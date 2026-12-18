@@ -1101,6 +1101,12 @@
   "producto": "homero-mini",
   "protegida": true
  },
+ "hornet-mini": {
+  "fecha": "2026-12-18T02:10:37",
+  "origen": "taller",
+  "producto": "Hornet mini",
+  "protegida": true
+ },
  "huachipato": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
