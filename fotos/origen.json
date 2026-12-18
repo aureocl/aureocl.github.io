@@ -1892,6 +1892,12 @@
   "origen": "taller",
   "producto": "santiago-wanderers"
  },
+ "sasha-blouse-mini": {
+  "fecha": "2026-12-18T02:06:48",
+  "origen": "taller",
+  "producto": "Sasha Blouse mini",
+  "protegida": true
+ },
  "scorbunny-mini": {
   "fecha": "2026-12-13T09:20:21",
   "origen": "taller",
