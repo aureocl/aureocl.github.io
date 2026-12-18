@@ -2308,6 +2308,12 @@
   "producto": "Rumi cuerpo entero",
   "protegida": true
  },
+ "rush-mini": {
+  "fecha": "2026-12-18T02:19:00",
+  "origen": "taller",
+  "producto": "Rush mini",
+  "protegida": true
+ },
  "salamence-mini": {
   "fecha": "2026-12-13T10:09:26",
   "origen": "taller",
