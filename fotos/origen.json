@@ -788,6 +788,12 @@
   "producto": "Franky mediano",
   "protegida": true
  },
+ "franky-pequeno-mini": {
+  "fecha": "2026-12-18T01:15:23",
+  "origen": "taller",
+  "producto": "Franky pequeño mini",
+  "protegida": true
+ },
  "freezer-mini": {
   "fecha": "2026-12-18T01:13:32",
   "origen": "taller",
