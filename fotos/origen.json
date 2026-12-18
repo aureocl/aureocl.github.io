@@ -300,6 +300,12 @@
   "producto": "Bomberman mini",
   "protegida": true
  },
+ "bombero-mini": {
+  "fecha": "2026-12-18T02:24:10",
+  "origen": "taller",
+  "producto": "Bombero mini",
+  "protegida": true
+ },
  "bowser-kart-mini": {
   "fecha": "2026-12-18T02:16:55",
   "origen": "taller",
