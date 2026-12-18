@@ -139,6 +139,12 @@
   "origen": "laboratorio",
   "producto": "Audax Italiano"
  },
+ "baby-black-dragon-mini": {
+  "fecha": "2026-12-18T02:23:56",
+  "origen": "taller",
+  "producto": "Baby Black Dragon mini",
+  "protegida": true
+ },
  "baby-chibi": {
   "fecha": "2026-11-26T22:54:27",
   "origen": "taller",
