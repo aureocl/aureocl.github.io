@@ -108,7 +108,7 @@ function agregar(s,c=1,silencio){const p0=porSlug(s);
   const i=carro.find(x=>x.s===s);i?i.c+=c:carro.push({s,c});guardar();const p=porSlug(s);medir("AddToCart",{content_name:p.nombre,value:p.precio*c,currency:"CLP"});
   /* Pack Messi + Ronaldo (4-dic-2026): al completar el par se avisa el descuento (lo calcula pedido.js). */
   const d1=typeof descPackMR==="function"?descPackMR():0;
-  if(!silencio)toast(d1>d0?`${p.nombre} agregado · Pack Messi + Ronaldo: −${clp(d1-d0)} automático`:`${p.nombre} agregado a tu pedido`)}
+  if(!silencio)toast(d1>d0?`${p.nombre} agregado · ${typeof txtPackMR==="function"?txtPackMR():"Pack"}: −${clp(d1-d0)} automático`:`${p.nombre} agregado a tu pedido`)}
 const items=()=>carro.map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
 const subtotal=()=>items().reduce((a,x)=>a+(x.p.precio||0)*x.c,0);
 function pintarFlot(){const nc=camisetas.length,n=items().reduce((a,x)=>a+x.c,0)+nc;const cam=nc&&typeof precioCamsTot==="function"?precioCamsTot(nc):0;

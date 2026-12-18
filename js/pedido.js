@@ -19,11 +19,13 @@ const camRegalo=()=>PROP.camRegaloCada&&camisetas.length>=PROP.camRegaloCada;
    el maestro). En «Lo que llevas» se escribe equipo, nombre y número de cada una; van al WhatsApp y al pedido (items[].det).
    La Mini sigue en el pack de siempre. Letras máximas por tamaño = prototipo de tallas (grillas-equipos/tallas-camisetas-prototipo). */
 const CAM_LETRAS={mediana:9,grande:11,gigante:14};
-const tallaCam=p=>{const m=p&&p.slug&&p.slug.match(/^camiseta-personalizada-(mediana|grande|gigante)$/);return m?m[1]:""};
+const tallaCam=p=>{const m=p&&p.slug&&p.slug.match(/^(?:camiseta-personalizada|pack-[23]-camisetas-personalizadas)-(mediana|grande|gigante)$/);return m?m[1]:""};
+/* Packs de 2 o 3 personalizables (18-dic-2026): cada unidad del pack son 2 o 3 camisetas, cada una con su nombre y número. */
+const camPorUnidad=p=>{const m=p&&p.slug&&p.slug.match(/^pack-([23])-camisetas-personalizadas-/);return m?+m[1]:1};
 let camG={};try{camG=JSON.parse(localStorage.getItem("aureo-camg")||"{}")||{}}catch(e){camG={}}
 const guardarCamG=()=>{try{localStorage.setItem("aureo-camg",JSON.stringify(camG))}catch(e){}};
-function camsG(){const L=[];items().forEach(x=>{const t=tallaCam(x.p);if(!t)return;const a=camG[x.s]=(camG[x.s]||[]).slice(0,x.c);
-  while(a.length<x.c)a.push({eq:"",n:"",d:""});a.forEach((c,i)=>L.push({s:x.s,i,t,c,nom:x.p.nombre}))});return L}
+function camsG(){const L=[];items().forEach(x=>{const t=tallaCam(x.p);if(!t)return;const k=x.c*camPorUnidad(x.p),a=camG[x.s]=(camG[x.s]||[]).slice(0,k);
+  while(a.length<k)a.push({eq:"",n:"",d:""});a.forEach((c,i)=>L.push({s:x.s,i,t,c,nom:x.p.nombre}))});return L}
 const detCamG=s=>(camG[s]||[]).map(c=>`${c.n} ${c.d} - ${c.eq||eqBase()}`);
 /* Pack Messi + Ronaldo (Áureo, 4-dic-2026: «si alguien agrega por separado a Messi y después a Ronaldo, el descuento automático»).
    Cada par Messi + Ronaldo del carro queda a precio de pack: dos Medianas (ex Promo, 7-dic-2026) = $46.000 (−$4.000); cualquier otro par = −$5.000.
@@ -33,8 +35,14 @@ function paresMR(){
   const u=k=>items().filter(x=>x.s.startsWith(PACK_MR[k])).flatMap(x=>Array(x.c).fill({promo:/-mediana$/.test(x.s),pr:x.p.precio||0})).sort((a,b)=>b.pr-a.pr);
   const m=u("messi"),r=u("ronaldo");return m.slice(0,Math.min(m.length,r.length)).map((x,i)=>[x,r[i]]);
 }
-const descPackMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
-const txtPackMR=()=>{const n=paresMR().length;return`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`};
+const descMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:PACK_MR.otro),0);
+/* Personalizables sueltas del mismo tamaño (18-dic-2026): 2 o 3 en el carro = precio del pack «Pack 2/3 camisetas personalizadas <talla>»
+   de la planilla, automático. Con 4 o más se arma la mejor combinación de packs de 2 y 3. */
+function descCP(){let d=0;["mediana","grande","gigante"].forEach(t=>{const x=items().find(y=>y.s==="camiseta-personalizada-"+t);if(!x||x.c<2)return;
+  const u=x.p.precio||0,ah=k=>{const q=porSlugX(`pack-${k}-camisetas-personalizadas-${t}`);return q&&q.precio?k*u-q.precio:0};
+  const a2=ah(2),a3=ah(3),best=[0,0];for(let n=2;n<=x.c;n++)best[n]=Math.max(best[n-1],best[n-2]+a2,n>=3?best[n-3]+a3:0);d+=best[x.c]});return d}
+const descPackMR=()=>descMR()+descCP();
+const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;return descCP()?(n?"Packs de camisetas":"Pack de camisetas personalizables"):mr};
 /* Empaques de regalo (16-dic-2026): hasta uno por producto del carro (máx. 10). datos.emps = [{de, para, ded}, …]. */
 const maxEmp=()=>Math.min(10,Math.max(1,items().reduce((a,x)=>a+x.c,0)+camisetas.length));
 function empaques(){if(!Array.isArray(datos.emps)||!datos.emps.length)datos.emps=[{}];if(datos.emps.length>maxEmp())datos.emps.length=maxEmp();return datos.emps}
