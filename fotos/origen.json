@@ -51,6 +51,12 @@
   "producto": "Annie Titan mini",
   "protegida": true
  },
+ "appa-mini": {
+  "fecha": "2026-12-18T02:07:01",
+  "origen": "taller",
+  "producto": "Appa mini",
+  "protegida": true
+ },
  "arcade-mega-man": {
   "fecha": "2026-11-20T11:53:57",
   "origen": "taller",
