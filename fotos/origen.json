@@ -230,6 +230,12 @@
   "producto": "Batman mini",
   "protegida": true
  },
+ "blanka-mini": {
+  "fecha": "2026-12-18T02:22:23",
+  "origen": "taller",
+  "producto": "Blanka mini",
+  "protegida": true
+ },
  "blastoise-mini": {
   "fecha": "2026-11-20T11:54:06",
   "origen": "taller",
