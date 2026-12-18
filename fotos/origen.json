@@ -2205,5 +2205,11 @@
   "origen": "taller",
   "producto": "Zoro mini",
   "protegida": true
+ },
+ "zoro-pequeno-mini": {
+  "fecha": "2026-12-18T01:16:51",
+  "origen": "taller",
+  "producto": "Zoro pequeño mini",
+  "protegida": true
  }
 }
