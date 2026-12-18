@@ -503,6 +503,12 @@
   "producto": "Chimchar mini",
   "protegida": true
  },
+ "chimuelo-mediano": {
+  "fecha": "2026-12-18T02:08:27",
+  "origen": "taller",
+  "producto": "Chimuelo mediano",
+  "protegida": true
+ },
  "chopper-mini": {
   "fecha": "2026-12-18T01:15:04",
   "origen": "taller",
