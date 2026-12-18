@@ -2516,6 +2516,12 @@
   "producto": "Snoopy Bus mini",
   "protegida": true
  },
+ "snoopy-trineo-mini": {
+  "fecha": "2026-12-18T02:21:43",
+  "origen": "taller",
+  "producto": "Snoopy Trineo mini",
+  "protegida": true
+ },
  "snorlax-mini": {
   "fecha": "2026-12-13T09:20:29",
   "origen": "taller",
