@@ -240,6 +240,15 @@ footer{text-align:center;font-size:12px;color:var(--suave);padding:20px 16px 100
 .cam-fila .nn input.num{max-width:70px}
 .cam-fila.regalo{border:2px solid var(--verde);background:#f3fbf6}
 .cam-fila .et{font-size:11px;font-weight:700;color:var(--suave);margin-bottom:4px}
+/* Modelos listos de camiseta (18-dic-2026) */
+.cam-modelos{margin-top:12px;border:1px solid var(--linea);border-radius:14px;padding:8px 10px;background:#fbfaf7}
+.cam-modelos .nota{margin:0 0 6px}
+.cam-modelos .cm{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 4px;border-top:1px solid var(--linea)}
+.cam-modelos .cm img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
+.cam-modelos .cm span{font-size:14px;line-height:1.2}.cam-modelos .cm small{display:block;color:var(--suave);font-size:12px}
+.cam-modelos .cm.si b{color:var(--verde)}
+.cam-modelos .cant button{height:32px;width:32px;font-size:16px}.cam-modelos .cant button:disabled{opacity:.3}
+.cam-fila.modelo{border-color:var(--verde);background:#f3fbf6;font-size:14px}.cam-fila.modelo .et{color:var(--verde)}
 .cam-fila.regalo .et{color:var(--verde)}
 .meta-cam{font-size:12.5px;margin-top:8px;color:#6d5320;background:#faf3e3;border-radius:10px;padding:8px 10px}
 .mini-regalo{background:#f3fbf6;border:2px solid var(--verde);border-radius:16px;padding:14px;margin-top:14px}

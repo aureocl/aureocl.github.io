@@ -26,6 +26,17 @@ let camG={};try{camG=JSON.parse(localStorage.getItem("aureo-camg")||"{}")||{}}ca
 const guardarCamG=()=>{try{localStorage.setItem("aureo-camg",JSON.stringify(camG))}catch(e){}};
 function camsG(){const L=[];items().forEach(x=>{const t=tallaCam(x.p);if(!t)return;const k=x.c*camPorUnidad(x.p),a=camG[x.s]=(camG[x.s]||[]).slice(0,k);
   while(a.length<k)a.push({eq:"",n:"",d:""});a.forEach((c,i)=>L.push({s:x.s,i,t,c,nom:x.p.nombre}))});return L}
+/* Modelos listos (Áureo, 18-dic-2026: «un checklist con las predeterminadas, Ronaldo, Messi y Mbappé, con cantidad; las que falten quedan
+   como personalizadas»). Un modelo llena una camiseta con su equipo, nombre y número; van primero, y las libres quedan abajo para personalizar. */
+const MODELOS_CAM=[{k:"messi",t:"Messi",eq:"Barcelona",n:"MESSI",d:"10",f:t=>`fotos/camiseta-messi-barcelona-${t}.jpg`},
+  {k:"ronaldo",t:"Ronaldo",eq:"Portugal",n:"RONALDO",d:"7",f:t=>`fotos/camiseta-ronaldo-portugal-${t}.jpg`},
+  {k:"mbappe",t:"Mbappé",eq:"Francia",n:"MBAPPE",d:"10",f:()=>"fotos/camiseta-personalizada-gigante.jpg"}];
+const libreVacia=c=>!c.ej&&!c.eq&&!(c.n||"").trim()&&!c.d;
+function modeloCam(s,k,d){camsG();const a=camG[s],M=MODELOS_CAM.find(m=>m.k===k);let sumo=false;if(!a||!M)return false;
+  if(d>0){let i=a.findIndex(libreVacia);if(i<0){const it=carro.find(x=>x.s===s);if(!it)return false;it.c+=1;guardar();a.push({});i=a.length-1;sumo=true}
+    a[i]={ej:k,eq:M.eq,n:M.n,d:M.d}}
+  else{const i=a.map(c=>c.ej).lastIndexOf(k);if(i>=0)a[i]={eq:"",n:"",d:""}}
+  a.sort((x,y)=>(y.ej?1:0)-(x.ej?1:0));guardarCamG();return sumo}
 const detCamG=s=>(camG[s]||[]).map(c=>`${c.n} ${c.d} - ${c.eq||eqBase()}`);
 /* Pack Messi + Ronaldo (Áureo, 4-dic-2026: «si alguien agrega por separado a Messi y después a Ronaldo, el descuento automático»).
    Cada par Messi + Ronaldo del carro queda a precio de pack: dos Medianas (ex Promo, 7-dic-2026) = $46.000 (−$4.000); cualquier otro par = −$5.000.
@@ -109,9 +120,16 @@ function vistaPedido(){
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>${avisoOfertaTalla(x)}`).join("")}
       ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
         const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
-        return `<p class="nota" style="margin:12px 0 4px"><b>Tus camisetas:</b> elige el equipo y escribe el nombre y el número de cada una.</p>`+G.map(({s,i,t,c,nom})=>`<div class="cam-fila"><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
+        const fila=({s,i,t,c,nom})=>{const et=`${esc(nom.replace(/^Camiseta personalizada /,"Camiseta "))}${G.filter(g=>g.s===s).length>1?" "+(i+1):""}`,M=c.ej&&MODELOS_CAM.find(m=>m.k===c.ej);
+          if(M)return `<div class="cam-fila modelo"><img src="${M.f(t)}" alt=""><div><div class="et">${et} · modelo listo</div><b>${esc(M.t)}</b> · ${esc(M.eq)} · N° ${M.d}</div></div>`;
+          return `<div class="cam-fila"><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
           <div><div class="et">${esc(nom.replace(/^Camiseta personalizada /,"Camiseta "))}${G.filter(g=>g.s===s).length>1?" "+(i+1):""} · hasta ${CAM_LETRAS[t]} letras</div><select data-geq="${s}|${i}">${ops(c.eq||"")}</select>
-          <div class="nn"><input maxlength="${CAM_LETRAS[t]}" placeholder="Nombre (máx. ${CAM_LETRAS[t]})" value="${esc(c.n)}" data-gn="${s}|${i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-gd="${s}|${i}"></div></div></div>`).join("")})()}
+          <div class="nn"><input maxlength="${CAM_LETRAS[t]}" placeholder="Nombre (máx. ${CAM_LETRAS[t]})" value="${esc(c.n)}" data-gn="${s}|${i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-gd="${s}|${i}"></div></div></div>`};
+        return [...new Set(G.map(g=>g.s))].map(s=>{const L=G.filter(g=>g.s===s),t=L[0].t,libres=L.filter(g=>!g.c.ej).length;
+          return `<div class="cam-modelos"><p class="nota"><b>¿Quieres alguno de nuestros modelos?</b> Marca cuántas de cada uno${L.length>1?"; las demás las personalizas abajo":""}.</p>`+
+            MODELOS_CAM.map(M=>{const n=L.filter(g=>g.c.ej===M.k).length;return `<div class="cm${n?" si":""}"><img src="${M.f(t)}" alt=""><span><b>${n?"✓ ":""}${esc(M.t)}</b><small>${esc(M.eq)} · N° ${M.d}</small></span>
+              <div class="cant"><button data-gm="${s}|${M.k}" data-d="-1"${n?"":" disabled"}>−</button><span>${n}</span><button data-gm="${s}|${M.k}" data-d="1">+</button></div></div>`}).join("")+`</div>`+
+            (libres?`<p class="nota" style="margin:12px 0 4px"><b>${libres<L.length?(libres>1?`Las ${libres} personalizadas`:"La personalizada"):"Tus camisetas"}:</b> elige el equipo y escribe el nombre y el número${libres>1?" de cada una":""}.</p>`:"")+L.map(fila).join("")}).join("")})()}
       ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
       ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
@@ -299,6 +317,8 @@ function vistaPedido(){
   v.querySelectorAll("[data-cn]").forEach(i=>i.oninput=()=>camDe(i.dataset.cn).n=i.value.toUpperCase());
   v.querySelectorAll("[data-cd]").forEach(i=>i.oninput=()=>camDe(i.dataset.cd).d=i.value.replace(/\D/g,""));
   const gDe=k=>{const [s,i]=k.split("|");camsG();return camG[s][+i]};
+  v.querySelectorAll("[data-gm]").forEach(b=>b.onclick=()=>{const [s,k]=b.dataset.gm.split("|"),x=window.scrollY;const sumo=modeloCam(s,k,+b.dataset.d);vistaPedido();window.scrollTo(0,x);
+    if(sumo){const it=carro.find(c=>c.s===s),p=it&&porSlug(s),t=p&&tallaCam(p);if(t&&typeof precioTallaN==="function")toast(`Agregamos 1 camiseta más: ${it.c} por ${clp(precioTallaN(t,it.c))}`)}});
   v.querySelectorAll("[data-gn]").forEach(i=>i.oninput=()=>{gDe(i.dataset.gn).n=i.value.toUpperCase();guardarCamG()});
   v.querySelectorAll("[data-gd]").forEach(i=>i.oninput=()=>{gDe(i.dataset.gd).d=i.value.replace(/\D/g,"");guardarCamG()});
   v.querySelectorAll("[data-geq]").forEach(s=>s.onchange=()=>{gDe(s.dataset.geq).eq=s.value;guardarCamG();v.querySelector(`[data-gimg="${s.dataset.geq}"]`).src=fotoEq(s.value)});
