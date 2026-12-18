@@ -7,7 +7,9 @@ const PEDIDOS="+600";
 let cat="Todo";
 /* Tamaños/versiones (VARIANTES en config.js): solo el primero de cada grupo sale en el catálogo. */
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
-const esVarSec=p=>{const g=grupoDe(p.slug);return!!(g&&g[0][0]!==p.slug&&porSlug(g[0][0]))};
+/* Grupo con productos de distintas categorías (figuras 3D mini + grandes): cada categoría muestra su primero del grupo. */
+const esVarSec=p=>{const g=grupoDe(p.slug);if(!g||g[0][0]===p.slug)return false;const ps=g.map(([s])=>porSlugX(s)).filter(Boolean);
+  if(ps.some(x=>x.cat!==ps[0].cat)){const f=ps.find(x=>x.cat===p.cat);return!!(f&&f.slug!==p.slug)}return!!porSlug(g[0][0])};
 const textoVar=p=>{const g=grupoDe(p.slug);return g?g.map(([s,l])=>((porSlug(s)||{}).nombre||"")+" "+l).join(" "):""};
 const esTam=g=>g.some(([,l])=>/^(mini|chic[oa]s?|median[oa]s?|grandes?|gigantes?|promo)$/i.test(l));
 /* Buscador sin signos (Áureo, 24-nov-2026): «ohiggins», «o higgins» y «o'higgins» encuentran O'Higgins; «colocolo» encuentra Colo-Colo.

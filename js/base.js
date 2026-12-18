@@ -50,13 +50,15 @@ async function cargar(){
    el tamaño (cambia foto, medida y precio). Los grupos escritos a mano en VARIANTES (config.js) mandan. El más barato va
    primero (la tarjeta muestra el precio más bajo). El que no dice tamaño toma el que falta según su precio. */
 /* Figuras 3D (Áureo, 18-dic-2026: «que salga uno solo publicado, el más grande, y al entrar esté el más pequeño»):
-   «Brook mini» + «Brook pequeño mini» = UNA tarjeta con el más grande (más cm de alto); en la ficha se elige «Mini» o «Pequeño». */
+   «Brook mini» + «Brook pequeño mini» = UNA tarjeta con el más grande (más cm de alto); en la ficha se elige «Mini» o «Pequeño».
+   Entre categorías (Áureo, 18-dic: «que estén en los mini y que también estén en los grandes»): «Franky pequeño mini» (3D mini)
+   + «Franky mediano» (3D grandes) = un grupo, pero cada uno sigue con su tarjeta en su categoría (esVarSec, vitrina.js). */
 const TAM_ORDEN=["Mini","Chico","Mediano","Grande","Gigante"];
 const altoCm=p=>parseFloat(((p.tam||"").match(/([\d]+(?:[.,]\d+)?)\s*cm/)||[,"0"])[1].replace(",","."));
 function tamanosSolos(){
   const yaEsta=s=>VARIANTES.some(g=>g.some(([x])=>x===s)),grupos={};
   P.forEach(p=>{const m=p.nombre.match(/^(.+?)\s+(peque[ñn][oa]\s+mini|mini|chic[oa]|median[oa]|grande|gigante)$/i);if(!m)return;
-    const base=m[1].trim(),k=slug(base)+"|"+p.cat,l=/^peque/i.test(m[2])?"Pequeño":m[2][0].toUpperCase()+m[2].slice(1).toLowerCase();(grupos[k]=grupos[k]||{base,cat:p.cat,ps:[]}).ps.push([p,l])});
+    const base=m[1].trim(),k=slug(base)+"|"+(/^Figuras 3D/.test(p.cat)?"Figuras 3D":p.cat),l=/^peque/i.test(m[2])?"Pequeño":m[2][0].toUpperCase()+m[2].slice(1).toLowerCase();(grupos[k]=grupos[k]||{base,cat:p.cat,ps:[]}).ps.push([p,l])});
   Object.values(grupos).forEach(g=>{
     const solo=P.find(p=>p.slug===slug(g.base)&&p.cat===g.cat);
     let ms=g.ps.slice();
