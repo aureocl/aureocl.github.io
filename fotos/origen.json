@@ -641,6 +641,12 @@
   "producto": "Chopper pequeño mini",
   "protegida": true
  },
+ "chun-li-mini": {
+  "fecha": "2026-12-18T02:22:30",
+  "origen": "taller",
+  "producto": "Chun-Li mini",
+  "protegida": true
+ },
  "cobreloa": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
