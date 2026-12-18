@@ -103,9 +103,14 @@ function guardar(){try{localStorage.setItem("aureo-pedido",JSON.stringify(carro)
    el pedido AU-261203-957 se cobró 4 camisetas a precio unitario y sin nombre ni número). Cada una entra a «camisetas»:
    con escudo en el pedido se cobra el pack con escudo; sin escudo, el pack de camisetas solas. Igual que el ingreso rápido. */
 const esCamisa=p=>!!p&&/camiseta/i.test(p.nombre)&&/con escudo|sola/i.test(p.nombre);
-function pasarCamisetas(){let n=0;carro=carro.filter(x=>{const p=porSlug(x.s);if(esCamisa(p)){n+=x.c;return false}return true});
+/* Una línea por producto (Áureo, 18-dic-2026: 3 Medianas salían en 3 líneas y sin la oferta): un código viejo que hoy abre otro
+   producto (Messi/Ronaldo/Argentina → Camiseta personalizable del mismo tamaño, REEMPLAZO_OCULTO) se pasa a ese producto y las
+   líneas iguales se juntan, así la oferta 2 y 3 se aplica siempre, se agreguen juntas, por separado o desde un link viejo. */
+function unirCarro(){const m=new Map();let cambio=false;carro.forEach(x=>{const p=porSlug(x.s),s=p?p.slug:x.s;if(s!==x.s)cambio=true;
+  if(m.has(s)){m.get(s).c+=x.c;cambio=true}else m.set(s,{...x,s})});if(cambio){carro=[...m.values()];try{localStorage.setItem("aureo-pedido",JSON.stringify(carro))}catch(e){}}}
+function pasarCamisetas(){unirCarro();let n=0;carro=carro.filter(x=>{const p=porSlug(x.s);if(esCamisa(p)){n+=x.c;return false}return true});
   if(n){for(let i=0;i<n;i++)camisetas.push({n:"",d:""});guardar()}return n}
-function agregar(s,c=1,silencio){const p0=porSlug(s);
+function agregar(s,c=1,silencio){const p0=porSlug(s);if(p0)s=p0.slug;
   if(esCamisa(p0)){for(let i=0;i<c;i++)camisetas.push({n:"",d:""});guardar();medir("AddToCart",{content_name:p0.nombre,value:p0.precio*c,currency:"CLP"});
     if(!silencio)toast(`Camiseta agregada: llevas ${camisetas.length}. El nombre y el número los escribes en tu pedido`);return}
   const d0=typeof descPackMR==="function"?descPackMR():0;
@@ -113,7 +118,7 @@ function agregar(s,c=1,silencio){const p0=porSlug(s);
   /* Pack Messi + Ronaldo (4-dic-2026): al completar el par se avisa el descuento (lo calcula pedido.js). */
   const d1=typeof descPackMR==="function"?descPackMR():0;
   if(!silencio)toast(d1>d0?`${p.nombre} agregado · ${typeof txtPackMR==="function"?txtPackMR():"Pack"}: −${clp(d1-d0)} automático`:`${p.nombre} agregado a tu pedido`)}
-const items=()=>carro.map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
+const items=()=>(unirCarro(),carro).map(x=>({...x,p:porSlug(x.s)})).filter(x=>x.p);
 const subtotal=()=>items().reduce((a,x)=>a+(x.p.precio||0)*x.c,0);
 function pintarFlot(){const nc=camisetas.length,n=items().reduce((a,x)=>a+x.c,0)+nc;const cam=nc&&typeof precioCamsTot==="function"?precioCamsTot(nc):0;
   /* Carrito arriba (Áureo, 18-dic-2026: «agrega el carrito arriba para ir rápido»): siempre visible, con la cantidad. */
