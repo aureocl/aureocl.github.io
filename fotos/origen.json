@@ -1004,6 +1004,12 @@
   "producto": "Gary mini",
   "protegida": true
  },
+ "gato-silvestre-mini": {
+  "fecha": "2026-12-18T02:15:10",
+  "origen": "taller",
+  "producto": "Gato Silvestre mini",
+  "protegida": true
+ },
  "gengar-mini": {
   "fecha": "2026-11-20T11:54:42",
   "origen": "taller",
