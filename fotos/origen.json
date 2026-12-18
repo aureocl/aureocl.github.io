@@ -2303,6 +2303,12 @@
   "origen": "taller",
   "producto": "Real Madrid"
  },
+ "regalos-navidad-mini": {
+  "fecha": "2026-12-18T02:20:35",
+  "origen": "taller",
+  "producto": "Regalos Navidad mini",
+  "protegida": true
+ },
  "river-plate": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
