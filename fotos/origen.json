@@ -1704,6 +1704,12 @@
   "producto": "marciano-mini",
   "protegida": true
  },
+ "mario-mini": {
+  "fecha": "2026-12-18T02:15:54",
+  "origen": "taller",
+  "producto": "Mario mini",
+  "protegida": true
+ },
  "mario-y-luigi": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
