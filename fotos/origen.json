@@ -270,6 +270,12 @@
   "origen": "taller",
   "producto": "Boca Juniors Mediano"
  },
+ "bowser-mini": {
+  "fecha": "2026-12-18T02:15:39",
+  "origen": "taller",
+  "producto": "Bowser mini",
+  "protegida": true
+ },
  "brock-y-geodude-mini": {
   "fecha": "2026-12-13T10:04:15",
   "origen": "taller",
