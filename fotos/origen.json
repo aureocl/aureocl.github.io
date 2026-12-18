@@ -578,6 +578,12 @@
   "producto": "Coraje",
   "protegida": true
  },
+ "coraje-triste-mini": {
+  "fecha": "2026-12-18T02:08:39",
+  "origen": "taller",
+  "producto": "Coraje Triste mini",
+  "protegida": true
+ },
  "cruzeiro": {
   "fecha": "2026-11-25T16:36:50",
   "origen": "taller",
