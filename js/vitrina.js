@@ -64,8 +64,8 @@ const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
 /* Camisetas de jugador (Messi, Ronaldo y su pack): en la planilla van en «Figuras 2D · Fútbol», pero se muestran con las camisetas (6-dic-2026). */
 const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
-const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
+const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_ICO={"Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
 const visibles=()=>P.filter(p=>!esVarSec(p));
 /* Serie de una figura (planilla: «Figuras 3D mini · Pokémon»). La Pelota de fútbol va en Fútbol aunque la planilla no lo diga. */
 const temaDe=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
