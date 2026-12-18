@@ -377,6 +377,12 @@
   "producto": "celeste",
   "protegida": true
  },
+ "cell-mini": {
+  "fecha": "2026-12-18T01:10:31",
+  "origen": "taller",
+  "producto": "Cell mini",
+  "protegida": true
+ },
  "chansey-mini": {
   "fecha": "2026-12-13T10:04:44",
   "origen": "taller",
