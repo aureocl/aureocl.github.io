@@ -1015,6 +1015,12 @@
   "producto": "Hange Zoe mini",
   "protegida": true
  },
+ "harley-quinn-mini": {
+  "fecha": "2026-12-18T02:08:59",
+  "origen": "taller",
+  "producto": "Harley Quinn mini",
+  "protegida": true
+ },
  "harry-potter-mini": {
   "fecha": "2026-11-20T11:54:59",
   "origen": "taller",
