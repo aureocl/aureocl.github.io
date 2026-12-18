@@ -74,7 +74,7 @@ const esFig3=p=>esFigura(p)&&dimension(p)==="3D",esFig2=p=>esFigura(p)&&dimensio
 const PAGS={
   "escudos-chilenos":{nom:"Escudos chilenos",ico:"🏟️",frase:"Tu club chileno, pieza por pieza.",f:p=>esEsc(p)&&!esIntl(p),rep:"colo-colo"},
   "escudos-internacionales":{nom:"Escudos internacionales",ico:"🌎",frase:"Los grandes del mundo, en tu pared.",f:p=>esEsc(p)&&esIntl(p),rep:"boca-juniors"},
-  "camisetas":{nom:"Camisetas",ico:"👕",frase:"Con tu nombre y tu número, o las de Messi y Ronaldo. En 4 tamaños: Mini, Mediana, Grande y Gigante.",f:p=>/^Camisetas/.test(p.cat),img:()=>parCam(porSlug("colo-colo"))[0]},
+  "camisetas":{nom:"Camisetas",ico:"👕",frase:"Con el nombre y el número que quieras: el tuyo, o el de Messi, Ronaldo o Mbappé. En 4 tamaños: Mini, Mediana, Grande y Gigante.",f:p=>/^Camisetas/.test(p.cat),img:()=>parCam(porSlug("colo-colo"))[0]},
   "basquetbol":{nom:"Básquetbol",ico:"🏀",frase:"Tu equipo de la NBA, en tu pared.",f:p=>p.cat==="Básquetbol"},
   "musica":{nom:"Cuadros de música",ico:"🎵",frase:"Tu disco favorito, en tu pared.",f:p=>p.cat==="Música"},
   "figuras-3d":{nom:"Figuras 3D",ico:"🧸",corto:"Figuras 3D (de pie)",frase:"Figuras de pie, para la repisa o el escritorio.",f:esFig3,porTema:1},
