@@ -638,6 +638,12 @@
   "producto": "Correcaminos mini",
   "protegida": true
  },
+ "coyote-mini": {
+  "fecha": "2026-12-18T02:14:56",
+  "origen": "taller",
+  "producto": "Coyote mini",
+  "protegida": true
+ },
  "cruzeiro": {
   "fecha": "2026-11-25T16:36:50",
   "origen": "taller",
