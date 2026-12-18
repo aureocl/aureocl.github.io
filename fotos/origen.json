@@ -80,6 +80,12 @@
   "producto": "Argentina",
   "protegida": true
  },
+ "arpa-mini": {
+  "fecha": "2026-12-18T02:11:25",
+  "origen": "taller",
+  "producto": "Arpa mini",
+  "protegida": true
+ },
  "arsenal": {
   "fecha": "2026-12-08T10:05:49",
   "origen": "taller",
