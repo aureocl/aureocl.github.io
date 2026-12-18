@@ -1744,6 +1744,12 @@
   "origen": "taller",
   "producto": "river-plate"
  },
+ "robin-mini": {
+  "fecha": "2026-12-18T01:15:51",
+  "origen": "taller",
+  "producto": "Robin mini",
+  "protegida": true
+ },
  "rocky-mini": {
   "fecha": "2026-11-20T11:57:04",
   "origen": "taller",
