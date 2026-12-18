@@ -509,6 +509,12 @@
   "producto": "Chimuelo mediano",
   "protegida": true
  },
+ "chimuelo-pequeno-mini": {
+  "fecha": "2026-12-18T02:08:33",
+  "origen": "taller",
+  "producto": "Chimuelo pequeño mini",
+  "protegida": true
+ },
  "chopper-mini": {
   "fecha": "2026-12-18T01:15:04",
   "origen": "taller",
