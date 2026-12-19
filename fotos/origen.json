@@ -1022,6 +1022,12 @@
   "producto": "Doctor Strange mini",
   "protegida": true
  },
+ "doctor-strange-pequeno-mini": {
+  "fecha": "2026-12-19T14:30:31",
+  "origen": "taller",
+  "producto": "Doctor Strange pequeño mini",
+  "protegida": true
+ },
  "doduo-mini": {
   "fecha": "2026-12-13T09:17:50",
   "origen": "taller",
