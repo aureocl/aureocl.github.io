@@ -2781,6 +2781,12 @@
   "producto": "Sanji pequeño mini",
   "protegida": true
  },
+ "santa-claus-mini": {
+  "fecha": "2026-12-19T00:08:49",
+  "origen": "taller",
+  "producto": "Santa Claus mini",
+  "protegida": true
+ },
  "santiago-wanderers": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
