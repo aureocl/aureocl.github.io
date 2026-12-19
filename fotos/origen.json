@@ -2441,6 +2441,12 @@
   "producto": "Naval de Talcahuano Grande",
   "protegida": true
  },
+ "neo-cortex-mini": {
+  "fecha": "2026-12-19T14:31:06",
+  "origen": "taller",
+  "producto": "Neo Cortex mini",
+  "protegida": true
+ },
  "nezuko-kamado-mini": {
   "fecha": "2026-12-18T01:11:46",
   "origen": "taller",
