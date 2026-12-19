@@ -2866,6 +2866,12 @@
   "producto": "Saitama mini",
   "protegida": true
  },
+ "sakura-mediano": {
+  "fecha": "2026-12-19T14:33:49",
+  "origen": "taller",
+  "producto": "Sakura mediano",
+  "protegida": true
+ },
  "sakura-mini": {
   "fecha": "2026-12-19T14:29:38",
   "origen": "taller",
