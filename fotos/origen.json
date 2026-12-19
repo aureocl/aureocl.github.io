@@ -830,6 +830,12 @@
   "producto": "Coyote mini",
   "protegida": true
  },
+ "crash-mini": {
+  "fecha": "2026-12-19T14:30:11",
+  "origen": "taller",
+  "producto": "Crash mini",
+  "protegida": true
+ },
  "creeper-mini": {
   "fecha": "2026-12-18T02:19:45",
   "origen": "taller",
