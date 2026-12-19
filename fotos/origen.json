@@ -146,6 +146,12 @@
   "producto": "AS Roma Grande",
   "protegida": true
  },
+ "asta-mini": {
+  "fecha": "2026-12-19T00:06:15",
+  "origen": "taller",
+  "producto": "Asta mini",
+  "protegida": true
+ },
  "audax-italiano": {
   "fecha": "2026-11-03T20:06:47",
   "origen": "laboratorio",
