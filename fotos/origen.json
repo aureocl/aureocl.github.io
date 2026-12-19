@@ -836,6 +836,12 @@
   "producto": "Crash mini",
   "protegida": true
  },
+ "crash-pequeno-mini": {
+  "fecha": "2026-12-19T14:30:17",
+  "origen": "taller",
+  "producto": "Crash pequeño mini",
+  "protegida": true
+ },
  "creeper-mini": {
   "fecha": "2026-12-18T02:19:45",
   "origen": "taller",
