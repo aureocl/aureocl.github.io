@@ -806,6 +806,12 @@
   "producto": "Coraje mini",
   "protegida": true
  },
+ "coraje-pequeno-mini": {
+  "fecha": "2026-12-19T14:30:04",
+  "origen": "taller",
+  "producto": "Coraje pequeño mini",
+  "protegida": true
+ },
  "coraje-triste-mini": {
   "fecha": "2026-12-19T01:16:13",
   "origen": "taller",
