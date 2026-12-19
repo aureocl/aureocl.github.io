@@ -1076,6 +1076,12 @@
   "producto": "Equipo Rocket mini",
   "protegida": true
  },
+ "eren-yaeger-mini": {
+  "fecha": "2026-12-19T00:05:56",
+  "origen": "taller",
+  "producto": "Eren Yaeger mini",
+  "protegida": true
+ },
  "espeon-mini": {
   "fecha": "2026-12-13T10:05:49",
   "origen": "taller",
