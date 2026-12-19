@@ -1574,6 +1574,12 @@
   "origen": "taller",
   "producto": "huachipato"
  },
+ "huesitos-mini": {
+  "fecha": "2026-12-19T14:30:45",
+  "origen": "taller",
+  "producto": "Huesitos mini",
+  "protegida": true
+ },
  "hulk-mini": {
   "fecha": "2026-12-18T02:18:17",
   "origen": "taller",
