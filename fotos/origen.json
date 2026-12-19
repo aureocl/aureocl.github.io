@@ -1124,6 +1124,12 @@
   "producto": "Evangelion 02 mini",
   "protegida": true
  },
+ "evangelion-03-mini": {
+  "fecha": "2026-12-19T00:06:41",
+  "origen": "taller",
+  "producto": "Evangelion 03 mini",
+  "protegida": true
+ },
  "everton": {
   "fecha": "2026-11-26T09:51:21",
   "origen": "taller",
