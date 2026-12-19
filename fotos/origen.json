@@ -3056,6 +3056,12 @@
   "producto": "Sylveon pequeño mini",
   "protegida": true
  },
+ "tails-pequeno-mini": {
+  "fecha": "2026-12-19T14:29:23",
+  "origen": "taller",
+  "producto": "Tails pequeño mini",
+  "protegida": true
+ },
  "talleres": {
   "fecha": "2026-11-17T00:01:04",
   "origen": "taller",
