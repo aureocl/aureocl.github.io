@@ -754,6 +754,12 @@
   "producto": "Cobresal Grande",
   "protegida": true
  },
+ "coco-bandicoot-mini": {
+  "fecha": "2026-12-19T14:29:51",
+  "origen": "taller",
+  "producto": "Coco Bandicoot mini",
+  "protegida": true
+ },
  "colo-colo": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
