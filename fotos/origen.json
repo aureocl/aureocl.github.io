@@ -3068,6 +3068,12 @@
   "producto": "Squirtle mini",
   "protegida": true
  },
+ "stan-grande-mini": {
+  "fecha": "2026-12-19T14:31:33",
+  "origen": "taller",
+  "producto": "Stan grande mini",
+  "protegida": true
+ },
  "stan-mini": {
   "fecha": "2026-11-20T11:57:24",
   "origen": "taller",
