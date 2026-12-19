@@ -98,6 +98,12 @@
   "producto": "Argentina",
   "protegida": true
  },
+ "ariel-mini": {
+  "fecha": "2026-12-19T14:29:44",
+  "origen": "taller",
+  "producto": "Ariel mini",
+  "protegida": true
+ },
  "armin-arlert-mini": {
   "fecha": "2026-12-19T00:05:50",
   "origen": "taller",
