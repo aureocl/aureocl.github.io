@@ -1393,6 +1393,12 @@
   "producto": "GTA VI",
   "protegida": true
  },
+ "guile-mini": {
+  "fecha": "2026-12-19T14:29:30",
+  "origen": "taller",
+  "producto": "Guile mini",
+  "protegida": true
+ },
  "guitarra-electrica-mini": {
   "fecha": "2026-12-18T02:11:46",
   "origen": "taller",
