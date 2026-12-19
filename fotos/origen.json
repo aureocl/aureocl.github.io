@@ -2111,6 +2111,12 @@
   "producto": "Mario y Luigi mini",
   "protegida": true
  },
+ "master-chief-mini": {
+  "fecha": "2026-12-19T14:29:10",
+  "origen": "taller",
+  "producto": "Master Chief mini",
+  "protegida": true
+ },
  "masterball-mini": {
   "fecha": "2026-12-13T10:07:54",
   "origen": "taller",
