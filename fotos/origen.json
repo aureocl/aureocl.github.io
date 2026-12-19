@@ -794,6 +794,12 @@
   "producto": "Coraje",
   "protegida": true
  },
+ "coraje-asustado-mini": {
+  "fecha": "2026-12-19T14:29:58",
+  "origen": "taller",
+  "producto": "Coraje Asustado mini",
+  "protegida": true
+ },
  "coraje-mini": {
   "fecha": "2026-12-19T01:16:06",
   "origen": "taller",
