@@ -98,6 +98,12 @@
   "producto": "Argentina",
   "protegida": true
  },
+ "armin-arlert-mini": {
+  "fecha": "2026-12-19T00:05:50",
+  "origen": "taller",
+  "producto": "Armin Arlert mini",
+  "protegida": true
+ },
  "arpa-mini": {
   "fecha": "2026-12-18T02:11:25",
   "origen": "taller",
