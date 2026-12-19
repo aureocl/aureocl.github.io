@@ -2834,6 +2834,12 @@
   "producto": "Scrappy Doo mini",
   "protegida": true
  },
+ "shadow-mini": {
+  "fecha": "2026-12-19T00:09:24",
+  "origen": "taller",
+  "producto": "Shadow mini",
+  "protegida": true
+ },
  "shaggy-mini": {
   "fecha": "2026-12-18T02:21:10",
   "origen": "taller",
