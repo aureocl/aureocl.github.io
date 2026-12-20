@@ -777,6 +777,12 @@
   "producto": "Combusken mini",
   "protegida": true
  },
+ "comida-rapida-grande": {
+  "fecha": "2026-12-20T01:01:16",
+  "origen": "taller",
+  "producto": "Comida rápida grande",
+  "protegida": true
+ },
  "connie-springer-mini": {
   "fecha": "2026-12-18T02:06:28",
   "origen": "taller",
