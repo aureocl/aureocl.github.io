@@ -3104,6 +3104,12 @@
   "producto": "Steve mini",
   "protegida": true
  },
+ "stitch-blaster-mini": {
+  "fecha": "2026-12-20T01:09:09",
+  "origen": "taller",
+  "producto": "Stitch (Blaster) mini",
+  "protegida": true
+ },
  "stitch-grande-mini": {
   "fecha": "2026-12-20T01:09:02",
   "origen": "taller",
