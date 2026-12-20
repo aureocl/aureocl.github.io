@@ -690,3 +690,8 @@ body.final .quienes:has(>.placeholder){display:block}
 .top .buscar{order:4;min-width:0;width:0}.mg-menu{order:9}
 @media(max-width:600px){.carro-top{width:38px;height:38px}.top{gap:8px}}
 body.en-pedido .carro-top{display:none}
+
+/* Quitar del pedido (20-dic-2026) */
+.item .quitar{display:block;margin-top:3px;padding:2px 0;border:0;background:none;color:var(--suave);text-decoration:underline;font-size:12px;font-weight:400;cursor:pointer}
+.cam-fila{position:relative}
+.cam-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border:1px solid var(--linea);border-radius:50%;background:#fff;color:var(--suave);font-size:13px;line-height:1;cursor:pointer;z-index:1}

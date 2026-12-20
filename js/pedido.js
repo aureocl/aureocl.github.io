@@ -116,13 +116,13 @@ function vistaPedido(){
 
   if(etapa==="pedido"){
     const g=enviadoReciente();
-    html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small></div>
+    html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small><button class="quitar" data-quitar="${x.s}">Quitar</button></div>
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>${avisoOfertaTalla(x)}`).join("")}
       ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
         const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
         const fila=({s,i,t,c,nom})=>{const et=`${esc(nom.replace(/^Camiseta personalizada /,"Camiseta "))}${G.filter(g=>g.s===s).length>1?" "+(i+1):""}`,M=c.ej&&MODELOS_CAM.find(m=>m.k===c.ej);
-          if(M)return `<div class="cam-fila modelo"><img src="${M.f(t)}" alt=""><div><div class="et">${et} · modelo listo</div><b>${esc(M.t)}</b> · ${esc(M.eq)} · N° ${M.d}</div></div>`;
-          return `<div class="cam-fila"><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
+          if(M)return `<div class="cam-fila modelo"><button class="cam-x" data-gx="${s}|${i}" aria-label="Quitar esta camiseta">✕</button><img src="${M.f(t)}" alt=""><div><div class="et">${et} · modelo listo</div><b>${esc(M.t)}</b> · ${esc(M.eq)} · N° ${M.d}</div></div>`;
+          return `<div class="cam-fila"><button class="cam-x" data-gx="${s}|${i}" aria-label="Quitar esta camiseta">✕</button><img src="${fotoEq(c.eq||"")}" alt="" data-gimg="${s}|${i}">
           <div><div class="et">${esc(nom.replace(/^Camiseta personalizada /,"Camiseta "))}${G.filter(g=>g.s===s).length>1?" "+(i+1):""} · hasta ${CAM_LETRAS[t]} letras</div><select data-geq="${s}|${i}">${ops(c.eq||"")}</select>
           <div class="nn"><input maxlength="${CAM_LETRAS[t]}" placeholder="Nombre (máx. ${CAM_LETRAS[t]})" value="${esc(c.n)}" data-gn="${s}|${i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-gd="${s}|${i}"></div></div></div>`};
         return [...new Set(G.map(g=>g.s))].map(s=>{const L=G.filter(g=>g.s===s),t=L[0].t,libres=L.filter(g=>!g.c.ej).length;
@@ -130,7 +130,8 @@ function vistaPedido(){
             MODELOS_CAM.map(M=>{const n=L.filter(g=>g.c.ej===M.k).length;return `<div class="cm${n?" si":""}"><img src="${M.f(t)}" alt=""><span><b>${n?"✓ ":""}${esc(M.t)}</b><small>${esc(M.eq)} · N° ${M.d}</small></span>
               <div class="cant"><button data-gm="${s}|${M.k}" data-d="-1"${n?"":" disabled"}>−</button><span>${n}</span><button data-gm="${s}|${M.k}" data-d="1">+</button></div></div>`}).join("")+`</div>`+
             L.map((g,j)=>(j===L.length-libres?`<p class="nota" style="margin:12px 0 4px"><b>${libres<L.length?(libres>1?`Las ${libres} personalizadas`:"La personalizada"):"Tus camisetas"}:</b> elige el equipo y escribe el nombre y el número${libres>1?" de cada una":""}.</p>`:"")+fila(g)).join("")}).join("")})()}
-      ${T.cam?`<div class="res"><span>👕 ${camisetas.length} camiseta${camisetas.length>1?"s":""} del pack <small style="color:var(--suave)">nombre y número en el paso siguiente</small></span><span>${clp(T.cam)}</span></div>`:""}
+      ${camisetas.length?(()=>{const pc=P.find(esCamisa);return `<div class="item">${pc?img(pc):`<img src="${fotoEq("")}" alt="">`}<div class="n">👕 Camiseta${camisetas.length>1?"s":""} del pack<small>${clp(T.cam)} en total · nombre y número en el paso siguiente</small><button class="quitar" data-quitar="__pack">Quitar</button></div>
+      <div class="cant"><button data-pk="-1">−</button><span>${camisetas.length}</span><button data-pk="1">+</button></div></div>`})():""}
       ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
       <button class="op" style="margin-top:8px" data-mirar>${mirando?"Cerrar":"+ Seguir mirando"}</button>${mirando?mirar():""}</div>${barra(T.prod)}`;
@@ -141,7 +142,7 @@ function vistaPedido(){
     /* Camisetas sin escudo (3-dic-2026): pack de camisetas solas, con equipo, nombre y número de cada una. */
     const k=camisetas.length, R=PROP.camRegaloCada, falta=R&&k?R-k:0;
     const opsEq=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...EQUIPOS_CAM.map(x=>x[0]),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
-    const fila=(c,i,reg)=>`<div class="cam-fila${reg?" regalo":""}"><img src="${fotoEq(c.eq||"")}" alt="" data-fimg="${reg?"r":i}">
+    const fila=(c,i,reg)=>`<div class="cam-fila${reg?" regalo":""}">${reg?"":`<button class="cam-x" data-cx="${i}" aria-label="Quitar esta camiseta">✕</button>`}<img src="${fotoEq(c.eq||"")}" alt="" data-fimg="${reg?"r":i}">
       <div><div class="et">${reg?"🎁 DE REGALO":"Camiseta "+(i+1)}</div><select data-ceq="${reg?"r":i}">${opsEq(c.eq||"")}</select>
       <div class="nn"><input maxlength="5" placeholder="Nombre (máx. 5)" value="${esc(c.n)}" data-cn="${reg?"r":i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-cd="${reg?"r":i}"></div></div></div>`;
     const ops=[...new Set([1,2,3,4,5,k])].filter(Boolean).sort((a,b)=>a-b);
@@ -164,7 +165,7 @@ function vistaPedido(){
        salen las de clientes de ese club; nunca las de otro equipo. El carrusel mezclado solo sale cuando no hay par. */
     const par=parCam(e0.p), cams=par.length?par:CAMISETAS.filter(c=>norm(c[2])===norm(e0.p.nombre)).slice(0,2).map(([f])=>CAM_BASE+f);
     const k=camisetas.length, opsEq=eq=>[eqBase,...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eqBase),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`).join("");
-    const fila=(c,i,reg)=>`<div class="cam-fila${reg?" regalo":""}"><img src="${fotoEq(c.eq||eqBase)}" alt="" data-fimg="${reg?"r":i}">
+    const fila=(c,i,reg)=>`<div class="cam-fila${reg?" regalo":""}">${reg?"":`<button class="cam-x" data-cx="${i}" aria-label="Quitar esta camiseta">✕</button>`}<img src="${fotoEq(c.eq||eqBase)}" alt="" data-fimg="${reg?"r":i}">
       <div><div class="et">${reg?"🎁 DE REGALO":"Camiseta "+(i+1)}</div><select data-ceq="${reg?"r":i}">${opsEq(c.eq||eqBase)}</select>
       <div class="nn"><input maxlength="5" placeholder="Nombre (máx. 5)" value="${esc(c.n)}" data-cn="${reg?"r":i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-cd="${reg?"r":i}"></div></div></div>`;
     const falta=PROP.camRegaloCada&&k?PROP.camRegaloCada-k:0, R=PROP.camRegaloCada;
@@ -312,6 +313,14 @@ function vistaPedido(){
   v.querySelectorAll("[data-mcat]").forEach(b=>b.onclick=()=>{mirarCat=b.dataset.mcat;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   v.querySelectorAll("[data-madd]").forEach(b=>b.onclick=()=>{agregar(b.dataset.madd,1,true);const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   v.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{const it=carro.find(x=>x.s===b.dataset.q);it.c+=+b.dataset.d;if(it.c<1)carro=carro.filter(x=>x!==it);guardar();vistaPedido()});
+  /* Quitar del pedido (Áureo, 20-dic-2026: «agregan camisetas y luego no las pueden borrar»): cada producto tiene «Quitar»,
+     las camisetas del pack tienen − / + en «Lo que llevas» y cada camiseta tiene su ✕. */
+  const reVer=()=>{const y=window.scrollY;vistaPedido();window.scrollTo(0,y)};
+  v.querySelectorAll("[data-quitar]").forEach(b=>b.onclick=()=>{const s=b.dataset.quitar;if(s==="__pack"){camisetas=[];delete datos.camReg}else{carro=carro.filter(x=>x.s!==s);delete camG[s];guardarCamG()}guardar();toast("Lo quitamos de tu pedido");reVer()});
+  v.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{if(+b.dataset.pk>0)camisetas.push({n:"",d:""});else camisetas.pop();guardar();reVer()});
+  v.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{camisetas.splice(+b.dataset.cx,1);guardar();reVer()});
+  v.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.gx.split("|"),it=carro.find(x=>x.s===s);camsG();if(camG[s])camG[s].splice(+i,1);
+    if(it){it.c-=1;if(it.c<1){carro=carro.filter(x=>x!==it);delete camG[s]}}guardarCamG();guardar();reVer()});
   const camDe=k=>k==="r"?(datos.camReg=datos.camReg||{n:"",d:""}):camisetas[+k];
   v.querySelectorAll("[data-cam]").forEach(b=>b.onclick=()=>{const k=+b.dataset.cam;camisetas=Array.from({length:k},(_,i)=>camisetas[i]||{n:"",d:""});const x=window.scrollY;vistaPedido();if(etapa==="camisetas")window.scrollTo(0,x)});
   v.querySelectorAll("[data-cn]").forEach(i=>i.oninput=()=>camDe(i.dataset.cn).n=i.value.toUpperCase());
