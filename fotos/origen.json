@@ -3104,6 +3104,12 @@
   "producto": "Steve mini",
   "protegida": true
  },
+ "stitch-grande-mini": {
+  "fecha": "2026-12-20T01:09:02",
+  "origen": "taller",
+  "producto": "Stitch grande mini",
+  "protegida": true
+ },
  "stitch-mini": {
   "fecha": "2026-11-20T11:57:34",
   "origen": "taller",
