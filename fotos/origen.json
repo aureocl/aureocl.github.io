@@ -278,6 +278,12 @@
   "producto": "blastoise-mini",
   "protegida": true
  },
+ "blastoise-pequeno-mini": {
+  "fecha": "2026-12-20T01:09:36",
+  "origen": "taller",
+  "producto": "Blastoise pequeño mini",
+  "protegida": true
+ },
  "blaziken-mini": {
   "fecha": "2026-12-13T09:17:21",
   "origen": "taller",
