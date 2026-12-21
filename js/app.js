@@ -13,7 +13,8 @@ document.addEventListener("click",e=>{
 document.getElementById("buscar").addEventListener("input",()=>{if(!location.hash)vistaCatalogo();else if(location.hash.startsWith("#b/")){const q=document.getElementById("buscar").value.trim();history.replaceState(null,"",q?"#b/"+encodeURIComponent(q):location.pathname+location.search);vistaCatalogo()}});
 /* Enter (o «Buscar»/«Ir» en el teclado del celular) = página con todas las coincidencias, con link propio (#b/…) para volver o compartir (Áureo, 9-dic-2026) */
 document.getElementById("buscar").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const b=e.target,q=b.value.trim();if(!q)return;b.blur();const h="#b/"+encodeURIComponent(q);if(location.hash===h)ruta();else location.hash=h});
-document.getElementById("volver").onclick=()=>{if(location.hash==="#pedido"&&paso>0){paso--;vistaPedido();return}history.length>1?history.back():(location.hash="")};
+/* Embudo de escudos (21-dic-2026): si se llegó a camisetas desde la página 1 (la ficha), ‹ vuelve a la ficha. */
+document.getElementById("volver").onclick=()=>{if(location.hash==="#pedido"&&embEntro&&pasos()[paso]==="camisetas"){history.back();return}if(location.hash==="#pedido"&&paso>0){paso--;vistaPedido();return}history.length>1?history.back():(location.hash="")};
 document.getElementById("carroFlot").onclick=()=>{paso=0;location.hash="#pedido"};
 document.getElementById("carroTop").onclick=()=>{paso=0;location.hash="#pedido"};
 document.getElementById("toastVer").onclick=()=>{document.getElementById("toast").classList.remove("ver");paso=0;location.hash="#pedido"};

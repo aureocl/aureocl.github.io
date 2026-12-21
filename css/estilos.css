@@ -701,3 +701,6 @@ body.en-pedido .carro-top{display:none}
 /* Vista previa (21-dic-2026): lo que habría salido al enviar, en pantalla (VISTA_PREVIA, config.js) */
 .previa-aviso{border-color:var(--oro);background:#fffaf0}
 .previa-pre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Consolas,monospace;background:#f6f4ef;border-radius:10px;padding:10px;margin:0;max-height:60vh;overflow:auto}
+
+/* Embudo de escudos, página 1 (21-dic-2026): link discreto bajo el botón */
+.emb-otro{display:inline-block;margin:10px 0 2px;font-size:13px;color:var(--suave);text-decoration:underline}

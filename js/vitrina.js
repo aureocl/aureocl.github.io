@@ -412,7 +412,8 @@ function ofertaCam(p){
 function ofertaCamBotones(p,cant){
   const box=document.querySelector(".oferta-cam:not(.of-cam-talla)");if(!box)return;
   box.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{packN=+b.dataset.pn;box.outerHTML=ofertaCam(p);ofertaCamBotones(p,cant)});
-  box.querySelector("[data-pack]").onclick=()=>{agregar(p.slug,cant(),true);camisetas=Array.from({length:packN},(_,i)=>camisetas[i]||{n:"",d:""});medir("OfertaAceptada",{oferta:"pack-ficha",camisetas:packN});fijarMeta();paso=0;location.hash="#pedido"};
+  box.querySelector("[data-pack]").onclick=()=>{if(enEmbudo(p))carro=carro.filter(x=>x.s!==embS);   /* página 1: el escudo que dejó el embudo no se duplica */
+    agregar(p.slug,cant(),true);camisetas=Array.from({length:packN},(_,i)=>camisetas[i]||{n:"",d:""});medir("OfertaAceptada",{oferta:"pack-ficha",camisetas:packN});fijarMeta();paso=0;location.hash="#pedido"};
 }
 /* Volver al mismo lugar (Áureo, 23-nov-2026): al entrar a un producto desde el inicio o una categoría se guarda dónde ibas
    (scroll de la página y de cada franja); al volver atrás se deja todo igual. */
@@ -436,13 +437,30 @@ function ofertaTalla(p,n){const t=tallaCam(p),u=p.precio,ahora=precioTallaN(t,n)
 function ofertaTallaBotones(p,set){const box=document.getElementById("ofTalla");if(!box)return;
   box.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>set(+b.dataset.tn));
   box.querySelector("[data-tpack]").onclick=()=>{const n=+box.querySelector("[data-tpack]").dataset.tpack;agregar(p.slug,n,true);medir("OfertaAceptada",{oferta:"camisetas-"+tallaCam(p),camisetas:n});fijarMeta();paso=0;location.hash="#pedido"}}
+/* ---------- Embudo de escudos, página 1 de 4 (21-dic-2026) ----------
+   La ficha de un escudo con precio es el paso 1 cuando el pedido está vacío y no es modo equipo: un solo botón «Quiero mi escudo»
+   que agrega el escudo y va directo al paso de camisetas del pedido. También sigue siendo la página 1 si el pedido solo tiene el
+   escudo que puso este embudo (mismo escudo, cualquier tamaño), para volver atrás sin duplicarlo. En otro caso, la ficha de siempre. */
+let embS="";try{embS=sessionStorage.getItem("aureo-emb")||""}catch(e){}
+let embEntro=false;   /* se entró al pedido desde la página 1: ‹ en camisetas vuelve a la página 1 (app.js) */
+const soloEmb=p=>{if(camisetas.length)return false;if(!carro.length)return true;const g=grupoDe(p.slug);
+  return carro.length===1&&carro[0].c===1&&carro[0].s===embS&&(embS===p.slug||!!(g&&g.some(([s])=>s===embS)))};
+const enEmbudo=p=>!EQUIPO&&esEscudo(p)&&!!p.precio&&soloEmb(p);
+const cajaEnFicha=()=>{if(VISTA_PREVIA){const m=location.search.match(/[?&]caja=([01])(&|$)/);if(m)return m[1]==="1"}return!!(typeof EMBUDO!=="undefined"&&EMBUDO.ofertaEnFicha)};
+const txtEmb=p=>`Quiero mi escudo · ${clp(p.precio)}`;
+function embudoSigue(p){
+  carro=carro.filter(x=>x.s!==embS);agregar(p.slug,1,true);embS=p.slug;try{sessionStorage.setItem("aureo-emb",embS)}catch(e){}
+  medir("EmbudoDecision",{paso:1,decision:"sigue",rama:"E",producto:p.nombre});
+  metaRegalo=0;fijarMeta();paso=Math.max(0,pasos().indexOf("camisetas"));embEntro=true;location.hash="#pedido"}
 const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if(!p){location.hash="";return}
   if(p.slug!==s){location.replace("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
-  const sv=scrollVar;scrollVar=null;modo("en-ficha",p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
+  const emb=enEmbudo(p);embEntro=false;   /* embudo de escudos: esta ficha es la página 1 de 4 */
+  const sv=scrollVar;scrollVar=null;modo("en-ficha",emb?"Paso 1 de 4 · Tu escudo":p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
+  if(emb)medir("EmbudoPaso",{paso:1,rama:"E",producto:p.nombre});
   /* Material real (PILOTO): también para la versión que hoy se vende (Colo-Colo azul marino → «colo-colo», vía ALIAS; 21-dic-2026) */
   const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||PILOTO[ALIAS[p.slug]]||null;
   const grp=grupoDe(p.slug),base=grp&&porSlug(grp[0][0])||p;
@@ -464,8 +482,10 @@ function vistaFicha(s){
       <div class="datos">${dimension(p)?`<span class="dato dato-dim">${dimension(p)==="3D"?"🧊 Figura 3D, de pie":"🖼️ 2D, para colgar"}</span>`:""}${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz?`<span class="dato">🧩 +${pz} piezas</span>`:""}${esEscudo(p)?`<span class="dato">⏳ 2 a 3 horas</span>`:""}</div>
       ${grp&&grp.filter(([s])=>porSlugX(s)).length>1?`<div class="variantes"><div class="v-tit">${esTam(grp)?"Elige el tamaño":"Elige la versión"}</div><div class="v-ops">${grp.map(([s,l])=>{const v=porSlugX(s);return v?`<button class="v-op${s===p.slug?" sel":""}${v.oculto?" oculto":""}" data-var="${s}"><b>${esc(l)}${v.oculto?" · Oculto":""}</b>${v.tam?`<span>${esc(v.tam)}</span>`:""}${v.precio?`<span class="v-precio">${clp(v.precio)}</span>`:""}</button>`:""}).join("")}</div></div>`:""}
       ${p.precio?`<div class="f-precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}<b>${clp(p.precio)}</b><span>${p.precio>=GRATIS_DESDE?"Envío gratis en Santiago":"Envío gratis en Santiago desde $20.000"} · a todo Chile desde ${clp(GRATIS_CHILE)}</span></div>`:`<div class="f-precio"><b style="font-size:20px">${esc(p.det||"Precio a consultar")}</b></div>`}
-      ${p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
-      ${esEscudo(p)&&p.precio?ofertaCam(p):""}${tallaCam(p)&&p.precio?`<div id="ofTalla">${ofertaTalla(p,1)}</div>`:""}
+      ${emb?`<div class="cta-info"><button class="btn-grande" data-cta>${txtEmb(p)}</button></div>
+      <a class="emb-otro" href="#c/${esIntl(p)?"escudos-internacionales":"escudos-chilenos"}" data-otro-eq>¿No es tu equipo?</a>`
+      :p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
+      ${esEscudo(p)&&p.precio&&(!emb||cajaEnFicha())?ofertaCam(p):""}${tallaCam(p)&&p.precio?`<div id="ofTalla">${ofertaTalla(p,1)}</div>`:""}
       <ul class="confianza"><li>📦 Llega en caja, con las piezas separadas por color</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div>
   </div>
@@ -476,7 +496,7 @@ function vistaFicha(s){
   <div class="bloque split"><div>${fotoO("armando","[Foto armándolo]")}</div><div><h3>La idea: lo armas tú</h3>
     <p>No te lo mandamos armado, y es a propósito. Lo que uno arma con sus manos lo quiere más: cada fila es tuya, y cuando lo cuelgas sabes lo que te costó dejarlo perfecto.</p>
     <p>No es un cuadro que compraste: <b>es uno que hiciste</b>.</p>
-    <button class="btn-grande oro cta-medio" data-cta>Lo quiero · ${p.precio?clp(p.precio):""}</button></div></div>
+    <button class="btn-grande oro cta-medio" data-cta>${emb?txtEmb(p):`Lo quiero · ${p.precio?clp(p.precio):""}`}</button></div></div>
   <div class="bloque split inv"><div>${fotoO("pared","[Foto: el escudo colgado en una pared]")}</div><div><h3>Del porte de un póster</h3><p>${p.tam?`Armado mide <b>${esc(p.tam)}</b>${pz?`, con más de ${pz} piezas`:""}.`:""} Se ve desde la puerta, en tu pieza, el living o la oficina.</p></div></div>
   <div class="bloque split"><div>${pl?`<div class="placeholder video" style="aspect-ratio:1/1">[Aquí va el timelapse del armado, 15 a 20 s, sin sonido. Ya existe en los reels de Colo-Colo]</div>`:`<div class="placeholder video">[Video corto del armado, 15 a 20 s, vertical]</div>`}</div><div><h3>Una tarde de panorama</h3><p>Son 2 a 3 horas: solo, en familia o con amigos. Vas fila por fila con el instructivo impreso y ves cómo aparece tu escudo.</p></div></div>
   <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">
@@ -503,7 +523,7 @@ function vistaFicha(s){
     <div><i>💬</i><b>Te ayudamos a armarlo</b>Si te trabas, nos escribes y te guiamos.</div>
     <div><i>📦</i><b>Seguimiento</b>Te mandamos el número apenas sale.</div>
     <div><i>🛠️</i><b>Llega bien</b>Si algo llega dañado, te lo solucionamos.</div></div>
-    ${p.precio?`<button class="btn-grande oro cta-medio" style="max-width:420px" data-cta>Lo quiero · ${clp(p.precio)}</button>`:""}</div>
+    ${p.precio?`<button class="btn-grande oro cta-medio" style="max-width:420px" data-cta>${emb?txtEmb(p):`Lo quiero · ${clp(p.precio)}`}</button>`:""}</div>
   <div class="bloque quienes"><div class="placeholder foto">[Foto de Javi y Caro armando o empacando]</div><div><h3>Quiénes somos</h3>
     <p>Somos Javi y Caro. Diseñamos cada escudo pieza por pieza, lo empacamos nosotros y te atendemos por WhatsApp, de persona a persona.</p>
     <p><a href="${INSTAGRAM}" target="_blank" rel="noopener">Míranos en Instagram @aureo.cl →</a></p>
@@ -514,9 +534,9 @@ function vistaFicha(s){
     <details><summary>¿Cuánto demora en llegar?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte (Arica a Coquimbo) y sur (Araucanía a Los Lagos) 3 a 6, Aysén y Magallanes 5 a 10.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>Lo mandamos directo a quien lo recibe. Márcalo al completar tus datos.</p></details></div>
-  ${otros.length?`<div class="bloque"><h3>${esEscudo(p)?"Otros escudos":"También te puede gustar"}</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
+  ${otros.length&&!emb?`<div class="bloque"><h3>${esEscudo(p)?"Otros escudos":"También te puede gustar"}</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
   </div>
-  ${p.precio?`<div class="barra-fija"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div>
+  ${emb?`<div class="barra-fija"><button class="btn-grande" data-cta id="agregarF">${txtEmb(p)}</button></div>`:p.precio?`<div class="barra-fija"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div>
     <button class="btn-grande" data-cta id="agregarF">Agregar al pedido · ${clp(p.precio)}</button></div>`:
     `<div class="barra-fija"><a class="btn-grande wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Áureo, me interesa: "+p.nombre+". ¿Me cuentas más?")}">Preguntar por WhatsApp</a></div>`}`;
   document.querySelectorAll("[data-var]").forEach(b=>b.onclick=()=>{if(b.dataset.var!==p.slug){scrollVar=window.scrollY;location.replace("#p/"+b.dataset.var)}});
@@ -526,8 +546,9 @@ function vistaFicha(s){
     const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(precioFicha(p,cant))}`};
     document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
     document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p))upd();
-    document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
+    document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{if(emb){embudoSigue(p);return}agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
+    const oe=document.querySelector("[data-otro-eq]");if(oe)oe.addEventListener("click",()=>medir("EmbudoDecision",{paso:1,decision:"otro-equipo",rama:"E",producto:p.nombre}));
     if(tallaCam(p)){const of=document.getElementById("ofTalla"),set=k=>{cant=k;upd();of.innerHTML=ofertaTalla(p,Math.min(3,Math.max(1,k)));ofertaTallaBotones(p,set)};
       document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1)set(cant-1)});document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>set(cant+1));
       ofertaTallaBotones(p,set);upd()}

@@ -111,6 +111,7 @@ function vistaPedido(){
   if(paso>=S.length)paso=S.length-1;
   fijarMeta();
   const etapa=S[paso], T=totales(), tc=tramosCombo(), sola=solaFila();
+  if(etapa==="pedido")embEntro=false;   /* ya pasó por «Lo que llevas»: ‹ sigue el pedido de siempre (embudo, vitrina.js) */
   const e0=escudosEn()[0], h=e0?hincha(e0.p):null, apodo=h?h[0]:"hincha";
   let html="", pie="";
 

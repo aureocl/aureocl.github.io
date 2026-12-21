@@ -35,6 +35,9 @@ const carrusel = () => { const c = CAMISETAS.map(([f,n,club])=>`<div class="cam"
    las minis y figuras chicas no suman, y en «Seguir mirando» no aparecen. La meta es lo que llevaba (mínimo $13.000) + regaloMas.
    camRegaloCada: llevando 5 camisetas del pack, la 6.ª va de regalo. */
 const PROP = { coleccionDesc:0.2, barra:true, regaloMas:10000, regaloMinProducto:13000, porPoco:true, empaque:2000, descPorEscudo:2000, camRegaloCada:5, prioridad:3000 };
+/* Embudo de escudos «una página, un paso» (21-dic-2026). ofertaEnFicha: el cuadro rojo «🔥 Oferta especial» en la página 1 (la
+   ficha del escudo con el pedido vacío). Solo en vista previa, ?caja=1 / ?caja=0 en la URL lo fuerza para comparar las dos. */
+const EMBUDO = { ofertaEnFicha: false };
 /* Fuera de las ofertas del pedido (Áureo, 6-dic-2026: «estamos muy cortos de blanco y negro»): estos productos siguen en el
    catálogo, pero nunca se ofrecen en el checkout (minis «por poco», colección). Slug del producto; se saca de aquí cuando vuelva el stock. */
 const SIN_STOCK = ["pelota-de-futbol-mini"];
