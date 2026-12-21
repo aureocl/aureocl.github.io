@@ -980,6 +980,12 @@
   "origen": "laboratorio",
   "producto": "deportes-temuco"
  },
+ "deportes-vallenar": {
+  "fecha": "2026-12-21T00:03:18",
+  "origen": "taller",
+  "producto": "Deportes Vallenar",
+  "protegida": true
+ },
  "deportivo-tachira": {
   "fecha": "2026-12-02T00:33:14",
   "origen": "taller",
