@@ -443,7 +443,8 @@ function vistaFicha(s){
   if(p.slug!==s){location.replace("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
   const sv=scrollVar;scrollVar=null;modo("en-ficha",p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
-  const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||null;
+  /* Material real (PILOTO): también para la versión que hoy se vende (Colo-Colo azul marino → «colo-colo», vía ALIAS; 21-dic-2026) */
+  const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||PILOTO[ALIAS[p.slug]]||null;
   const grp=grupoDe(p.slug),base=grp&&porSlug(grp[0][0])||p;
   const pz=(grp&&(grp.find(([s])=>s===p.slug)||[])[2])||(h&&!esVarSec(p)?h[1]:null)||PIEZAS[p.slug]||null;
   const nombreCorto=(NOMBRE_VARIANTES[base.slug]||base.nombre).replace(/ \(.*\)$/,"");
