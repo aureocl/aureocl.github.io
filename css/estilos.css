@@ -695,3 +695,7 @@ body.en-pedido .carro-top{display:none}
 .item .quitar{display:block;margin-top:3px;padding:2px 0;border:0;background:none;color:var(--suave);text-decoration:underline;font-size:12px;font-weight:400;cursor:pointer}
 .cam-fila{position:relative}
 .cam-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border:1px solid var(--linea);border-radius:50%;background:#fff;color:var(--suave);font-size:13px;line-height:1;cursor:pointer;z-index:1}
+
+/* Vista previa (21-dic-2026): lo que habría salido al enviar, en pantalla (VISTA_PREVIA, config.js) */
+.previa-aviso{border-color:var(--oro);background:#fffaf0}
+.previa-pre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Consolas,monospace;background:#f6f4ef;border-radius:10px;padding:10px;margin:0;max-height:60vh;overflow:auto}

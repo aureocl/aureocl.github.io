@@ -443,7 +443,7 @@ function recEnlazar(){
   el.addEventListener("input",()=>{const t=tel8w(el.value);clearTimeout(recTimer);
     if(datos.rec&&datos.rec.t!==t){datos.rec=null;datos.recOf=null;const x=window.scrollY;vistaPedido();window.scrollTo(0,x);document.getElementById("fTel").focus();return}
     if(datos.recOf&&datos.recOf.t!==t){datos.recOf=null;recPintar()}
-    if(t.length<8||String(el.value).replace(/\D/g,"").length<8||t===recPedido||datos.rec||typeof API_BASE==="undefined"||!API_BASE)return;
+    if(t.length<8||String(el.value).replace(/\D/g,"").length<8||t===recPedido||datos.rec||typeof API_BASE==="undefined"||!API_BASE||VISTA_PREVIA)return;
     recTimer=setTimeout(()=>{recPedido=t;
       fetch(API_BASE+"/cliente",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({tel:el.value})}).then(r=>r.ok?r.json():null).then(r=>{
         if(!r||!r.encontrado||tel8w((document.getElementById("fTel")||{}).value)!==t||datos.rec)return;
@@ -493,13 +493,14 @@ function pedirNumero(){
 }
 /** Pide a Cloudflare el siguiente N° («» si no responde). También lo usa ⚡ Ingreso rápido (interno.js). */
 function numeroNuevo(){
+  if(VISTA_PREVIA)return Promise.resolve("AU-PRUEBA-001");   // vista previa: número de mentira, sin llamar a Cloudflare
   if(typeof API_BASE==="undefined"||!API_BASE)return Promise.resolve("");
   const pedir=()=>fetch(API_BASE+"/numero",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:"{}"})
     .then(r=>r.json()).then(r=>r&&r.ok&&/^AU-\d{3,7}$/.test(r.id)?r.id:"").catch(()=>"");
   return pedir().then(n=>n||new Promise(ok=>setTimeout(ok,1500)).then(pedir));   // un segundo intento antes de caer al respaldo
 }
 /** El N° de este carro: el correlativo si ya llegó; si no, el de respaldo con fecha (queda fijo para reenvíos). */
-const numeroPedido=()=>(/^AU-\d/.test(datos.nPed||"")?datos.nPed:(datos.nPed=nuevoId()));
+const numeroPedido=()=>(/^AU-(\d|PRUEBA-)/.test(datos.nPed||"")?datos.nPed:(datos.nPed=nuevoId()));
 function nuevoId(){const d=new Date(),pad=n=>String(n).padStart(2,"0");return`AU-${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.floor(900+Math.random()*100)}`}
 /* Modo equipo: espera la respuesta de la bandeja para decir si quedó guardado. El número se mantiene al reintentar (no duplica). */
 async function guardarEquipo(b){
@@ -507,6 +508,7 @@ async function guardarEquipo(b){
   if(!datos.nPed)await pedirNumero();   // modo equipo sí puede esperar: no abre WhatsApp
   const F=totalFinal();datos.idEq=datos.idEq||numeroPedido();const id=datos.idEq;
   const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
+  if(VISTA_PREVIA){b.disabled=false;b.textContent="Guardar en la bandeja";mostrarPrevia("",armarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:""}),vistaPedido);return}
   guardarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:""},true)
     .then(r=>{if(!r||!r.ok)throw new Error((r&&r.error)||"");ultimo={id,total:F.total,link:"",equipo:true};location.hash="#listo"})
     .catch(()=>{b.disabled=false;b.textContent="No se pudo guardar · Reintentar";toast("No se guardó. Revisa la señal y aprieta de nuevo.")});
@@ -523,6 +525,9 @@ function enviarPedido(pagado){
     cta?`Ya transferi a la cuenta de ${cta}. Te envio el comprobante.`:"Quedo atento/a para transferir."];
   const texto=sinTildes(M.join("\n")),link=waURL(texto);
   const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
+  /* Vista previa: no se guarda, no se abre WhatsApp y no queda marcado como enviado; se muestra lo que habría salido. */
+  if(VISTA_PREVIA){const p=armarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:cta});if(datos.rec)p.recompra=true;
+    medir("InitiateCheckout",{value:F.total,currency:"CLP",num_items:items().reduce((s,x)=>s+x.c,0)});mostrarPrevia(texto,p,vistaPedido);return}
   guardarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:cta});
   medir("InitiateCheckout",{value:F.total,currency:"CLP",num_items:items().reduce((s,x)=>s+x.c,0)});
   /* El carro NO se vacía aquí: si WhatsApp no se abre o la persona vuelve, el pedido sigue ahí.
@@ -539,16 +544,15 @@ function enviarPedido(pagado){
 /* Pedido a Cloudflare (fase 2, paso 1, 4-dic-2026): es la entrada principal y desde ahí pasa solo a Google.
    Se lee la respuesta y, si no llega, se reintenta (3 s, 10 s, 30 s, 90 s; si la persona salió a WhatsApp, sigue al volver).
    El envío directo a Google se mantiene como respaldo: Google ignora un N° repetido. */
-function copiaCloudflare(p,n,siFalla){if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS){if(siFalla)siFalla();return}n=n||0;
+function copiaCloudflare(p,n,siFalla){if(VISTA_PREVIA)return;if(typeof API_PEDIDOS==="undefined"||!API_PEDIDOS){if(siFalla)siFalla();return}n=n||0;
   const otra=()=>{if(n<4)setTimeout(()=>copiaCloudflare(p,n+1,siFalla),[3e3,1e4,3e4,9e4][n]);else if(siFalla)siFalla()};
   try{fetch(API_PEDIDOS,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
     .then(r=>{if(r.status>=500||r.status===429)otra()}).catch(otra)}catch(e){otra()}}
-function guardarPedido({id,e,mod,base,g,pagoA},esperar){
-  if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
-  try{
+/* El pedido tal como viaja a Cloudflare y a Google (la vista previa lo muestra sin mandarlo). */
+function armarPedido({id,e,mod,base,g,pagoA}){
     const T=totales(),eqB=eqBase();
     const r=camRegalo()?(datos.camReg||{}):null;
-    const p={tipo:"pedido",id,
+    return {tipo:"pedido",id,
       cliente:{nombre:g("fNom"),tel:g("fTel"),mail:g("fMail"),entrega:mod,region:g("fReg"),comuna:g("fCom"),dir:g("fDir"),necesita:""},
       items:items().map(x=>({n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})})),
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
@@ -557,6 +561,12 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
       empaque:T.emp||0,dedicatoria:(T.emp?empaques().map(textoEmp).filter(Boolean).join(" | ").slice(0,120):dePara())||"",
       empaques:T.emp?empaques().map(e=>({de:(e.de||"").trim(),para:(e.para||"").trim(),ded:(e.ded||"").trim()})):[],descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
+}
+function guardarPedido(o,esperar){
+  if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
+  if(VISTA_PREVIA)return esperar?Promise.reject(new Error("vista previa")):undefined;   // candado: nunca sale en vista previa
+  try{
+    const p=armarPedido(o);
     /* Recompra: la página solo conoce los datos tapados; los completa Cloudflare. Por eso NO se manda directo a Google (llegaría
        sin dirección y Google se queda con el primero que llega): solo si Cloudflare falla 5 veces, con el aviso para pedirlos. */
     if(datos.rec&&!esperar){p.recompra=true;copiaCloudflare(p,0,()=>{p.cliente.necesita="RECOMPRA: misma direccion que su compra anterior (completala desde su pedido anterior)";
@@ -580,12 +590,26 @@ const waURL=(t,m)=>{const e=encodeURIComponent(t);m=m||(esCel()?"app":"web");
 const numeroWA=()=>{const n=String(WHATSAPP);return n.length===11&&n.startsWith("569")?`+56 9 ${n.slice(3,7)} ${n.slice(7)}`:"+"+n};
 let waAbrio=null;
 function abrirWhatsApp(texto){
+  if(VISTA_PREVIA){mostrarPrevia(texto,null,vistaPedido);return}   // candado: en vista previa nunca se abre WhatsApp
   waAbrio=null;
   if(esCel()){
     document.addEventListener("visibilitychange",()=>{if(document.hidden)waAbrio=true},{once:true});
     location.href=waURL(texto,"app");
     setTimeout(()=>{if(waAbrio)return;waAbrio=false;avisoWA()},2000);
   }else{const w=window.open(waURL(texto,"web"),"_blank");waAbrio=!!w;if(!w)avisoWA()}
+}
+/* Vista previa (VISTA_PREVIA, config.js): en vez de enviar, muestra el mensaje de WhatsApp y el pedido que habrían salido.
+   Quedan también en window.PREVIA (y los eventos de medición en window.MEDIDOS). «volver» redibuja la pantalla de antes. */
+function mostrarPrevia(texto,p,volver){
+  window.PREVIA={texto:texto||"",pedido:p||null};
+  modo("en-pedido","Vista previa");window.scrollTo(0,0);
+  const v=document.getElementById("vista");
+  v.innerHTML=`<div class="wrap pedido"><div class="panel previa-aviso"><h3>Vista previa: no se envió nada</h3>
+    <p class="nota" style="margin:0">Esta página está abierta desde tu computador o tu red, no desde la web pública. No se guardó el pedido, no se abrió WhatsApp y no se mandó ninguna medición. Esto es lo que habría salido:</p></div>
+    ${texto?`<div class="panel"><h3>Mensaje de WhatsApp</h3><pre class="previa-pre" id="previaWA">${esc(texto)}</pre></div>`:""}
+    ${p?`<div class="panel"><h3>Pedido (bandeja y Cloudflare)</h3><pre class="previa-pre" id="previaJSON">${esc(JSON.stringify(p,null,2))}</pre></div>`:""}</div>
+    <div class="barra-fija"><button class="btn-grande" data-previa-volver>Volver</button></div>`;
+  v.querySelector("[data-previa-volver]").onclick=()=>{if(typeof volver==="function")volver();else history.back()};
 }
 function avisoWA(){const a=document.getElementById("waAviso");if(!a)return;a.classList.add("fallo");const f=a.querySelector("[data-falla]");if(f)f.hidden=false;a.scrollIntoView({behavior:"smooth",block:"center"})}
 function enviadoReciente(){try{const x=JSON.parse(localStorage.getItem("aureo-enviado")||"null");return x&&Date.now()-x.t<2*864e5?x:null}catch(e){return null}}

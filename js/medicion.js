@@ -4,7 +4,10 @@
 
 /* Medición: si la página tiene el píxel de Meta (fbq), manda el evento; si no, solo lo anota en la consola.
    Además anota el paso en la visita (ver abajo). */
-function medir(ev,d={}){try{if(window.fbq){["ViewContent","AddToCart","InitiateCheckout","Purchase"].includes(ev)?fbq("track",ev,d):fbq("trackCustom",ev,d)}}catch(e){}
+/* Vista previa (VISTA_PREVIA, config.js): nada al píxel ni a las visitas; cada evento queda en window.MEDIDOS para revisarlo. */
+const enPrevia=()=>typeof VISTA_PREVIA!=="undefined"&&VISTA_PREVIA;
+function medir(ev,d={}){if(enPrevia()){try{(window.MEDIDOS=window.MEDIDOS||[]).push({ev,d,t:Date.now()})}catch(e){}}
+  try{if(window.fbq&&!enPrevia()){["ViewContent","AddToCart","InitiateCheckout","Purchase"].includes(ev)?fbq("track",ev,d):fbq("trackCustom",ev,d)}}catch(e){}
   try{VISITA.evento(ev,d)}catch(e){}console.debug("[medir]",ev,d)}
 
 /* ---------- Visitas (W4, 25-nov-2026) ----------
@@ -24,7 +27,7 @@ const VISITA=(()=>{
   const grabar=(s,k,v)=>{try{s&&s.setItem(k,JSON.stringify(v))}catch(e){}};
   const corto=(t,n=80)=>String(t||"").replace(/\s+/g," ").trim().slice(0,n);
   const sumar=(L,x,max=40)=>{x=corto(x);if(x&&!L.includes(x)&&L.length<max)L.push(x)};
-  const AFUERA=/localhost|127\.0\.0\.1|\.local$/.test(location.hostname)&&!/[?&]medir=1/.test(location.search);
+  const AFUERA=enPrevia()||/localhost|127\.0\.0\.1|\.local$/.test(location.hostname)&&!/[?&]medir=1/.test(location.search);  /* vista previa: nunca, ni con ?medir=1 */
   const BOT=navigator.webdriver||/bot|crawl|spider|headless|lighthouse|facebookexternalhit|preview/i.test(navigator.userAgent);
 
   let visitante=null;try{visitante=loc&&loc.getItem("aureo-visitante")}catch(e){}
