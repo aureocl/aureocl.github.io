@@ -986,6 +986,12 @@
   "producto": "Deportes Vallenar",
   "protegida": true
  },
+ "deportes-vallenar-grande": {
+  "fecha": "2026-12-21T00:03:27",
+  "origen": "taller",
+  "producto": "Deportes Vallenar Grande",
+  "protegida": true
+ },
  "deportes-vallenar-mediano": {
   "fecha": "2026-12-21T00:03:23",
   "origen": "taller",
