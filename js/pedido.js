@@ -203,7 +203,7 @@ function vistaPedido(){
     const n0=nEscudos(), desc=descEscudos(n0+1)-descEscudos(n0), otros=P.filter(x=>esEscudo(x)&&x.precio&&x.slug!==e0.s).slice(0,9);
     html=`<div class="oferta">${tag("2 de 2")}<div class="t1">Una sola vez, aquí</div>
       <h2>¿Alguien más en tu familia es hincha?</h2>
-      <p style="margin:0">Llévale el suyo: <b>por cada escudo extra te descontamos ${clp(PROP.descPorEscudo)}</b> (2 escudos = ${clp(descEscudos(2))} menos, 3 = ${clp(descEscudos(3))} menos, 4 = ${clp(descEscudos(4))} menos, y así). Viajan juntos, en el mismo envío.</p>
+      <p style="margin:0">Llévale el suyo: <b>por cada escudo extra te descontamos ${clp(PROP.descPorEscudo)}</b>. Viajan juntos, en el mismo envío.</p>
       <button class="op" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center" data-seg="${e0.s}">${img(e0.p)}<span style="text-align:left"><b>Otro ${esc(e0.p.nombre)}</b><s style="color:var(--suave)">${clp(e0.p.precio)}</s> <b style="display:inline">${clp(e0.p.precio-desc)}</b></span></button>
       <p class="nota" style="margin-top:12px">O elige el de otro equipo:</p>
       <div class="elige">${otros.map(x=>`<button data-seg="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</button>`).join("")}</div></div>
