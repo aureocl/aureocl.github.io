@@ -1202,6 +1202,12 @@
   "producto": "El Grito",
   "protegida": true
  },
+ "el-sol": {
+  "fecha": "2026-12-24T15:04:00",
+  "origen": "taller",
+  "producto": "El Sol",
+  "protegida": true
+ },
  "elefante-mini": {
   "fecha": "2026-12-24T13:26:16",
   "origen": "taller",
