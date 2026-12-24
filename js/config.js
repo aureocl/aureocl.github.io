@@ -94,11 +94,11 @@ const VARIANTES = [
   /* Colo-Colo: a la venta el azul de siempre (24-dic-2026, Caro: el azul marino ya no está disponible). El azul marino (AZM-01,
      principal del 15 al 24-dic) va con Mostrar «Oculto» en la planilla: oculto a clientes, en gris en modo equipo. */
   [["colo-colo","Azul","2.500"],["colo-colo-azul-marino","Azul marino","2.500"]],
-  /* Azul marino AZM-01 en 4 escudos más (15-dic-2026, Áureo): mismo dibujo y precio; las originales van con Mostrar «Oculto».
-     La Calera y Everton son versión; Inter y Manchester City se agrupan por tamaño (sus originales se agrupan solos en modo
-     equipo, en gris). Links viejos a una original oculta: REEMPLAZO_OCULTO. */
-  [["union-la-calera-azul-marino","Azul marino","1.700"],["union-la-calera","Azul","1.700"]],
-  [["everton-azul-marino","Azul marino","2.400"],["everton","Azul","2.400"]],
+  /* La Calera, Everton, Inter y Manchester City: a la venta las originales (24-dic-2026, Caro: azul marino no disponible). Las
+     azul marino (AZM-01, principales del 15 al 24-dic) van con Mostrar «Oculto». Inter y Manchester City originales se agrupan
+     solos por tamaño (base.js); los links a una azul marino oculta: REEMPLAZO_OCULTO. */
+  [["union-la-calera","Azul","1.700"],["union-la-calera-azul-marino","Azul marino","1.700"]],
+  [["everton","Azul","2.400"],["everton-azul-marino","Azul marino","2.400"]],
   [["inter-azul-marino","Chico","1.800"],["inter-grande-azul-marino","Grande","2.400"]],
   [["manchester-city-azul-marino","Chico","1.600"],["manchester-city-mediano-azul-marino","Mediano","2.100"],["manchester-city-grande-azul-marino","Grande","3.200"]],
   [["chelsea","Chico","1.900"],["chelsea-grande","Grande","2.800"]],
@@ -126,5 +126,5 @@ const NOMBRE_VARIANTES = {"colo-colo-azul-marino":"Colo-Colo","union-la-calera-a
 /* Original oculta → su reemplazo, para que un link viejo (#p/inter) abra la versión a la venta (15-dic-2026). */
 /* 18-dic-2026 (Áureo: «Sí, ocúltalas»): Messi, Ronaldo, Argentina y el pack van con Mostrar «Oculto»; sus links (anuncios)
    abren la Camiseta personalizable del mismo tamaño. */
-const REEMPLAZO_OCULTO = {"camiseta-messi-barcelona-mediana":"camiseta-personalizada-mediana","camiseta-messi-barcelona-grande":"camiseta-personalizada-grande","camiseta-messi-barcelona-gigante":"camiseta-personalizada-gigante","camiseta-ronaldo-portugal-mediana":"camiseta-personalizada-mediana","camiseta-ronaldo-portugal-grande":"camiseta-personalizada-grande","camiseta-ronaldo-portugal-gigante":"camiseta-personalizada-gigante","camiseta-argentina-messi-10-mediana":"camiseta-personalizada-mediana","camiseta-argentina-messi-10-grande":"camiseta-personalizada-grande","camiseta-argentina-messi-10-gigante":"camiseta-personalizada-gigante","pack-messi-ronaldo-medianas":"camiseta-personalizada-mediana","pack-messi-ronaldo-grandes":"camiseta-personalizada-grande","pack-messi-ronaldo-gigantes":"camiseta-personalizada-gigante","inter":"inter-azul-marino","inter-grande":"inter-grande-azul-marino","manchester-city":"manchester-city-azul-marino","manchester-city-mediano":"manchester-city-mediano-azul-marino","manchester-city-grande":"manchester-city-grande-azul-marino"};
+const REEMPLAZO_OCULTO = {"camiseta-messi-barcelona-mediana":"camiseta-personalizada-mediana","camiseta-messi-barcelona-grande":"camiseta-personalizada-grande","camiseta-messi-barcelona-gigante":"camiseta-personalizada-gigante","camiseta-ronaldo-portugal-mediana":"camiseta-personalizada-mediana","camiseta-ronaldo-portugal-grande":"camiseta-personalizada-grande","camiseta-ronaldo-portugal-gigante":"camiseta-personalizada-gigante","camiseta-argentina-messi-10-mediana":"camiseta-personalizada-mediana","camiseta-argentina-messi-10-grande":"camiseta-personalizada-grande","camiseta-argentina-messi-10-gigante":"camiseta-personalizada-gigante","pack-messi-ronaldo-medianas":"camiseta-personalizada-mediana","pack-messi-ronaldo-grandes":"camiseta-personalizada-grande","pack-messi-ronaldo-gigantes":"camiseta-personalizada-gigante","inter-azul-marino":"inter","inter-grande-azul-marino":"inter-grande","manchester-city-azul-marino":"manchester-city","manchester-city-mediano-azul-marino":"manchester-city-mediano","manchester-city-grande-azul-marino":"manchester-city-grande"};
 VARIANTES.forEach(g=>g.slice(1).forEach(([s])=>{if(!ALIAS[s])ALIAS[s]=ALIAS[g[0][0]]||g[0][0]}));
