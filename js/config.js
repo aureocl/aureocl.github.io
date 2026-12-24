@@ -55,6 +55,15 @@ const PILOTO = {"colo-colo": {
   clientes: [["cliente1","Ya en la pared de un Albo"],["cliente2","«Muy entretenido, y eso que soy malo para las manualidades»"],["real","Así queda armado, de verdad"]],
   cita: "Ya armé el escudo del más grande. Gracias, fue muy entretenido, y eso que soy malo para las manualidades.",
   hincha: "Desde 1925, el Cacique. En 1991, el primer equipo chileno campeón de América. Y sobre el escudo, la franja negra por David Arellano, su fundador: la vas a armar fila por fila.",
+},
+/* Azul marino (24-dic-2026): solo las fotos reales. hero, pared, detalle y caja muestran el azul anterior como si fuera lo que
+   llega, así que no van; las de clientes dicen el tono. Tampoco la frase de la franja negra: este escudo no la lleva. */
+"colo-colo-azul-marino": {
+  carpeta: "colo-colo/", galeria: ["../../fotos/colo-colo-azul-marino","armando"],
+  armando: "armando",
+  clientes: [["cliente1","Ya en la pared de un Albo (en el azul anterior)"],["cliente2","«Muy entretenido, y eso que soy malo para las manualidades» (en el azul anterior)"],["real","Así queda armado, de verdad (en el azul anterior; hoy va en azul marino)"]],
+  cita: "Ya armé el escudo del más grande. Gracias, fue muy entretenido, y eso que soy malo para las manualidades.",
+  hincha: "Desde 1925, el Cacique. En 1991, el primer equipo chileno campeón de América.",
 }};
 const fp = (pl, k) => LANDING_BASE + pl.carpeta + k + ".jpg";
 /* Cuentas para transferir (Áureo, 20-nov-2026): salen en la pantalla «Paga y envía» antes de WhatsApp, con botón Copiar.

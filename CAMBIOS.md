@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 24-dic-2026 · Mac (Caro, Claude) · W1 · **Colo-Colo azul marino con sus fotos reales** (Caro: «le devuelvo sus fotos reales»). Desde el 15-dic la principal es `colo-colo-azul-marino` y `PILOTO` (config.js) solo tenía `colo-colo`. Entrada nueva: foto principal en azul marino, armándolo, 3 fotos reales con «en el azul anterior» y la cita. No van hero, pared, detalle ni caja: muestran el azul anterior como si fuera lo que llega. Sin tocar `vistaFicha`.
 - 24-dic-2026 · Mac (Áureo, Claude) · W2 · **Paso «segundo escudo»: texto más corto** (Áureo). Sale el paréntesis «(2 escudos = $2.000 menos, 3 = …)»; queda «por cada escudo extra te descontamos $2.000. Viajan juntos, en el mismo envío.» El descuento no cambia.
 - 24-dic-2026 · Mac (Áureo, Claude) · W2 · **Paso «segundo escudo» arreglado en celular** (Áureo: «Arregla el celular»). La foto de «Otro [escudo]» no tenía tamaño y salía a 1.200 px: la página quedaba de 1.296 px y «Continuar» a 2.752 px. Regla nueva `.op img` de 72 × 72 en `css/estilos.css`. Probado a 375 px: página 375, «Continuar» visible, el segundo escudo se agrega.
 - 23-dic-2026 · Mac (Áureo, Claude) · W1 · **+600 → +700** (Áureo: «actualicemos la web con más de 700 clientes»). `PEDIDOS` en vitrina.js (portada del catálogo, fichas y landing de camisetas: «+700 pedidos») y `/inicio/` (banda «+700 personas ya lo armaron», cifra del bloque de clientes y la frase «Más de 700 personas…»).
