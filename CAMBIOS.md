@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 24-dic-2026 · Mac (Caro, Claude) · W1 · **Dortmund, AS Roma, Arsenal, Deportivo Táchira y Selección Argentina AFA a Escudos internacionales** (Caro: «sí, pásalos»). `js/vitrina.js` `INTL`. Al publicar un escudo extranjero nuevo hay que agregarlo ahí: si no, sale como chileno.
 - 24-dic-2026 · Mac (Caro, Claude) · W1 · **Manchester City a Escudos internacionales** (Caro). `js/vitrina.js` `INTL`: + `manchester-city` (sus 3 tamaños); salía en Escudos chilenos.
 - 24-dic-2026 · Mac (Caro, Claude) · Comunes · **Deportes Vallenar: 3 tamaños en una ficha y precio del chico** (Caro: «sí, arréglalo»). El chico salía sin precio: en PRECIOS se llama «Deportes Vallenar Chico» desde el 21-dic y la planilla Edición (C648) seguía con el nombre antiguo. Ahora se llama igual, con su foto `deportes-vallenar-chico.jpg`, `PIEZAS` y `origen.json`; `tamanosSolos` los junta. El link `#p/deportes-vallenar` abre el chico (`REEMPLAZO_OCULTO`). La foto con el nombre antiguo queda por las páginas ya abiertas.
 - 24-dic-2026 · Mac (Caro, Claude) · Comunes · **Vuelven La Calera, Everton, Inter y Manchester City originales; sus azul marino ocultas** (Caro: «volver los 4», no hay azul marino). Planilla Edición: filas 11, 92, 138, 139 y 190-192 «Sí»; 330-336 «Oculto». `config.js`: grupos de La Calera y Everton con la original primero y `REEMPLAZO_OCULTO` al revés (azul marino → original). Los 7 links azul marino abren la original.
