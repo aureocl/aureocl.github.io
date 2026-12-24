@@ -1382,6 +1382,12 @@
   "producto": "Freezer mini",
   "protegida": true
  },
+ "fuji-rojo": {
+  "fecha": "2026-12-24T15:03:56",
+  "origen": "taller",
+  "producto": "Fuji Rojo",
+  "protegida": true
+ },
  "gamora-mini": {
   "fecha": "2026-12-18T02:18:10",
   "origen": "taller",
