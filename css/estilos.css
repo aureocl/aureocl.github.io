@@ -138,6 +138,7 @@ body.en-ficha .carro-flot,body.en-pedido .carro-flot{display:none}
 .opciones{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .op{border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:9px 12px;font-size:13px;text-align:left}
 .op b{display:block;font-size:14px}
+.op img{width:72px;height:72px;object-fit:contain;flex:none;background:#fbfaf7;border-radius:10px}
 .op.sel{border-color:var(--oro);background:#faf3e3}
 .fila{display:flex;gap:8px;margin-top:8px}
 label.campo{display:block;margin-top:10px;font-size:12px;font-weight:600;color:#3a3732}
