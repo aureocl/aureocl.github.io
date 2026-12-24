@@ -648,7 +648,7 @@ function vistaAnimalitos(p0){
   <div class="f-top"><div class="f-galeria"><div class="f-hero"><img src="fotos/animalitos.jpg" alt="Animalitos en mini bloques"></div></div>
     <div class="f-info"><div class="eyebrow">Figuras 3D mini</div><h1 class="serif">Animalitos,<br>armados por ti.</h1>
       <div class="datos"><span class="dato dato-dim">🧊 Figura 3D, de pie</span><span class="dato">📏 ≈ 5 a 7 cm de alto</span><span class="dato">🧩 +460 piezas cada uno</span></div>
-      <div class="variantes"><div class="v-tit">1 · ¿Cuántos quieres?</div><div class="v-ops"><button class="v-op" data-am="0"><b>1 animalito</b><span class="v-precio">${clp(u)}</span><span>O los que quieras, a ${clp(u)} cada uno</span></button>${T.map(k=>`<button class="v-op" data-am="${k}"><b>${k} animalitos</b><span class="v-precio">${clp(PRECIO_PACK_ANI[k])}</span><span>Ahorras ${clp(u*k-PRECIO_PACK_ANI[k])}${PRECIO_PACK_ANI[k]>=GRATIS_DESDE?" · envío gratis en Santiago":""}</span></button>`).join("")}</div></div>
+      <div class="variantes"><div class="v-tit">1 · ¿Cuántos quieres?</div><div class="v-ops ani-ops"><button class="v-op a1" data-am="0"><b>1 animalito</b><span class="v-precio">${clp(u)}</span><span>O los que quieras, a ${clp(u)} cada uno</span></button>${T.map(k=>{const pr=PRECIO_PACK_ANI[k];return `<button class="v-op ${k===L.length?"a20":k>4?"a8":"a4"}" data-am="${k}"><b>${k===L.length?`Los ${k} animalitos`:`${k} animalitos`}</b><span class="v-precio">${clp(pr)}</span><span class="ani-ah">Ahorras ${clp(u*k-pr)}</span>${k===L.length?"<span>La colección completa: uno de cada uno</span>":""}${pr>=GRATIS_CHILE?"<span>🚚 Envío gratis a todo Chile</span>":pr>=GRATIS_DESDE?"<span>🚚 Envío gratis en Santiago</span>":""}</button>`}).join("")}</div></div>
       <div class="v-tit" style="margin-top:18px">2 · Elige cuáles <span class="ani-cuenta" data-ac></span></div>
       <p class="nota" style="margin:2px 0 0">Toca el que te guste. Puedes repetir.</p>
       <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b></button>
@@ -667,7 +667,8 @@ function vistaAnimalitos(p0){
     v.querySelector("[data-ac]").textContent=aniMeta?`${k} de ${aniMeta}`:`${k}`;
     v.querySelectorAll(".ani").forEach(a=>{const c=aniSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
     v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=falta>0;b.textContent=falta>0?(aniMeta?`Te falta${falta>1?"n":""} ${falta} animalito${falta>1?"s":""}`:"Elige tu animalito"):`Agregar al pedido · ${clp(u*k-descAniN(k))}`})};
-  v.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{aniMeta=+b.dataset.am;
+  v.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{const antes=aniMeta;aniMeta=+b.dataset.am;
+    if(aniMeta===L.length&&antes!==aniMeta)aniSel=Object.fromEntries(L.map(p=>[p.slug,1]));else if(antes===L.length&&aniMeta!==antes)aniSel={}; /* los 20 = uno de cada uno, ya elegidos */
     while(aniMeta&&n()>aniMeta){const s=Object.keys(aniSel).pop();if(--aniSel[s]<1)delete aniSel[s]}pinta()});
   v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{if(aniMeta&&n()>=aniMeta){const m=T.find(t=>t>aniMeta);toast(`Ya elegiste tus ${aniMeta}. ${m?`¿Quieres más? Elige el pack de ${m}`:"Si quieres más, elige «1 animalito» y suma los que quieras"}`);return}
     aniSel[b.dataset.as]=(aniSel[b.dataset.as]||0)+1;pinta()});

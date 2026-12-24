@@ -710,3 +710,14 @@ body.en-pedido .carro-top{display:none}
 .ani .cant button{width:30px;height:32px;font-size:17px;cursor:pointer}
 .ficha-ani [data-acta]:disabled{opacity:.55;cursor:default}
 .ficha-ani .v-op{max-width:none}
+/* Un color por opción (Caro, 24-dic-2026) */
+.ani-ops{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ani-ops .v-op{position:relative;border:3px solid transparent;border-radius:16px;padding:13px 13px 12px;color:#161616;gap:4px}
+.ani-ops .v-op:last-child:nth-child(odd){grid-column:1/-1}
+.ani-ops .v-op.a1{background:#ffd84a}.ani-ops .v-op.a4{background:#86d2f7}.ani-ops .v-op.a8{background:#8fdf74}.ani-ops .v-op.a20{background:#ff9fcb}
+.ani-ops .v-op b{font-size:15.5px}.ani-ops .v-op span{color:#161616;font-size:12.5px}
+.ani-ops .v-op .v-precio{font-size:21px;font-weight:800}
+.ani-ops .v-op .ani-ah{align-self:flex-start;background:#161616;color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:3px 9px}
+.ani-ops .v-op.sel{border-color:#161616;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.ani-ops .v-op.sel::after{content:"✓";position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#161616;color:#fff;font:700 13px/22px Montserrat,sans-serif;text-align:center}
+.ani-ops .v-op.sel b{padding-right:22px}

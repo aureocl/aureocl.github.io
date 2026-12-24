@@ -58,7 +58,7 @@ const nAni=()=>items().filter(x=>esAni(x.p)).reduce((a,x)=>a+x.c,0);
 const uAni=()=>(P.find(p=>esAni(p)&&p.precio)||{}).precio||0;
 function descAniN(n){const u=uAni(),b=[0];for(let k=1;k<=n;k++){b[k]=b[k-1];for(const t in PRECIO_PACK_ANI)if(k>=+t)b[k]=Math.max(b[k],b[k-t]+u*t-PRECIO_PACK_ANI[t])}return b[n]||0}
 const descAni=()=>descAniN(nAni());
-function avisoAni(){const n=nAni();if(!n)return"";const k=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>a-b).find(t=>t>n);
+function avisoAni(){const n=nAni();if(!n)return"";const k=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>a-b).find(t=>t>n&&t-n<=8);
   return k?`<button class="of-talla" onclick="aniMeta=0;location.hash='#p/animalitos'">🐾 Agrega ${k-n} animalito${k-n>1?"s":""} más y llévate ${k} por ${clp(PRECIO_PACK_ANI[k])} <b>+ Elegir</b></button>`:""}
 const descPackMR=()=>descMR()+descCP()+descAni();
 /* Aviso en «Lo que llevas»: con 1 o 2 personalizables del mismo tamaño, la oferta de agregar una más; con 2 o 3, la oferta ya aplicada. */
