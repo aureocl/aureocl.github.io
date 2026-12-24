@@ -52,13 +52,22 @@ const descMR=()=>paresMR().reduce((d,[a,b])=>d+(a.promo&&b.promo?PACK_MR.promo:P
 function precioTallaN(t,n){const x=porSlugX("camiseta-personalizada-"+t),u=x&&x.precio||0,a2=PRECIO_PACK_CAM[t+"2"]?2*u-PRECIO_PACK_CAM[t+"2"]:0,a3=PRECIO_PACK_CAM[t+"3"]?3*u-PRECIO_PACK_CAM[t+"3"]:0;
   const b=[0,0];for(let k=2;k<=n;k++)b[k]=Math.max(b[k-1],b[k-2]+a2,k>=3?b[k-3]+a3:0);return n*u-(b[n]||0)}
 function descCP(){let d=0;["mediana","grande","gigante"].forEach(t=>{const x=items().find(y=>y.s==="camiseta-personalizada-"+t);if(x&&x.c>1)d+=x.c*(x.p.precio||0)-precioTallaN(t,x.c)});return d}
-const descPackMR=()=>descMR()+descCP();
+/* Animalitos a elección (Caro, 24-dic-2026): cualquier mezcla de 4 u 8 en el carro queda a precio de pack (filas «Pack 4|8 animalitos»
+   de la planilla), automático; con más, la mejor combinación (12 = 8 + 4). Cada animalito va como producto, con su costo en el maestro. */
+const nAni=()=>items().filter(x=>esAni(x.p)).reduce((a,x)=>a+x.c,0);
+const uAni=()=>(P.find(p=>esAni(p)&&p.precio)||{}).precio||0;
+function descAniN(n){const u=uAni(),b=[0];for(let k=1;k<=n;k++){b[k]=b[k-1];for(const t in PRECIO_PACK_ANI)if(k>=+t)b[k]=Math.max(b[k],b[k-t]+u*t-PRECIO_PACK_ANI[t])}return b[n]||0}
+const descAni=()=>descAniN(nAni());
+function avisoAni(){const n=nAni();if(!n)return"";const k=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>a-b).find(t=>t>n);
+  return k?`<button class="of-talla" onclick="aniMeta=0;location.hash='#p/animalitos'">🐾 Agrega ${k-n} animalito${k-n>1?"s":""} más y llévate ${k} por ${clp(PRECIO_PACK_ANI[k])} <b>+ Elegir</b></button>`:""}
+const descPackMR=()=>descMR()+descCP()+descAni();
 /* Aviso en «Lo que llevas»: con 1 o 2 personalizables del mismo tamaño, la oferta de agregar una más; con 2 o 3, la oferta ya aplicada. */
 function avisoOfertaTalla(x){const t=tallaCam(x.p);if(!t)return"";const n=x.c,u=x.p.precio||0,sig=n+1;
   const ya=n>1&&n*u>precioTallaN(t,n)?`<div class="of-talla ok">🔥 Oferta aplicada: ${n} por ${clp(precioTallaN(t,n))} · ahorras ${clp(n*u-precioTallaN(t,n))}</div>`:"";
   const mas=sig<=3&&PRECIO_PACK_CAM[t+sig]?`<button class="of-talla" data-q="${x.s}" data-d="1">🔥 Agrega 1 más y llévate ${sig} por ${clp(PRECIO_PACK_CAM[t+sig])} <b>+ Agregar</b></button>`:"";
   return ya+mas}
-const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;return descCP()?(n?"Ofertas de camisetas":"Oferta camisetas personalizables"):mr};
+const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;const c=descCP()?(n?"Ofertas de camisetas":"Oferta camisetas personalizables"):n?mr:"";
+  return[c,descAni()?"Pack de animalitos":""].filter(Boolean).join(" + ")};
 /* Empaques de regalo (16-dic-2026): hasta uno por producto del carro (máx. 10). datos.emps = [{de, para, ded}, …]. */
 const maxEmp=()=>Math.min(10,Math.max(1,items().reduce((a,x)=>a+x.c,0)+camisetas.length));
 function empaques(){if(!Array.isArray(datos.emps)||!datos.emps.length)datos.emps=[{}];if(datos.emps.length>maxEmp())datos.emps.length=maxEmp();return datos.emps}
@@ -132,7 +141,7 @@ function vistaPedido(){
             L.map((g,j)=>(j===L.length-libres?`<p class="nota" style="margin:12px 0 4px"><b>${libres<L.length?(libres>1?`Las ${libres} personalizadas`:"La personalizada"):"Tus camisetas"}:</b> elige el equipo y escribe el nombre y el número${libres>1?" de cada una":""}.</p>`:"")+fila(g)).join("")}).join("")})()}
       ${camisetas.length?(()=>{const pc=P.find(esCamisa);return `<div class="item">${pc?img(pc):`<img src="${fotoEq("")}" alt="">`}<div class="n">👕 Camiseta${camisetas.length>1?"s":""} del pack<small>${clp(T.cam)} en total · nombre y número en el paso siguiente</small><button class="quitar" data-quitar="__pack">Quitar</button></div>
       <div class="cant"><button data-pk="-1">−</button><span>${camisetas.length}</span><button data-pk="1">+</button></div></div>`})():""}
-      ${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
+      ${avisoAni()}${T.descPack?`<div class="res"><span>${txtPackMR()}</span><span style="color:var(--verde)">−${clp(T.descPack)}</span></div>`:""}
       ${T.desc?`<div class="res"><span>Descuento por ${nEscudos()} escudos</span><span style="color:var(--verde)">−${clp(T.desc)}</span></div>`:""}
       <button class="op" style="margin-top:8px" data-mirar>${mirando?"Cerrar":"+ Seguir mirando"}</button>${mirando?mirar():""}</div>${barra(T.prod)}`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
@@ -543,6 +552,12 @@ function copiaCloudflare(p,n,siFalla){if(typeof API_PEDIDOS==="undefined"||!API_
   const otra=()=>{if(n<4)setTimeout(()=>copiaCloudflare(p,n+1,siFalla),[3e3,1e4,3e4,9e4][n]);else if(siFalla)siFalla()};
   try{fetch(API_PEDIDOS,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
     .then(r=>{if(r.status>=500||r.status===429)otra()}).catch(otra)}catch(e){otra()}}
+/* Los animalitos van a la bandeja ya a precio de pack ($4.750 en el de 4, $4.500 en el de 8), no como descPack: el script de la bandeja
+   solo sabe aplicar descPack a las camisetas Messi/Ronaldo, y así cada uno queda en VENTAS por lo que se pagó (24-dic-2026). */
+function preciosAni(){let n=nAni();const u=uAni(),L=[];while(n>0){const d=descAniN(n),t=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>b-a).find(k=>k<=n&&descAniN(n-k)+u*k-PRECIO_PACK_ANI[k]===d&&d>descAniN(n-1));
+  if(t){for(let i=0;i<t;i++)L.push(PRECIO_PACK_ANI[t]/t);n-=t}else{L.push(u);n--}}return L.sort((a,b)=>a-b)}
+function itemsPagados(){const L=preciosAni();return items().flatMap(x=>{const o={n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})};
+  if(!esAni(x.p))return[o];const g=[];L.splice(0,x.c).forEach(pu=>{const f=g.find(y=>y.pu===pu);f?f.c++:g.push({...o,c:1,pu})});return g})}
 function guardarPedido({id,e,mod,base,g,pagoA},esperar){
   if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
   try{
@@ -550,12 +565,12 @@ function guardarPedido({id,e,mod,base,g,pagoA},esperar){
     const r=camRegalo()?(datos.camReg||{}):null;
     const p={tipo:"pedido",id,
       cliente:{nombre:g("fNom"),tel:g("fTel"),mail:g("fMail"),entrega:mod,region:g("fReg"),comuna:g("fCom"),dir:g("fDir"),necesita:""},
-      items:items().map(x=>({n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})})),
+      items:itemsPagados(),
       camisetas:camisetas.length?{c:camisetas.length,total:T.cam,detalle:camisetas.map(c=>`${c.n} ${c.d} - ${c.eq||eqB}`),regalo:r?`${r.n||"?"} ${r.d||"?"} - ${r.eq||eqB}`:""}:null,
       mini:T.mini?{c:minis,total:T.mini}:null,
       regaloMini:llevaMini(),series:(datos.series||[]).filter(Boolean).join(", "),
       empaque:T.emp||0,dedicatoria:(T.emp?empaques().map(textoEmp).filter(Boolean).join(" | ").slice(0,120):dePara())||"",
-      empaques:T.emp?empaques().map(e=>({de:(e.de||"").trim(),para:(e.para||"").trim(),ded:(e.ded||"").trim()})):[],descEscudos:T.desc||0,descCol:T.descCol||0,descPack:T.descPack||0,
+      empaques:T.emp?empaques().map(e=>({de:(e.de||"").trim(),para:(e.para||"").trim(),ded:(e.ded||"").trim()})):[],descEscudos:T.desc||0,descCol:T.descCol||0,descPack:(T.descPack||0)-descAni(),
       envio:e.c||0,prioridad:datos.prio?PROP.prioridad:0,total:base+e.tot,esRegalo:!!datos.regalo,pagoDeclarado:pagoA||"",ingresadoPor:EQUIPO||""};
     /* Recompra: la página solo conoce los datos tapados; los completa Cloudflare. Por eso NO se manda directo a Google (llegaría
        sin dirección y Google se queda con el primero que llega): solo si Cloudflare falla 5 veces, con el aviso para pedirlos. */
