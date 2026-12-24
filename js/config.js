@@ -50,18 +50,9 @@ const fotoEq = eq => { const e = EQUIPOS_CAM.find(x=>x[0]===eq); return e ? CAM_
 /* Landing piloto con material real (Drive «5 Imágenes…/Colo Colo» y Estudio). Fotos a 500 px con marca de agua. */
 const LANDING_BASE = "landing/";
 const PILOTO = {"colo-colo": {
-  carpeta: "colo-colo/", galeria: ["hero","pared","detalle","caja","armando","real"],
+  carpeta: "colo-colo/", galeria: ["../../fotos/colo-colo","pared","detalle","caja","armando","real"],
   pared: "pared", armando: "armando", caja: "caja", real: "real",
   clientes: [["cliente1","Ya en la pared de un Albo"],["cliente2","«Muy entretenido, y eso que soy malo para las manualidades»"],["real","Así queda armado, de verdad"]],
-  cita: "Ya armé el escudo del más grande. Gracias, fue muy entretenido, y eso que soy malo para las manualidades.",
-  hincha: "Desde 1925, el Cacique. En 1991, el primer equipo chileno campeón de América. Y sobre el escudo, la franja negra por David Arellano, su fundador: la vas a armar fila por fila.",
-},
-/* Azul marino (24-dic-2026): solo las fotos reales. hero, pared, detalle y caja muestran el azul anterior como si fuera lo que
-   llega, así que no van; las de clientes dicen el tono. Tampoco la frase de la franja negra: este escudo no la lleva. */
-"colo-colo-azul-marino": {
-  carpeta: "colo-colo/", galeria: ["../../fotos/colo-colo-azul-marino","armando"],
-  armando: "armando",
-  clientes: [["cliente1","Ya en la pared de un Albo (en el azul anterior)"],["cliente2","«Muy entretenido, y eso que soy malo para las manualidades» (en el azul anterior)"],["real","Así queda armado, de verdad (en el azul anterior; hoy va en azul marino)"]],
   cita: "Ya armé el escudo del más grande. Gracias, fue muy entretenido, y eso que soy malo para las manualidades.",
   hincha: "Desde 1925, el Cacique. En 1991, el primer equipo chileno campeón de América.",
 }};
@@ -84,7 +75,7 @@ const navidadVigente = () => typeof URGENCIA!=="undefined" && new Date()<=new Da
 const PROXIMOS = {}; /* ej. {"colo-colo":[["Copa del Cacique","Próximamente"]]} */
 /* «Los más vendidos» (Áureo, 20-nov-2026): sale arriba en la portada (Todo, sin búsqueda), en este orden.
    Slug = nombre del producto en la planilla, en minúsculas, sin tildes y con guiones. Vacío = no sale la sección. */
-const MAS_VENDIDOS = ["colo-colo-azul-marino","u-de-chile","uc","santiago-wanderers"];
+const MAS_VENDIDOS = ["colo-colo","u-de-chile","uc","santiago-wanderers"];
 const INSTAGRAM = "https://www.instagram.com/aureo.cl/";
 /* Tamaños o versiones de un mismo producto (Áureo, 19-nov-2026). Si las etiquetas son Chico/Mediano/Grande dice
    «Elige el tamaño»; si no, «Elige la versión». Cada grupo: [slug, etiqueta, piezas redondeadas hacia abajo (opcional;
@@ -100,9 +91,9 @@ const VARIANTES = [
   [["deportes-concepcion","Actual"],["deportes-concepcion-leon","León","2.100"]],
   [["san-marcos-de-arica","Mediano","2.700"],["san-marcos-de-arica-grande","Grande","4.700"]],
   [["barcelona-borde-amarillo","Borde amarillo","2.400"],["barcelona","Borde café","2.400"]],
-  /* Colo-Colo azul marino (15-dic-2026, Áureo): misma grilla y precio, solo cambia el azul (AZM-01). Desde el mismo día es la
-     principal: el azul de siempre va con Mostrar «Oculto» en la planilla (oculto a clientes, en gris en modo equipo). */
-  [["colo-colo-azul-marino","Azul marino","2.500"],["colo-colo","Azul","2.500"]],
+  /* Colo-Colo: a la venta el azul de siempre (24-dic-2026, Caro: el azul marino ya no está disponible). El azul marino (AZM-01,
+     principal del 15 al 24-dic) va con Mostrar «Oculto» en la planilla: oculto a clientes, en gris en modo equipo. */
+  [["colo-colo","Azul","2.500"],["colo-colo-azul-marino","Azul marino","2.500"]],
   /* Azul marino AZM-01 en 4 escudos más (15-dic-2026, Áureo): mismo dibujo y precio; las originales van con Mostrar «Oculto».
      La Calera y Everton son versión; Inter y Manchester City se agrupan por tamaño (sus originales se agrupan solos en modo
      equipo, en gris). Links viejos a una original oculta: REEMPLAZO_OCULTO. */
