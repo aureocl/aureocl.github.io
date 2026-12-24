@@ -642,14 +642,13 @@ function vistaAnimalitos(p0){
   modo("en-ficha","Animalitos");window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:"Animalitos",value:u,currency:"CLP"});
   if(aniMeta&&!T.includes(aniMeta))aniMeta=T[0]||0;
   const n=()=>Object.values(aniSel).reduce((a,b)=>a+b,0);
-  if(p0&&esAni(p0)&&!n())aniSel={[p0.slug]:1};
+  if(p0&&esAni(p0)&&!n()){aniSel={[p0.slug]:1};aniMeta=0} /* link de un animalito: se puede llevar solo ese (Caro) */
   const otros=visibles().filter(x=>x.cat==="Figuras 3D mini"&&!x.ani&&x.precio).slice(0,8);
   document.getElementById("vista").innerHTML=`<div class="ficha ficha-ani">
   <div class="f-top"><div class="f-galeria"><div class="f-hero"><img src="fotos/animalitos.jpg" alt="Animalitos en mini bloques"></div></div>
     <div class="f-info"><div class="eyebrow">Figuras 3D mini</div><h1 class="serif">Animalitos,<br>armados por ti.</h1>
       <div class="datos"><span class="dato dato-dim">🧊 Figura 3D, de pie</span><span class="dato">📏 ≈ 5 a 7 cm de alto</span><span class="dato">🧩 +460 piezas cada uno</span></div>
-      <div class="variantes"><div class="v-tit">1 · Elige tu pack</div><div class="v-ops">${T.map(k=>`<button class="v-op" data-am="${k}"><b>${k} animalitos</b><span class="v-precio">${clp(PRECIO_PACK_ANI[k])}</span><span>Ahorras ${clp(u*k-PRECIO_PACK_ANI[k])}${PRECIO_PACK_ANI[k]>=GRATIS_DESDE?" · envío gratis en Santiago":""}</span></button>`).join("")}
-        <button class="v-op" data-am="0"><b>Sueltos</b><span class="v-precio">${clp(u)} c/u</span><span>Los que quieras</span></button></div></div>
+      <div class="variantes"><div class="v-tit">1 · ¿Cuántos quieres?</div><div class="v-ops"><button class="v-op" data-am="0"><b>1 animalito</b><span class="v-precio">${clp(u)}</span><span>O los que quieras, a ${clp(u)} cada uno</span></button>${T.map(k=>`<button class="v-op" data-am="${k}"><b>${k} animalitos</b><span class="v-precio">${clp(PRECIO_PACK_ANI[k])}</span><span>Ahorras ${clp(u*k-PRECIO_PACK_ANI[k])}${PRECIO_PACK_ANI[k]>=GRATIS_DESDE?" · envío gratis en Santiago":""}</span></button>`).join("")}</div></div>
       <div class="v-tit" style="margin-top:18px">2 · Elige cuáles <span class="ani-cuenta" data-ac></span></div>
       <p class="nota" style="margin:2px 0 0">Toca el que te guste. Puedes repetir.</p>
       <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b></button>
@@ -667,10 +666,10 @@ function vistaAnimalitos(p0){
     v.querySelectorAll("[data-am]").forEach(b=>b.classList.toggle("sel",+b.dataset.am===aniMeta));
     v.querySelector("[data-ac]").textContent=aniMeta?`${k} de ${aniMeta}`:`${k}`;
     v.querySelectorAll(".ani").forEach(a=>{const c=aniSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
-    v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=falta>0;b.textContent=falta>0?(aniMeta?`Te falta${falta>1?"n":""} ${falta} animalito${falta>1?"s":""}`:"Elige tus animalitos"):`Agregar al pedido · ${clp(u*k-descAniN(k))}`})};
+    v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=falta>0;b.textContent=falta>0?(aniMeta?`Te falta${falta>1?"n":""} ${falta} animalito${falta>1?"s":""}`:"Elige tu animalito"):`Agregar al pedido · ${clp(u*k-descAniN(k))}`})};
   v.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>{aniMeta=+b.dataset.am;
     while(aniMeta&&n()>aniMeta){const s=Object.keys(aniSel).pop();if(--aniSel[s]<1)delete aniSel[s]}pinta()});
-  v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{if(aniMeta&&n()>=aniMeta){const m=T.find(t=>t>aniMeta);toast(`Ya elegiste tus ${aniMeta}. ${m?`¿Quieres más? Elige el pack de ${m}`:"Si quieres más, elige «Sueltos»"}`);return}
+  v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{if(aniMeta&&n()>=aniMeta){const m=T.find(t=>t>aniMeta);toast(`Ya elegiste tus ${aniMeta}. ${m?`¿Quieres más? Elige el pack de ${m}`:"Si quieres más, elige «1 animalito» y suma los que quieras"}`);return}
     aniSel[b.dataset.as]=(aniSel[b.dataset.as]||0)+1;pinta()});
   v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(aniSel[s]&&--aniSel[s]<1)delete aniSel[s];pinta()});
   v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(aniSel).forEach(([s,c])=>agregar(s,c,true));aniSel={};aniMeta=T[0]||0;fijarMeta();paso=0;location.hash="#pedido"});
