@@ -2,8 +2,8 @@
    Parte de: W1 · Vitrina. Lo carga index.html en este orden: config → medicion → base → vitrina → pedido → app.
    Todos comparten las mismas variables globales (scripts clásicos, sin módulos). */
 /* ---------- Vistas ---------- */
-/* Pedidos que se muestran (Áureo, 25-nov-2026): se sube de 50 en 50 cuando corresponda (+400, +450…; +600 el 18-dic-2026, Áureo: «ya van más de 600 clientes»). */
-const PEDIDOS="+600";
+/* Pedidos que se muestran (Áureo, 25-nov-2026): se sube de 50 en 50 cuando corresponda (+400, +450…; +600 el 18-dic-2026, Áureo: «ya van más de 600 clientes»; +700 el 23-dic-2026). */
+const PEDIDOS="+700";
 let cat="Todo";
 /* Tamaños/versiones (VARIANTES en config.js): solo el primero de cada grupo sale en el catálogo. */
 const grupoDe=s=>VARIANTES.find(g=>g.some(([x])=>x===s));
