@@ -1982,6 +1982,12 @@
   "producto": "La joven de la perla",
   "protegida": true
  },
+ "la-luna": {
+  "fecha": "2026-12-24T15:04:02",
+  "origen": "taller",
+  "producto": "La Luna",
+  "protegida": true
+ },
  "lapras-mini": {
   "fecha": "2026-12-13T10:07:04",
   "origen": "taller",
