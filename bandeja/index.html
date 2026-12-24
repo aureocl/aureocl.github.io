@@ -849,7 +849,7 @@ const telWa = t => { const d = String(t).replace(/\D/g, ''); return d.length ===
 let PRECIO_PROD = {};   // nombre normalizado → precio (v23)
 let RECARGA = 0;  // cada lista pedida lleva un número: si llega una vieja después de un cambio, se ignora
 function usarLista(r) {
-  TODOS = r.pedidos; AJ = r.ajustes || AJ; CARGADO = true;
+  TODOS = (r.pedidos || []).map(camsAPack); AJ = r.ajustes || AJ; CARGADO = true;
   $('#cat').innerHTML = r.catalogo.map(c => `<option value="${esc(c)}">`).join('');
   PRECIO_PROD = {}; Object.entries(r.precios || {}).forEach(([n, v]) => { PRECIO_PROD[norm(n).trim()] = v; });
   pintar();
@@ -1121,7 +1121,7 @@ function pintarResumen() {
   P.forEach(p => (p.armar || []).forEach((x, i) => {
     const k = `${p.id}:${i}:${x.n}`;
     if (x.n === 'Camiseta con escudo') { camisetas.push([k, `${x.det} · ${p.cliente.split(' ')[0]}`]); }
-    else if (Array.isArray(x.det) && x.mano !== 'quitado') x.det.forEach((d, j) => camisetas.push([`${k}:${j}`, `${d} · ${x.n.replace(/^Camiseta personalizada /i, '')} · ${p.cliente.split(' ')[0]}`]));
+    else if (Array.isArray(x.det) && x.mano !== 'quitado') x.det.forEach((d, j) => camisetas.push([`${k}:${j}`, `${d} · ${x.n.replace(/^(Pack \d+ )?camisetas? personalizadas? /i, '')} · ${p.cliente.split(' ')[0]}`]));
     else if (x.n === 'Minifigura sorpresa de regalo') { regalos.push([k, p.cliente.split(' ')[0] + (x.det ? ` (${x.det})` : '')]); }
     else if (x.n === 'Empaque de regalo') { empaques.push([k, p.cliente.split(' ')[0] + (x.det ? ` ${x.det}` : '')]); }
     tot[x.n] = (tot[x.n] || 0) + (x.mano === 'quitado' ? -1 : 1) * Number(x.c || 0);
@@ -1910,7 +1910,20 @@ function camPartes(d) {
    de $35.000 entró como camiseta personalizada «MESSI 10 - argentina»). Las camisetas con nombre propio (Messi, Ronaldo,
    Argentina Messi 10) son un producto más: van con su nombre y no piden nombre ni número. */
 const esCamPers = n => /camisetas? (personalizadas?|con escudo)/i.test(String(n || ''));
-const nCamsE = () => leerFilas($('#eFilas')).filter(f => esCamPers(f.Producto)).reduce((s, f) => s + f.Cantidad, 0);
+/* Packs de camisetas (Caro, 24-dic-2026): «Pack 3 camisetas personalizadas Mediana» es 1 producto con 3 nombres. Sin esto, ✏️ Editar
+   contaba 1 camiseta y al guardar (aunque fuera la dirección) se perdían los otros nombres. */
+const packCam = n => { const m = /^Pack (\d+) camisetas personalizadas/i.exec(String(n || '')); return m ? Number(m[1]) : 1; };
+const nCamsE = () => leerFilas($('#eFilas')).filter(f => esCamPers(f.Producto)).reduce((s, f) => s + f.Cantidad * packCam(f.Producto), 0);
+/* Después de editar nombres, el script (v33) le deja al pack solo el primero y pone el resto como «Camiseta con escudo»: aquí vuelven a su pack.
+   Los nombres vienen en el mismo orden en que se guardaron. */
+function camsAPack(p) {
+  const L = p.armar || [], cabe = x => Number(x.c || 1) * packCam(x.n), va = x => x.mano !== 'quitado' && Array.isArray(x.det) && esCamPers(x.n);
+  if (!L.some(x => va(x) && packCam(x.n) > 1 && x.det.length < cabe(x))) return p;
+  const suelta = x => x.n === 'Camiseta con escudo' && x.mano !== 'quitado';
+  const D = L.filter(va).flatMap(x => x.det).concat(L.filter(suelta).map(x => x.det));
+  const armar = L.filter(x => !suelta(x)).map(x => va(x) ? Object.assign({}, x, { det: D.splice(0, cabe(x)) }) : x);
+  return Object.assign({}, p, { armar: armar.concat(D.map(d => ({ n: 'Camiseta con escudo', c: 1, det: d }))) });
+}
 function pintarCamsE() {
   const n = nCamsE(), C = ED.cams, eqDef = (C.find(k => k.eq) || {}).eq || '';
   while (C.length < n) C.push({ nom: '', eq: eqDef, reg: false });

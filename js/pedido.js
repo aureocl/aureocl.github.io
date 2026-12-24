@@ -556,12 +556,17 @@ function copiaCloudflare(p,n,siFalla){if(typeof API_PEDIDOS==="undefined"||!API_
    solo sabe aplicar descPack a las camisetas Messi/Ronaldo, y así cada uno queda en VENTAS por lo que se pagó (24-dic-2026). */
 function preciosAni(){let n=nAni();const u=uAni(),L=[];while(n>0){const d=descAniN(n),t=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>b-a).find(k=>k<=n&&descAniN(n-k)+u*k-PRECIO_PACK_ANI[k]===d&&d>descAniN(n-1));
   if(t){for(let i=0;i<t;i++)L.push(PRECIO_PACK_ANI[t]/t);n-=t}else{L.push(u);n--}}return L.sort((a,b)=>a-b)}
-/* Lo mismo para 2 o más camisetas personalizables del mismo tamaño (24-dic-2026): cada una va por lo que se pagó, en montos de $500
-   (3 Medianas = $70.000 → 23.500 + 23.500 + 23.000), con su nombre y número. descPack queda solo para Messi + Ronaldo. */
-function preciosCP(s,c,u){const m=s.match(/^camiseta-personalizada-(mediana|grande|gigante)$/);if(!m||c<2)return null;
-  const T=precioTallaN(m[1],c);if(T>=u*c)return null;const b=Math.floor(T/c/500)*500,L=Array(c).fill(b);let r=T-b*c,i=0;while(r>0){const k=Math.min(500,r);L[i++]+=k;r-=k}return L}
+/* 2 o más camisetas personalizables del mismo tamaño van como pack (Caro, 24-dic-2026: «deben salir todas como pack»): una línea por
+   pack, «Pack 3 camisetas personalizadas Mediana» a $70.000, con todos sus nombres. Mismo nombre que en Edición y en CATALOGO (costo incluido).
+   4 = dos packs de 2; 5 = uno de 3 y uno de 2. descPack queda solo para Messi + Ronaldo. */
+function packsCP(x){const m=x.s.match(/^camiseta-personalizada-(mediana|grande|gigante)$/);if(!m)return null;
+  const t=m[1],T=t[0].toUpperCase()+t.slice(1),L=[];let n=x.c;
+  while(n>1){const k=[3,2].find(k=>k<=n&&PRECIO_PACK_CAM[t+k]&&precioTallaN(t,n)===PRECIO_PACK_CAM[t+k]+precioTallaN(t,n-k));if(!k)break;L.push([k,PRECIO_PACK_CAM[t+k]]);n-=k}
+  if(!L.length)return null;const det=detCamG(x.s),o={escudo:false,col:false};
+  const R=L.map(([k,pu])=>({n:`Pack ${k} camisetas personalizadas ${T}`,c:1,pu,...o,det:det.splice(0,k)}));
+  if(n)R.push({n:x.p.nombre,c:n,pu:x.p.precio||0,...o,det:det.splice(0,n)});return R}
 function itemsPagados(){const L=preciosAni();return items().flatMap(x=>{const o={n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})};
-  const cp=preciosCP(x.s,x.c,o.pu);if(cp){const g=[];cp.forEach((pu,i)=>{let f=g.find(y=>y.pu===pu);if(!f)g.push(f={...o,c:0,pu,det:[]});f.c++;if(o.det&&o.det[i])f.det.push(o.det[i])});return g}
+  const cp=packsCP(x);if(cp)return cp;
   if(!esAni(x.p))return[o];const g=[];L.splice(0,x.c).forEach(pu=>{const f=g.find(y=>y.pu===pu);f?f.c++:g.push({...o,c:1,pu})});return g})}
 function guardarPedido({id,e,mod,base,g,pagoA},esperar){
   if(!PEDIDOS_URL)return esperar?Promise.reject(new Error("apagado")):undefined;
