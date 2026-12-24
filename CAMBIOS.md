@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 24-dic-2026 · Mac (Caro, Claude) · W2 · **Las ofertas de 2 y 3 camisetas personalizables llegan a la bandeja ya rebajadas** (Caro: «arreglar camisetas»). Antes iban como `descPack`, que `Codigo.gs` solo aplica a Messi/Ronaldo. `preciosCP()` en pedido.js: cada camiseta por lo pagado, en montos de $500 (3 Medianas = 23.500 + 23.500 + 23.000), con su nombre y número. El cliente ve lo mismo. Probado: 1 a 9 de cada tamaño y mezcladas.
 - 24-dic-2026 · Mac (Caro, Claude) · W1 · **Animalitos: salen los colores por opción, vuelve el diseño anterior; pack de los 20 a $85.000** (Caro: «no me gustó, devuélvelo a como estaba, pero mantengamos lo de 20 por 85.000»). Edición fila 674 «Pack 20 animalitos». Al elegirlo quedan marcados los 20, uno de cada uno.
 - 24-dic-2026 · Mac (Caro, Claude) · W1 · **Animalitos: un color por opción** (Caro: «que llame más la atención»): 1 amarillo, 4 celeste, 8 verde. Listo en el código el pack de los 20 (rosado, elige uno de cada uno): aparece solo al agregar la fila «Pack 20 animalitos» en Edición; falta el precio de Caro.
 - 24-dic-2026 · Mac (Caro, Claude) · W1 · **Animalitos: «1 animalito · $5.000» como primera opción** (Caro: «que puedan comprar 1 también»). Antes decía «Sueltos», al final. El link de un animalito abre con ese elegido y listo para agregar.
