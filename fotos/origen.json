@@ -1196,6 +1196,12 @@
   "producto": "El Beso",
   "protegida": true
  },
+ "el-grito": {
+  "fecha": "2026-12-24T15:03:50",
+  "origen": "taller",
+  "producto": "El Grito",
+  "protegida": true
+ },
  "elefante-mini": {
   "fecha": "2026-12-24T13:26:16",
   "origen": "taller",
