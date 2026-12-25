@@ -2673,7 +2673,7 @@ function pedirGastos(forzar) {
   fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K }) })
     .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); GAS = r.gastos; GAS_ERR = ''; })
     .catch(e => { GAS_ERR = e.message || 'Error'; })
-    .then(() => { GAS_PIDIENDO = false; GAS_T = Date.now(); if (VISTA === 'ventas' && FUENTE === 'todo') pintarPanel(); });
+    .then(() => { GAS_PIDIENDO = false; GAS_T = Date.now(); if ((VISTA === 'ventas' && FUENTE === 'todo') || VISTA === 'metricas') pintarPanel(); });
 }
 const PIEZAS_G = 'Compra de piezas';
 const COLOR_G = { 'Empaque': '#f47230', 'Envío': '#00b894', 'Publicidad': '#f2a600', 'Operacional': '#ee7fac', 'Comidas': '#6a4ce2', 'Otros': '#8A8478' };
@@ -3141,8 +3141,9 @@ function metricasPorMes() {
       } else if (!/no lleva/.test(SIN.get(n) || '')) sinRec[n] = (sinRec[n] || 0) + c;
     }));
     const adsMes = ADS.filter(([f]) => en(f.slice(0, 7), +f.slice(8, 10)));
-    const g = G[k] || { total: 0, pub: 0 };
-    // Igual que «Mes a mes» de Ventas: si el mes tiene gasto de Meta en ADS, «Publicidad» de GASTOS no se cuenta otra vez.
+    const g = G[k] || { pub: 0 };
+    /* Gastos: los mismos de Ventas (pestaña Gastos, sin compra de piezas; 25-dic-2026). De la hoja GASTOS solo se usa «Publicidad»,
+       y solo en los meses sin gasto diario de Meta en ADS. */
     const conAds = ADS.some(([f]) => f.slice(0, 7) === k);
     const enCurso = k === hoyK;
     let meta = conAds ? suma(adsMes, a => a[1]) : (hasta || enCurso ? null : g.pub);
@@ -3154,14 +3155,18 @@ function metricasPorMes() {
       const d0 = Math.min(...dias), d1 = Math.max(...dias);
       if (d0 > 1 || d1 < fin) adsHueco = `Meta cargado solo del ${d0} al ${d1}`;
     } else if (enCurso) adsHueco = 'Todavía no hay gasto de Meta cargado este mes';
-    const res = hasta || enCurso ? null : ing - costo - (g.total - g.pub) - (meta || 0);
+    const d1 = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1), ultimo = new Date(d1.getFullYear(), d1.getMonth() + 1, 0).getDate();
+    const gastos = GAS ? gastosEntre(d1, new Date(d1.getFullYear(), d1.getMonth(), Math.min(ultimo, hasta || (enCurso ? ya.getDate() : ultimo)))).total : null;
+    // Como en Ventas: los pedidos sin costo no entran al margen. Un mes cortado sin Meta por día no se puede comparar.
+    const margen = suma(L.filter(p => !p.sinCosto), p => p.ing - p.costo);
+    const res = gastos === null || (hasta && meta === null && g.pub) ? null : margen - gastos - (meta || 0);
     const adsPed = L.filter(p => p.ads && !/recompra/i.test(p.ads)).length;
     const conCli = L.filter(p => p.conCli);
     const W = web.filter(p => { const d = aFecha(p.recibido); return d && en(claveDe(d), d.getDate()); });
     const E = web.filter(p => { const d = aFecha(p.enviadoEl); return p.estado === 'Enviado' && d && aFecha(p.pagadoEl) && en(claveDe(d), d.getDate()); });
     return {
       k, ing, ped: L.length, uni, costo, faltanCosto: L.filter(p => p.sinCosto).length, res, meta, adsPed,
-      gastos: g.total - g.pub, conAds, adsHueco,
+      gastos, ingCosto: suma(L.filter(p => !p.sinCosto), p => p.ing), conAds, adsHueco,
       rec: conCli.length ? L.filter(p => p.rec).length / conCli.length : null, nRec: L.filter(p => p.rec).length,
       llegaron: W.length, pagaron: W.filter(pagado).length,
       dias: E.length ? suma(E, p => (aFecha(p.enviadoEl) - aFecha(p.pagadoEl)) / 864e5) / E.length : null, nEnv: E.length,
@@ -3182,6 +3187,7 @@ function htmlMetricas() {
   if (HIST_VIEJO) pedirHistorial();
   if (HIST === null || HIST === 'cargando') { pedirHistorial(); return '<p class="vacio">Leyendo el maestro de ventas…</p>'; }
   if (HIST.error) return `<div class="pnl"><section class="pz ancho"><h2>No pude leer el maestro</h2><p class="nota">${esc(HIST.error)}</p><button class="mini-btn" data-recargar-hist>Intentar de nuevo</button></section></div>`;
+  pedirGastos();
   const { M, mes, hayCli, HEX, ya } = metricasPorMes();
   if (!M.length) return '<p class="vacio">Todavía no hay ventas en el maestro.</p>';
   const cerrados = M.filter(m => !m.curso);
@@ -3211,9 +3217,11 @@ function htmlMetricas() {
   const g1 = [
     tarjeta({ t: 'Ventas del mes', v: clp(x.ing), s: `${plural(x.ped, 'pedido', 'pedidos')} · ${x.uni} productos`, f: flecha(x.ing, ant && ant.ing), serie: ser(m => m.ing),
       fuente: 'VENTAS del maestro: precio × cantidad + envío cobrado, por la fecha del pedido. Igual que RESUMEN y Ventas → Todo el negocio.' }),
-    tarjeta({ t: 'Resultado del mes', v: x.res === null ? '—' : signo(x.res), s: x.res === null ? 'Se ve al cerrar el mes' : `${x.ing ? pctTxt(x.res / x.ing) : '—'} de lo vendido${x.faltanCosto ? ` · falta el costo de ${plural(x.faltanCosto, 'pedido', 'pedidos')}` : ''}`,
-      sem: x.res === null ? null : x.res > 0 ? ['ok', 'gana'] : ['mal', 'pierde'], f: x.curso ? '<div class="var">Mes en curso: los gastos llegan al final</div>' : flecha(x.res, ant && ant.res, 1), serie: ser(m => m.curso ? null : m.res),
-      fuente: 'Margen de VENTAS (precio − costo + envío cobrado − costo de envío) − GASTOS del mes − Meta. La misma cuenta de «Mes a mes» en Ventas. En los meses con gasto diario de Meta (pestaña ADS), «Publicidad» de GASTOS no se resta otra vez.' }),
+    tarjeta({ t: x.curso ? 'Ganancia real hasta hoy' : 'Ganancia real del mes', v: x.res === null ? '—' : signo(x.res),
+      s: x.res === null ? (GAS_ERR ? `No pude leer los gastos (${esc(GAS_ERR)}). <button class="mt-link" data-recargar-gastos>Intentar de nuevo</button>` : 'Leyendo los gastos…')
+        : `${x.ingCosto ? pctTxt(x.res / x.ingCosto) : '—'} de lo vendido · gastos ${clp(x.gastos)}${x.faltanCosto ? ` · falta el costo de ${plural(x.faltanCosto, 'pedido', 'pedidos')}` : ''}${x.adsHueco ? '<br><b class="mt-aviso">⚠ Falta parte del gasto en Meta</b>' : ''}`,
+      sem: x.res === null ? null : x.res > 0 ? ['ok', 'gana'] : ['mal', 'pierde'], f: flecha(x.res, ant && ant.res, 1), serie: ser(m => m.res),
+      fuente: 'Margen de VENTAS (precio − costo + envío cobrado − costo de envío) − Meta − gastos de la pestaña Gastos. Es la misma cuenta de «¿Cuánto ganamos de verdad?» en Ventas. La compra de piezas no se resta: ya está en el costo de cada producto vendido. Los pedidos sin costo no entran.' }),
     tarjeta({ t: 'Gasto en Meta', v: x.meta === null ? '—' : clp(x.meta), s: (x.adsHueco ? `<b class="mt-aviso">⚠ ${x.adsHueco}</b><br>` : '') + (x.meta && x.adsPed ? `${clp(x.meta / x.adsPed)} por venta de anuncio (${plural(x.adsPed, 'pedido', 'pedidos')} con sigla)` : (x.conAds ? 'Sin pedidos con sigla de anuncio' : x.meta === null ? '' : 'Sale de los pagos a Meta en GASTOS')),
       f: flecha(x.meta, ant && ant.meta, 0), serie: ser(m => m.meta),
       fuente: 'Gasto diario de Meta con IVA (pestaña ADS, la llena Claude cada mañana). Antes de que existiera ADS: los pagos de «Publicidad» de GASTOS. Costo por venta = gasto ÷ pedidos con sigla de anuncio (A1, A2…) en la columna Ads de VENTAS; muchas ventas de anuncio llegan sin sigla, así que es un techo.' }),
@@ -3316,7 +3324,7 @@ function bloqueKilos(M, iSel, HEX) {
 
 function tablaMetricas(M, signo) {
   const fil = [
-    ['Ventas', m => clp(m.ing)], ['Pedidos', m => m.ped], ['Resultado', m => m.res === null ? '—' : signo(m.res)],
+    ['Ventas', m => clp(m.ing)], ['Pedidos', m => m.ped], ['Gastos', m => m.gastos === null ? '—' : clp(m.gastos)], ['Ganancia real', m => m.res === null ? '—' : signo(m.res)],
     ['Meta', m => m.meta === null ? '—' : clp(m.meta)], ['Ventas por $1 en Meta', m => m.meta ? '$' + (m.ing / m.meta).toLocaleString('es-CL', { maximumFractionDigits: 1 }) : '—'],
     ['Ticket promedio', m => m.ped ? clp(m.ing / m.ped) : '—'], ['Tasa de pago (web)', m => m.llegaron ? pctTxt(m.pagaron / m.llegaron) : '—'],
     ['Recompra', m => m.rec === null ? '—' : pctTxt(m.rec)], ['Días pago → envío', m => m.dias === null ? '—' : m.dias.toLocaleString('es-CL', { maximumFractionDigits: 1 })],
