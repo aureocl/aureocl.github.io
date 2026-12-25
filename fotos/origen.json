@@ -1358,6 +1358,12 @@
   "producto": "Finn mini",
   "protegida": true
  },
+ "flan": {
+  "fecha": "2026-12-25T15:38:37",
+  "origen": "taller",
+  "producto": "Flan",
+  "protegida": true
+ },
  "flareon-mini": {
   "fecha": "2026-12-13T09:18:12",
   "origen": "taller",
