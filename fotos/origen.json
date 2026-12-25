@@ -813,6 +813,12 @@
   "producto": "Comida rápida grande",
   "protegida": true
  },
+ "completo": {
+  "fecha": "2026-12-25T15:38:17",
+  "origen": "taller",
+  "producto": "Completo",
+  "protegida": true
+ },
  "conejito-mini": {
   "fecha": "2026-12-24T13:26:15",
   "origen": "taller",
