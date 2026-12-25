@@ -14,8 +14,12 @@
                           guardada en la tabla config de D1 (la clave nunca está en el código).
      POST /api/colabs   → pestaña Colaboraciones de la bandeja (listar · crear · actualizar). Pide la clave de la bandeja.
      POST /api/gastos   → pestaña Gastos de la bandeja (15-dic-2026): anotar, editar, fotos de boletas. Pide la clave de la bandeja.
+     POST /api/recetario → espejo de los recetarios (21-dic-2026): leer · guardarEspejo. Pide la clave de la bandeja. Lo carga
+                          grillas-equipos/_planilla/espejo/espejo.py (repo Aureo). Las planillas siguen mandando.
      POST /api/metricas → pestaña Métricas de la bandeja (4-dic-2026): gramos de piezas por color de cada producto (leer ·
                           guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
+     POST /api/espejo   → copia de VENTAS y de la bandeja (25-dic-2026, fase 3): cargar · control. Pide la clave de la bandeja. Tablas aparte que
+                          ni la web ni la bandeja leen todavía. Lo usa clientes-pedidos/respaldos/espejo_d1.py (repo Aureo).
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
    Fase 2, paso 1 (4-dic-2026): en la semana de prueba se perdió 1 pedido en cada lado. Desde ahora este Worker es la entrada
@@ -54,6 +58,8 @@ export default {
       if (url.pathname === '/api/colabs' && req.method === 'POST') return await colabs(req, env, cors);
       if (url.pathname === '/api/gastos' && req.method === 'POST') return await gastos(req, env, cors);
       if (url.pathname === '/api/metricas' && req.method === 'POST') return await metricas(req, env, cors);
+      if (url.pathname === '/api/recetario' && req.method === 'POST') return await recetario(req, env, cors);
+      if (url.pathname === '/api/espejo' && req.method === 'POST') return await espejo(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
       console.log('Error API', url.pathname, err && err.message);
@@ -345,6 +351,106 @@ async function metricas(req, env, cors) {
     return json({ ok: true, r: { filas: limpias.length } }, 200, cors);
   }
   return json({ ok: false, error: 'acción desconocida' }, 400, cors);
+}
+
+/* ---------- Recetario (espejo, 21-dic-2026) ----------
+   leer          → todo el espejo, para las pantallas Productos y Pesar la tanda. Pide la clave de la bandeja (la receta no se regala).
+   guardarEspejo → reemplaza el espejo completo de una vez (espejo.py --subir). Cada tabla entra en pocas sentencias con json_each. */
+const REC_TABLAS = {
+  rec_productos: ['id', 'nombre', 'tipo', 'clase', 'familia', 'grilla', 'total', 'gancho', 'precio', 'lanzamiento', 'origen'],
+  rec_lineas: ['producto', 'variante', 'color', 'p1', 'p2', 'p3'],
+  rec_colores: ['codigo', 'nombre', 'hex'],
+  rec_pesos: ['color', 'proveedor', 'tamano', 'piezas_100g', 'precio_100g'],
+};
+const REC_NUM = { total: 1, precio: 1, lanzamiento: 1, p1: 1, p2: 1, p3: 1, tamano: 1, piezas_100g: 1, precio_100g: 1 };
+const REC_SQL = [
+  `CREATE TABLE IF NOT EXISTS rec_productos (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, clase TEXT NOT NULL, familia TEXT, grilla TEXT, total INTEGER DEFAULT 0, gancho TEXT, precio INTEGER DEFAULT 0, lanzamiento INTEGER DEFAULT 0, origen TEXT)`,
+  `CREATE TABLE IF NOT EXISTS rec_lineas (producto TEXT NOT NULL, variante TEXT NOT NULL, color TEXT NOT NULL, p1 INTEGER DEFAULT 0, p2 INTEGER DEFAULT 0, p3 INTEGER DEFAULT 0, PRIMARY KEY (producto, variante, color))`,
+  `CREATE TABLE IF NOT EXISTS rec_colores (codigo TEXT PRIMARY KEY, nombre TEXT NOT NULL, hex TEXT)`,
+  `CREATE TABLE IF NOT EXISTS rec_pesos (color TEXT NOT NULL, proveedor TEXT NOT NULL, tamano INTEGER NOT NULL, piezas_100g REAL NOT NULL, precio_100g INTEGER DEFAULT 0, PRIMARY KEY (color, proveedor, tamano))`,
+];
+
+async function recetario(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 3000000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  await env.DB.batch(REC_SQL.map(s => env.DB.prepare(s)));
+
+  if (p.accion === 'leer') {
+    const nombres = Object.keys(REC_TABLAS);
+    const res = await env.DB.batch(nombres.map(t => env.DB.prepare(`SELECT ${REC_TABLAS[t].join(', ')} FROM ${t}`)));
+    const act = await env.DB.prepare("SELECT v FROM config WHERE k = 'recetario_actualizado'").first();
+    const r = { actualizado: act ? act.v : '' };
+    // Cada tabla viaja como filas sin nombres de columna (más liviano): r.columnas dice el orden.
+    r.columnas = REC_TABLAS;
+    nombres.forEach((t, i) => { r[t] = res[i].results.map(f => REC_TABLAS[t].map(c => f[c])); });
+    return json({ ok: true, r }, 200, cors);
+  }
+
+  if (p.accion === 'guardarEspejo') {
+    const e = p.espejo || {};
+    const entra = { rec_productos: e.productos, rec_lineas: e.lineas, rec_colores: e.colores, rec_pesos: e.pesos };
+    const st = [], cuenta = {};
+    for (const t of Object.keys(REC_TABLAS)) {
+      const cols = REC_TABLAS[t], filas = entra[t];
+      if (!Array.isArray(filas) || !filas.length || filas.length > 30000) return json({ ok: false, error: 'falta ' + t }, 400, cors);
+      const limpias = filas.map(f => cols.map(c => REC_NUM[c] ? (Number(f && f[c]) || 0) : txt(f && f[c], 160)));
+      if (limpias.some(f => !f[0])) return json({ ok: false, error: 'fila inválida en ' + t }, 400, cors);
+      cuenta[t] = limpias.length;
+      st.push(env.DB.prepare(`DELETE FROM ${t}`));
+      const sel = cols.map((c, i) => `json_extract(value, '$[${i}]')`).join(', ');
+      for (let i = 0; i < limpias.length; i += 1500)   // trozos chicos: cada parámetro queda muy por debajo del tope de D1
+        st.push(env.DB.prepare(`INSERT OR REPLACE INTO ${t} (${cols.join(', ')}) SELECT ${sel} FROM json_each(?)`).bind(JSON.stringify(limpias.slice(i, i + 1500))));
+    }
+    st.push(env.DB.prepare("INSERT INTO config (k, v) VALUES ('recetario_actualizado', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(ahoraChile()));
+    await env.DB.batch(st);   // una sola transacción: o entra el espejo completo o queda el anterior
+    return json({ ok: true, r: cuenta }, 200, cors);
+  }
+  return json({ ok: false, error: 'acción desconocida' }, 400, cors);
+}
+
+/* ---------- Espejo del maestro (25-dic-2026): VENTAS y PEDIDOS WEB ----------
+   cargar  = reemplaza UNA tabla entera (todo o nada). «lotes» = textos JSON con listas de filas, en el orden de ESPEJO. Si llegan menos filas
+             de las que ya hay, no carga (salvo forzar:true): así una planilla a medio leer no borra la copia buena.
+   control = cuántas filas hay y su huella SHA-256, para comparar con la planilla sin devolver datos de clientes.
+   No toca pedidos, items ni gastos. */
+const ESPEJO = {
+  ventas: { clave: 'numero, linea', num: 'numero linea cantidad precio_unit costo_unit envio_cobrado costo_envio',
+    cols: 'numero linea fecha canal instagram cliente tel mail region comuna dir producto cantidad precio_unit costo_unit envio_cobrado costo_envio tipo_entrega estado_entrega estado_banco seguimiento contactado vence_dcto cuenta ads pago_envio' },
+  bandeja: { clave: 'id', num: 'numero_venta envio total',
+    cols: 'id id_d1 recibido estado cuenta numero_venta cliente tel mail entrega region comuna dir resumen envio total confirmado datos filas pagado_el seguimiento foto enviado_el aviso empresa empacado_el abrio extra' },
+};
+async function espejo(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 5000000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+  if (!Object.prototype.hasOwnProperty.call(ESPEJO, String(p.tabla))) return mal('tabla');
+  const t = p.tabla, E = ESPEJO[t], cols = E.cols.split(' '), num = E.num.split(' ');
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ${t} (${cols.map(c => c + (num.includes(c) ? ' NUMERIC' : ' TEXT')).join(', ')}, PRIMARY KEY (${E.clave}))`).run();
+  const cuantas = async () => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n;
+
+  if (p.accion === 'cargar') {
+    if (p.cols !== E.cols) return mal('las columnas no calzan');
+    const lotes = p.lotes;
+    if (!Array.isArray(lotes) || !lotes.length || lotes.length > 60 || lotes.some(l => typeof l !== 'string' || l.length > 900000)) return mal('lotes');
+    const total = Math.round(Number(p.total)), hay = await cuantas();
+    if (!(total > 0)) return mal('total');
+    if (total < hay && p.forzar !== true) return mal(`vienen ${total} filas y ya hay ${hay}`);
+    const llegan = await env.DB.batch(lotes.map(l => env.DB.prepare('SELECT COUNT(*) AS n FROM json_each(?)').bind(l)));
+    if (llegan.reduce((a, r) => a + r.results[0].n, 0) !== total) return mal('faltan filas');
+    await env.DB.batch([env.DB.prepare(`DELETE FROM ${t}`),
+      ...lotes.map(l => env.DB.prepare(`INSERT INTO ${t} (${cols.join(', ')}) SELECT ${cols.map((c, i) => `value->>${i}`).join(', ')} FROM json_each(?)`).bind(l))]);
+    return json({ ok: true, filas: await cuantas() }, 200, cors);
+  }
+  if (p.accion === 'control') {
+    const { results } = await env.DB.prepare(`SELECT ${cols.join(', ')} FROM ${t} ORDER BY ${E.clave}`).all();
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(results.map(f => cols.map(c => f[c])))));
+    return json({ ok: true, filas: results.length, huella: [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('') }, 200, cors);
+  }
+  return mal('acción desconocida');
 }
 
 /* ---------- Colaboraciones con creadores (1-dic-2026): bandeja/colaboraciones.html ----------
