@@ -28,6 +28,21 @@ const sinTildes=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"");
 function fotoDe(p){const u=(p.foto||"").trim();if(u){const m=u.match(/\/d\/([\w-]{20,})/)||u.match(/[?&]id=([\w-]{20,})/);if(m&&/google/.test(u))return"https://lh3.googleusercontent.com/d/"+m[1]+"=w800";return u}return`fotos/${p.slug}.jpg`}
 const img=(p,cls="")=>`<img class="${cls}" src="${esc(fotoDe(p))}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.onerror=null;this.className='ph';this.src='isotipo.svg'">`;
 
+/* Grupos de las figuras que en la planilla van solo como «Figuras 2D» (25-dic-2026): antes caían todas en «Otros».
+   Para un diseño nuevo basta escribir en la planilla «Figuras 2D · Arte» o «Figuras 2D · Comidas»; no hace falta tocar esta lista. */
+const TEMA_DE={};
+Object.entries({
+  "Arte":"noche-estrellada mona-lisa la-joven-de-la-perla la-gran-ola lirios van-gogh-con-sombrero cipreses el-beso el-grito los-girasoles terraza-de-cafe fuji-rojo gotico-americano el-sol la-luna",
+  "Comidas":"hamburguesa completo pizza taco sandwich ramen huevo-frito panqueques waffle torta-de-frutilla torta-de-chocolate flan mermelada queso sandia platanos",
+  "Memes":"67-six-seven-azul 67-six-seven-rosado this-is-fine",
+  "Fútbol":"cancha-de-futbol","Los Simpson":"lisa-simpson","Disney":"mike-wazowski"
+}).forEach(([t,s])=>s.split(" ").forEach(x=>TEMA_DE[x]=t));
+/* «Lo nuevo»: los agregados al final de la planilla van primero, y uno por grupo (Arte, Comidas, Animalitos…) para que se vea variedad. */
+const esNuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"");
+function recientes(L,n){const ya=new Set(),uno=[],resto=[];
+  L.filter(p=>p.precio&&esNuevo(p)).reverse().forEach(p=>{const g=p.tema||(/^Figuras/.test(p.cat)?"Otros":p.cat);if(ya.has(g))resto.push(p);else{ya.add(g);uno.push(p)}});
+  return[...uno,...resto].slice(0,n)}
+
 let P=[];
 async function cargar(){
   const r=await fetch(CSV_URL+"&t="+Date.now(),{cache:"no-store"});
@@ -39,7 +54,9 @@ async function cargar(){
        «No» lo saca la pestaña Catálogo de la planilla (FILTER): ni el equipo lo ve. */
     .map(p=>({...p,oculto:p.mostrar==="oculto"})).filter(p=>p.nombre&&!["no","n","0"].includes(p.mostrar)&&(!p.oculto||EQUIPO)).map(p=>({...p,slug:slug(p.nombre)}))
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
-    .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p});
+    .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p})
+    /* Figuras sin serie en la planilla: su grupo sale de TEMA_DE (si la planilla la trae, manda la planilla). */
+    .map(p=>!p.tema&&/^Figuras/.test(p.cat)&&TEMA_DE[p.slug]?{...p,tema:TEMA_DE[p.slug]}:p);
   /* Ofertas de camisetas personalizables (Áureo, 18-dic-2026: «no hagas publicaciones aparte»): las filas «Pack 2|3 camisetas
      personalizadas <talla>» de la planilla NO salen como producto; solo dan el precio de la oferta 2 y 3 en la ficha y el carro. */
   PRECIO_PACK_CAM={};P=P.filter(p=>{const m=p.slug.match(/^pack-([23])-camisetas-personalizadas-(mediana|grande|gigante)$/);if(!m)return true;if(p.precio)PRECIO_PACK_CAM[m[2]+m[1]]=p.precio;return false});

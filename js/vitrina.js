@@ -66,8 +66,9 @@ const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
 /* Camisetas de jugador (Messi, Ronaldo y su pack): en la planilla van en «Figuras 2D · Fútbol», pero se muestran con las camisetas (6-dic-2026). */
 const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
-const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Animalitos":"🐾","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
+const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_FRASE={"Arte":"Las grandes obras, para armar y colgar en tu pared.","Comidas":"Tus antojos en mini bloques, para armar y colgar.","Memes":"Los memes que todos conocen, para armar y colgar.","Otros":"Más figuras para armar."};
+const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
 /* Animalitos (Caro, 24-dic-2026: «con los animalitos a elección»): los 20 salen en UNA tarjeta; se eligen en su ficha (vistaAnimalitos). */
 const tarjAni=()=>{const L=P.filter(p=>esAni(p)&&p.precio&&!p.oculto);return L.length?[{ani:1,slug:"animalitos",nombre:"Animalitos: arma tu pack",cat:"Figuras 3D mini",tema:"Animalitos",precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",
   tam:`${L.length} para elegir · ≈ 5 a 7 cm`,foto:"fotos/animalitos.jpg",det:"",busca:L.map(p=>p.nombre).join(" ")}]:[]};
@@ -109,7 +110,7 @@ function armarPaginas(){
   const pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
   const ids=temas.map(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t),fig=p=>esFigura(p)&&!esCamJug(p)&&temaDe(p)===t;
-    PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:t==="Otros"?"Más figuras para armar.":`Figuras de ${t} para armar.`,f:fig,tema:1};
+    PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:TEMAS_FRASE[t]||`Figuras de ${t} para armar.`,f:fig,tema:1};
     /* Temática que también es categoría (Fútbol): sus figuras + todo lo de esa categoría, por secciones (Áureo, 2-dic-2026) */
     const extra=SECCIONES_TEMA[t];if(extra){PAGS[id].frase="Figuras, escudos de tu club y camisetas con tu nombre.";PAGS[id].rep="colo-colo";
       PAGS[id].secciones=[["🧩 Figuras",null,fig],...extra.map(s=>[PAGS[s].ico+" "+PAGS[s].nom,s,PAGS[s].f])];PAGS[id].f=p=>PAGS[id].secciones.some(x=>x[2](p))}
@@ -295,7 +296,7 @@ function vistaElegir(){
   const caja=(href,ico,t,s)=>`<a class="el-op" href="${href}"><i>${ico}</i><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</a>`;
   const tipo=(id,dim,txt)=>{const n=prods(id).length,f=prods(id).find(p=>/goku|pikachu|mario|stitch/i.test(p.nombre))||prods(id)[0];
     return `<a class="h-cat el-tipo" href="#c/${id}"><div class="h-cat-ft"><img src="${esc(f?fotoDe(f):"isotipo.svg")}" alt="" loading="lazy"><span class="dim dim-${dim.toLowerCase()}">${dim}</span></div><div class="h-cat-tx"><b>Figuras ${dim}</b><small>${txt}</small><span>${n} figuras${desdeDe(id)?" · desde "+clp(desdeDe(id)):""}</span></div></a>`};
-  const mv=masVendidos(),nuevos=visibles().filter(p=>p.precio&&/nuevo|lanzamiento/i.test(p.etq||"")&&!mv.includes(p)),top=[...mv,...nuevos].slice(0,8);
+  const mv=masVendidos(),nuevos=recientes(visibles().filter(p=>!mv.includes(p)),8),top=[...mv,...nuevos].slice(0,8);
   document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
   <div class="pc-top"><div class="h-wrap pc-top-in"><div><div class="pc-migas"><a href="#">Inicio</a> › ¿No sabes qué elegir?</div>
     <h1>💡 ¿No sabes qué elegir?</h1><p>Te ayudamos. Y si es regalo, se lo mandamos directo a quien lo recibe.</p></div></div></div>
@@ -322,7 +323,7 @@ function conCamisetas(L){const s=solaFila(),E=L.filter(esEscudo);if(!s||!E.lengt
 function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[];
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
-  if(ordenCat==="nuevo")return[...L].sort((a,b)=>nuevo(a)-nuevo(b));
+  if(ordenCat==="nuevo")return[...L].reverse().sort((a,b)=>nuevo(a)-nuevo(b));
   const cp=p=>(typeof CAM_PRIMERO!=="undefined"?CAM_PRIMERO.indexOf(p.slug)+1:0)||99;
   return[...L].sort((a,b)=>((mv.indexOf(a.slug)+1||99)-(mv.indexOf(b.slug)+1||99))||(cp(a)-cp(b))||((b.antes>b.precio)-(a.antes>a.precio)))}
 function vistaCategoria(id){
