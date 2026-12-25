@@ -3790,6 +3790,12 @@
   "producto": "Vilma Picapiedra mini",
   "protegida": true
  },
+ "waffle": {
+  "fecha": "2026-12-25T15:38:32",
+  "origen": "taller",
+  "producto": "Waffle",
+  "protegida": true
+ },
  "wall-e-mini": {
   "fecha": "2026-12-18T01:13:06",
   "origen": "taller",
