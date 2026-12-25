@@ -71,7 +71,9 @@ const COOKIES=(()=>{
   }
   pixel();
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cookies]")){e.preventDefault();abrir()}});
-  const inicio=()=>{if(!v||q.get("cookies")==="1")abrir()};
+  /* Sin píxel (PIXEL_META vacío) no hay nada que consentir: el aviso no sale solo, para no tapar la ficha. Sigue abriéndose desde «Cookies» en el pie. */
+  const hayPixel=typeof PIXEL_META!=="undefined"&&!!PIXEL_META;
+  const inicio=()=>{if((!v&&hayPixel)||q.get("cookies")==="1")abrir()};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inicio);else inicio();
   return{valor:()=>v,abrir};
 })();
