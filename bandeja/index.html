@@ -443,6 +443,13 @@
   .periodo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--pista);border-radius:12px}
   .periodo button{border:0;background:none;color:inherit;border-radius:9px;min-height:40px;font:600 13px/1.2 inherit;cursor:pointer}
   .periodo button.on{background:var(--negro);color:var(--oro)}
+  .periodo.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fechas{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .fechas label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--gris);flex:1 1 130px;max-width:200px}
+  .fechas input{height:42px;padding:0 10px;border:1px solid var(--linea);border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:16px;width:100%;min-width:0}
+  .fechas button{height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--negro);color:var(--oro);font:600 14px/1 inherit;cursor:pointer}
+  .fechas p{flex-basis:100%;margin:0;font-size:12px;color:var(--gris)}
+  .fechas p.mal{color:var(--rojo);font-weight:600}
   .periodo.fuente{grid-template-columns:repeat(2,minmax(0,1fr));background:#fff;border:1px solid var(--linea)}
   .tabla-mov{overflow-x:auto}
   table.mes td{white-space:nowrap;padding-right:10px}
@@ -2405,6 +2412,34 @@ function rango(clave, ya) {
   const n = clave === 'hoy' ? 1 : +clave, ini = masDias(hoy, 1 - n);
   return { ini, fin: ya, antIni: masDias(ini, -n), antFin: masDias(ya, -n), vs: n === 1 ? 'ayer a esta hora' : `${n} días anteriores` };
 }
+/* Fechas a elección en Ventas (25-dic-2026, Áureo: «del 20 de noviembre al 5 de diciembre»). FECHAS = null (se usan los botones) o
+   {ini, fin} en AAAA-MM-DD; vale para «Solo web» y «Todo el negocio». Se compara con la misma cantidad de días justo antes. */
+let FECHAS = null, FECHAS_ULT = null, FECHAS_BORR = {}, FECHAS_ERR = '';
+const aISO = d => `${d.getFullYear()}-${dd(d.getMonth() + 1)}-${dd(d.getDate())}`;
+const deISO = t => { const [a, m, d] = t.split('-').map(Number); return new Date(a, m - 1, d); };
+function rangoFechas() {
+  const ini = deISO(FECHAS.ini), fin = deISO(FECHAS.fin), n = Math.round((fin - ini) / 864e5) + 1;
+  return { ini, fin, n, antIni: masDias(ini, -n), antFin: masDias(ini, -1), vs: n === 1 ? 'el día anterior' : `${n} días anteriores` };
+}
+function selectorPeriodo(botones, actual, attr) {
+  const hoy = aISO(ahoraChile()), v = k => esc(FECHAS_BORR[k] || (FECHAS && FECHAS[k]) || '');
+  return `<div class="periodo cinco ancho">${botones.map(([k, n]) => `<button class="${!FECHAS && actual === k ? 'on' : ''}" ${attr}="${k}">${n}</button>`).join('')}<button class="${FECHAS ? 'on' : ''}" data-fechas-abrir aria-expanded="${!!FECHAS}">Elegir fechas</button></div>
+    ${FECHAS ? `<div class="fechas ancho"><label>Desde<input type="date" data-fecha="ini" value="${v('ini')}" max="${hoy}"></label><label>Hasta<input type="date" data-fecha="fin" value="${v('fin')}" max="${hoy}"></label><button data-fechas-ver>Ver</button>
+      ${FECHAS_ERR ? `<p class="mal" role="alert">${FECHAS_ERR}</p>` : `<p>Mostrando del ${etiquetaDia(deISO(FECHAS.ini))}-${FECHAS.ini.slice(0, 4)} al ${etiquetaDia(deISO(FECHAS.fin))}-${FECHAS.fin.slice(0, 4)} · ${plural(rangoFechas().n, 'día', 'días')}</p>`}</div>` : ''}`;
+}
+function verFechas() {
+  let ini = FECHAS_BORR.ini === undefined ? FECHAS.ini : FECHAS_BORR.ini, fin = FECHAS_BORR.fin === undefined ? FECHAS.fin : FECHAS_BORR.fin;
+  const hoy = aISO(ahoraChile()), ok = t => /^20\d\d-\d\d-\d\d$/.test(t);
+  if (!ok(ini) || !ok(fin)) { FECHAS_ERR = 'Falta una fecha: elige desde y hasta.'; pintarPanel(); return; }
+  if (ini > fin) [ini, fin] = [fin, ini];
+  if (ini > hoy) { FECHAS_ERR = 'Esas fechas todavía no llegan.'; pintarPanel(); return; }
+  if (fin > hoy) fin = hoy;
+  FECHAS = FECHAS_ULT = { ini, fin }; FECHAS_BORR = {}; FECHAS_ERR = ''; ELEGIDA = {};
+  pintarPanel();
+}
+document.addEventListener('input', ev => { if (ev.target.matches('[data-fecha]')) FECHAS_BORR[ev.target.dataset.fecha] = ev.target.value; });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('[data-fecha]')) verFechas(); });
+
 function variacion(a, b, vs) {
   if (!b) return '<div class="var">Sin datos para comparar</div>';
   const v = Math.round((a - b) / Math.abs(b) * 100);
@@ -2523,7 +2558,9 @@ function htmlInicio() {
 /* Ventas: cómo va el negocio en el período */
 function htmlVentas() {
   if (FUENTE === 'todo') return htmlTodo();
-  const ya = ahoraChile(), R = rango(PERIODO, ya), V = ventasEntre(R.ini, R.fin), A = ventasEntre(R.antIni, R.antFin);
+  const ya = ahoraChile(), PER = FECHAS ? 'fechas' : PERIODO, R = FECHAS ? rangoFechas() : rango(PERIODO, ya);
+  if (FECHAS) { R.fin = new Date(+masDias(R.fin, 1) - 1); R.antFin = new Date(+R.ini - 1); }
+  const V = ventasEntre(R.ini, R.fin), A = ventasEntre(R.antIni, R.antFin);
   const tk = L => L.length ? vendido(L) / L.length : 0;
   const hayPanel = TODOS.some(p => p.panel);
   const conCosto = L => L.filter(p => p.panel && p.panel.costo !== null && p.panel.costo !== undefined);
@@ -2532,13 +2569,13 @@ function htmlVentas() {
   const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div><div class="val">${val}</div>${abajo}</div>`;
 
   let serie;
-  if (PERIODO === 'hoy') {
+  if (PER === 'hoy') {
     serie = Array.from({ length: ya.getHours() + 1 }, (_, h) => { const L = V.filter(p => cuandoPago(p).getHours() === h); return { v: vendido(L), n: L.length, corto: `${h} h`, largo: `${dd(h)}:00` }; });
   } else {
     serie = [];
     for (let d = R.ini; d <= R.fin; d = masDias(d, 1)) {
       const f = new Date(+masDias(d, 1) - 1), L = V.filter(p => entre(cuandoPago(p), d, f));
-      serie.push({ v: vendido(L), n: L.length, corto: PERIODO === '7' ? DIAS[d.getDay()] : `${d.getDate()}/${d.getMonth() + 1}`, largo: etiquetaDia(d) });
+      serie.push({ v: vendido(L), n: L.length, corto: PER === '7' ? DIAS[d.getDay()] : `${d.getDate()}/${d.getMonth() + 1}`, largo: etiquetaDia(d) });
     }
   }
   const plata = d => `${clp(d.v)} · ${plural(d.n, 'pedido', 'pedidos')}`;
@@ -2588,14 +2625,14 @@ function htmlVentas() {
 
   return `<div class="pnl">
     ${selectorFuente()}
-    <div class="periodo ancho">${[['hoy', 'Hoy'], ['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes']].map(([k, n]) => `<button class="${PERIODO === k ? 'on' : ''}" data-periodo="${k}">${n}</button>`).join('')}</div>
+    ${selectorPeriodo([['hoy', 'Hoy'], ['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes']], PERIODO, 'data-periodo')}
     <div class="kpis ancho">
       ${kpi('Ventas', clp(vendido(V)), variacion(vendido(V), vendido(A), R.vs))}
       ${kpi('Pedidos pagados', V.length, variacion(V.length, A.length, R.vs))}
       ${kpi('Ticket promedio', V.length ? clp(tk(V)) : '—', variacion(tk(V), tk(A), R.vs))}
       ${kpi('Margen estimado', conCosto(V).length ? (mg(V) < 0 ? '−' : '') + clp(Math.abs(mg(V))) : '—', notaM)}
     </div>
-    ${pieza(PERIODO === 'hoy' ? 'Ventas por hora' : 'Ventas por día', 'Con envío cobrado. Toca una barra para ver el detalle', columnas('serie' + PERIODO, serie, plata), 'ancho')}
+    ${pieza(PER === 'hoy' ? 'Ventas por hora' : 'Ventas por día', 'Con envío cobrado. Toca una barra para ver el detalle', columnas('serie' + PER, serie, plata), 'ancho')}
     ${pieza('Qué día se vende más', 'Últimas 4 semanas, según el día en que pagaron', columnas('diasem', semana, plata, true))}
     ${pieza('A qué hora llegan los pedidos', 'Sirve para saber cuándo estar atentos a WhatsApp', filasBarra(franjas))}
     ${pieza('Del pedido al despacho', tiempos, filasBarra(embudo, llegan.length || 1))}
@@ -2604,7 +2641,8 @@ function htmlVentas() {
     ${pieza('Dónde compran', 'Ventas y pedidos por región', filasBarra(regiones))}
     ${pieza('A qué cuenta entró', 'Según el botón «Pagó a» de la bandeja', filasBarra(cuentas))}
     ${hayPanel ? pieza('De dónde viene el pedido', 'Cliente solo o ingresado por el equipo', filasBarra(origen)) : ''}
-    <p class="nota ancho" style="color:var(--gris);font-size:12px">Solo cuenta lo que pasa por esta bandeja. El margen usa el costo actual de CATALOGO + $3.500 de envío, antes de anuncios y gastos fijos. La cifra oficial es la del maestro.</p>
+    <p class="nota ancho" style="color:var(--gris);font-size:12px">Solo cuenta lo que pasa por esta bandeja. El margen usa el costo actual de CATALOGO + $3.500 de envío, antes de anuncios y gastos fijos. La cifra oficial es la del maestro.
+      Los gastos son de todo el negocio: la ganancia real está en <button class="mini-btn" data-fuente="todo">Todo el negocio</button></p>
   </div>`;
 }
 
@@ -2623,11 +2661,35 @@ function pedirHistorial(forzar) {
     .catch(e => { if (!HIST_VIEJO) HIST = { error: /Acción desconocida/.test(e.message) ? 'falta-script' : e.message }; HIST_VIEJO = false; })
     .then(() => { HIST_PIDIENDO = false; if ((VISTA === 'ventas' && FUENTE === 'todo') || VISTA === 'metricas') pintarPanel(); });
 }
+/* ---------- Gastos reales en Ventas (25-dic-2026) ----------
+   Los de la pestaña Gastos (Cloudflare, /api/gastos, acción «listar»: solo lectura), con fecha: por eso sirven para cualquier rango.
+   Compra de piezas se muestra pero NO se resta (Áureo, 15-dic): el margen ya descuenta el costo de cada producto vendido.
+   Ojo: el link va con 'https:\/\/' por la trampa de Google. */
+const GAS_URL = 'https:\/\/aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/gastos';
+let GAS = null, GAS_T = 0, GAS_ERR = '', GAS_PIDIENDO = false;
+function pedirGastos(forzar) {
+  if (GAS_PIDIENDO || (!forzar && Date.now() - GAS_T < 120000)) return;
+  GAS_PIDIENDO = true;
+  fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K }) })
+    .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); GAS = r.gastos; GAS_ERR = ''; })
+    .catch(e => { GAS_ERR = e.message || 'Error'; })
+    .then(() => { GAS_PIDIENDO = false; GAS_T = Date.now(); if (VISTA === 'ventas' && FUENTE === 'todo') pintarPanel(); });
+}
+const PIEZAS_G = 'Compra de piezas';
+const COLOR_G = { 'Empaque': '#f47230', 'Envío': '#00b894', 'Publicidad': '#f2a600', 'Operacional': '#ee7fac', 'Comidas': '#6a4ce2', 'Otros': '#8A8478' };
+/* Gastos entre dos días: {tipos: [[tipo, monto]…] sin piezas, total, piezas, pend}. */
+function gastosEntre(a, b) {
+  const x = aISO(a), y = aISO(b), L = (GAS || []).filter(g => g.fecha >= x && g.fecha <= y), m = new Map();
+  L.forEach(g => { if (!g.pendiente && g.tipo !== PIEZAS_G) m.set(g.tipo, (m.get(g.tipo) || 0) + g.monto); });
+  return { tipos: [...m].filter(t => t[1]).sort((p, q) => q[1] - p[1]), total: suma([...m], t => t[1]),
+    piezas: suma(L.filter(g => !g.pendiente && g.tipo === PIEZAS_G), g => g.monto), pend: L.filter(g => g.pendiente).length };
+}
 function selectorFuente() {
   return `<div class="periodo fuente ancho">${[['web', 'Solo web'], ['todo', 'Todo el negocio']].map(([k, n]) => `<button class="${FUENTE === k ? 'on' : ''}" data-fuente="${k}">${n}</button>`).join('')}</div>`;
 }
 function htmlTodo() {
   if (HIST_VIEJO) pedirHistorial();
+  pedirGastos();
   if (HIST === null || HIST === 'cargando') { pedirHistorial(); return `<div class="pnl">${selectorFuente()}<p class="vacio ancho">Leyendo el maestro de ventas…</p></div>`; }
   if (HIST.error) return `<div class="pnl">${selectorFuente()}<section class="pz ancho"><h2>No pude leer el maestro</h2><p class="nota">${HIST.error === 'falta-script'
     ? 'Falta instalar en Google la versión 11 del script «Aureo · Pedidos web». Los pasos están en el README de clientes-pedidos/pedidos-web.'
@@ -2639,8 +2701,10 @@ function htmlTodo() {
     return { i, d: new Date(a, m - 1, d), ing: prod + env, prod, env, cprod: costo, cenv, costo: costo === null ? null : costo + cenv, canal, region, cuenta, ads };
   });
   const primero = P.length ? new Date(Math.min(...P.map(p => +p.d))) : hoy;
+  const PT = FECHAS ? 'fechas' : PERIODO_T;
   let R;
-  if (PERIODO_T === 'todo') R = { ini: primero, fin: hoy, vs: '' };
+  if (FECHAS) R = rangoFechas();
+  else if (PERIODO_T === 'todo') R = { ini: primero, fin: hoy, vs: '' };
   else if (PERIODO_T === 'mes') {
     const finAnt = new Date(ya.getFullYear(), ya.getMonth(), 0);
     R = { ini: new Date(ya.getFullYear(), ya.getMonth(), 1), fin: hoy, antIni: new Date(ya.getFullYear(), ya.getMonth() - 1, 1),
@@ -2659,24 +2723,27 @@ function htmlTodo() {
   const plata = d => `${clp(d.v)} · ${plural(d.n, 'pedido', 'pedidos')}`;
   const signo = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
 
+  const porMes = PT === 'todo' || (FECHAS && R.n > 92);
   let serie = [], titulo = 'Ventas por día';
-  if (PERIODO_T === 'todo') {
+  if (porMes) {
     titulo = 'Ventas por mes';
-    for (let m = new Date(primero.getFullYear(), primero.getMonth(), 1); m <= hoy; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
-      const L = en(m, new Date(m.getFullYear(), m.getMonth() + 1, 0));
-      serie.push({ v: ing(L), n: L.length, corto: MESES[m.getMonth()], largo: `${MESES[m.getMonth()]} ${m.getFullYear()}`, L, m });
+    const des = PT === 'todo' ? primero : R.ini;
+    for (let m = new Date(des.getFullYear(), des.getMonth(), 1); m <= R.fin; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      const ult = new Date(m.getFullYear(), m.getMonth() + 1, 0), a = FECHAS && R.ini > m ? R.ini : m, b = FECHAS && R.fin < ult ? R.fin : ult, L = en(a, b);
+      const parte = +a !== +m || +b !== +ult ? ` (${a.getDate()} al ${b.getDate()})` : '';
+      serie.push({ v: ing(L), n: L.length, corto: MESES[m.getMonth()], largo: `${MESES[m.getMonth()]} ${m.getFullYear()}${parte}`, L, m, a, b });
     }
   } else {
     for (let d = R.ini; d <= R.fin; d = masDias(d, 1)) {
       const L = en(d, d);
-      serie.push({ v: ing(L), n: L.length, corto: PERIODO_T === '7' ? DIAS[d.getDay()] : `${d.getDate()}/${d.getMonth() + 1}`, largo: etiquetaDia(d), L, d });
+      serie.push({ v: ing(L), n: L.length, corto: PT === '7' ? DIAS[d.getDay()] : `${d.getDate()}/${d.getMonth() + 1}`, largo: etiquetaDia(d), L, d });
     }
   }
   /* Mismo día del período anterior (para la línea punteada, como Shopify). */
-  const diaAntes = d => PERIODO_T === 'mes'
+  const diaAntes = d => FECHAS ? masDias(d, -R.n) : PERIODO_T === 'mes'
     ? (d.getDate() <= new Date(d.getFullYear(), d.getMonth(), 0).getDate() ? new Date(d.getFullYear(), d.getMonth() - 1, d.getDate()) : null)
     : masDias(d, -(+PERIODO_T));
-  const vsAntes = PERIODO_T === 'todo' ? '' : pieza('Ventas vs período anterior', `Línea punteada: ${R.vs}. Pasa el dedo para ver cada día`, lineas('vsant' + PERIODO_T,
+  const vsAntes = porMes ? '' : pieza('Ventas vs período anterior', `Línea punteada: ${R.vs}. Pasa el dedo para ver cada día`, lineas('vsant' + PT,
     serie, [{ n: 'Este período', color: 'var(--barra-dato)', v: serie.map(s => s.v) },
       { n: 'Período anterior', color: 'var(--antes)', dash: true, v: serie.map(s => { const a = diaAntes(s.d); return a ? ing(en(a, a)) : 0; }) }],
     { alt: 'Ventas por día comparadas con el período anterior' }), 'ancho');
@@ -2687,11 +2754,26 @@ function htmlTodo() {
   const ADS = new Map((HIST.ads || []).map(([f, g, m]) => [f, { g, m }]));
   const metaMes = {};
   ADS.forEach((o, f) => { metaMes[f.slice(0, 7)] = (metaMes[f.slice(0, 7)] || 0) + o.g; });
-  const gastoMes = {};
-  (HIST.gastos || []).forEach(([m, total, pub]) => { gastoMes[m] = total - (metaMes[m] ? pub || 0 : 0); });
-  const tablaMeses = PERIODO_T !== 'todo' ? '' : pieza('Mes a mes', 'Resultado = margen − gastos − Meta. Si un mes ya tiene el gasto de Meta, «Publicidad» de GASTOS no se resta otra vez', `<div class="tabla-mov"><table class="datos-g mes"><tr><td>Mes</td><td>Pedidos</td><td>Ingresos</td><td>Margen</td><td>Gastos</td><td>Meta</td><td>Resultado</td></tr>${
-    serie.map(s => { const k = `${s.m.getFullYear()}-${dd(s.m.getMonth() + 1)}`, g = gastoMes[k] || 0, me = metaMes[k] || 0, ingM = ing(s.L), cost = suma(s.L, p => p.costo || 0);
-      return `<tr><td>${esc(s.largo)}</td><td>${s.n}</td><td>${clp(ingM)}</td><td>${signo(ingM - cost)}</td><td>${clp(g)}</td><td>${me ? clp(me) : '—'}</td><td>${signo(ingM - cost - g - me)}</td></tr>`; }).reverse().join('')}</table></div>`, 'ancho');
+  /* Meta entre dos días. Los meses sin ADS solo tienen el total del mes en la hoja GASTOS: se usa si el mes entra completo. */
+  const diasAds = [...ADS.keys()].sort(), adsIni = diasAds[0] || '', adsFin = diasAds[diasAds.length - 1] || '';
+  const pubMes = {};
+  (HIST.gastos || []).forEach(([m, total, pub]) => { pubMes[m] = pub || 0; });
+  const metaEn = (a, b) => {
+    const x = aISO(a), y = aISO(b); let t = 0, falta = false;
+    ADS.forEach((o, f) => { if (f >= x && f <= y) t += o.g; });
+    for (let m = new Date(a.getFullYear(), a.getMonth(), 1); m <= b; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      const k = aISO(m).slice(0, 7);
+      if (metaMes[k]) { if (k === adsIni.slice(0, 7) && x < adsIni) falta = true; continue; }
+      if (!pubMes[k]) continue;
+      if (m >= a && new Date(m.getFullYear(), m.getMonth() + 1, 0) <= b) t += pubMes[k]; else falta = true;
+    }
+    return { t, falta };
+  };
+  const desde = PT === 'todo' ? new Date(primero.getFullYear(), primero.getMonth(), 1) : R.ini;
+  const real = bloqueReal({ desde, R, V: conC(V), faltan, metaEn, adsFin, signo, kpi });
+  const tablaMeses = !porMes ? '' : pieza('Mes a mes', 'Resultado = margen − Meta − gastos de la pestaña Gastos. La compra de piezas no se resta: ya está en el costo de cada venta', `<div class="tabla-mov"><table class="datos-g mes"><tr><td>Mes</td><td>Pedidos</td><td>Ingresos</td><td>Margen</td><td>Gastos</td><td>Meta</td><td>Resultado</td></tr>${
+    serie.map(s => { const g = GAS ? gastosEntre(s.a, s.b).total : null, me = metaEn(s.a, s.b).t, m = mg(s.L);
+      return `<tr><td>${esc(s.largo)}</td><td>${s.n}</td><td>${clp(ing(s.L))}</td><td>${signo(m)}</td><td>${g === null ? '—' : clp(g)}</td><td>${me ? clp(me) : '—'}</td><td>${g === null ? '—' : signo(m - g - me)}</td></tr>`; }).reverse().join('')}</table></div>`, 'ancho');
   const ganando = bloqueGanando({ R, hoy, en, ing, conC, mg, ADS, llave, signo, kpi });
 
   const grupo = (f, L = V) => {
@@ -2710,27 +2792,71 @@ function htmlTodo() {
 
   return `<div class="pnl">
     ${selectorFuente()}
-    <div class="periodo ancho">${[['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes'], ['todo', 'Todo']].map(([k, n]) => `<button class="${PERIODO_T === k ? 'on' : ''}" data-periodo-t="${k}">${n}</button>`).join('')}</div>
+    ${selectorPeriodo([['7', '7 días'], ['30', '30 días'], ['mes', 'Este mes'], ['todo', 'Todo']], PERIODO_T, 'data-periodo-t')}
     <div class="kpis ancho">
       ${kpi('Ingresos', clp(ing(V)), vs(ing(V), ing(A)) + chispa(serie.map(s => s.v)))}
       ${kpi('Pedidos', V.length, vs(V.length, A.length) + chispa(chPed))}
       ${kpi('Ticket promedio', V.length ? clp(tk(V)) : '—', vs(tk(V), tk(A)) + chispa(chTk))}
       ${kpi('Margen', conC(V).length ? signo(mg(V)) : '—', (faltan ? `<div class="var">Falta el costo de ${plural(faltan, 'pedido', 'pedidos')}</div>` : vs(mg(V), mg(A))) + chispa(chMg))}
     </div>
+    ${real}
     ${ganando}
     ${vsAntes}
-    ${pieza(titulo, 'Productos + envío cobrado. Toca una barra para ver el detalle', columnas('todo' + PERIODO_T, serie, plata), 'ancho')}
+    ${pieza(titulo, 'Productos + envío cobrado. Toca una barra para ver el detalle', columnas('todo' + PT, serie, plata), 'ancho')}
     ${tablaMeses}
     ${pieza('Por canal', 'Dónde se cerró la venta', filasBarra(grupo(p => p.canal)))}
     ${pieza('Anuncios', 'Según la columna Ads del maestro', filasBarra(grupo(origen)))}
     ${pieza('Lo más vendido', 'Por plata, sin reposiciones', filasBarra(top))}
-    ${pieza('Qué día se vende más', 'Según la fecha de la venta', columnas('tsem' + PERIODO_T, semana, plata, true))}
+    ${pieza('Qué día se vende más', 'Según la fecha de la venta', columnas('tsem' + PT, semana, plata, true))}
     ${pieza('Dónde compran', 'Ingresos y pedidos por región', filasBarra(grupo(p => p.region).slice(0, 6)))}
     ${pieza('A qué cuenta entró', 'Columna Cuenta del maestro', filasBarra(grupo(p => p.cuenta)))}
     <p class="nota ancho" style="color:var(--gris);font-size:12px">Del maestro de ventas, leído ${esc(HIST.leido)} (se actualiza cada 10 minutos). Las ventas web entran al maestro cuando se despachan.
       Margen = ingresos − costo de productos − costo de envío, antes de gastos y anuncios.${HIST.sinFecha ? ` ${plural(HIST.sinFecha, 'pedido sin fecha quedó', 'pedidos sin fecha quedaron')} fuera.` : ''}
       <button class="mini-btn" data-recargar-hist style="margin-left:6px">Actualizar ahora</button></p>
   </div>`;
+}
+
+/* ---------- Ganancia real (25-dic-2026) ----------
+   Ventas − productos − envío = margen; margen − Meta − gastos (sin compra de piezas) = ganancia real. Todo del período elegido.
+   Mientras no lleguen los gastos no se muestra ganancia, para no dar un número que después cambia. */
+function bloqueReal({ desde, R, V, faltan, metaEn, adsFin, signo, kpi }) {
+  const cab = `<h2>¿Cuánto ganamos de verdad?</h2><p class="nota">Lo vendido menos todo lo que se gastó, del ${etiquetaDia(desde)} al ${etiquetaDia(R.fin)}. Los gastos vienen de la pestaña <a href="https:\/\/aureocl.github.io/bandeja/gastos.html">Gastos</a>.</p>`;
+  if (!GAS) return `<section class="pz ancho">${cab}${GAS_ERR ? `<p class="nota" style="color:var(--rojo)">No pude leer los gastos (${esc(GAS_ERR)}).</p><button class="mini-btn" data-recargar-gastos>Intentar de nuevo</button>` : '<p class="vacio">Leyendo los gastos…</p>'}</section>`;
+  const G = gastosEntre(desde, R.fin), M = metaEn(desde, R.fin), nP = V.length || 1;
+  const vIng = suma(V, p => p.ing), vCob = suma(V, p => p.env), vProd = suma(V, p => p.cprod), vEnv = suma(V, p => p.cenv), mar = vIng - vProd - vEnv, gan = mar - M.t - G.total;
+  const pct = v => vIng ? `${v < 0 ? '−' : ''}${Math.round(Math.abs(v) / vIng * 100)} %` : '—';
+  const fila = (n, v, clase, nota) => `<tr class="${clase || ''}"><td>${n}${nota ? `<div class="var">${nota}</div>` : ''}</td><td>${clase === 'resta' ? '−' + clp(v) : signo(v)}</td><td>${clase === 'resta' ? clp(v / nP) : signo(v / nP)}</td><td>${pct(v)}</td></tr>`;
+  const tramo = (v, color, n) => v > 0 ? `<i style="flex:${v};background:${color}" title="${esc(n)}: ${clp(v)}"></i>` : '';
+  const ley = (color, n) => `<span><i style="background:${color}"></i>${n}</span>`;
+  const avisos = [
+    M.falta ? `El gasto de Meta está cargado por día desde el ${etiquetaDia(deISO(adsFin ? [...(HIST.ads || [])].map(x => x[0]).sort()[0] : aISO(R.ini)))}: lo anterior falta, así que la ganancia real es menor que la que se ve.` : '',
+    adsFin && adsFin < aISO(R.fin) ? `Meta está cargado hasta el ${etiquetaDia(deISO(adsFin))}: falta lo de los días siguientes.` : '',
+    !adsFin ? 'No hay gasto de Meta cargado.' : '',
+    faltan ? `${plural(faltan, 'pedido no tiene', 'pedidos no tienen')} costo y no entra${faltan === 1 ? '' : 'n'} en esta cuenta.` : '',
+    G.pend ? `${plural(G.pend, 'boleta está', 'boletas están')} por completar en Gastos: todavía no suma${G.pend === 1 ? '' : 'n'}.` : '',
+    GAS_ERR ? 'No pude actualizar los gastos: se muestran los últimos leídos.' : '',
+  ].filter(Boolean);
+  return `<section class="pz ancho" id="gananciaReal">${cab}
+    <div class="kpis">
+      ${kpi('Margen de las ventas', signo(mar), `<div class="var">${pct(mar)} de lo vendido</div>`)}
+      ${kpi('Meta', clp(M.t), `<div class="var">${pct(M.t)} de lo vendido</div>`)}
+      ${kpi('Gastos', clp(G.total), `<div class="var">${pct(G.total)} de lo vendido</div>`)}
+      ${kpi('Ganancia real', signo(gan), `<div class="var ${gan >= 0 ? 'sube' : 'baja'}">${pct(gan)} de lo vendido</div>`)}
+    </div>
+    <div class="cascada" style="margin-top:14px">${tramo(vProd, '#8A6A3A', 'Productos')}${tramo(vEnv, 'var(--s1)', 'Envío')}${tramo(M.t, 'var(--s2)', 'Meta')}${tramo(G.total, '#E2877D', 'Gastos')}${tramo(gan, 'var(--verde)', 'Ganancia real')}</div>
+    <div class="leyenda">${ley('#8A6A3A', 'Productos')}${ley('var(--s1)', 'Envío')}${ley('var(--s2)', 'Meta')}${ley('#E2877D', 'Gastos')}${ley('var(--verde)', 'Ganancia real')}</div>
+    <div class="tabla-mov"><table class="datos-g desglose"><tr><td></td><td>Total</td><td>Por pedido</td><td>De lo vendido</td></tr>
+      ${fila('Ventas', vIng, 'suma', `productos ${clp(vIng - vCob)} + envío cobrado ${clp(vCob)}`)}
+      ${fila('Costo de productos', vProd, 'resta')}
+      ${fila('Costo de envío', vEnv, 'resta', vEnv > vCob ? `cobramos ${clp(vCob)}: el envío gratis nos costó ${clp(vEnv - vCob)}` : '')}
+      ${fila('Margen', mar, 'dsub')}
+      ${fila('Meta (con IVA)', M.t, 'resta')}
+      ${G.tipos.map(([t, v]) => fila(`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COLOR_G[t] || '#8A8478'};margin-right:6px"></i>${esc(t)}`, v, 'resta')).join('') || '<tr><td colspan="4" style="text-align:left;color:var(--gris)">Sin gastos anotados en estas fechas</td></tr>'}
+      ${fila(gan >= 0 ? 'Ganancia real' : 'Pérdida real', gan, 'dsub dfin')}
+    </table></div>
+    ${G.piezas ? `<p class="nota" style="margin-top:10px">Además se compraron <b>${clp(G.piezas)}</b> en piezas. No se restan aquí porque el costo de cada producto vendido ya está descontado; restarlas sería contarlas dos veces.</p>` : ''}
+    ${avisos.map(a => `<p class="nota" style="margin-top:6px">⚠️ ${a}</p>`).join('')}
+  </section>`;
 }
 
 /* ---------- ¿Estamos ganando? (script v12, 25-nov-2026) ----------
@@ -2761,25 +2887,6 @@ function bloqueGanando({ R, hoy, en, ing, conC, mg, ADS, llave, signo, kpi }) {
     X.push({ corto: `${d.getDate()}/${d.getMonth() + 1}`, largo: etiquetaDia(d) }); gMg.push(m); gMeta.push(me); gGan.push(m - me); gPed.push(Ld.length);
   }
   const pedPara = meta => mgProm > 0 ? Math.ceil((metaDia + meta) / mgProm) : null;
-  /* Desglose (Áureo, 25-nov): de cada $100 que entran, cuánto se va en productos, envío y Meta, y cuánto queda.
-     Sobre los pedidos con costo conocido, para que todo cuadre: ingresos − productos − envío = margen; margen − Meta = ganancia. */
-  const sum = f => suma(conCosto, f), nP = conCosto.length || 1;
-  const dIng = sum(p => p.ing), dCobEnv = sum(p => p.env), dProd = sum(p => p.cprod), dEnv = sum(p => p.cenv), dMg = dIng - dProd - dEnv, dGan = dMg - M.g;
-  const pct = v => dIng ? `${Math.round(v / dIng * 100)} %` : '—';
-  const fila = (n, v, clase, nota) => `<tr class="${clase || ''}"><td>${n}${nota ? `<div class="var">${nota}</div>` : ''}</td><td>${clase === 'resta' ? '−' : ''}${clp(Math.abs(v))}</td><td>${clp(Math.abs(v) / nP)}</td><td>${pct(Math.abs(v))}</td></tr>`;
-  const tramo = (v, color, n) => v > 0 ? `<i style="flex:${v};background:${color}" title="${esc(n)}: ${clp(v)}"></i>` : '';
-  const desglose = `
-    <h3 style="margin:18px 0 6px;font-size:14px">Desglose: de lo que vendimos, ¿a dónde se va?</h3>
-    <div class="cascada">${tramo(dProd, '#8A6A3A', 'Costo de productos')}${tramo(dEnv, 'var(--s1)', 'Costo de envío')}${tramo(M.g, 'var(--s2)', 'Costo de anuncios')}${tramo(Math.max(0, dGan), 'var(--verde)', 'Ganancia')}</div>
-    <div class="leyenda"><span><i style="background:#8A6A3A"></i>Productos</span><span><i style="background:var(--s1)"></i>Envío</span><span><i style="background:var(--s2)"></i>Anuncios</span><span><i style="background:var(--verde)"></i>Ganancia</span></div>
-    <div class="tabla-mov"><table class="datos-g desglose"><tr><td></td><td>Total</td><td>Por pedido</td><td>De lo vendido</td></tr>
-      ${fila('Ingresos', dIng, 'suma', `productos ${clp(dIng - dCobEnv)} + envío cobrado ${clp(dCobEnv)}`)}
-      ${fila('Costo de productos', dProd, 'resta')}
-      ${fila('Costo de envío', dEnv, 'resta', dEnv > dCobEnv ? `cobramos ${clp(dCobEnv)}: el envío gratis nos costó ${clp(dEnv - dCobEnv)}` : '')}
-      ${fila('Margen', dMg, 'dsub')}
-      ${fila('Costo de anuncios (Meta con IVA)', M.g, 'resta')}
-      ${fila(dGan >= 0 ? 'Ganancia' : 'Pérdida', dGan, 'dsub dfin')}
-    </table></div>`;
   const graficos = `
     <h3 style="margin:18px 0 0;font-size:14px">Margen y gasto de Meta, día a día</h3>
     <p class="nota">Cuando la línea azul va arriba de la naranja, ese día ganamos.</p>
@@ -2796,14 +2903,13 @@ function bloqueGanando({ R, hoy, en, ing, conC, mg, ADS, llave, signo, kpi }) {
     return `<tr${ok ? ' style="color:var(--verde,#1a7f37);font-weight:600"' : ''}><td>${ok ? '✓ ' : ''}${nombre}</td><td>${clp(necesita)}</td><td>${ped === null ? '—' : ped}</td></tr>`;
   }).join('');
   return `<section class="pz ancho"><h2>¿Estamos ganando?</h2>
-    <p class="nota">Margen − gasto de Meta con IVA, del ${etiquetaDia(ini)} al ${etiquetaDia(fin)}. Sin gastos fijos.</p>
+    <p class="nota">Margen − gasto de Meta con IVA, del ${etiquetaDia(ini)} al ${etiquetaDia(fin)}. Mide solo los anuncios: los demás gastos están arriba.</p>
     <div class="kpis">
       ${kpi('Gasto en Meta', clp(M.g), `<div class="var">${clp(M.g / dias)} al día</div>${chispa(gMeta, 'var(--s2)')}`)}
       ${kpi('Ganancia después de Meta', signo(gan), `<div class="var ${gan >= 0 ? 'sube' : 'baja'}">${signo(gan / dias)} al día</div>${chispa(gGan, gan >= 0 ? 'var(--verde)' : 'var(--malo)')}`)}
       ${kpi('Costo de Meta por pedido', V.length ? clp(M.g / V.length) : '—', `<div class="var ${V.length && M.g / V.length <= 5000 ? 'sube' : 'baja'}">meta ≤ $5.000</div>`)}
       ${kpi('Retorno de Meta', M.g ? (ing(V) / M.g).toFixed(1).replace('.', ',') + ' ×' : '—', `<div class="var">ventas ÷ gasto${M.m ? ` · ${clp(M.g / M.m)} por mensaje` : ''}</div>`)}
     </div>
-    ${desglose}
     <p class="nota" style="margin-top:12px">Cuántos pedidos tienen que salir <b>cada día</b>. Meta hoy gasta ~${clp(metaDia)} al día (últimos 7 días) y cada pedido deja ~${clp(mgProm)} de margen (promedio de 30 días).
       Vamos en <b>${pedDia.toFixed(1).replace('.', ',')} pedidos al día</b> en este período.</p>
     <div class="tabla-mov"><table class="datos-g mes"><tr><td>Meta</td><td>Margen al día</td><td>Pedidos al día</td></tr>${filas}</table></div>
@@ -3513,8 +3619,8 @@ function pintarPanel() {
   if (!CARGADO) { $('#panel').innerHTML = '<p class="vacio">Cargando ventas…</p>'; return; }
   const abiertas = [...$('#panel').querySelectorAll('details')].map(d => d.open), vista = $('#panel').dataset.pintada;
   $('#panel').innerHTML = VISTA === 'inicio' ? htmlInicio() : VISTA === 'visitas' ? htmlVisitas() : VISTA === 'metricas' ? htmlMetricas() : htmlVentas();
-  $('#panel').dataset.pintada = VISTA + PERIODO + FUENTE + PERIODO_T;
-  if (vista === VISTA + PERIODO + FUENTE + PERIODO_T) $('#panel').querySelectorAll('details').forEach((d, i) => { d.open = !!abiertas[i]; });
+  $('#panel').dataset.pintada = VISTA + PERIODO + FUENTE + PERIODO_T + (FECHAS ? FECHAS.ini + FECHAS.fin : '');
+  if (vista === VISTA + PERIODO + FUENTE + PERIODO_T + (FECHAS ? FECHAS.ini + FECHAS.fin : '')) $('#panel').querySelectorAll('details').forEach((d, i) => { d.open = !!abiertas[i]; });
 }
 function verLectura(b) {
   const l = document.querySelector(`[data-lectura="${b.dataset.graf}"]`);
@@ -3528,6 +3634,13 @@ document.addEventListener('click', ev => {
     b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
     verLectura(b); return;
   }
+  if ('fechasAbrir' in b.dataset) {
+    if (!FECHAS) { const h = ahoraChile(); FECHAS = FECHAS_ULT || { ini: aISO(masDias(h, -29)), fin: aISO(h) }; FECHAS_BORR = {}; FECHAS_ERR = ''; ELEGIDA = {}; }
+    pintarPanel(); return;
+  }
+  if ('fechasVer' in b.dataset) { verFechas(); return; }
+  if ('recargarGastos' in b.dataset) { GAS_ERR = ''; pedirGastos(true); pintarPanel(); return; }
+  if (b.dataset.periodo || b.dataset.periodoT) { FECHAS = null; FECHAS_BORR = {}; FECHAS_ERR = ''; }
   if (b.dataset.periodo) { PERIODO = b.dataset.periodo; pintarPanel(); return; }
   if (b.dataset.periodoT) { PERIODO_T = b.dataset.periodoT; pintarPanel(); return; }
   if (b.dataset.fuente) { FUENTE = b.dataset.fuente; pintarPanel(); return; }
