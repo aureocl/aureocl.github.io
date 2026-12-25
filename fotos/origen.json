@@ -1718,6 +1718,12 @@
   "producto": "Huesitos mini",
   "protegida": true
  },
+ "huevo-frito": {
+  "fecha": "2026-12-25T15:38:28",
+  "origen": "taller",
+  "producto": "Huevo frito",
+  "protegida": true
+ },
  "hulk-mini": {
   "fecha": "2026-12-18T02:18:17",
   "origen": "taller",
