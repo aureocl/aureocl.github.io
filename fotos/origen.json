@@ -3171,6 +3171,12 @@
   "producto": "San Marcos de Arica Grande",
   "protegida": true
  },
+ "sandia": {
+  "fecha": "2026-12-25T15:38:43",
+  "origen": "taller",
+  "producto": "Sandía",
+  "protegida": true
+ },
  "sandwich": {
   "fecha": "2026-12-25T15:38:23",
   "origen": "taller",
