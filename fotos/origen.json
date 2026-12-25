@@ -1591,6 +1591,12 @@
   "producto": "Gyomei Himejima pequeño mini",
   "protegida": true
  },
+ "hamburguesa": {
+  "fecha": "2026-12-25T15:38:15",
+  "origen": "taller",
+  "producto": "Hamburguesa",
+  "protegida": true
+ },
  "hange-zoe-mini": {
   "fecha": "2026-12-18T02:06:35",
   "origen": "taller",
