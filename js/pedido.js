@@ -85,7 +85,7 @@ function totales(){
    Para volver a la colección, sacar el «return[]» del principio. */
 function complementos(){return[];const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!SIN_STOCK.includes(x.slug)&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
-function pasos(){const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
+function pasos(){if(embActivo())return embPasos(ganaRegalo());const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
 let metaRegalo=0;
 const sumaRegalo=p=>p&&(p.precio||0)>=PROP.regaloMinProducto;
@@ -110,17 +110,39 @@ function mirar(){
     <div class="fila-prod">${L.map(x=>`<div class="prod">${img(x)}<b>${esc(x.nombre)}</b>${clp(x.precio)}<button data-madd="${x.slug}">+ Agregar</button></div>`).join("")}
     <div class="prod todo" onclick="location.hash=''">Ver todo el catálogo →</div></div></div>`;
 }
+/* ---------- Embudo de escudos en el pedido (25-dic-2026, Áureo: «cada pantalla es una decisión, sí o no, en todas») ----------
+   Solo si se entró por la página 1 (vitrina.js, EMB). Cada pantalla: una pregunta, un «sí» grande y un «No, gracias» en la barra fija. */
+const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",regalo:"Tu regalo",entrega:"Tus datos",pago:"Pago"};
+/* Antes de dibujar: retoma el paso si la página se recargó, apaga el embudo si el carro ya no es el suyo y, al volver a la oferta
+   única, saca el escudo que esa pantalla había agregado (se decide de nuevo, sin sumar dos). */
+function embPrepara(){
+  if(!EMB.on)return;
+  if(!embActivo()){embApaga();paso=0;return}
+  if(!embVivo){embRecupera();metaRegalo=EMB.meta||0;fijarMeta();
+    const S=pasos(),k=S.indexOf(EMB.paso==="pago"?"entrega":EMB.paso);   /* los datos de entrega no se guardan: del pago se vuelve a ellos */
+    paso=k<0?S.indexOf("entrega"):k}
+  if(pasos()[paso]==="segundo")embQuitaSeg();
+}
+/* Lleva a la primera casilla vacía de las camisetas (el aviso solo no dice cuál falta). */
+function embFalta(){const L=[...document.querySelectorAll("#vista [data-cn],#vista [data-cd]")].find(i=>!i.value.trim());if(L){L.focus({preventScroll:true});L.scrollIntoView({behavior:"smooth",block:"center"})}}
+function embAnota(etapa){Object.assign(EMB,{paso:etapa,meta:metaRegalo,mini:datos.miniSi,series:datos.series,camReg:datos.camReg});embGuardar()}
+const embDecide=(etapa,decision,mas)=>medir("EmbudoDecision",Object.assign({paso:paso+2,pantalla:etapa,decision,rama:"E"},mas||{}));
+const embPie=(si,no)=>`<div class="emb-pie">${si}${no}</div>`;
 function siguiente(){const S=pasos();paso=Math.min(paso+1,S.length-1);vistaPedido()}
 
 function vistaPedido(){
   modo("en-pedido","Tu pedido");window.scrollTo(0,0);
+  embPrepara();
   const v=document.getElementById("vista"), I=items(), S=pasos();
   pasarCamisetas();try{localStorage.setItem("aureo-cams",JSON.stringify(camisetas))}catch(e){}pintarFlot();
   if(!I.length&&!camisetas.length){paso=0;metaRegalo=0;v.innerHTML=`<div class="wrap vacio-carro"><p class="serif" style="font-size:26px">Tu pedido está vacío</p><p class="nota">Elige tu escudo y vuelve aquí.</p><button class="btn-grande" style="max-width:280px;margin-top:10px" onclick="location.hash=''">Ver catálogo</button></div>`;return}
   if(paso>=S.length)paso=S.length-1;
   fijarMeta();
   const etapa=S[paso], T=totales(), tc=tramosCombo(), sola=solaFila();
-  if(etapa==="pedido")embEntro=false;   /* ya pasó por «Lo que llevas»: ‹ sigue el pedido de siempre (embudo, vitrina.js) */
+  const emb=embActivo();   /* embudo de escudos: la misma etapa, como una sola decisión */
+  if(emb){document.body.classList.add("embudo");document.getElementById("titulo").textContent=`Paso ${paso+2} de ${S.length+1} · ${EMB_NOMBRE[etapa]}`;embAnota(etapa);
+    if(embVista!==etapa){embVista=etapa;document.getElementById("toast").classList.remove("ver");   /* un aviso de la pantalla anterior no pasa a esta */
+      medir("EmbudoPaso",{paso:paso+2,pantalla:etapa,rama:"E"})}}
   const e0=escudosEn()[0], h=e0?hincha(e0.p):null, apodo=h?h[0]:"hincha";
   let html="", pie="";
 
@@ -179,19 +201,22 @@ function vistaPedido(){
       <div><div class="et">${reg?"🎁 DE REGALO":"Camiseta "+(i+1)}</div><select data-ceq="${reg?"r":i}">${opsEq(c.eq||eqBase)}</select>
       <div class="nn"><input maxlength="5" placeholder="Nombre (máx. 5)" value="${esc(c.n)}" data-cn="${reg?"r":i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-cd="${reg?"r":i}"></div></div></div>`;
     const falta=PROP.camRegaloCada&&k?PROP.camRegaloCada-k:0, R=PROP.camRegaloCada;
-    html=`<div class="oferta">${tag("1 de 2")}<div class="t1">Solo por llevar tu escudo</div>
-      <h2>El pack del ${esc(apodo)}</h2>
+    html=`<div class="oferta">${emb?"":tag("1 de 2")}<div class="t1">Solo por llevar tu escudo</div>
+      <h2>${emb?"¿Le sumas las camisetas?":`El pack del ${esc(apodo)}`}</h2>
       <p style="margin:0">Tu ${esc(e0.p.nombre)} + una camiseta con el nombre y el número de cada uno. ¿En tu casa hay de otro equipo? Cada camiseta puede ser de un club distinto.</p>
       <div class="montaje${par.length?" par":""}">${img(e0.p)}${cams.length?`<span class="mas">+</span><div class="cams">${cams.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}</div>
       ${par.length?"":carrusel()}
-      <div class="opciones">${[1,2,3,4,5].map(n=>`<button class="op${k===n?" sel":""}" data-cam="${n}"><b>${n===R?`${n} + 1 🎁`:n}</b><s style="color:var(--suave)">${clp(solas(n))}</s> ${clp(precioCams(n))}</button>`).join("")}</div>
+      ${emb&&!k?`<p class="emb-cuantas">Sí, quiero camisetas. ¿Cuántas?</p>`:""}<div class="opciones">${[1,2,3,4,5].map(n=>`<button class="op${k===n?" sel":""}" data-cam="${n}"><b>${n===R?`${n} + 1 🎁`:n}</b><s style="color:var(--suave)">${clp(solas(n))}</s> ${clp(precioCams(n))}</button>`).join("")}</div>
       ${R&&!k?`<p class="nota" style="margin:8px 0 0;text-align:center">🎁 <b>Si llevas ${R}, te regalamos la ${R+1}.ª</b></p>`:""}
       ${k?`<div class="precios"><s>${clp(e0.p.precio+solas(k))}</s><b>${clp(e0.p.precio+precioCams(k))}</b><span>Ahorras ${clp(solas(k)-precioCams(k))}</span></div>
         ${camisetas.map((c,i)=>fila(c,i,false)).join("")}
         ${camRegalo()?fila(datos.camReg||{},0,true):`<div class="meta-cam">${tag("G")}🎁 Si llevas ${R}, te regalamos la ${R+1}.ª. ${falta>0?`Te ${falta===1?"falta 1":`faltan ${falta}`}.`:""}</div>`}`:""}
       </div>`;
     pie=k?`<button class="btn-grande oro" data-sig>Sí, agregar el pack</button>`:`<button class="btn-grande oro" data-cam="2">Quiero el pack</button>`;
-    html+=`<button class="no-gracias" data-nogracias="camisetas">No, gracias, solo el escudo</button>`;
+    const noCam=`<button class="no-gracias" data-nogracias="camisetas">No, gracias, solo el escudo</button>`;
+    /* Embudo: sin cantidad, los botones 1 a 5 son el «sí»; con cantidad, el «sí» es el botón fijo. El «no» siempre a la vista. */
+    if(emb)pie=embPie(k?`<button class="btn-grande oro" data-sig>Sí, agregar ${k>1?"las camisetas":"la camiseta"} · <span>total ${clp(T.base)}</span></button>`:"",noCam);
+    else html+=noCam;
   }
 
   if(etapa==="coleccion"){
@@ -219,6 +244,26 @@ function vistaPedido(){
       <div class="elige">${otros.map(x=>`<button data-seg="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</button>`).join("")}</div></div>
       <button class="no-gracias" data-nogracias="segundo">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
+    if(emb){
+      html=`<div class="oferta"><div class="t1">Una sola vez, aquí</div>
+        <h2>¿Alguien más en tu casa es hincha?</h2>
+        <p style="margin:0">Llévale el suyo: <b>por cada escudo extra te descontamos ${clp(PROP.descPorEscudo)}</b>. Viajan juntos, en el mismo envío.</p>
+        <div class="montaje">${img(e0.p)}<span class="mas">+</span>${img(e0.p)}</div>
+        <div class="precios"><s>${clp(e0.p.precio)}</s><b>${clp(e0.p.precio-desc)}</b><span>Ahorras ${clp(desc)}</span></div>
+        <button class="emb-link" data-otros aria-expanded="false">Prefiero el de otro equipo</button>
+        <div class="elige" id="embOtros" hidden>${otros.map(x=>`<button data-seg="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</button>`).join("")}</div></div>`;
+      pie=embPie(`<button class="btn-grande oro" data-seg="${e0.s}">Sí, sumar otro ${esc(e0.p.nombre)} · <span>${clp(e0.p.precio-desc)} con descuento</span></button>`,`<button class="no-gracias" data-nogracias="segundo">No, gracias</button>`);
+    }
+  }
+
+  /* Mini de regalo como pantalla propia (solo en el embudo y solo si la ganó); en el pedido de siempre va dentro de «entrega». */
+  if(etapa==="regalo"){
+    const fotos=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)).slice(0,3), si=datos.miniSi===true;
+    const sel=i=>`<select data-serie="${i}"><option value="">Serie ${i+1}…</option>${SERIES.map(s=>`<option${(datos.series||[])[i]===s?" selected":""}>${s}</option>`).join("")}</select>`;
+    html=`<div class="oferta emb-regalo"><h2>${si?"🎁 ¡Es tuya!":"🎁 Ganaste una minifigura sorpresa de regalo. ¿La quieres?"}</h2>
+      <p style="margin:0">Una figura 3D en mini bloques, como estas. ${si?"Si quieres, elige hasta 4 series que te gusten y nosotros elegimos cuál te llega.":"Va gratis en el mismo envío."}</p>
+      <div class="fotos">${fotos.map(x=>img(x)).join("")}</div>${si?`<div class="series">${[0,1,2,3].map(sel).join("")}</div>`:""}</div>`;
+    pie=embPie(si?`<button class="btn-grande oro" data-sig>Continuar</button>`:`<button class="btn-grande oro" data-emini>Sí, la quiero</button>`,`<button class="no-gracias" data-nogracias="regalo">No, gracias</button>`);
   }
 
   if(etapa==="minis"){
@@ -266,7 +311,7 @@ function vistaPedido(){
       <div class="fila"><label class="campo" style="flex:1">De<input id="fDe" maxlength="30" placeholder="Ej.: Tu tía Caro"></label>
       <label class="campo" style="flex:1">Para<input id="fPara" maxlength="30" placeholder="Ej.: Benja"></label></div></div>`:""}
     </div>
-    ${ganaRegalo()?`<div class="mini-regalo">${tag("B")}<b>🎁 ¡Desbloqueaste una minifigura sorpresa de regalo!</b>
+    ${ganaRegalo()&&!emb?`<div class="mini-regalo">${tag("B")}<b>🎁 ¡Desbloqueaste una minifigura sorpresa de regalo!</b>
       <p class="nota" style="margin:4px 0 0">Una figura 3D en mini bloques, como estas. ${datos.miniSi?"Elige hasta 4 series que te gusten y nosotros elegimos cuál te llega.":"¿La quieres? Va gratis en el mismo envío."}</p>
       <div class="fotos">${minisFoto.map(x=>img(x)).join("")}</div>
       ${datos.miniSi===true?`<div class="series">${[0,1,2,3].map(sel).join("")}</div><button class="no-gracias" style="margin-top:6px" data-mini="no">No la quiero</button>`
@@ -313,11 +358,11 @@ function vistaPedido(){
       <div class="panel"><h3>Pedido de ${esc(datos.nom||"")}</h3>${resumenCorto(F).map(l=>`<div class="res"><span>${esc(l)}</span></div>`).join("")}<div class="res total"><span>Total</span><span>${clp(F.total)}</span></div></div>`;
     pie=`<button class="btn-grande" id="guardarEq">Guardar en la bandeja</button>`;
   }
-  v.innerHTML=`<div class="wrap pedido">${puntos()}${html}</div><div class="barra-fija">${pie}</div>`;
+  v.innerHTML=`<div class="wrap pedido">${emb?"":puntos()}${html}</div><div class="barra-fija">${pie}</div>`;
 
   // Eventos comunes
-  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="pedido"&&camsG().some(({c})=>!c.eq||!c.n.trim()||c.d==="")){toast("Elige el equipo y escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&!e0&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.eq)){toast("Elige el equipo de cada camiseta");return}siguiente()});
-  v.querySelectorAll("[data-nogracias]").forEach(b=>b.onclick=()=>{if(b.dataset.nogracias==="camisetas"){camisetas=[];guardar();if(!e0){vistaPedido();return}}siguiente()});
+  v.querySelectorAll("[data-sig]").forEach(b=>b.onclick=()=>{if(etapa==="pedido"&&camsG().some(({c})=>!c.eq||!c.n.trim()||c.d==="")){toast("Elige el equipo y escribe el nombre y el número de cada camiseta");return}if(etapa==="camisetas"&&camisetas.length)medir("OfertaAceptada",{oferta:"pack",camisetas:camisetas.length});if(etapa==="camisetas"&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.n||c.d===""||c.d===undefined)){toast("Escribe el nombre y el número de cada camiseta");if(emb)embFalta();return}if(etapa==="camisetas"&&!e0&&([...camisetas,...(camRegalo()?[datos.camReg||{}]:[])]).some(c=>!c.eq)){toast("Elige el equipo de cada camiseta");return}if(emb&&etapa==="camisetas")embDecide(etapa,"si",{camisetas:camisetas.length});siguiente()});
+  v.querySelectorAll("[data-nogracias]").forEach(b=>b.onclick=()=>{if(emb)embDecide(etapa,"no");if(etapa==="regalo")datos.miniSi=false;if(b.dataset.nogracias==="camisetas"){camisetas=[];guardar();if(!e0){vistaPedido();return}}siguiente()});
   v.querySelectorAll("[data-nuevo]").forEach(a=>a.onclick=ev=>{ev.preventDefault();pedidoNuevo()});
   v.querySelectorAll("[data-mirar]").forEach(b=>b.onclick=()=>{mirando=!mirando;vistaPedido()});
   v.querySelectorAll("[data-mcat]").forEach(b=>b.onclick=()=>{mirarCat=b.dataset.mcat;const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
@@ -343,7 +388,14 @@ function vistaPedido(){
   v.querySelectorAll("[data-geq]").forEach(s=>s.onchange=()=>{gDe(s.dataset.geq).eq=s.value;guardarCamG();v.querySelector(`[data-gimg="${s.dataset.geq}"]`).src=fotoEq(s.value)});
   v.querySelectorAll("[data-ceq]").forEach(s=>s.onchange=()=>{camDe(s.dataset.ceq).eq=s.value;v.querySelector(`[data-fimg="${s.dataset.ceq}"]`).src=fotoEq(s.value)});
   v.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{const s=b.dataset.col;if(carro.some(c=>c.s===s)){carro=carro.filter(c=>c.s!==s);coleccion.delete(s);guardar()}else{agregar(s,1,true);coleccion.add(s);medir("OfertaAceptada",{oferta:"coleccion",item:s})}const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
-  v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{agregar(b.dataset.seg,1,true);toast(`Descuento por ${nEscudos()} escudos: −${clp(descEscudos(nEscudos()))}`);siguiente()});
+  /* Embudo: el «sí» de la oferta única agrega ese escudo y pasa a la pantalla siguiente (sin aviso flotante). */
+  if(emb){
+    v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{const s=b.dataset.seg,x=porSlug(s);embDecide(etapa,s===e0.s?"si":"otro-equipo",{producto:x?x.nombre:s});agregar(s,1,true);EMB.seg=x?x.slug:s;siguiente()});
+    v.querySelectorAll("[data-otros]").forEach(b=>b.onclick=()=>{const g=document.getElementById("embOtros");g.hidden=!g.hidden;b.setAttribute("aria-expanded",String(!g.hidden));if(!g.hidden)g.scrollIntoView({behavior:"smooth",block:"nearest"})});
+    v.querySelectorAll("[data-emini]").forEach(b=>b.onclick=()=>{embDecide(etapa,"si");datos.miniSi=true;vistaPedido()});
+    if(etapa==="regalo")v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value;embAnota(etapa)});
+    if(etapa==="camisetas")v.querySelectorAll("[data-cn],[data-cd],[data-ceq]").forEach(i=>i.addEventListener("change",()=>{guardar();embAnota(etapa)}));
+  }else v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{agregar(b.dataset.seg,1,true);toast(`Descuento por ${nEscudos()} escudos: −${clp(descEscudos(nEscudos()))}`);siguiente()});
   v.querySelectorAll("[data-mas]").forEach(b=>b.onclick=()=>{agregar(b.dataset.mas,1);vistaPedido()});
   v.querySelectorAll("[data-copiar]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copiar);b.textContent="✓ Copiado"}catch(e){b.textContent="Mantén apretado para copiar"}});
   if(etapa==="pago")pedirNumero();
@@ -419,8 +471,8 @@ function vistaPedido(){
     const R=datos.rec&&datos.rec.t===tel8w(g("fTel"))?datos.rec:null;if(!R)datos.rec=null;
     const falta=(R?[["fTel","teléfono"]]:[["fNom","nombre"],["fTel","teléfono"],...(EQUIPO?[]:[["fMail","correo"]]),["fCom","comuna"],["fCalle","calle"],["fNum","número (si no tiene, escribe S/N)"]]).filter(([id])=>!g(id)).map(([,n])=>n);
     if(falta.length){toast("Falta: "+falta.join(", "));return}
-    if(ganaRegalo()&&datos.miniSi===undefined){toast("Dinos si quieres tu minifigura de regalo 🎁");document.querySelector(".mini-regalo").scrollIntoView({behavior:"smooth",block:"center"});return}
-    if(llevaMini()&&!(datos.series||[]).some(Boolean)){toast("Elige al menos una serie para tu minifigura");return}
+    if(!emb&&ganaRegalo()&&datos.miniSi===undefined){toast("Dinos si quieres tu minifigura de regalo 🎁");document.querySelector(".mini-regalo").scrollIntoView({behavior:"smooth",block:"center"});return}
+    if(!emb&&llevaMini()&&!(datos.series||[]).some(Boolean)){toast("Elige al menos una serie para tu minifigura");return}
     if(g("fTel").replace(/\D/g,"").length<8){toast("Revisa el teléfono: debe tener al menos 8 números");return}
     if(R){Object.assign(datos,{nom:R.nombre,tel:g("fTel"),mail:"",reg:R.region,com:R.comuna,calle:"",num:"",dep:"",ref:"",mod:"Domicilio"});siguiente();return}
     if((!EQUIPO||g("fMail"))&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("fMail"))){toast("Revisa el correo");return}
@@ -639,7 +691,7 @@ function mostrarPrevia(texto,p,volver){
 }
 function avisoWA(){const a=document.getElementById("waAviso");if(!a)return;a.classList.add("fallo");const f=a.querySelector("[data-falla]");if(f)f.hidden=false;a.scrollIntoView({behavior:"smooth",block:"center"})}
 function enviadoReciente(){try{const x=JSON.parse(localStorage.getItem("aureo-enviado")||"null");return x&&Date.now()-x.t<2*864e5?x:null}catch(e){return null}}
-function pedidoNuevo(){carro=[];camisetas=[];camG={};guardarCamG();guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
+function pedidoNuevo(){carro=[];camisetas=[];camG={};guardarCamG();guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;embApaga();try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
 
 function vistaListo(){
   modo("en-pedido","Pedido listo");window.scrollTo(0,0);

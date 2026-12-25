@@ -13,11 +13,11 @@ document.addEventListener("click",e=>{
 document.getElementById("buscar").addEventListener("input",()=>{if(!location.hash)vistaCatalogo();else if(location.hash.startsWith("#b/")){const q=document.getElementById("buscar").value.trim();history.replaceState(null,"",q?"#b/"+encodeURIComponent(q):location.pathname+location.search);vistaCatalogo()}});
 /* Enter (o «Buscar»/«Ir» en el teclado del celular) = página con todas las coincidencias, con link propio (#b/…) para volver o compartir (Áureo, 9-dic-2026) */
 document.getElementById("buscar").addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();const b=e.target,q=b.value.trim();if(!q)return;b.blur();const h="#b/"+encodeURIComponent(q);if(location.hash===h)ruta();else location.hash=h});
-/* Embudo de escudos (21-dic-2026): si se llegó a camisetas desde la página 1 (la ficha), ‹ vuelve a la ficha. */
-document.getElementById("volver").onclick=()=>{if(location.hash==="#pedido"&&embEntro&&pasos()[paso]==="camisetas"){history.back();return}if(location.hash==="#pedido"&&paso>0){paso--;vistaPedido();return}history.length>1?history.back():(location.hash="")};
-document.getElementById("carroFlot").onclick=()=>{paso=0;location.hash="#pedido"};
-document.getElementById("carroTop").onclick=()=>{paso=0;location.hash="#pedido"};
-document.getElementById("toastVer").onclick=()=>{document.getElementById("toast").classList.remove("ver");paso=0;location.hash="#pedido"};
+/* Embudo de escudos: en su primera pantalla del pedido (camisetas), ‹ vuelve a la página 1 (la ficha); en las demás, a la anterior. */
+document.getElementById("volver").onclick=()=>{if(location.hash==="#pedido"&&paso===0&&embActivo()){history.back();return}if(location.hash==="#pedido"&&paso>0){paso--;vistaPedido();return}history.length>1?history.back():(location.hash="")};
+document.getElementById("carroFlot").onclick=()=>{embApaga();paso=0;location.hash="#pedido"};
+document.getElementById("carroTop").onclick=()=>{embApaga();paso=0;location.hash="#pedido"};
+document.getElementById("toastVer").onclick=()=>{document.getElementById("toast").classList.remove("ver");embApaga();paso=0;location.hash="#pedido"};
 window.addEventListener("hashchange",()=>{if(hayNueva&&seguro()&&recargar())return;ruta();if(location.hash==="#pedido")revisarVersion()});
 if(EQUIPO){const d=document.createElement("div");d.style.cssText="background:#2b2540;color:#fff;font:600 13px/1.3 system-ui;padding:8px 16px;text-align:center";d.innerHTML=`Modo equipo · ${esc(EQUIPO)}: los pedidos van a la bandeja · <a href="#rapido" style="color:#ffd76a">⚡ Ingreso rápido</a> · <a href="?equipo=salir" style="color:#e8d9ff">Salir</a>`;document.body.prepend(d)}
 
@@ -27,7 +27,7 @@ if(EQUIPO){const d=document.createElement("div");d.style.cssText="background:#2b
    si cambió, se recarga (el carro está guardado en el navegador). Con datos a medio escribir espera a que salga del pedido. */
 const firmaV=t=>((t||"").match(/(?:js|css)\/[\w.-]+\?v=\w+/g)||[]).sort().join(),FIRMA_V=firmaV(document.documentElement.innerHTML);
 let hayNueva=false,ultRev=0;
-const seguro=()=>location.hash==="#listo"?false:location.hash!=="#pedido"||(paso===0&&!datos.nom);
+const seguro=()=>location.hash==="#listo"?false:location.hash!=="#pedido"||(paso===0&&!datos.nom&&!(embActivo()&&camisetas.length));
 function recargar(){try{const t=+sessionStorage.getItem("aureo-recarga")||0;if(Date.now()-t<120000)return false;sessionStorage.setItem("aureo-recarga",Date.now())}catch(e){}location.reload();return true}
 function revisarVersion(){if(!FIRMA_V||Date.now()-ultRev<30000)return;ultRev=Date.now();
   fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const f=firmaV(t);if(!f||f===FIRMA_V)return;hayNueva=true;if(seguro())recargar()}).catch(()=>{})}

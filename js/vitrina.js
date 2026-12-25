@@ -416,7 +416,7 @@ function ofertaCamBotones(p,cant){
   const box=document.querySelector(".oferta-cam:not(.of-cam-talla)");if(!box)return;
   box.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{packN=+b.dataset.pn;box.outerHTML=ofertaCam(p);ofertaCamBotones(p,cant)});
   box.querySelector("[data-pack]").onclick=()=>{if(enEmbudo(p))carro=carro.filter(x=>x.s!==embS);   /* página 1: el escudo que dejó el embudo no se duplica */
-    agregar(p.slug,cant(),true);camisetas=Array.from({length:packN},(_,i)=>camisetas[i]||{n:"",d:""});medir("OfertaAceptada",{oferta:"pack-ficha",camisetas:packN});fijarMeta();paso=0;location.hash="#pedido"};
+    agregar(p.slug,cant(),true);camisetas=Array.from({length:packN},(_,i)=>camisetas[i]||{n:"",d:""});medir("OfertaAceptada",{oferta:"pack-ficha",camisetas:packN});fijarMeta();embApaga();paso=0;location.hash="#pedido"};
 }
 /* Volver al mismo lugar (Áureo, 23-nov-2026): al entrar a un producto desde el inicio o una categoría se guarda dónde ibas
    (scroll de la página y de cada franja); al volver atrás se deja todo igual. */
@@ -439,22 +439,43 @@ function ofertaTalla(p,n){const t=tallaCam(p),u=p.precio,ahora=precioTallaN(t,n)
     <button class="btn-grande oc-btn" data-tpack="${n}">Lo quiero con ${n>1?n+" camisetas":"1 camiseta"}</button></div>`}
 function ofertaTallaBotones(p,set){const box=document.getElementById("ofTalla");if(!box)return;
   box.querySelectorAll("[data-tn]").forEach(b=>b.onclick=()=>set(+b.dataset.tn));
-  box.querySelector("[data-tpack]").onclick=()=>{const n=+box.querySelector("[data-tpack]").dataset.tpack;agregar(p.slug,n,true);medir("OfertaAceptada",{oferta:"camisetas-"+tallaCam(p),camisetas:n});fijarMeta();paso=0;location.hash="#pedido"}}
-/* ---------- Embudo de escudos, página 1 de 4 (21-dic-2026) ----------
-   La ficha de un escudo con precio es el paso 1 cuando el pedido está vacío y no es modo equipo: un solo botón «Quiero mi escudo»
-   que agrega el escudo y va directo al paso de camisetas del pedido. También sigue siendo la página 1 si el pedido solo tiene el
-   escudo que puso este embudo (mismo escudo, cualquier tamaño), para volver atrás sin duplicarlo. En otro caso, la ficha de siempre. */
+  box.querySelector("[data-tpack]").onclick=()=>{const n=+box.querySelector("[data-tpack]").dataset.tpack;agregar(p.slug,n,true);medir("OfertaAceptada",{oferta:"camisetas-"+tallaCam(p),camisetas:n});fijarMeta();embApaga();paso=0;location.hash="#pedido"}}
+/* ---------- Embudo de escudos: una pantalla, una decisión (21 y 25-dic-2026) ----------
+   Página 1 = la ficha de un escudo con precio, con el pedido vacío y sin modo equipo: un solo botón «Quiero mi escudo». De ahí:
+   camisetas → oferta única (2.º escudo) → mini de regalo (solo si la ganó) → tus datos → pago. Las pantallas las dibuja pedido.js.
+   EMB = estado del embudo en esta pestaña (sessionStorage «aureo-emb-st»; nunca datos personales), para que refrescar siga en el
+   mismo paso: on, paso (etapa), seg (el escudo que agregó la oferta única), meta (de la mini), mini, series y camReg.
+   Entrar al pedido por el carrito, el catálogo u otra ficha apaga el embudo (embApaga) y queda el pedido de siempre. */
 let embS="";try{embS=sessionStorage.getItem("aureo-emb")||""}catch(e){}
-let embEntro=false;   /* se entró al pedido desde la página 1: ‹ en camisetas vuelve a la página 1 (app.js) */
-const soloEmb=p=>{if(camisetas.length)return false;if(!carro.length)return true;const g=grupoDe(p.slug);
-  return carro.length===1&&carro[0].c===1&&carro[0].s===embS&&(embS===p.slug||!!(g&&g.some(([s])=>s===embS)))};
+let EMB={on:false};try{EMB=JSON.parse(sessionStorage.getItem("aureo-emb-st")||"null")||{on:false}}catch(e){EMB={on:false}}
+let embVivo=false,embVista="";   /* embVivo: el estado ya está en memoria (no recién recargado) · embVista: última pantalla medida */
+/* Abrir #pedido desde otra página (el carrito de la portada) no es venir del embudo; refrescar sí lo conserva. */
+try{if(location.hash==="#pedido"&&performance.navigation&&performance.navigation.type===0)EMB.on=false}catch(e){}
+const embGuardar=()=>{try{sessionStorage.setItem("aureo-emb-st",JSON.stringify(EMB))}catch(e){}};
+function embApaga(){if(EMB.on){EMB.on=false;embGuardar()}}
+/* Activo solo si el carro es exactamente lo que puso el embudo: su escudo y, si dijo que sí, el de la oferta única. */
+function embActivo(){if(!EMB.on||EQUIPO||!embS)return false;const c=s=>carro.filter(x=>x.s===s).reduce((a,x)=>a+x.c,0),seg=EMB.seg||"";
+  return c(embS)===(seg===embS?2:1)&&(!seg||seg===embS||c(seg)===1)&&carro.length===(seg&&seg!==embS?2:1)}
+function embQuitaSeg(){const s=EMB.seg;if(!s)return;const it=carro.find(x=>x.s===s);if(it){it.c-=1;if(it.c<1)carro=carro.filter(x=>x!==it)}EMB.seg="";guardar();embGuardar()}
+const embPasos=gana=>["camisetas","segundo",...(gana?["regalo"]:[]),"entrega","pago"];
+/* La meta de la mini parte siempre del escudo de la página 1 (igual que fijarMeta con el carro recién empezado). */
+const embMeta=p=>Math.max(sumaRegalo(p)?p.precio:0,PROP.regaloMinProducto)+PROP.regaloMas;
+const embTotal=p=>1+embPasos(!!PROP.barra&&camisetas.length>0&&(sumaRegalo(p)?p.precio:0)+precioCamsTot(camisetas.length)>=embMeta(p)).length;
+/* Recién recargada la página: vuelve lo que no se guarda en otra parte. */
+function embRecupera(){if(embVivo)return;embVivo=true;if(!EMB.on)return;
+  if(EMB.mini!==undefined&&EMB.mini!==null)datos.miniSi=EMB.mini;if(EMB.series)datos.series=EMB.series;if(EMB.camReg)datos.camReg=EMB.camReg}
+const embMismo=p=>{const g=grupoDe(p.slug);return embS===p.slug||!!(g&&g.some(([s])=>s===embS))};
+const soloEmb=p=>{if(embActivo()&&embMismo(p))return true;if(camisetas.length)return false;if(!carro.length)return true;
+  return carro.length===1&&carro[0].c===1&&carro[0].s===embS&&embMismo(p)};
 const enEmbudo=p=>!EQUIPO&&esEscudo(p)&&!!p.precio&&soloEmb(p);
 const cajaEnFicha=()=>{if(VISTA_PREVIA){const m=location.search.match(/[?&]caja=([01])(&|$)/);if(m)return m[1]==="1"}return!!(typeof EMBUDO!=="undefined"&&EMBUDO.ofertaEnFicha)};
 const txtEmb=p=>`Quiero mi escudo · ${clp(p.precio)}`;
 function embudoSigue(p){
+  embRecupera();if(embActivo())embQuitaSeg();
   carro=carro.filter(x=>x.s!==embS);agregar(p.slug,1,true);embS=p.slug;try{sessionStorage.setItem("aureo-emb",embS)}catch(e){}
-  medir("EmbudoDecision",{paso:1,decision:"sigue",rama:"E",producto:p.nombre});
-  metaRegalo=0;fijarMeta();paso=Math.max(0,pasos().indexOf("camisetas"));embEntro=true;location.hash="#pedido"}
+  medir("EmbudoDecision",{paso:1,pantalla:"escudo",decision:"sigue",rama:"E",producto:p.nombre});
+  metaRegalo=embMeta(p);EMB={on:true,paso:"camisetas",seg:"",meta:metaRegalo,mini:datos.miniSi,series:datos.series,camReg:datos.camReg};embGuardar();
+  embVista="";paso=0;location.hash="#pedido"}
 const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
@@ -462,9 +483,9 @@ function vistaFicha(s){
   if(!p){location.hash="";return}
   if(p.slug!==s){location.replace("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
-  const emb=enEmbudo(p);embEntro=false;   /* embudo de escudos: esta ficha es la página 1 de 4 */
-  const sv=scrollVar;scrollVar=null;modo("en-ficha",emb?"Paso 1 de 4 · Tu escudo":p.nombre);if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
-  if(emb)medir("EmbudoPaso",{paso:1,rama:"E",producto:p.nombre});
+  const emb=enEmbudo(p);embVista="";   /* embudo de escudos: esta ficha es la página 1 */
+  const sv=scrollVar;scrollVar=null;modo("en-ficha",emb?`Paso 1 de ${embTotal(p)} · Tu escudo`:p.nombre);if(emb)document.body.classList.add("embudo");if(sv==null)window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});
+  if(emb)medir("EmbudoPaso",{paso:1,pantalla:"escudo",rama:"E",producto:p.nombre});
   /* Material real (PILOTO): también para la versión que hoy se vende (Colo-Colo azul marino → «colo-colo», vía ALIAS; 21-dic-2026) */
   const h=esEscudo(p)?hincha(p):null, pl=PILOTO[p.slug]||PILOTO[ALIAS[p.slug]]||null;
   const grp=grupoDe(p.slug),base=grp&&porSlug(grp[0][0])||p;
@@ -550,7 +571,7 @@ function vistaFicha(s){
     const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(precioFicha(p,cant))}`};
     document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
     document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p))upd();
-    document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{if(emb){embudoSigue(p);return}agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
+    document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{if(emb){embudoSigue(p);return}agregar(p.slug,cant,true);fijarMeta();embApaga();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
     const oe=document.querySelector("[data-otro-eq]");if(oe)oe.addEventListener("click",()=>medir("EmbudoDecision",{paso:1,decision:"otro-equipo",rama:"E",producto:p.nombre}));
     if(tallaCam(p)){const of=document.getElementById("ofTalla"),set=k=>{cant=k;upd();of.innerHTML=ofertaTalla(p,Math.min(3,Math.max(1,k)));ofertaTallaBotones(p,set)};
@@ -649,8 +670,8 @@ function vistaCamJug(p){
   const upd=()=>{Vw.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);document.getElementById("agregarF").textContent=`Agregar al pedido · ${clp(p.precio*cant)}`};
   Vw.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
   Vw.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});
-  Vw.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
-  const bp=Vw.querySelector("[data-par]");if(bp)bp.onclick=()=>{agregar(p.slug,1,true);agregar(otra.slug,1,true);medir("OfertaAceptada",{oferta:"par-camisetas"});fijarMeta();paso=0;location.hash="#pedido"};
+  Vw.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();embApaga();paso=0;location.hash="#pedido"});
+  const bp=Vw.querySelector("[data-par]");if(bp)bp.onclick=()=>{agregar(p.slug,1,true);agregar(otra.slug,1,true);medir("OfertaAceptada",{oferta:"par-camisetas"});fijarMeta();embApaga();paso=0;location.hash="#pedido"};
   transiciones();
 }
 
@@ -695,6 +716,6 @@ function vistaAnimalitos(p0){
   v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{if(aniMeta&&n()>=aniMeta){const m=T.find(t=>t>aniMeta);toast(`Ya elegiste tus ${aniMeta}. ${m?`¿Quieres más? Elige el pack de ${m}`:"Si quieres más, elige «1 animalito» y suma los que quieras"}`);return}
     aniSel[b.dataset.as]=(aniSel[b.dataset.as]||0)+1;pinta()});
   v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(aniSel[s]&&--aniSel[s]<1)delete aniSel[s];pinta()});
-  v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(aniSel).forEach(([s,c])=>agregar(s,c,true));aniSel={};aniMeta=T[0]||0;fijarMeta();paso=0;location.hash="#pedido"});
+  v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(aniSel).forEach(([s,c])=>agregar(s,c,true));aniSel={};aniMeta=T[0]||0;fijarMeta();embApaga();paso=0;location.hash="#pedido"});
   pinta();
 }
