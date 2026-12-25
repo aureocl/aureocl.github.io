@@ -2417,6 +2417,12 @@
   "producto": "Melody mini",
   "protegida": true
  },
+ "mermelada": {
+  "fecha": "2026-12-25T15:38:39",
+  "origen": "taller",
+  "producto": "Mermelada",
+  "protegida": true
+ },
  "messi": {
   "fecha": "2026-12-01T11:43:55",
   "origen": "taller",
