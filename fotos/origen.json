@@ -2905,6 +2905,12 @@
   "producto": "Pizza",
   "protegida": true
  },
+ "platanos": {
+  "fecha": "2026-12-25T15:38:49",
+  "origen": "taller",
+  "producto": "Plátanos",
+  "protegida": true
+ },
  "pochita-mini": {
   "fecha": "2026-12-18T02:07:47",
   "origen": "taller",
