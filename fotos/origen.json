@@ -2971,6 +2971,12 @@
   "producto": "Rainbow Dash mini",
   "protegida": true
  },
+ "ramen": {
+  "fecha": "2026-12-25T15:38:26",
+  "origen": "taller",
+  "producto": "Ramen",
+  "protegida": true
+ },
  "rangers-de-talca": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
