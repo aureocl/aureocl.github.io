@@ -138,6 +138,7 @@ body.en-ficha .carro-flot,body.en-pedido .carro-flot{display:none}
 .opciones{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .op{border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:9px 12px;font-size:13px;text-align:left}
 .op b{display:block;font-size:14px}
+.op img{width:72px;height:72px;object-fit:contain;flex:none;background:#fbfaf7;border-radius:10px}
 .op.sel{border-color:var(--oro);background:#faf3e3}
 .fila{display:flex;gap:8px;margin-top:8px}
 label.campo{display:block;margin-top:10px;font-size:12px;font-weight:600;color:#3a3732}
@@ -704,3 +705,18 @@ body.en-pedido .carro-top{display:none}
 
 /* Embudo de escudos, página 1 (21-dic-2026): link discreto bajo el botón */
 .emb-otro{display:inline-block;margin:10px 0 2px;font-size:13px;color:var(--suave);text-decoration:underline}
+
+/* Ficha «Animalitos» (24-dic-2026): pack y animalitos a elección */
+.ani-cuenta{color:#fff;background:var(--oro);border-radius:999px;padding:2px 10px;font-size:12.5px;margin-left:4px}
+.ani-grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}
+@media(min-width:700px){.ani-grilla{grid-template-columns:repeat(4,1fr)}}
+.ani{border:1.5px solid var(--linea);border-radius:12px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.ani.en{border-color:var(--oro);box-shadow:0 0 0 1.5px var(--oro);background:#fffaf0}
+.ani-ft{border:0;background:none;padding:0 0 6px;font:inherit;color:inherit;cursor:pointer;width:100%}
+.ani-ft img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.ani-ft b{display:block;font-size:13px;text-align:center;margin-top:5px}
+.ani .cant{display:none;margin:0 auto 8px}.ani.en .cant{display:flex}
+.ani .cant button{width:30px;height:32px;font-size:17px;cursor:pointer}
+.ficha-ani [data-acta]:disabled{opacity:.55;cursor:default}
+.ficha-ani .v-op{max-width:none}
+.ani-ops{display:grid;grid-template-columns:repeat(2,1fr)}

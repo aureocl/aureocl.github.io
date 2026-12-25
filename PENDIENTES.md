@@ -4,6 +4,7 @@ Tablero común de los dos PCs. Antes de tomar algo, revisar que nadie lo tenga �
 Formato: `hilo · qué · quién · estado` (estado: por hacer · en curso · espera a Áureo · listo).
 
 ## En curso
+- W1/W2 · **Embudo de escudos «una página, un paso»** (Áureo, 21-dic): se trabaja en una rama aparte, `embudo-escudos`, solo en el PC Windows, sin publicar; se publica por partes con el sí de Áureo. **Si el otro PC va a tocar la ficha (`vistaFicha` en `js/vitrina.js`) o los pasos del pedido (`js/pedido.js`), avisar aquí antes**, para no chocar. Lo demás (fotos, planilla, bandeja, productos nuevos) sigue normal · Áureo (Windows) · en curso
 - W3 · **Fase 2** (Áureo dijo «parte», 4-dic). Paso 1 listo: Cloudflare es la entrada y pasa cada pedido a Google con reintentos. Siguen: paso 2 la bandeja lee de Cloudflare (más rápida) · paso 3 las acciones (pagó, empacado, enviado) se guardan en Cloudflare y Google solo recibe VENTAS y manda los correos · paso 4 entrar con código al correo en vez de la clave · en pausa hasta que Áureo diga (6-dic: «más adelante»)
 
 ## Por hacer

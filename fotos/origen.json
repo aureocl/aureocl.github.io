@@ -27,6 +27,12 @@
   "producto": "Abeja mini",
   "protegida": true
  },
+ "ajolote-mini": {
+  "fecha": "2026-12-24T13:26:12",
+  "origen": "taller",
+  "producto": "Ajolote mini",
+  "protegida": true
+ },
  "alex-mini": {
   "fecha": "2026-11-24T12:57:00",
   "origen": "taller",
@@ -611,6 +617,12 @@
   "producto": "Chalice mini",
   "protegida": true
  },
+ "chanchito-mini": {
+  "fecha": "2026-12-24T13:26:13",
+  "origen": "taller",
+  "producto": "Chanchito mini",
+  "protegida": true
+ },
  "chansey-mini": {
   "fecha": "2026-12-13T10:04:44",
   "origen": "taller",
@@ -743,6 +755,12 @@
   "producto": "Cinnamoroll mini",
   "protegida": true
  },
+ "cipreses": {
+  "fecha": "2026-12-24T14:36:38",
+  "origen": "taller",
+  "producto": "Cipreses",
+  "protegida": true
+ },
  "cobreloa": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "taller",
@@ -764,6 +782,12 @@
   "fecha": "2026-12-19T14:29:51",
   "origen": "taller",
   "producto": "Coco Bandicoot mini",
+  "protegida": true
+ },
+ "cocodrilo-mini": {
+  "fecha": "2026-12-24T13:26:14",
+  "origen": "taller",
+  "producto": "Cocodrilo mini",
   "protegida": true
  },
  "colo-colo": {
@@ -789,10 +813,22 @@
   "producto": "Comida rápida grande",
   "protegida": true
  },
+ "conejito-mini": {
+  "fecha": "2026-12-24T13:26:15",
+  "origen": "taller",
+  "producto": "Conejito mini",
+  "protegida": true
+ },
  "connie-springer-mini": {
   "fecha": "2026-12-18T02:06:28",
   "origen": "taller",
   "producto": "Connie Springer mini",
+  "protegida": true
+ },
+ "copa-del-mundo": {
+  "fecha": "2026-12-22T01:43:12",
+  "origen": "taller",
+  "producto": "Copa del Mundo",
   "protegida": true
  },
  "coquimbo-unido": {
@@ -980,10 +1016,10 @@
   "origen": "laboratorio",
   "producto": "deportes-temuco"
  },
- "deportes-vallenar": {
+ "deportes-vallenar-chico": {
   "fecha": "2026-12-21T00:03:18",
   "origen": "taller",
-  "producto": "Deportes Vallenar",
+  "producto": "Deportes Vallenar Chico",
   "protegida": true
  },
  "deportes-vallenar-grande": {
@@ -1152,6 +1188,30 @@
   "fecha": "2026-12-18T02:14:23",
   "origen": "taller",
   "producto": "Ekko Arcane mini",
+  "protegida": true
+ },
+ "el-beso": {
+  "fecha": "2026-12-24T15:03:48",
+  "origen": "taller",
+  "producto": "El Beso",
+  "protegida": true
+ },
+ "el-grito": {
+  "fecha": "2026-12-24T15:03:50",
+  "origen": "taller",
+  "producto": "El Grito",
+  "protegida": true
+ },
+ "el-sol": {
+  "fecha": "2026-12-24T15:04:00",
+  "origen": "taller",
+  "producto": "El Sol",
+  "protegida": true
+ },
+ "elefante-mini": {
+  "fecha": "2026-12-24T13:26:16",
+  "origen": "taller",
+  "producto": "Elefante mini",
   "protegida": true
  },
  "elfos-navidenos-mini": {
@@ -1328,6 +1388,12 @@
   "producto": "Freezer mini",
   "protegida": true
  },
+ "fuji-rojo": {
+  "fecha": "2026-12-24T15:03:56",
+  "origen": "taller",
+  "producto": "Fuji Rojo",
+  "protegida": true
+ },
  "gamora-mini": {
   "fecha": "2026-12-18T02:18:10",
   "origen": "taller",
@@ -1350,6 +1416,12 @@
   "fecha": "2026-11-20T11:54:34",
   "origen": "taller",
   "producto": "Gary mini",
+  "protegida": true
+ },
+ "gatito-mini": {
+  "fecha": "2026-12-24T13:26:16",
+  "origen": "taller",
+  "producto": "Gatito mini",
   "protegida": true
  },
  "gato-silvestre-mini": {
@@ -1427,6 +1499,12 @@
   "fecha": "2026-12-18T02:19:14",
   "origen": "taller",
   "producto": "Goofy y Pluto mini",
+  "protegida": true
+ },
+ "gotico-americano": {
+  "fecha": "2026-12-24T15:03:58",
+  "origen": "taller",
+  "producto": "Gótico Americano",
   "protegida": true
  },
  "greninja-mini": {
@@ -1892,10 +1970,22 @@
   "producto": "Kyojuro Rengoku pequeño mini",
   "protegida": true
  },
+ "la-gran-ola": {
+  "fecha": "2026-12-24T14:36:32",
+  "origen": "taller",
+  "producto": "La Gran Ola",
+  "protegida": true
+ },
  "la-joven-de-la-perla": {
   "fecha": "2026-12-18T11:39:17",
   "origen": "taller",
   "producto": "La joven de la perla",
+  "protegida": true
+ },
+ "la-luna": {
+  "fecha": "2026-12-24T15:04:02",
+  "origen": "taller",
+  "producto": "La Luna",
   "protegida": true
  },
  "lapras-mini": {
@@ -1964,6 +2054,12 @@
   "producto": "Link mini",
   "protegida": true
  },
+ "lirios": {
+  "fecha": "2026-12-24T14:36:35",
+  "origen": "taller",
+  "producto": "Lirios",
+  "protegida": true
+ },
  "lisa-simpson": {
   "fecha": "2026-12-18T01:51:15",
   "origen": "taller",
@@ -2010,6 +2106,18 @@
   "fecha": "2026-12-18T02:18:24",
   "origen": "taller",
   "producto": "Loki mini",
+  "protegida": true
+ },
+ "loro-mini": {
+  "fecha": "2026-12-24T13:26:17",
+  "origen": "taller",
+  "producto": "Loro mini",
+  "protegida": true
+ },
+ "los-girasoles": {
+  "fecha": "2026-12-24T15:03:52",
+  "origen": "taller",
+  "producto": "Los Girasoles",
   "protegida": true
  },
  "los-vasquez": {
@@ -2423,6 +2531,12 @@
   "producto": "Mona Lisa",
   "protegida": true
  },
+ "monito-mini": {
+  "fecha": "2026-12-24T13:26:18",
+  "origen": "taller",
+  "producto": "Monito mini",
+  "protegida": true
+ },
  "mudkip-mini": {
   "fecha": "2026-12-13T10:08:24",
   "origen": "taller",
@@ -2558,6 +2672,12 @@
   "producto": "Optimus Prime mediano",
   "protegida": true
  },
+ "osito-mini": {
+  "fecha": "2026-12-24T13:26:19",
+  "origen": "taller",
+  "producto": "Osito mini",
+  "protegida": true
+ },
  "oveja-minecraft-mini": {
   "fecha": "2026-12-19T00:08:20",
   "origen": "taller",
@@ -2617,6 +2737,12 @@
   "producto": "Panda mini",
   "protegida": true
  },
+ "pandita-mini": {
+  "fecha": "2026-12-24T13:26:20",
+  "origen": "taller",
+  "producto": "Pandita mini",
+  "protegida": true
+ },
  "pantera-rosa-mini": {
   "fecha": "2026-12-18T02:25:15",
   "origen": "taller",
@@ -2657,6 +2783,12 @@
   "fecha": "2026-11-20T11:56:27",
   "origen": "taller",
   "producto": "pelota-de-futbol-mini",
+  "protegida": true
+ },
+ "perrito-mini": {
+  "fecha": "2026-12-24T13:26:20",
+  "origen": "taller",
+  "producto": "Perrito mini",
   "protegida": true
  },
  "piano-mini": {
@@ -2701,6 +2833,12 @@
   "producto": "Pikachu pequeño mini",
   "protegida": true
  },
+ "pinguino-mini": {
+  "fecha": "2026-12-24T13:26:21",
+  "origen": "taller",
+  "producto": "Pingüino mini",
+  "protegida": true
+ },
  "piolin-mini": {
   "fecha": "2026-12-18T02:15:17",
   "origen": "taller",
@@ -2729,6 +2867,12 @@
   "fecha": "2026-12-13T10:23:06",
   "origen": "taller",
   "producto": "Poliwhirl mini",
+  "protegida": true
+ },
+ "pollito-mini": {
+  "fecha": "2026-12-24T13:26:22",
+  "origen": "taller",
+  "producto": "Pollito mini",
   "protegida": true
  },
  "pollo-minecraft-mini": {
@@ -2807,6 +2951,18 @@
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
   "producto": "rangers-de-talca"
+ },
+ "ranita-mini": {
+  "fecha": "2026-12-24T13:26:23",
+  "origen": "taller",
+  "producto": "Ranita mini",
+  "protegida": true
+ },
+ "ratoncito-mini": {
+  "fecha": "2026-12-24T13:26:24",
+  "origen": "taller",
+  "producto": "Ratoncito mini",
+  "protegida": true
  },
  "rayquaza-mini": {
   "fecha": "2026-12-13T10:09:09",
@@ -3278,6 +3434,12 @@
   "producto": "Tengen Uzui pequeño mini",
   "protegida": true
  },
+ "terraza-de-cafe": {
+  "fecha": "2026-12-24T15:03:54",
+  "origen": "taller",
+  "producto": "Terraza de café",
+  "protegida": true
+ },
  "thanos-mini": {
   "fecha": "2026-12-18T02:18:31",
   "origen": "taller",
@@ -3350,6 +3512,12 @@
   "producto": "Toph mini",
   "protegida": true
  },
+ "topo-mini": {
+  "fecha": "2026-12-24T13:26:25",
+  "origen": "taller",
+  "producto": "Topo mini",
+  "protegida": true
+ },
  "torchic-mini": {
   "fecha": "2026-12-13T09:20:52",
   "origen": "taller",
@@ -3360,6 +3528,12 @@
   "fecha": "2026-12-13T09:20:59",
   "origen": "taller",
   "producto": "Torchic pequeño mini",
+  "protegida": true
+ },
+ "tortuga-mini": {
+  "fecha": "2026-12-24T13:26:26",
+  "origen": "taller",
+  "producto": "Tortuga mini",
   "protegida": true
  },
  "totodile-mini": {
@@ -3444,6 +3618,12 @@
   "producto": "Umbreon pequeño mini",
   "protegida": true
  },
+ "unicornio-mini": {
+  "fecha": "2026-12-24T13:26:26",
+  "origen": "taller",
+  "producto": "Unicornio mini",
+  "protegida": true
+ },
  "union-espanola": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
@@ -3490,6 +3670,12 @@
   "producto": "Vaca Minecraft mini",
   "protegida": true
  },
+ "van-gogh-con-sombrero": {
+  "fecha": "2026-12-24T14:36:37",
+  "origen": "taller",
+  "producto": "Van Gogh con sombrero",
+  "protegida": true
+ },
  "vaporeon-mini": {
   "fecha": "2026-12-13T10:10:33",
   "origen": "taller",
@@ -3500,6 +3686,12 @@
   "fecha": "2026-12-13T10:10:41",
   "origen": "taller",
   "producto": "Vaporeon pequeño mini",
+  "protegida": true
+ },
+ "vaquita-mini": {
+  "fecha": "2026-12-24T13:26:27",
+  "origen": "taller",
+  "producto": "Vaquita mini",
   "protegida": true
  },
  "vegeta-mini": {
@@ -3686,6 +3878,12 @@
   "fecha": "2026-12-18T01:16:51",
   "origen": "taller",
   "producto": "Zoro pequeño mini",
+  "protegida": true
+ },
+ "zorrito-mini": {
+  "fecha": "2026-12-24T13:26:28",
+  "origen": "taller",
+  "producto": "Zorrito mini",
   "protegida": true
  },
  "zuko-mini": {
