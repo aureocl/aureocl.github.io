@@ -3,6 +3,7 @@
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
 - 25-dic-2026 · Windows (Áureo, Claude) · W1 · **Portada: fuera el texto de relleno «[aquí va la foto de Javi y Caro]»** que se veía bajo la foto de la caja (Áureo: «Sí, arréglalo»). También corregido en el mockup de origen (`mockup-categorias/home.html` del repo Aureo), para que no vuelva al regenerar.
+- 25-dic-2026 · Windows (Áureo, Claude) · W2 · **Fotos y piezas** (Áureo: «corrige las tres cosas»): Copa del Mundo y Celeste con la sombra completa, foto de Daisy mini, y las piezas de 11 fichas que no las decían (`PIEZAS` de config.js).
 - 25-dic-2026 · Windows (Áureo, Claude) · W3 · **Espejo de ventas y bandeja en D1** (Áureo: «publica y carga»): `POST /api/espejo` en `api/worker.js` (cargar · control), con la clave de la bandeja. Guarda en tablas aparte (`ventas`, `bandeja`) que ni la web ni la bandeja leen todavía. No cambia pedidos ni la página. Se usa con `espejo_d1.py` del repo privado.
 - 24-dic-2026 · Mac (Caro, Claude) · W2 · **8 cuadros y cartas 2D nuevos** (Caro: «Todo»): El Beso $26.000, El Grito $24.000, Los Girasoles $25.000, Terraza de café $25.000, Fuji Rojo $23.000, Gótico Americano $24.000, El Sol $20.000 y La Luna $22.000. Edición 679-686, 8 fotos y sus piezas en `PIEZAS` de config.js.
 - 24-dic-2026 · Mac (Caro, Claude) · W2 · **Cuadros 2D nuevos** (Caro: «Apruebo los 4»): La Gran Ola $24.000, Lirios $23.000, Van Gogh con sombrero $25.000 y Cipreses $23.000. Edición 675-678, 4 fotos y sus piezas en `PIEZAS` de config.js.
