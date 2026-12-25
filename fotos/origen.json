@@ -1472,6 +1472,12 @@
   "producto": "Gigante mini",
   "protegida": true
  },
+ "girasol": {
+  "fecha": "2026-12-25T19:23:15",
+  "origen": "taller",
+  "producto": "Girasol",
+  "protegida": true
+ },
  "giyu-tomioka-pequeno-mini": {
   "fecha": "2026-12-18T01:10:40",
   "origen": "taller",
