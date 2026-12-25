@@ -3135,6 +3135,12 @@
   "producto": "San Marcos de Arica Grande",
   "protegida": true
  },
+ "sandwich": {
+  "fecha": "2026-12-25T15:38:23",
+  "origen": "taller",
+  "producto": "Sándwich",
+  "protegida": true
+ },
  "sanemi-shinazugawa-pequeno-mini": {
   "fecha": "2026-12-18T01:12:03",
   "origen": "taller",
