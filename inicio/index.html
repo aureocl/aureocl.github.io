@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Áureo · Escudos de fútbol y figuras en mini bloques para armar</title>
+<title>Escudos de fútbol y figuras en mini bloques para armar | Áureo Chile</title>
+<link rel="canonical" href="https://aureocl.github.io/inicio/">
 <!-- Home oficial (desde 1-dic-2026), en /inicio/: index.html manda aquí a quien entra sin #… . Generada desde el mockup del repo Aureo con _a_nueva.py; no editar a mano. -->
-<meta name="description" content="Escudos de fútbol, camisetas con tu nombre, cuadros de música, figuras y tu mascota en mini bloques. Te llega la caja, lo armas en una tarde y queda colgado para siempre. Envío a todo Chile.">
-<meta property="og:title" content="Áureo · Arma lo que amas, pieza por pieza">
-<meta property="og:description" content="Escudos, camisetas con tu nombre, música, figuras y mascotas en mini bloques para armar. Envío a todo Chile.">
+<meta name="description" content="Escudos de tu club, camisetas con tu nombre, cuadros de música, figuras 3D y tu mascota en mini bloques para armar. Llega en caja con instructivo. Envío a todo Chile.">
+<meta property="og:site_name" content="Áureo">
+<meta property="og:url" content="https://aureocl.github.io/inicio/">
+<meta property="og:title" content="Áureo · Escudos de fútbol y figuras en mini bloques para armar">
+<meta property="og:description" content="Escudos de tu club, camisetas con tu nombre, cuadros de música, figuras y mascotas para armar y colgar. Envío a todo Chile.">
 <meta property="og:image" content="https://aureocl.github.io/img/vista-previa.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -20,6 +23,7 @@
      fan + el que regala, mensaje según la época del año, letra más grande, bloque «El resultado» y prueba social reforzada.
      No es la home real: nada está publicado. Fotos reales del catálogo en vivo (config.js + base.js).
      Textos: NICHOS (portada), EPOCAS (calendario), RESENAS, FAQ y VAR (variantes por sección), en el script. -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://aureocl.github.io/#web", "url": "https://aureocl.github.io/inicio/", "name": "Áureo", "alternateName": "Aureo", "inLanguage": "es-CL", "publisher": {"@id": "https://aureocl.github.io/#tienda"}}, {"@type": "OnlineStore", "@id": "https://aureocl.github.io/#tienda", "name": "Áureo", "alternateName": ["Aureo", "aureo.cl"], "url": "https://aureocl.github.io/inicio/", "logo": "https://aureocl.github.io/isotipo.svg", "image": "https://aureocl.github.io/img/vista-previa.jpg", "description": "Tienda chilena de escudos de fútbol, camisetas con nombre, cuadros de música y figuras en mini bloques para armar. Envío a todo Chile.", "telephone": "+56991412645", "sameAs": ["https://www.instagram.com/aureo.cl/"], "areaServed": {"@type": "Country", "name": "Chile"}, "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+56991412645", "url": "https://wa.me/56991412645", "availableLanguage": "es", "areaServed": "CL"}}]}</script>
 <script src="../js/config.js"></script>
 <script src="../js/medicion.js"></script>
 <script src="../js/base.js"></script>
@@ -562,30 +566,15 @@ body.cel .hero h1{min-height:0}
 .menu-cat a small{display:block;color:var(--suave);font-size:12.5px}
 .menu-cat a .l{display:flex;align-items:center;color:inherit;font-size:16px}
 .menu-cat a .l span{color:inherit;font-size:inherit}
+.hero .tit-rota{font-family:var(--serif);font-weight:var(--t-peso);letter-spacing:var(--t-esp);text-transform:var(--t-may);text-wrap:balance;margin:0 0 16px;font-size:calc(clamp(40px,5vw,64px)*var(--esc));line-height:1.02;transition:opacity .35s,transform .35s}
+body.cel .hero .tit-rota{font-size:calc(32px*var(--esc));margin-bottom:12px}
+.hero .tit-rota em{font-style:normal}body.r3 .hero .tit-rota em{background:linear-gradient(transparent 56%,rgba(240,180,41,.5) 56%,rgba(240,180,41,.5) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hero h1.h1-fijo,body.cel .hero h1.h1-fijo{font:800 13px/1.4 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
 </style>
 </head>
-<body class="cel f8 p3 s3 r3 a3 c2 k1">
+<body class="cel f8 p3 s3 r3 a3 c2 k1 sin-gat limpio">
 
-<div class="ctrl" role="toolbar" aria-label="Opciones del mockup">
-  <div class="g"><b>Época</b><select id="epoca" aria-label="Época del año"></select></div>
-  <div class="g"><b>Fuentes</b>
-    <button data-o="f" data-v="8">Anton ✓</button><button data-o="f" data-v="1">Fraunces</button><button data-o="f" data-v="4">Fraunces suave</button><button data-o="f" data-v="5">Gloock</button><button data-o="f" data-v="6">Bricolage</button><button data-o="f" data-v="7">DM Serif</button></div>
-  <div class="g"><b>Colores</b>
-    <button data-o="p" data-v="1">Crema y oro</button><button data-o="p" data-v="2">Negro y oro</button><button data-o="p" data-v="3">Blanco, oro y rojo ✓</button></div>
-  <div class="g"><b>Color extra</b>
-    <button data-o="a" data-v="0">Sin (negro)</button><button data-o="a" data-v="1">Verde cancha</button><button data-o="a" data-v="2">Azul noche</button><button data-o="a" data-v="3">Burdeos ✓</button></div>
-  <div class="g"><b>Botón</b>
-    <button data-o="c" data-v="2">Verde</button><button data-o="c" data-v="1">Oro</button><button data-o="c" data-v="3">Rojo</button><button data-o="c" data-v="4">Negro</button></div>
-  <div class="g"><b>Forma</b>
-    <button data-o="k" data-v="1">Recto</button><button data-o="k" data-v="2">Redondeado</button><button data-o="k" data-v="3">Píldora</button></div>
-  <div class="g"><b>Títulos</b>
-    <button data-o="s" data-v="1">Medianos</button><button data-o="s" data-v="2">Grandes</button><button data-o="s" data-v="3">Muy grandes ✓</button></div>
-  <div class="g"><b>Resalte</b>
-    <button data-o="r" data-v="0">Ninguno</button><button data-o="r" data-v="1">Oro</button><button data-o="r" data-v="2">Oro en cursiva</button><button data-o="r" data-v="3">Marcador ✓</button></div>
-  <div class="g"><b>Vista</b>
-    <button data-o="v" data-v="cel">Celular</button><button data-o="v" data-v="pc">Computador</button></div>
-  <div class="g"><button id="verGat" aria-pressed="true">Ver gatillos</button><button id="verPend" aria-pressed="false">Ver pendientes</button></div>
-</div>
+<div class="ctrl" style="display:none"><select id="epoca"></select><button id="verGat"></button><button id="verPend"></button></div>
 
 <div class="marco">
   <!-- 0 · Barra de la época -->
@@ -594,13 +583,9 @@ body.cel .hero h1{min-height:0}
   <!-- 1 · Portada: fan y regalo -->
   <section class="hero"><div class="wrap">
     <div id="heroTxt">
-      <div class="gat"><div class="top"><span>Portada:</span><span class="ok">Variante 2 · fan + regalo · rota por nicho</span></div>
-        <span class="obj"><b>Rompe:</b> «¿Qué es esto? ¿Es para mí?»</span>
-        <div class="top" id="heroBtns"></div>
-        <div><span class="tag">Llamar al comprador</span>Las fotos van siempre en orden: fútbol → básquet → música → camisetas → figuras → mascota (una cada 2 s). Los títulos son generales y alternan dos públicos: el fan («Lo que amas, en tu pared») y el que regala («El regalo que no van a repetir»). Cuántos de cada uno sale según la época: <b id="mezclaTxt"></b>. El botón dice adónde lleva y cambia con la foto: «Ver escudos», «Ver cuadros de música», «Ver camisetas»… (y «… para regalar» en los títulos de regalo). Nada de «Quiero el mío»: el que recién nos conoce todavía no sabe qué es «el mío».</div>
-        <div class="top" style="margin-top:8px"><span>Frase de prueba social:</span><span id="frasesBtns"></span></div><span class="ojo">Se usa la misma frase en la portada y en el bloque de clientes. La cifra es «+700» (Áureo, 23-dic-2026).</span></div>
-      <div class="tit-h" id="titH"><span class="ceja" id="heroCeja">Mini bloques para armar</span>
-      <h1 id="h1">Escudos de fútbol y figuras en mini bloques para armar</h1></div>
+      <div class="gat" style="display:none"><div id="heroBtns"></div><b id="mezclaTxt"></b><span id="frasesBtns"></span></div>
+      <div class="tit-h" id="titH"><h1 class="ceja h1-fijo">Escudos de fútbol y figuras en mini bloques para armar</h1><span id="heroCeja" hidden></span>
+      <p id="h1" class="tit-rota">El regalo que <em>no van a repetir</em>.</p></div>
       <p class="precio-h" id="heroPrecio"></p>
       <p class="baj" id="heroBaj"></p>
       <div class="btns"><a class="btn" href="#" id="heroBtn1"></a></div>
@@ -684,10 +669,7 @@ body.cel .hero h1{min-height:0}
 
   <!-- 8 · Regalos (cambia con la época) -->
   <section class="regalo" id="regalo"><div class="wrap">
-    <div class="gat"><div class="top"><span>Regalos:</span><span class="ok" id="regEpoca"></span></div>
-      <span class="obj"><b>Rompe:</b> «No sé qué regalarle», «¿le va a gustar?», «¿llega a tiempo?»</span>
-      <div><span class="tag">Facilidad (buscador de regalo)</span>Antes los botones no llevaban a nada. Ahora cada toque muestra al tiro productos reales para esa persona y ese presupuesto: menos esfuerzo y menos dudas. Ya sale una persona elegida, para que el bloque nunca esté vacío. <span id="regExp"></span></div>
-      <span class="ojo">Época: <b id="regEpoca"></b> (<span id="regTag"></span>). El título, las personas y la fecha cambian solos con la época. El link «Ver las N ideas» en la web real llevaría al catálogo ya filtrado.</span></div>
+    <div class="gat" style="display:none"><span id="regEpoca"></span><span id="regTag"></span><span id="regExp"></span></div>
     <span class="ceja" id="regCeja"></span>
     <h2 id="regT"></h2><p class="sub" id="regS"></p>
     <h3><i>1</i>¿Para quién es?</h3>
@@ -761,7 +743,7 @@ body.cel .hero h1{min-height:0}
     <div class="btns"><a class="btn" href="https://aureocl.github.io/#c/todo">Ver todo el catálogo <span class="fl">→</span></a></div>
     <div class="micro"><span>Envío a todo Chile</span><span>Piezas de más</span><span>Pago coordinado por WhatsApp</span></div>
   </div></section>
-  <footer>Precios en pesos chilenos · Pago por transferencia, coordinado por WhatsApp · @aureo.cl</footer>
+  <footer>Precios en pesos chilenos · Pago por transferencia, coordinado por WhatsApp · @aureo.cl<br><a href="../sobre/" style="color:inherit">Sobre Áureo</a></footer>
   <div class="fija" id="fija"><a class="btn" href="#" data-menu>☰ Ver categorías</a><a class="wa-ico" href="#" data-wa="Hola Áureo! Vengo de la página y tengo una pregunta." aria-label="Escribir por WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19L4 20z"/></svg></a></div>
 </div>
 

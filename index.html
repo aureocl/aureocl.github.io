@@ -8,13 +8,14 @@
 (function(){var eq=/[?&]equipo=/.test(location.search);try{eq=eq||!!localStorage.getItem("aureo-equipo")}catch(e){}
   if(location.hash.replace(/^#/,"")||eq)return;window.AUREO_REDIRIGE=true;document.documentElement.style.visibility="hidden";
   try{sessionStorage.setItem("aureo-ref",document.referrer||"")}catch(e){}location.replace("/inicio/"+location.search)})();</script>
-<title>Áureo · Escudos de fútbol y figuras en mini bloques para armar</title>
-<meta name="description" content="Escudos de fútbol, camisetas con nombre y figuras en mini bloques para armar y colgar. Tu equipo, armado por ti.">
+<title>Escudos de fútbol y figuras en mini bloques para armar | Áureo Chile</title>
+<link rel="canonical" href="https://aureocl.github.io/inicio/">
+<meta name="description" content="Escudos de tu club, camisetas con tu nombre, cuadros de música, figuras 3D y tu mascota en mini bloques para armar. Llega en caja con instructivo. Envío a todo Chile.">
 <!-- Vista previa del link (WhatsApp, Instagram, Facebook). Imagen: Aureo/catalogo-web/vista-previa/vista-previa.py -->
 <meta property="og:site_name" content="Áureo">
 <meta property="og:title" content="Áureo · Tu equipo, armado por ti">
 <meta property="og:description" content="Escudos, camisetas con tu nombre y figuras en mini bloques para armar y colgar. Envío a todo Chile.">
-<meta property="og:url" content="https://aureocl.github.io/">
+<meta property="og:url" content="https://aureocl.github.io/inicio/">
 <meta property="og:image" content="https://aureocl.github.io/img/vista-previa.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Escudos de fútbol armados con mini bloques">
@@ -27,7 +28,7 @@
 <link rel="stylesheet" href="css/estilos.css?v=20261224h">
 </head>
 <body>
-<div class="aviso-proto" id="avisoProto" style="display:none">Prueba · fotos de clientes y video son espacios por llenar</div>
+<div class="aviso-proto" id="avisoProto" style="display:none"></div>
 <div class="urgencia" id="urgencia" style="display:none"></div>
 <header id="cab"><img src="logo.svg" alt="Áureo"><p class="frase">Lo que amas se arma</p></header>
 <div class="top" id="top">
@@ -36,6 +37,9 @@
   <div class="titulo" id="titulo"></div>
   <button class="carro-top" id="carroTop" type="button" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><span class="n" id="carroTopN" hidden></span></button>
 </div>
+<noscript><h1>Áureo: escudos de fútbol y figuras en mini bloques para armar</h1>
+<p>Tienda chilena de escudos de fútbol, camisetas con tu nombre, cuadros de música y figuras en mini bloques para armar. Envío a todo Chile.</p>
+<p><a href="/sobre/">Qué vendemos, precios, envíos y preguntas frecuentes</a> · <a href="/inicio/">Inicio</a> · <a href="https://wa.me/56991412645">WhatsApp</a></p></noscript>
 <main id="vista"><p class="vacio">Cargando catálogo…</p></main>
 <button class="carro-flot" id="carroFlot"></button>
 <div class="toast" id="toast"><span id="toastTxt"></span><button id="toastVer">Ver pedido</button></div>
