@@ -118,11 +118,29 @@ const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",regalo:"Tu regal
 function embPrepara(){
   if(!EMB.on)return;
   if(!embActivo()){embApaga();paso=0;return}
-  if(!embVivo){embRecupera();metaRegalo=EMB.meta||0;fijarMeta();
-    const S=pasos(),k=S.indexOf(EMB.paso==="pago"?"entrega":EMB.paso);   /* los datos de entrega no se guardan: del pago se vuelve a ellos */
-    paso=k<0?S.indexOf("entrega"):k}
+  embCarga();EMB.cat=false;
   if(pasos()[paso]==="segundo")embQuitaSeg();
 }
+/* Recién recargada la página: el paso y la meta de la mini en que iba. */
+function embCarga(){if(embVivo)return;embRecupera();metaRegalo=EMB.meta||0;fijarMeta();
+  const S=pasos(),k=S.indexOf(EMB.paso==="pago"?"entrega":EMB.paso);   /* los datos de entrega no se guardan: del pago se vuelve a ellos */
+  paso=k<0?S.indexOf("entrega"):k}
+/* Entrada de las camisetas: solo la primera vez y si la persona no pidió menos movimiento. */
+function embEntrada(){if(EMB.anim)return false;EMB.anim=true;embGuardar();return!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+/* Oferta única: el mismo escudo destacado y, debajo, todos los demás (uno por equipo; al buscar, también sus otros tamaños). */
+const SEG_N=12;
+function embGrilla(e0,desc,elegir){
+  const mv=p=>{const i=MAS_VENDIDOS.indexOf(p.slug);return i<0?99:i},caja=document.getElementById("segGrilla"),bus=document.getElementById("segBusca"),mas=document.getElementById("segMas");
+  const E=P.filter(x=>embVende(x)&&x.slug!==e0.s),uno=E.filter(x=>!esVarSec(x)).sort((a,b)=>mv(a)-mv(b)||P.indexOf(a)-P.indexOf(b));
+  let tab="",todo=false;
+  const pinta=()=>{const q=bus.value.trim(),L=q?E.filter(x=>coincide(x.nombre+" "+textoVar(x),q)):uno.filter(x=>!tab||(tab==="i")===esIntl(x)),M=q||todo?L:L.slice(0,SEG_N);
+    document.querySelectorAll("[data-segtab]").forEach(b=>b.setAttribute("aria-current",String(!q&&b.dataset.segtab===tab)));
+    caja.innerHTML=M.map(x=>`<button type="button" data-seg="${x.slug}"><span class="ft">${img(x)}</span><b>${esc(q?x.nombre:NOMBRE_VARIANTES[x.slug]||x.nombre)}</b><small>${esc(x.tam)}</small><s>${clp(x.precio)}</s><strong>${clp(x.precio-desc)}</strong></button>`).join("")||`<p class="nota">No encontramos «${esc(q)}». Revisa cómo lo escribiste o prueba con otro equipo.</p>`;
+    caja.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>elegir(b.dataset.seg));
+    mas.hidden=M.length>=L.length;mas.textContent=`Ver más escudos (${L.length-M.length})`};
+  bus.oninput=pinta;bus.onkeydown=e=>{if(e.key==="Enter")bus.blur()};mas.onclick=()=>{todo=true;pinta()};
+  document.querySelectorAll("[data-segtab]").forEach(b=>b.onclick=()=>{tab=b.dataset.segtab;bus.value="";todo=false;pinta()});
+  pinta()}
 /* Lleva a la primera casilla vacía de las camisetas (el aviso solo no dice cuál falta). */
 function embFalta(){const L=[...document.querySelectorAll("#vista [data-cn],#vista [data-cd]")].find(i=>!i.value.trim());if(L){L.focus({preventScroll:true});L.scrollIntoView({behavior:"smooth",block:"center"})}}
 function embAnota(etapa){Object.assign(EMB,{paso:etapa,meta:metaRegalo,mini:datos.miniSi,series:datos.series,camReg:datos.camReg});embGuardar()}
@@ -201,19 +219,20 @@ function vistaPedido(){
       <div><div class="et">${reg?"🎁 DE REGALO":"Camiseta "+(i+1)}</div><select data-ceq="${reg?"r":i}">${opsEq(c.eq||eqBase)}</select>
       <div class="nn"><input maxlength="5" placeholder="Nombre (máx. 5)" value="${esc(c.n)}" data-cn="${reg?"r":i}"><input class="num" inputmode="numeric" maxlength="2" placeholder="N°" value="${esc(c.d)}" data-cd="${reg?"r":i}"></div></div></div>`;
     const falta=PROP.camRegaloCada&&k?PROP.camRegaloCada-k:0, R=PROP.camRegaloCada;
-    html=`<div class="oferta">${emb?"":tag("1 de 2")}<div class="t1">Solo por llevar tu escudo</div>
+    const n=EMB.n||1,entra=emb&&embEntrada(),eb=emb?T.base-precioCams(k):e0.p.precio;   /* eb = lo que ya lleva en escudos */
+    html=`${emb?`<div class="emb-listo${entra?" emb-anim":""}"><span>✓ ${n>1?`Tus ${n} ${esc(e0.p.nombre)} ya están`:`Tu ${esc(e0.p.nombre)} ya está`} en tu pedido</span></div>`:""}<div class="oferta${entra?" emb-anim":""}">${emb?"":tag("1 de 2")}<div class="t1">${emb?`<span class="emb-llave">🔓</span> `:""}Solo por llevar tu escudo</div>
       <h2>${emb?"¿Le sumas las camisetas?":`El pack del ${esc(apodo)}`}</h2>
       <p style="margin:0">Tu ${esc(e0.p.nombre)} + una camiseta con el nombre y el número de cada uno. ¿En tu casa hay de otro equipo? Cada camiseta puede ser de un club distinto.</p>
-      <div class="montaje${par.length?" par":""}">${img(e0.p)}${cams.length?`<span class="mas">+</span><div class="cams">${cams.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}</div>
+      <div class="montaje${par.length?" par":""}">${img(e0.p)}${cams.length?`<span class="mas">+</span><div class="cams">${cams.map(s=>`<img src="${s}" alt="">`).join("")}</div>`:""}${entra?`<span class="emb-bloques" aria-hidden="true">${"<i></i>".repeat(12)}</span>`:""}</div>
       ${par.length?"":carrusel()}
       ${emb&&!k?`<p class="emb-cuantas">Sí, quiero camisetas. ¿Cuántas?</p>`:""}<div class="opciones">${[1,2,3,4,5].map(n=>`<button class="op${k===n?" sel":""}" data-cam="${n}"><b>${n===R?`${n} + 1 🎁`:n}</b><s style="color:var(--suave)">${clp(solas(n))}</s> ${clp(precioCams(n))}</button>`).join("")}</div>
       ${R&&!k?`<p class="nota" style="margin:8px 0 0;text-align:center">🎁 <b>Si llevas ${R}, te regalamos la ${R+1}.ª</b></p>`:""}
-      ${k?`<div class="precios"><s>${clp(e0.p.precio+solas(k))}</s><b>${clp(e0.p.precio+precioCams(k))}</b><span>Ahorras ${clp(solas(k)-precioCams(k))}</span></div>
+      ${k?`<div class="precios"><s>${clp(eb+solas(k))}</s><b>${clp(eb+precioCams(k))}</b><span>Ahorras ${clp(solas(k)-precioCams(k))}</span></div>
         ${camisetas.map((c,i)=>fila(c,i,false)).join("")}
         ${camRegalo()?fila(datos.camReg||{},0,true):`<div class="meta-cam">${tag("G")}🎁 Si llevas ${R}, te regalamos la ${R+1}.ª. ${falta>0?`Te ${falta===1?"falta 1":`faltan ${falta}`}.`:""}</div>`}`:""}
       </div>`;
     pie=k?`<button class="btn-grande oro" data-sig>Sí, agregar el pack</button>`:`<button class="btn-grande oro" data-cam="2">Quiero el pack</button>`;
-    const noCam=`<button class="no-gracias" data-nogracias="camisetas">No, gracias, solo el escudo</button>`;
+    const noCam=`<button class="no-gracias" data-nogracias="camisetas">No, gracias, solo ${emb&&n>1?"los escudos":"el escudo"}</button>`;
     /* Embudo: sin cantidad, los botones 1 a 5 son el «sí»; con cantidad, el «sí» es el botón fijo. El «no» siempre a la vista. */
     if(emb)pie=embPie(k?`<button class="btn-grande oro" data-sig>Sí, agregar ${k>1?"las camisetas":"la camiseta"} · <span>total ${clp(T.base)}</span></button>`:"",noCam);
     else html+=noCam;
@@ -245,14 +264,17 @@ function vistaPedido(){
       <button class="no-gracias" data-nogracias="segundo">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
     if(emb){
-      html=`<div class="oferta"><div class="t1">Una sola vez, aquí</div>
+      html=`<div class="oferta emb-seg"><div class="t1">Una sola vez, aquí</div>
         <h2>¿Alguien más en tu casa es hincha?</h2>
-        <p style="margin:0">Llévale el suyo: <b>por cada escudo extra te descontamos ${clp(PROP.descPorEscudo)}</b>. Viajan juntos, en el mismo envío.</p>
-        <div class="montaje">${img(e0.p)}<span class="mas">+</span>${img(e0.p)}</div>
-        <div class="precios"><s>${clp(e0.p.precio)}</s><b>${clp(e0.p.precio-desc)}</b><span>Ahorras ${clp(desc)}</span></div>
-        <button class="emb-link" data-otros aria-expanded="false">Prefiero el de otro equipo</button>
-        <div class="elige" id="embOtros" hidden>${otros.map(x=>`<button data-seg="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</button>`).join("")}</div></div>`;
-      pie=embPie(`<button class="btn-grande oro" data-seg="${e0.s}">Sí, sumar otro ${esc(e0.p.nombre)} · <span>${clp(e0.p.precio-desc)} con descuento</span></button>`,`<button class="no-gracias" data-nogracias="segundo">No, gracias</button>`);
+        <p style="margin:0">${n0>1?`Ya llevas ${n0}. El siguiente también va`:"Llévale el suyo"} con <b>${clp(desc)} de descuento</b>, en el mismo envío.</p>
+        <button type="button" class="seg-igual" data-seg="${e0.s}">${img(e0.p)}<span><b>Otro ${esc(e0.p.nombre)}</b><s>${clp(e0.p.precio)}</s> <strong>${clp(e0.p.precio-desc)}</strong><em>Ahorras ${clp(desc)}</em></span></button>
+        <div class="seg-cab"><h3>O el de otro equipo</h3><a href="#c/escudos-chilenos" data-segcat>Ver catálogo →</a></div>
+        <input class="seg-busca" id="segBusca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca tu equipo…" aria-label="Busca tu equipo">
+        <div class="h-chips seg-tabs"><button type="button" class="h-chip" data-segtab="">Todos</button><button type="button" class="h-chip" data-segtab="c">Chilenos</button><button type="button" class="h-chip" data-segtab="i">Internacionales</button></div>
+        <div class="seg-grilla" id="segGrilla"></div>
+        <button type="button" class="seg-mas" id="segMas" hidden></button>
+        <a class="emb-link" href="#c/escudos-chilenos" data-segcat>Ver el catálogo completo de escudos</a></div>`;
+      pie=embPie(`<button class="btn-grande oro" data-seg="${e0.s}">Sí, otro ${esc(e0.p.nombre)} · <span>${clp(e0.p.precio-desc)}</span></button>`,`<button class="no-gracias" data-nogracias="segundo">No, gracias</button>`);
     }
   }
 
@@ -390,8 +412,10 @@ function vistaPedido(){
   v.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{const s=b.dataset.col;if(carro.some(c=>c.s===s)){carro=carro.filter(c=>c.s!==s);coleccion.delete(s);guardar()}else{agregar(s,1,true);coleccion.add(s);medir("OfertaAceptada",{oferta:"coleccion",item:s})}const x=window.scrollY;vistaPedido();window.scrollTo(0,x)});
   /* Embudo: el «sí» de la oferta única agrega ese escudo y pasa a la pantalla siguiente (sin aviso flotante). */
   if(emb){
-    v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>{const s=b.dataset.seg,x=porSlug(s);embDecide(etapa,s===e0.s?"si":"otro-equipo",{producto:x?x.nombre:s});agregar(s,1,true);EMB.seg=x?x.slug:s;siguiente()});
-    v.querySelectorAll("[data-otros]").forEach(b=>b.onclick=()=>{const g=document.getElementById("embOtros");g.hidden=!g.hidden;b.setAttribute("aria-expanded",String(!g.hidden));if(!g.hidden)g.scrollIntoView({behavior:"smooth",block:"nearest"})});
+    const elegir=s=>{if(EMB.seg)return;const x=porSlug(s);embDecide(etapa,s===e0.s?"si":"otro-equipo",{producto:x?x.nombre:s});agregar(s,1,true);EMB.seg=x?x.slug:s;siguiente()};
+    v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>elegir(b.dataset.seg));
+    if(etapa==="segundo")embGrilla(e0,embDesc(),elegir);
+    v.querySelectorAll("[data-segcat]").forEach(b=>b.onclick=ev=>{ev.preventDefault();embDecide(etapa,"catalogo");embCatalogo(e0.p)});
     v.querySelectorAll("[data-emini]").forEach(b=>b.onclick=()=>{embDecide(etapa,"si");datos.miniSi=true;vistaPedido()});
     if(etapa==="regalo")v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value;embAnota(etapa)});
     if(etapa==="camisetas")v.querySelectorAll("[data-cn],[data-cd],[data-ceq]").forEach(i=>i.addEventListener("change",()=>{guardar();embAnota(etapa)}));
