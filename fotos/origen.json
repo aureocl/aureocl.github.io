@@ -3428,6 +3428,12 @@
   "producto": "Sylveon pequeño mini",
   "protegida": true
  },
+ "taco": {
+  "fecha": "2026-12-25T15:38:21",
+  "origen": "taller",
+  "producto": "Taco",
+  "protegida": true
+ },
  "tails-pequeno-mini": {
   "fecha": "2026-12-19T14:29:23",
   "origen": "taller",
