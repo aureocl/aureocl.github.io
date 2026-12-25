@@ -41,6 +41,22 @@ const PROP = { coleccionDesc:0.2, barra:true, regaloMas:10000, regaloMinProducto
 /* Embudo de escudos «una página, un paso» (21-dic-2026). ofertaEnFicha: el cuadro rojo «🔥 Oferta especial» en la página 1 (la
    ficha del escudo con el pedido vacío). Solo en vista previa, ?caja=1 / ?caja=0 en la URL lo fuerza para comparar las dos. */
 const EMBUDO = { ofertaEnFicha: false };
+/* Diseño a pedido (rama P, 25-dic-2026): abono para empezar a diseñar y «desde» de los escudos/logos. No están en la planilla (el
+   escudo a pedido va sin precio); la mascota sí, y su precio sale de ahí. */
+const A_PEDIDO = { desde:22000, abono:3000 };
+/* Las 3 opciones de diseño de «Tu mascota» (Áureo, 25-dic-2026). FALTAN los precios de referencia y los tamaños: los escribe Áureo aquí y
+   salen solos en la landing y en el paso 2. precio: número, ej. 30000 · tam: texto, ej. "30 × 40 cm". Vacío (0 / "") = marcador amarillo
+   en vista previa; en la web pública ese dato no se muestra. Ojo: la planilla hoy dice un solo precio para la mascota. */
+const MASCOTA_OPCIONES = [
+  { nom:"Simple", clave:"SIMPLE", txt:"Lo esencial de tu mascota.", precio:0, tam:"" },
+  { nom:"Media", clave:"MEDIA", txt:"Más detalle en la cara y el pelaje.", precio:0, tam:"" },
+  { nom:"Con mucho detalle", clave:"DETALLE", txt:"La que más se parece a la foto.", precio:0, tam:"" },
+];
+/* Galería «Mascotas en mini bloques» de la landing. Para sumar una: una línea más, con sus imágenes cuadradas en landing/a-pedido/.
+   armada: imagen en mini bloques · foto: la original (opcional) · ejemplo:true = no es de un cliente, sale «Ejemplo de diseño». */
+const MASCOTA_EJEMPLOS = [
+  { nombre:"Polo", armada:"landing/a-pedido/polo-armada.jpg", foto:"landing/a-pedido/polo-foto.jpg", ejemplo:false },
+];
 /* Fuera de las ofertas del pedido (Áureo, 6-dic-2026: «estamos muy cortos de blanco y negro»): estos productos siguen en el
    catálogo, pero nunca se ofrecen en el checkout (minis «por poco», colección). Slug del producto; se saca de aquí cuando vuelva el stock. */
 const SIN_STOCK = ["pelota-de-futbol-mini"];
