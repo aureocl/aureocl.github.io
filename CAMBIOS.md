@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 25-dic-2026 · Windows (Áureo, Claude) · W3 · **Espejo de ventas y bandeja en D1** (Áureo: «publica y carga»): `POST /api/espejo` en `api/worker.js` (cargar · control), con la clave de la bandeja. Guarda en tablas aparte (`ventas`, `bandeja`) que ni la web ni la bandeja leen todavía. No cambia pedidos ni la página. Se usa con `espejo_d1.py` del repo privado.
 - 24-dic-2026 · Mac (Caro, Claude) · W2 · **8 cuadros y cartas 2D nuevos** (Caro: «Todo»): El Beso $26.000, El Grito $24.000, Los Girasoles $25.000, Terraza de café $25.000, Fuji Rojo $23.000, Gótico Americano $24.000, El Sol $20.000 y La Luna $22.000. Edición 679-686, 8 fotos y sus piezas en `PIEZAS` de config.js.
 - 24-dic-2026 · Mac (Caro, Claude) · W2 · **Cuadros 2D nuevos** (Caro: «Apruebo los 4»): La Gran Ola $24.000, Lirios $23.000, Van Gogh con sombrero $25.000 y Cipreses $23.000. Edición 675-678, 4 fotos y sus piezas en `PIEZAS` de config.js.
 - 24-dic-2026 · Mac (Caro, Claude) · W2 + W3 · **Las camisetas personalizables llegan a la bandeja como pack** (Caro: «no puede ser que salgan 2 y 1 aparte, deben salir todas como pack»; reemplaza lo de abajo). `packsCP()` en pedido.js: «Pack 3 camisetas personalizadas Mediana» × 1 con sus 3 nombres (4 = 2 + 2, 5 = 3 + 2). Bandeja (`Panel.html`): `packCam()` cuenta bien las camisetas al editar (antes se habrían borrado nombres) y `camsAPack()` los devuelve a su pack. Probado con las funciones reales de `Codigo.gs`: 1 a 9 por tamaño, mezcladas y editando nombres.

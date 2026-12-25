@@ -18,6 +18,8 @@
                           grillas-equipos/_planilla/espejo/espejo.py (repo Aureo). Las planillas siguen mandando.
      POST /api/metricas → pestaña Métricas de la bandeja (4-dic-2026): gramos de piezas por color de cada producto (leer ·
                           guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
+     POST /api/espejo   → copia de VENTAS y de la bandeja (25-dic-2026, fase 3): cargar · control. Pide la clave de la bandeja. Tablas aparte que
+                          ni la web ni la bandeja leen todavía. Lo usa clientes-pedidos/respaldos/espejo_d1.py (repo Aureo).
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
    Fase 2, paso 1 (4-dic-2026): en la semana de prueba se perdió 1 pedido en cada lado. Desde ahora este Worker es la entrada
@@ -57,6 +59,7 @@ export default {
       if (url.pathname === '/api/gastos' && req.method === 'POST') return await gastos(req, env, cors);
       if (url.pathname === '/api/metricas' && req.method === 'POST') return await metricas(req, env, cors);
       if (url.pathname === '/api/recetario' && req.method === 'POST') return await recetario(req, env, cors);
+      if (url.pathname === '/api/espejo' && req.method === 'POST') return await espejo(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
       console.log('Error API', url.pathname, err && err.message);
@@ -405,6 +408,49 @@ async function recetario(req, env, cors) {
     return json({ ok: true, r: cuenta }, 200, cors);
   }
   return json({ ok: false, error: 'acción desconocida' }, 400, cors);
+}
+
+/* ---------- Espejo del maestro (25-dic-2026): VENTAS y PEDIDOS WEB ----------
+   cargar  = reemplaza UNA tabla entera (todo o nada). «lotes» = textos JSON con listas de filas, en el orden de ESPEJO. Si llegan menos filas
+             de las que ya hay, no carga (salvo forzar:true): así una planilla a medio leer no borra la copia buena.
+   control = cuántas filas hay y su huella SHA-256, para comparar con la planilla sin devolver datos de clientes.
+   No toca pedidos, items ni gastos. */
+const ESPEJO = {
+  ventas: { clave: 'numero, linea', num: 'numero linea cantidad precio_unit costo_unit envio_cobrado costo_envio',
+    cols: 'numero linea fecha canal instagram cliente tel mail region comuna dir producto cantidad precio_unit costo_unit envio_cobrado costo_envio tipo_entrega estado_entrega estado_banco seguimiento contactado vence_dcto cuenta ads pago_envio' },
+  bandeja: { clave: 'id', num: 'numero_venta envio total',
+    cols: 'id id_d1 recibido estado cuenta numero_venta cliente tel mail entrega region comuna dir resumen envio total confirmado datos filas pagado_el seguimiento foto enviado_el aviso empresa empacado_el abrio extra' },
+};
+async function espejo(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 5000000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+  if (!Object.prototype.hasOwnProperty.call(ESPEJO, String(p.tabla))) return mal('tabla');
+  const t = p.tabla, E = ESPEJO[t], cols = E.cols.split(' '), num = E.num.split(' ');
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ${t} (${cols.map(c => c + (num.includes(c) ? ' NUMERIC' : ' TEXT')).join(', ')}, PRIMARY KEY (${E.clave}))`).run();
+  const cuantas = async () => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t}`).first()).n;
+
+  if (p.accion === 'cargar') {
+    if (p.cols !== E.cols) return mal('las columnas no calzan');
+    const lotes = p.lotes;
+    if (!Array.isArray(lotes) || !lotes.length || lotes.length > 60 || lotes.some(l => typeof l !== 'string' || l.length > 900000)) return mal('lotes');
+    const total = Math.round(Number(p.total)), hay = await cuantas();
+    if (!(total > 0)) return mal('total');
+    if (total < hay && p.forzar !== true) return mal(`vienen ${total} filas y ya hay ${hay}`);
+    const llegan = await env.DB.batch(lotes.map(l => env.DB.prepare('SELECT COUNT(*) AS n FROM json_each(?)').bind(l)));
+    if (llegan.reduce((a, r) => a + r.results[0].n, 0) !== total) return mal('faltan filas');
+    await env.DB.batch([env.DB.prepare(`DELETE FROM ${t}`),
+      ...lotes.map(l => env.DB.prepare(`INSERT INTO ${t} (${cols.join(', ')}) SELECT ${cols.map((c, i) => `value->>${i}`).join(', ')} FROM json_each(?)`).bind(l))]);
+    return json({ ok: true, filas: await cuantas() }, 200, cors);
+  }
+  if (p.accion === 'control') {
+    const { results } = await env.DB.prepare(`SELECT ${cols.join(', ')} FROM ${t} ORDER BY ${E.clave}`).all();
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(results.map(f => cols.map(c => f[c])))));
+    return json({ ok: true, filas: results.length, huella: [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('') }, 200, cors);
+  }
+  return mal('acción desconocida');
 }
 
 /* ---------- Colaboraciones con creadores (1-dic-2026): bandeja/colaboraciones.html ----------

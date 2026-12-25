@@ -95,3 +95,6 @@ CREATE TABLE IF NOT EXISTS rec_productos (id TEXT PRIMARY KEY, nombre TEXT NOT N
 CREATE TABLE IF NOT EXISTS rec_lineas (producto TEXT NOT NULL, variante TEXT NOT NULL, color TEXT NOT NULL, p1 INTEGER DEFAULT 0, p2 INTEGER DEFAULT 0, p3 INTEGER DEFAULT 0, PRIMARY KEY (producto, variante, color));
 CREATE TABLE IF NOT EXISTS rec_colores (codigo TEXT PRIMARY KEY, nombre TEXT NOT NULL, hex TEXT);
 CREATE TABLE IF NOT EXISTS rec_pesos (color TEXT NOT NULL, proveedor TEXT NOT NULL, tamano INTEGER NOT NULL, piezas_100g REAL NOT NULL, precio_100g INTEGER DEFAULT 0, PRIMARY KEY (color, proveedor, tamano));
+
+-- Espejo del maestro (25-dic-2026, POST /api/espejo): tablas «ventas» (una fila por producto) y «bandeja» (cada pedido de PEDIDOS WEB).
+-- Las crea el Worker; sus columnas están en ESPEJO (api/worker.js). Ni la web ni la bandeja las leen todavía.
