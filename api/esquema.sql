@@ -88,3 +88,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS gastos_llave ON gastos(llave);
 CREATE TABLE IF NOT EXISTS gasto_fotos (gasto_id TEXT PRIMARY KEY, datos TEXT NOT NULL, bytes INTEGER, creado TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS gasto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, gasto_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT);
 CREATE TABLE IF NOT EXISTS gastos_config (clave TEXT PRIMARY KEY, valor TEXT, actualizado TEXT, quien TEXT);   -- tope_comidas_semana (16-dic)
+
+-- Recetario (espejo, 21-dic-2026): copia de solo lectura de los recetarios (POST /api/recetario). La carga espejo.py (repo Aureo,
+-- grillas-equipos/_planilla/espejo). Las planillas siguen mandando. Recetas de productos: no hay datos de clientes. El Worker las crea solas.
+CREATE TABLE IF NOT EXISTS rec_productos (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, clase TEXT NOT NULL, familia TEXT, grilla TEXT, total INTEGER DEFAULT 0, gancho TEXT, precio INTEGER DEFAULT 0, lanzamiento INTEGER DEFAULT 0, origen TEXT);
+CREATE TABLE IF NOT EXISTS rec_lineas (producto TEXT NOT NULL, variante TEXT NOT NULL, color TEXT NOT NULL, p1 INTEGER DEFAULT 0, p2 INTEGER DEFAULT 0, p3 INTEGER DEFAULT 0, PRIMARY KEY (producto, variante, color));
+CREATE TABLE IF NOT EXISTS rec_colores (codigo TEXT PRIMARY KEY, nombre TEXT NOT NULL, hex TEXT);
+CREATE TABLE IF NOT EXISTS rec_pesos (color TEXT NOT NULL, proveedor TEXT NOT NULL, tamano INTEGER NOT NULL, piezas_100g REAL NOT NULL, precio_100g INTEGER DEFAULT 0, PRIMARY KEY (color, proveedor, tamano));
