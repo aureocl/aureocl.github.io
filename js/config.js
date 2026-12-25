@@ -44,18 +44,31 @@ const EMBUDO = { ofertaEnFicha: false };
 /* Diseño a pedido (rama P, 25-dic-2026): abono para empezar a diseñar y «desde» de los escudos/logos. No están en la planilla (el
    escudo a pedido va sin precio); la mascota sí, y su precio sale de ahí. */
 const A_PEDIDO = { desde:22000, abono:3000 };
-/* Las 3 opciones de diseño de «Tu mascota» (Áureo, 25-dic-2026). FALTAN los precios de referencia y los tamaños: los escribe Áureo aquí y
-   salen solos en la landing y en el paso 2. precio: número, ej. 30000 · tam: texto, ej. "30 × 40 cm". Vacío (0 / "") = marcador amarillo
-   en vista previa; en la web pública ese dato no se muestra. Ojo: la planilla hoy dice un solo precio para la mascota. */
+/* Precio de «Tu mascota» en su landing: rango según el tamaño. POR CONFIRMAR (Áureo dio 22.000 a 32.000 como tentativo, 25-dic-2026).
+   Con confirmado:false sale en amarillo solo en vista previa; en la web pública se muestra el precio de la planilla. Al confirmarlo: true. */
+const MASCOTA_RANGO = { desde:22000, hasta:32000, confirmado:false };
+/* Los 3 diseños que se mandan después del abono. Solo se explican en la landing: se eligen por WhatsApp, con los diseños a la vista. */
 const MASCOTA_OPCIONES = [
-  { nom:"Simple", clave:"SIMPLE", txt:"Lo esencial de tu mascota.", precio:0, tam:"" },
-  { nom:"Media", clave:"MEDIA", txt:"Más detalle en la cara y el pelaje.", precio:0, tam:"" },
-  { nom:"Con mucho detalle", clave:"DETALLE", txt:"La que más se parece a la foto.", precio:0, tam:"" },
+  { nom:"Simple", txt:"Lo esencial de tu mascota." },
+  { nom:"Media", txt:"Más detalle en la cara y el pelaje." },
+  { nom:"Con mucho detalle", txt:"La que más se parece a la foto." },
 ];
+/* Fotos reales de la guía «así sí / así no» (landing y última pantalla). Una línea por foto, imagen horizontal 4:3 en landing/a-pedido/:
+   { img:"landing/a-pedido/guia-si-1.jpg", txt:"La cara, de frente", ok:true }   ·   ok:true = así sí, ok:false = así no.
+   La primera ok:true y hasta 3 ok:false salen también en la última pantalla. El lado que no tenga fotos sigue con los dibujos. */
+const MASCOTA_GUIA_FOTO = [];
 /* Galería «Mascotas en mini bloques» de la landing. Para sumar una: una línea más, con sus imágenes cuadradas en landing/a-pedido/.
    armada: imagen en mini bloques · foto: la original (opcional) · ejemplo:true = no es de un cliente, sale «Ejemplo de diseño». */
 const MASCOTA_EJEMPLOS = [
   { nombre:"Polo", armada:"landing/a-pedido/polo-armada.jpg", foto:"landing/a-pedido/polo-foto.jpg", ejemplo:false },
+];
+/* Pares «así nos llegó → así quedó» de la landing del escudo/logo, en este orden. img: 1000 × 533 px en landing/a-pedido/ · que: qué es. */
+const LOGO_EJEMPLOS = [
+  { img:"landing/a-pedido/par-2.jpg", que:"Escudo de una escuela de fútbol" },
+  { img:"landing/a-pedido/par-3.jpg", que:"Escudo de un club" },
+  { img:"landing/a-pedido/par-4.jpg", que:"Escudo de un equipo de amigos" },
+  { img:"landing/a-pedido/par-5.jpg", que:"Escudo de un club" },
+  { img:"landing/a-pedido/par-1.jpg", que:"Escudo de una escuela" },
 ];
 /* Fuera de las ofertas del pedido (Áureo, 6-dic-2026: «estamos muy cortos de blanco y negro»): estos productos siguen en el
    catálogo, pero nunca se ofrecen en el checkout (minis «por poco», colección). Slug del producto; se saca de aquí cuando vuelva el stock. */
