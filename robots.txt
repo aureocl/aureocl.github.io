@@ -1,0 +1,29 @@
+# Áureo · https://aureocl.github.io
+# La tienda se puede rastrear completa, también por los buscadores con IA.
+# Un robot que tiene su propio grupo ignora el grupo «*»: por eso todos comparten las mismas reglas.
+User-agent: *
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot
+Disallow: /bandeja/
+Disallow: /api/
+Disallow: /_herramientas/
+Disallow: /nueva/
+Disallow: /prueba-categorias/
+Disallow: /prototipo.html
+Disallow: /vistas.html
+Disallow: /catalogo-v1.html
+Disallow: /catalogo-inicial.csv
+Disallow: /wrangler.jsonc
+Disallow: /*.md$
+
+Sitemap: https://aureocl.github.io/sitemap.xml
