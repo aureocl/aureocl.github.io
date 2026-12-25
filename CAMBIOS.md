@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 25-dic-2026 · Mac (Caro, con Claude) · 6 diseños 2D propios: Corazón arcoíris, Corazón Mamá, Palta enamorada, Huellita con amor, Girasol y Tacita de café ($14.000 a $18.000). Fotos y `PIEZAS`.
 - 25-dic-2026 · Mac (Claude) · W1 + Común · **«Lo nuevo» al día y «Otros» separado en grupos** (aprobado: «Súbelo»): `recientes()` en base.js toma lo último de la planilla, uno por grupo; Arte, Comidas y Memes con página propia (`TEMA_DE` en base.js). Para diseños nuevos, escribir en la planilla «Figuras 2D · Arte» o «Figuras 2D · Comidas».
 - 25-dic-2026 · Mac (Claude) · W1 · **«Lo que llega en la caja» nuevo** (aprobado: «Súbelo y alinea todo»): grilla de armado en vez de instructivo impreso, y la guía para armar y colgar + misiones con premio llegan por correo (ya no se dice «tarjeta» del gancho). Alineado en fichas, animalitos, portada `/inicio/`, `/sobre/` y `llms.txt`.
 - 25-dic-2026 · Mac (Caro, con Claude) · 18 figuras 2D chicas nuevas: comidas, frutas, patito de goma y pulpato ($7.000 a $11.000, sin envío gratis salvo pedidos desde $20.000). Fotos y `PIEZAS`.
