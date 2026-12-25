@@ -238,7 +238,7 @@ function vistaInicio(){
     <h2 class="h-t">Así de fácil</h2><p class="h-sub">Una tarde de panorama: solo, en familia o con amigos.</p>
     <div class="h-pasos">
       <div class="h-paso"><div class="h-collage">${collage.map(p=>`<img src="${esc(fotoDe(p))}" alt="${esc(p.nombre)}" loading="lazy">`).join("")}</div><div><b>Eliges tu diseño</b><p>Lo pides aquí y lo confirmas con nosotros por WhatsApp.</p></div></div>
-      <div class="h-paso"><img src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas por color" loading="lazy"><div><b>Te llega la caja</b><p>Piezas separadas por color, instructivo impreso y piezas de más.</p></div></div>
+      <div class="h-paso"><img src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas por color" loading="lazy"><div><b>Te llega la caja</b><p>Piezas separadas por color, grilla de armado y piezas de más.</p></div></div>
       <div class="h-paso"><img src="landing/colo-colo/armando.jpg" alt="Armando el escudo" loading="lazy"><div><b>Lo armas y lo cuelgas</b><p>Fila por fila, y el gancho lo armas con las mismas piezas.</p></div></div>
     </div>
     <div class="h-nota">Si sabes seguir colores, lo armas. Y si te trabas, nos escribes y te ayudamos.</div>
@@ -260,8 +260,8 @@ function vistaInicio(){
   </div></div></section>
   <section class="h-bloque h-pt0 h-faq"><div class="h-wrap">
     <h2 class="h-t">Preguntas</h2>
-    <details open><summary>¿Viene armado?</summary><p>No: lo armas tú, esa es la gracia. Llega con todo lo necesario, incluido el instructivo impreso.</p></details>
-    <details><summary>¿Es difícil?</summary><p>Si sabes seguir colores, lo armas. El instructivo va fila por fila, y si te trabas te ayudamos por WhatsApp.</p></details>
+    <details open><summary>¿Viene armado?</summary><p>No: lo armas tú, esa es la gracia. Llega con todo lo necesario, incluida la grilla de armado.</p></details>
+    <details><summary>¿Es difícil?</summary><p>Si sabes seguir colores, lo armas. La grilla va fila por fila, y si te trabas te ayudamos por WhatsApp.</p></details>
     <details><summary>¿Cuánto demora en llegar?</summary><p>Santiago 1 a 3 días hábiles. Regiones de Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Siempre con número de seguimiento.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Haces tu pedido aquí, lo confirmamos contigo por WhatsApp y ahí transfieres.</p></details>
     <details><summary>¿Se puede mandar de regalo?</summary><p>Sí, directo a quien lo recibe. Márcalo al completar tus datos.</p></details>
@@ -481,15 +481,15 @@ function vistaFicha(s){
     <p>No es un cuadro que compraste: <b>es uno que hiciste</b>.</p>
     <button class="btn-grande oro cta-medio" data-cta>Lo quiero · ${p.precio?clp(p.precio):""}</button></div></div>
   <div class="bloque split inv"><div>${fotoO("pared","[Foto: el escudo colgado en una pared]")}</div><div><h3>Del porte de un póster</h3><p>${p.tam?`Armado mide <b>${esc(p.tam)}</b>${pz?`, con más de ${pz} piezas`:""}.`:""} Se ve desde la puerta, en tu pieza, el living o la oficina.</p></div></div>
-  <div class="bloque split"><div>${pl?`<div class="placeholder video" style="aspect-ratio:1/1">[Aquí va el timelapse del armado, 15 a 20 s, sin sonido. Ya existe en los reels de Colo-Colo]</div>`:`<div class="placeholder video">[Video corto del armado, 15 a 20 s, vertical]</div>`}</div><div><h3>Una tarde de panorama</h3><p>Son 2 a 3 horas: solo, en familia o con amigos. Vas fila por fila con el instructivo impreso y ves cómo aparece tu escudo.</p></div></div>
+  <div class="bloque split"><div>${pl?`<div class="placeholder video" style="aspect-ratio:1/1">[Aquí va el timelapse del armado, 15 a 20 s, sin sonido. Ya existe en los reels de Colo-Colo]</div>`:`<div class="placeholder video">[Video corto del armado, 15 a 20 s, vertical]</div>`}</div><div><h3>Una tarde de panorama</h3><p>Son 2 a 3 horas: solo, en familia o con amigos. Vas fila por fila con la grilla de armado y ves cómo aparece tu escudo.</p></div></div>
   <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">
     <div><i>⚽</i><b>Para ti, hincha</b>Tu escudo en tu pieza, armado con tus manos.</div>
     <div><i>🎁</i><b>Para regalar</b>Al papá, la pareja o el amigo más ${h?esc(h[0]):"hincha"}. Se lo mandamos directo.</div>
     <div><i>👨‍👧</i><b>Para armar juntos</b>Una tarde con tus hijos sin pantallas, y algo que queda colgado.</div>
     <div><i>🏆</i><b>Para tu colección</b>Escudo, camisetas con nombre y figuras, todo en un envío.</div></div></div>`:""}
   <div class="bloque split inv"><div>${fotoO("caja","[Foto de la caja abierta]")}</div><div><h3>Lo que llega en la caja</h3><div class="caja">
-    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Instructivo impreso, paso a paso</div>
-    <div><b>➕</b>Piezas de repuesto</div><div><b>🪝</b>Tarjeta para armar el gancho con las mismas piezas</div></div></div></div>
+    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla: sigue el patrón y ármalo</div>
+    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar y colgar + misiones con premio</div></div></div></div>
   ${h&&(pl||!FINAL)?`<div class="bloque"><h3>Para el ${esc(h[0])}</h3><p>${pl?esc(pl.hincha):"[2 o 3 líneas para el hincha: un recuerdo, una gesta, lo que se siente.]"}</p></div>`:""}
   <div class="bloque"><h3>Ya lo armaron</h3>
     <div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${nEsc}</b>escudos para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div>
@@ -497,7 +497,7 @@ function vistaFicha(s){
       <p class="cita-grande">«${esc(pl.cita)}»<small>Cliente de Áureo, por WhatsApp</small></p>`:
       `<div class="clientes"><div class="placeholder">[Foto cliente 1]</div><div class="placeholder">[Foto cliente 2]</div><div class="placeholder">[Foto cliente 3]</div></div><p class="cita">[Frase real de un cliente, con su permiso]</p>`}</div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
-    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. El instructivo va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
     <details><summary>¿No es caro para unas piezas?</summary><p>${pz?`Son más de ${pz} piezas, `:""}2 a 3 horas de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo hiciste tú.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento. ¿Apurado? Al final puedes pasar tu pedido adelante en la fila de despacho.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
@@ -513,7 +513,7 @@ function vistaFicha(s){
     <a class="avisame" target="_blank" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a></div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
     <details><summary>¿Viene armado?</summary><p>No: lo armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
-    <details><summary>¿Cómo se cuelga?</summary><p>Viene una tarjeta que enseña a armar el gancho con las mismas piezas.</p></details>
+    <details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>
     <details><summary>¿Cuánto demora en llegar?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte (Arica a Coquimbo) y sur (Araucanía a Los Lagos) 3 a 6, Aysén y Magallanes 5 a 10.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>Lo mandamos directo a quien lo recibe. Márcalo al completar tus datos.</p></details></div>
@@ -587,19 +587,19 @@ function vistaCamJug(p){
     <div class="cp-tabla">${V.map(v=>`<button class="cp-fila${v.s===p.slug?" sel":""}" data-var="${v.s}"><b>${esc(v.l)}</b><span>${esc(v.p.tam||"")}</span><small>${v.pz?`+${v.pz} piezas`:""}</small><em>${clp(v.p.precio)}</em></button>`).join("")}</div></div>
   <div class="bloque"><h3>Así de fácil</h3><div class="cp-pasos">
     <div><i>1</i><b>Eliges el tamaño</b>Lo pides aquí y lo confirmas con nosotros por WhatsApp.</div>
-    <div><i>2</i><b>Te llega la caja</b>Piezas separadas por color, instructivo impreso y piezas de más.</div>
+    <div><i>2</i><b>Te llega la caja</b>Piezas separadas por color, grilla de armado y piezas de más.</div>
     <div><i>3</i><b>La armas y la cuelgas</b>Fila por fila. El gancho se arma con las mismas piezas.</div></div>
     ${cta("Lo quiero · "+clp(p.precio))}</div>
   <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">${L.quien.map(([i,b,t])=>`<div><i>${i}</i><b>${esc(b)}</b>${esc(t)}</div>`).join("")}</div></div>
   ${otra&&otra.precio?`<div class="bloque"><h3>Mejor de a dos</h3><p>Llevando la de ${esc(L.parNom)} del mismo tamaño, el par sale ${clp(dPar)} menos. Si las agregas por separado, el descuento igual se aplica solo.</p>
     <div class="otros">${[otra,pack].filter(x=>x&&x.precio).map(tarjeta).join("")}</div></div>`:""}
   <div class="bloque split inv"><div><img class="foto-bloque" src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas separadas por color" loading="lazy"></div><div><h3>Lo que llega en la caja</h3><div class="caja">
-    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Instructivo impreso, paso a paso</div>
-    <div><b>➕</b>Piezas de repuesto</div><div><b>🪝</b>Tarjeta para armar el gancho con las mismas piezas</div></div></div></div>
+    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla: sigue el patrón y ármalo</div>
+    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar y colgar + misiones con premio</div></div></div></div>
   <div class="bloque"><h3>Ya armaron con Áureo</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${V.length}</b>tamaños para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div></div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
     <details open><summary>¿Se parece a la de verdad?</summary><p>${esc(L.version)} En los tamaños más grandes, el nombre y el número salen más gruesos y con más detalle.</p></details>
-    <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. El instructivo va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
     <details><summary>¿No es caro para unas piezas?</summary><p>${yo.pz?`Son más de ${yo.pz} piezas, `:""}una tarde de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo armaste tú.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
@@ -614,7 +614,7 @@ function vistaCamJug(p){
     <p><a href="${INSTAGRAM}" target="_blank" rel="noopener">Míranos en Instagram @aureo.cl →</a></p></div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
     <details><summary>¿Viene armada?</summary><p>No: la armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
-    <details><summary>¿Cómo se cuelga?</summary><p>Viene una tarjeta que enseña a armar el gancho con las mismas piezas.</p></details>
+    <details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>La mandamos directo a quien la recibe. Márcalo al completar tus datos.</p></details></div>
   </div>
@@ -654,10 +654,10 @@ function vistaAnimalitos(p0){
       <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b></button>
         <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar otro ${esc(p.nombre)}">+</button></div></div>`).join("")}</div>
       <div class="cta-info"><button class="btn-grande" data-acta></button></div>
-      <ul class="confianza"><li>📦 Cada animalito llega con sus piezas y su instructivo impreso</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
+      <ul class="confianza"><li>📦 Cada animalito llega con sus piezas y su grilla de armado</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
-    <details><summary>¿Vienen armados?</summary><p>No: los armas tú, capa por capa, con el instructivo impreso. Esa es la gracia.</p></details>
+    <details><summary>¿Vienen armados?</summary><p>No: los armas tú, capa por capa, con la grilla de armado. Esa es la gracia.</p></details>
     <details><summary>¿Puedo llevar más de 8?</summary><p>Sí. Al agregar más, el descuento de los packs se suma solo en tu pedido (12 = pack de 8 + pack de 4).</p></details></div>
   ${otros.length?`<div class="bloque"><h3>También te puede gustar</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
   </div><div class="barra-fija"><button class="btn-grande" data-acta></button></div>`;

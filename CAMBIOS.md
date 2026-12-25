@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 25-dic-2026 · Mac (Claude) · W1 · **«Lo que llega en la caja» nuevo** (aprobado: «Súbelo y alinea todo»): grilla de armado en vez de instructivo impreso, y la guía para armar y colgar + misiones con premio llegan por correo (ya no se dice «tarjeta» del gancho). Alineado en fichas, animalitos, portada `/inicio/`, `/sobre/` y `llms.txt`.
 - 25-dic-2026 · Mac (Caro, con Claude) · 18 figuras 2D chicas nuevas: comidas, frutas, patito de goma y pulpato ($7.000 a $11.000, sin envío gratis salvo pedidos desde $20.000). Fotos y `PIEZAS`.
 - 25-dic-2026 · Windows (Áureo, Claude) · W4 · **Google e IA** (Áureo: «Sí, publícalo»): título, descripción, canonical, Open Graph y datos estructurados en `index.html` e `inicio/index.html`; h1 fijo en la portada sobre el eslogan; fuera la barra y las notas del mockup del HTML de la portada; texto sin JavaScript en la tienda. Nuevos: `sobre/` (página estática «Sobre Áureo» con precios del catálogo; se rehace con `_herramientas/generar_paginas.py` cuando cambien precios), `robots.txt`, `sitemap.xml`, `llms.txt`. Ojo: `inicio/index.html` quedó editado a mano; si se regenera desde el mockup hay que volver a aplicar estos cambios.
 - 25-dic-2026 · Windows (Áureo, Claude) · W1 · **Portada: fuera el texto de relleno «[aquí va la foto de Javi y Caro]»** que se veía bajo la foto de la caja (Áureo: «Sí, arréglalo»). También corregido en el mockup de origen (`mockup-categorias/home.html` del repo Aureo), para que no vuelva al regenerar.
