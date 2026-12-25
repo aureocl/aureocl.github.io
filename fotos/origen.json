@@ -2869,6 +2869,12 @@
   "producto": "Piplup pequeño mini",
   "protegida": true
  },
+ "pizza": {
+  "fecha": "2026-12-25T15:38:19",
+  "origen": "taller",
+  "producto": "Pizza",
+  "protegida": true
+ },
  "pochita-mini": {
   "fecha": "2026-12-18T02:07:47",
   "origen": "taller",
