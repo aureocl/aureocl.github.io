@@ -352,7 +352,7 @@ function vistaPedido(){
     ${PROP.prioridad?`<label class="prio"><input type="checkbox" id="fPrio" ${datos.prio?"checked":""}><span><b>⚡ Prioridad en el despacho +${clp(PROP.prioridad)}</b><span id="prioTxt"></span></span></label>`:""}
     <div class="res total"><span>Total</span><span id="totalTxt"></span></div>
     <div class="ahorro" id="ahorro"></div>
-    <p class="nota">Tus datos los usamos solo para preparar y enviar tu pedido.</p></div>`;
+    <p class="nota">Usamos tus datos para preparar y enviar tu pedido: <a href="privacidad/" target="_blank" rel="noopener">cómo los cuidamos</a>. Al enviarlo aceptas los <a href="terminos/" target="_blank" rel="noopener">términos y condiciones</a>.</p></div>`;
     pie=`<button class="btn-grande" id="alPago">Continuar al pago</button>`;
   }
 
@@ -599,6 +599,8 @@ async function guardarEquipo(b){
     .then(r=>{if(!r||!r.ok)throw new Error((r&&r.error)||"");ultimo={id,total:F.total,link:"",equipo:true};location.hash="#listo"})
     .catch(()=>{b.disabled=false;b.textContent="No se pudo guardar · Reintentar";toast("No se guardó. Revisa la señal y aprieta de nuevo.")});
 }
+/* «Lead» de Meta = pedido enviado por WhatsApp (25-dic-2026). Uno por pedido: reenviar el mismo N° no cuenta de nuevo. Solo valor y moneda. */
+function medirEnvio(id,total){const g=enviadoReciente();if(g&&g.id===id)return;medir("Lead",{value:total,currency:"CLP"})}
 function enviarPedido(pagado){
   const F=totalFinal(),id=numeroPedido();
   const cta=pagado&&cuentasListas().length?(cuentasListas().find(c=>c.quien===datos.cuenta)||cuentasListas()[0]).quien:"";
@@ -613,9 +615,10 @@ function enviarPedido(pagado){
   const g=k=>({fNom:datos.nom,fTel:datos.tel,fMail:datos.mail,fReg:datos.reg,fCom:datos.com,fDir:dirCompleta()}[k]||"");
   /* Vista previa: no se guarda, no se abre WhatsApp y no queda marcado como enviado; se muestra lo que habría salido. */
   if(VISTA_PREVIA){const p=armarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:cta});if(datos.rec)p.recompra=true;
-    medir("InitiateCheckout",{value:F.total,currency:"CLP",num_items:items().reduce((s,x)=>s+x.c,0)});mostrarPrevia(texto,p,vistaPedido);return}
+    medir("InitiateCheckout",{value:F.total,currency:"CLP",num_items:items().reduce((s,x)=>s+x.c,0)});medirEnvio(id,F.total);mostrarPrevia(texto,p,vistaPedido);return}
   guardarPedido({id,e:{...F.e,tot:F.tot},mod:F.mod,base:F.T.base,g,pagoA:cta});
   medir("InitiateCheckout",{value:F.total,currency:"CLP",num_items:items().reduce((s,x)=>s+x.c,0)});
+  medirEnvio(id,F.total);
   /* El carro NO se vacía aquí: si WhatsApp no se abre o la persona vuelve, el pedido sigue ahí.
      Se vacía con «Hacer un pedido nuevo». Solo se recuerda el número y el total (nunca los datos personales). */
   ultimo={id,total:F.total,link,texto,pagado:!!cta};

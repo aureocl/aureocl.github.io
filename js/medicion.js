@@ -7,8 +7,74 @@
 /* Vista previa (VISTA_PREVIA, config.js): nada al píxel ni a las visitas; cada evento queda en window.MEDIDOS para revisarlo. */
 const enPrevia=()=>typeof VISTA_PREVIA!=="undefined"&&VISTA_PREVIA;
 function medir(ev,d={}){if(enPrevia()){try{(window.MEDIDOS=window.MEDIDOS||[]).push({ev,d,t:Date.now()})}catch(e){}}
-  try{if(window.fbq&&!enPrevia()){["ViewContent","AddToCart","InitiateCheckout","Purchase"].includes(ev)?fbq("track",ev,d):fbq("trackCustom",ev,d)}}catch(e){}
+  try{if(window.fbq&&!enPrevia()&&COOKIES.valor()!=="no"){["ViewContent","AddToCart","InitiateCheckout","Lead","Purchase"].includes(ev)?fbq("track",ev,d):fbq("trackCustom",ev,d)}}catch(e){}
   try{VISITA.evento(ev,d)}catch(e){}console.debug("[medir]",ev,d)}
+
+/* ---------- Cookies y píxel de Meta (25-dic-2026) ----------
+   Aviso «Aceptar / Rechazar» en la tienda y en /inicio/. La elección queda en localStorage «aureo-cookies» ("si" | "no") y se cambia con
+   cualquier botón [data-cookies] (pie) o entrando con ?cookies=1 (link de la política de privacidad).
+   El código de Meta se carga SOLO con PIXEL_META escrito (config.js) + «Aceptar», y nunca en vista previa ni en modo equipo.
+   A Meta van la página y los eventos de medir() (producto, cantidad, valor). NUNCA nombre, teléfono, correo ni dirección: por eso
+   autoConfig va en false (sin él, Meta mira solo los botones y la página) y en el Administrador de eventos la «coincidencia
+   avanzada automática» debe quedar APAGADA (lee los formularios).
+   Rechazar no apaga las visitas propias de más abajo (no van a Meta); la política lo dice así. */
+const COOKIES=(()=>{
+  const K="aureo-cookies";let v=null,caja=null,reloj=0,cargado=false,relleno="";
+  try{v=localStorage.getItem(K)}catch(e){}
+  if(v!=="si"&&v!=="no")v=null;
+  const q=new URLSearchParams(location.search),eq=(q.get("equipo")||"").toLowerCase();
+  let equipo=eq==="javi"||eq==="caro";try{equipo=equipo||(eq!=="salir"&&!!localStorage.getItem("aureo-equipo"))}catch(e){}
+
+  function pixel(){
+    if(cargado||v!=="si"||typeof PIXEL_META==="undefined"||!PIXEL_META||enPrevia()||equipo||window.AUREO_REDIRIGE)return;
+    cargado=true;
+    /* Código estándar de Meta */
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version="2.0";n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
+      s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,"script","https://connect.facebook.net/en_US/fbevents.js");
+    fbq("set","autoConfig",false,PIXEL_META);
+    fbq("init",PIXEL_META);
+    fbq("track","PageView");
+  }
+  /* Si se arrepiente con el píxel ya cargado: se corta el envío y se borran las cookies de Meta de este sitio. */
+  function cortar(){
+    if(cargado&&window.fbq)try{fbq("consent","revoke")}catch(e){}
+    const h=location.hostname.split(".");
+    ["_fbp","_fbc"].forEach(n=>{const fin=n+"=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";document.cookie=fin;
+      for(let i=0;i<h.length-1;i++)document.cookie=fin+";domain=."+h.slice(i).join(".")});
+  }
+  function elegir(x){v=x;try{localStorage.setItem(K,x)}catch(e){}cerrar();
+    if(x==="no")cortar();else if(cargado&&window.fbq)try{fbq("consent","grant")}catch(e){}else pixel()}
+
+  /* El aviso se apoya encima de lo que haya fijo abajo (botón de la ficha y del pedido, «Mi pedido», «Ver categorías»), y mientras se
+     ve la página gana ese alto abajo, para que nada quede sin poder verse. */
+  function ubicar(){
+    if(!caja)return;const alto=document.documentElement.clientHeight,c=caja.getBoundingClientRect();let sube=0;
+    document.querySelectorAll(".barra-fija,.carro-flot,.fija").forEach(e=>{const r=e.getBoundingClientRect();
+      if(r.height&&r.top<alto&&r.bottom>alto-40&&r.right>c.left&&r.left<c.right&&getComputedStyle(e).visibility!=="hidden")sube=Math.max(sube,alto-r.top)});
+    caja.style.bottom=(sube?Math.round(sube)+8:8)+"px";
+    document.body.style.paddingBottom=Math.round(c.height+16)+"px";
+  }
+  function cerrar(){if(!caja)return;clearInterval(reloj);removeEventListener("resize",ubicar);caja.remove();caja=null;document.body.style.paddingBottom=relleno}
+  function abrir(){
+    if(caja||equipo||window.AUREO_REDIRIGE)return;
+    if(!document.getElementById("ckCss")){const s=document.createElement("style");s.id="ckCss";
+      s.textContent=`.ck{position:fixed;left:8px;right:8px;bottom:8px;z-index:29;box-sizing:border-box;max-width:460px;background:#fff;color:#111;border:1px solid #e4dfd6;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);padding:10px 12px;font-size:13px;line-height:1.4;text-align:left}
+.ck p{margin:0 0 8px;font-size:13px;line-height:1.4;color:#111}.ck a{color:inherit;text-decoration:underline}
+.ck div{display:flex;gap:8px}.ck button{flex:1;min-height:44px;border:1px solid #0b0b0b;border-radius:999px;background:#fff;color:#0b0b0b;font:inherit;font-weight:700;cursor:pointer}
+.ck button:focus-visible{outline:3px solid #B8924A;outline-offset:2px}@media(max-width:520px){.ck{max-width:none}}@media print{.ck{display:none}}`;document.head.appendChild(s)}
+    caja=document.createElement("div");caja.className="ck";caja.setAttribute("role","region");caja.setAttribute("aria-label","Aviso de cookies");
+    const pol=/\/inicio\//.test(location.pathname)?"../privacidad/":"privacidad/";
+    caja.innerHTML=`<p>¿Nos dejas usar cookies de Meta para saber si nuestros anuncios funcionan? La tienda anda igual si no. <a href="${pol}" target="_blank" rel="noopener">Cómo cuidamos tus datos</a></p><div><button type="button" data-ck="no">Rechazar</button><button type="button" data-ck="si">Aceptar</button></div>`;
+    caja.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>elegir(b.dataset.ck));
+    relleno=document.body.style.paddingBottom;document.body.appendChild(caja);ubicar();reloj=setInterval(ubicar,250);addEventListener("resize",ubicar);
+  }
+  pixel();
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cookies]")){e.preventDefault();abrir()}});
+  const inicio=()=>{if(!v||q.get("cookies")==="1")abrir()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",inicio);else inicio();
+  return{valor:()=>v,abrir};
+})();
 
 /* ---------- Visitas (W4, 25-nov-2026) ----------
    Una fila por visita en la hoja VISITAS del maestro (script «Aureo · Pedidos web», versión 13).

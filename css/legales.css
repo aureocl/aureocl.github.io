@@ -1,0 +1,23 @@
+/* Privacidad y Términos (25-dic-2026). Mismos colores y letras de css/estilos.css, sin lo demás. */
+:root{--negro:#0b0b0b;--oro:#B8924A;--crema:#f6f4f0;--texto:#111;--suave:#6b6660;--linea:#e4dfd6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--texto);font:400 16px/1.6 Montserrat,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+a{color:inherit}
+.borrador{background:#c62828;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:10px 16px}
+header{background:var(--negro);color:#fff;padding:14px 16px}
+header div{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{height:36px;display:block}
+header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 0}
+main{max-width:720px;margin:0 auto;padding:24px 16px 32px}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.1}
+h1{font-size:36px;margin:0 0 6px}
+h2{font-size:26px;margin:32px 0 6px}
+h3{font-size:16px;margin:18px 0 4px}
+p,ul{margin:0 0 12px}
+ul{padding-left:20px}
+li{margin-bottom:6px}
+.fecha{color:var(--suave);font-size:14px}
+mark{background:#ffe08a;color:#111;font-weight:600;padding:1px 4px;border-radius:4px}
+.elegir{border:2px dashed #d39a00;background:#fffaf0;border-radius:12px;padding:12px 14px;margin:12px 0}
+footer{border-top:1px solid var(--linea);max-width:720px;margin:0 auto;padding:16px;text-align:center;font-size:13px;color:var(--suave)}
+footer a{display:inline-block;padding:8px 4px}

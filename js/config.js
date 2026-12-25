@@ -14,6 +14,9 @@
   const VISITAS_URL = API_BASE + "/evento";
   /* Bandeja de pedidos (Apps Script «Aureo · Pedidos web»): cada pedido llega como «Pendiente» y al marcar el pago pasa al maestro. Vacío = apagado. */
   const PEDIDOS_URL = "https://script.google.com/macros/s/AKfycbyJwpVPwnc0EVQPGTlspepBK-zva0MWBjMAvwbXVlOlazQt22XV7UJyCg_qh-M9lYxu/exec";
+  /* Píxel de Meta (25-dic-2026): pegar aquí el número del conjunto de datos, ej. "123456789012345". Vacío = apagado.
+     Con número, solo se carga si la persona aceptó las cookies, nunca en vista previa ni en modo equipo (js/medicion.js). */
+  const PIXEL_META = "";
   /* Candado de vista previa (21-dic-2026): abierta desde un archivo, este computador o la red de la casa (localhost, 127.x, 10.x,
      192.168.x, 172.16-31.x, .local/.localhost/.test) NADA sale: ni pedidos ni N° ni recompra ni visitas (Cloudflare), ni bandeja
      (Google), ni píxel de Meta, ni WhatsApp. Al enviar muestra en pantalla lo que habría salido. En el dominio público es false. */
