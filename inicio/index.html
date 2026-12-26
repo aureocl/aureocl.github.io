@@ -26,7 +26,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://aureocl.github.io/#web", "url": "https://aureocl.github.io/inicio/", "name": "Áureo", "alternateName": "Aureo", "inLanguage": "es-CL", "publisher": {"@id": "https://aureocl.github.io/#tienda"}}, {"@type": "OnlineStore", "@id": "https://aureocl.github.io/#tienda", "name": "Áureo", "alternateName": ["Aureo", "aureo.cl"], "url": "https://aureocl.github.io/inicio/", "logo": "https://aureocl.github.io/isotipo.svg", "image": "https://aureocl.github.io/img/vista-previa.jpg", "description": "Tienda chilena de escudos de fútbol, camisetas con nombre, cuadros de música y figuras en mini bloques para armar. Envío a todo Chile.", "telephone": "+56991412645", "sameAs": ["https://www.instagram.com/aureo.cl/"], "areaServed": {"@type": "Country", "name": "Chile"}, "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+56991412645", "url": "https://wa.me/56991412645", "availableLanguage": "es", "areaServed": "CL"}}]}</script>
 <script src="../js/config.js"></script>
 <script src="../js/medicion.js"></script>
-<script src="../js/base.js?v=20261225a"></script>
+<script src="../js/base.js?v=20261225h"></script>
 <style>
 :root{--oro:#B8924A;--oro2:#d9b36a;--rojo:#c8312b;--wa:#1f9d50;
   --serif:"Fraunces",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--t-peso:600;--t-esp:-.02em;--t-var:normal;--t-may:none;--esc:1;
@@ -1096,7 +1096,7 @@ function conDatos(ok){
   const top=(typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS.map(porSlug).filter(Boolean):vis).slice(0,4);
   $("vendidos").innerHTML=top.map(tarj).join("");
   /* Lo nuevo: los últimos de la planilla, uno por grupo (recientes, base.js). Los animalitos van con la foto y el link de su ficha común. */
-  $("nuevos").innerHTML=recientes(vis,4).map(p=>esAni(p)?tarj({...p,nombre:"Animalitos: arma tu pack",slug:"animalitos",foto:"fotos/animalitos.jpg",tam:"≈ 5 a 7 cm · a elección",precio:Math.min(...vis.filter(esAni).map(x=>x.precio))}):tarj(p)).join("");
+  $("nuevos").innerHTML=recientes(vis,4).map(p=>esAni(p)?tarj({...p,nombre:"Animalitos: arma tu pack",slug:"animalitos",foto:"fotos/animalitos.jpg",tam:"≈ 5 a 7 cm · a elección",precio:Math.min(...vis.filter(esAni).map(x=>x.precio))}):eligeDe(p)?tarj(eligeTarj(eligeDe(p))):tarj(p)).join("");
   pintaIdeas();pintaMenu();
   document.querySelectorAll("[data-vslug]").forEach(a=>{const p=a.dataset.vslug&&porSlug(a.dataset.vslug);if(p&&p.precio)a.querySelector(".vp").textContent="· "+clp(p.precio)+" "});
   $("paso1").innerHTML=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(c=>vis.find(x=>x.cat===c)).filter(Boolean).map(p=>`<img src="${fotoP(p)}" alt="" loading="lazy">`).join("");
@@ -1112,7 +1112,7 @@ function conDatos(ok){
 /* Menú (Áureo, 2-dic-2026): Fútbol · Básquetbol · Música · Temáticas (por serie) · ¿No sabes qué elegir? · Personalizados.
    Las series salen de la planilla («Figuras 3D mini · Pokémon»); el orden y los íconos son los mismos de js/vitrina.js. */
 const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Animalitos":"🐾","Arte":"🎨","Comidas":"🍔","Memes":"😂","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
+const TEMAS_ICO={"Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Arte":"🎨","Comidas":"🍔","Memes":"😂","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
 const esFigM=p=>/^Figuras/.test(p.cat),dimM=p=>/3d/i.test(p.cat+" "+p.nombre)?"3D":"2D";
 const temaM=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
 /* id de la página de una serie en el catálogo (igual que js/vitrina.js: si choca con una categoría, va «tema-…») */

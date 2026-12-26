@@ -28,8 +28,8 @@ function tarjeta(p){
   return `<article class="card${p.oculto?" oculto":""}" data-ir="${p.slug}">
     <div class="foto">${img(p)}${p.oculto?`<span class="etq etq-oculto">Oculto</span>`:""}${p.etq&&!p.oculto?`<span class="etq">${esc(p.etq)}</span>`:""}${selloDim(p)}</div>
     <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}${grupoDe(p.slug)&&!esVarSec(p)&&grupoDe(p.slug).filter(([s])=>porSlugX(s)).length>1?` · ${grupoDe(p.slug).filter(([s])=>porSlugX(s)).length} ${esTam(grupoDe(p.slug))?"tamaños":"versiones"}`:""}</div>`:""}
-    ${p.precio?`<div class="precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}${p.antes>p.precio?(/lanzamiento/i.test(p.etq)?`<span class="nota-lanz">Precio de lanzamiento · después ${clp(p.antes)}</span>`:`<span class="nota-lanz">Ahorras ${clp(p.antes-p.precio)}</span>`):""}</div>`:`<div class="precio consultar">${esc(p.det||"Precio a consultar")}</div>`}
-    ${p.ani?Object.keys(PRECIO_PACK_ANI).map(k=>`<div class="nota-lanz">${k} por ${clp(PRECIO_PACK_ANI[k])}</div>`).join("")+`<button class="btn-agregar" data-ir="animalitos">Elegir los míos</button>`:p.precio?`<button class="btn-agregar" data-add="${p.slug}">+ Agregar</button>`:""}</div></article>`;
+    ${p.precio?`<div class="precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${p.eli?"Desde ":""}${clp(p.precio)}${p.antes>p.precio?(/lanzamiento/i.test(p.etq)?`<span class="nota-lanz">Precio de lanzamiento · después ${clp(p.antes)}</span>`:`<span class="nota-lanz">Ahorras ${clp(p.antes-p.precio)}</span>`):""}</div>`:`<div class="precio consultar">${esc(p.det||"Precio a consultar")}</div>`}
+    ${p.ani?Object.keys(PRECIO_PACK_ANI).map(k=>`<div class="nota-lanz">${k} por ${clp(PRECIO_PACK_ANI[k])}</div>`).join("")+`<button class="btn-agregar" data-ir="animalitos">Elegir los míos</button>`:p.eli?`<button class="btn-agregar" data-ir="${p.slug}">Elegir</button>`:p.precio?`<button class="btn-agregar" data-add="${p.slug}">+ Agregar</button>`:""}</div></article>`;
 }
 const masVendidos=()=>(typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[]).map(porSlug).filter(p=>p&&p.precio);
 function vistaCatalogo(){
@@ -68,11 +68,11 @@ const esFigura=p=>/^Figuras/.test(p.cat);
 const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
 const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
 const TEMAS_FRASE={"Arte":"Las grandes obras, para armar y colgar en tu pared.","Comidas":"Tus antojos en mini bloques, para armar y colgar.","Memes":"Los memes que todos conocen, para armar y colgar.","Otros":"Más figuras para armar."};
-const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
+const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
 /* Animalitos (Caro, 24-dic-2026: «con los animalitos a elección»): los 20 salen en UNA tarjeta; se eligen en su ficha (vistaAnimalitos). */
 const tarjAni=()=>{const L=P.filter(p=>esAni(p)&&p.precio&&!p.oculto);return L.length?[{ani:1,slug:"animalitos",nombre:"Animalitos: arma tu pack",cat:"Figuras 3D mini",tema:"Animalitos",precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",
   tam:`${L.length} para elegir · ≈ 5 a 7 cm`,foto:"fotos/animalitos.jpg",det:"",busca:L.map(p=>p.nombre).join(" ")}]:[]};
-const visibles=()=>[...P.filter(p=>!esAni(p)&&!esVarSec(p)),...tarjAni()];
+const visibles=()=>[...P.filter(p=>!esAni(p)&&!eligeDe(p)&&!esVarSec(p)),...tarjAni(),...ELIGE.map(eligeTarj).filter(Boolean)];
 /* Serie de una figura (planilla: «Figuras 3D mini · Pokémon»). La Pelota de fútbol va en Fútbol aunque la planilla no lo diga. */
 const temaDe=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
 /* 2D o 3D para filtrar y agrupar figuras (mismo criterio que el sello) */
@@ -444,6 +444,7 @@ const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?pre
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if((s==="animalitos"&&tarjAni().length)||esAni(p))return vistaAnimalitos(p);
+  const ge=eligeDe(p)||ELIGE.find(g=>g.id===s);if(ge&&eligeL(ge).length)return vistaElige(ge,p);
   if(!p){location.hash="";return}
   if(p.slug!==s){location.replace("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
@@ -631,6 +632,42 @@ function vistaCamJug(p){
   Vw.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();paso=0;location.hash="#pedido"});
   const bp=Vw.querySelector("[data-par]");if(bp)bp.onclick=()=>{agregar(p.slug,1,true);agregar(otra.slug,1,true);medir("OfertaAceptada",{oferta:"par-camisetas"});fijarMeta();paso=0;location.hash="#pedido"};
   transiciones();
+}
+
+/* ---------- Ficha de un grupo a elección (Caro, 25-dic-2026: donas, autitos, frutas y verduras, comidas) ----------
+   Se toca la que guste, se pueden mezclar y repetir; cada una entra al carro como producto a su precio, sin pack.
+   El link de una figura (#p/dona-frutilla-mini) abre su grupo con esa ya elegida. */
+let eliSel={},eliG="";
+function vistaElige(g,p0){
+  const L=eligeL(g),t=eligeTarj(g),una=g.g==="a"?"una":"uno";if(eliG!==g.id){eliG=g.id;eliSel={}}
+  modo("en-ficha",g.tema);window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:g.tema+" mini",value:p0?p0.precio:t.precio,currency:"CLP"});
+  const n=()=>Object.values(eliSel).reduce((a,b)=>a+b,0),tot=()=>L.reduce((a,p)=>a+p.precio*(eliSel[p.slug]||0),0);
+  if(p0&&eligeDe(p0)===g&&!n())eliSel={[p0.slug]:1};
+  const otros=visibles().filter(x=>x.cat==="Figuras 3D mini"&&x.slug!==g.id&&x.precio).sort((a,b)=>(b.eli||b.ani||0)-(a.eli||a.ani||0)).slice(0,8);
+  const v=document.getElementById("vista");
+  v.innerHTML=`<div class="ficha ficha-ani">
+  <div class="f-top"><div class="f-galeria"><div class="f-hero"><img src="${t.foto}" alt="${esc(g.tema)} en mini bloques"></div></div>
+    <div class="f-info"><div class="eyebrow">Figuras 3D mini</div><h1 class="serif">${g.tit}</h1>
+      <div class="datos"><span class="dato dato-dim">🧊 Figura 3D</span><span class="dato">📏 ${g.tam}</span><span class="dato">Desde ${clp(t.precio)} cada ${una}</span></div>
+      <div class="v-tit" style="margin-top:18px">Elige cuáles <span class="ani-cuenta" data-ac></span></div>
+      <p class="nota" style="margin:2px 0 0">Toca ${g.g==="a"?"la":"el"} que te guste. Puedes mezclar y repetir.</p>
+      <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b><span class="eli-pr">${clp(p.precio)}</span><small class="eli-tam">${esc(p.tam)}</small></button>
+        <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar ${g.g==="a"?"otra":"otro"} ${esc(p.nombre)}">+</button></div></div>`).join("")}</div>
+      <div class="cta-info"><button class="btn-grande" data-acta></button></div>
+      <ul class="confianza"><li>📦 Cada ${una} llega con sus piezas y su grilla de armado</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
+    </div></div>
+  <div class="bloque faq"><h3>Preguntas</h3>
+    <details><summary>¿Vienen armad${g.g}s?</summary><p>No: ${g.g==="a"?"las":"los"} armas tú, capa por capa, con la grilla de armado. Esa es la gracia.</p></details>
+    <details><summary>¿Cuánto sale el envío?</summary><p>En Santiago es gratis desde ${clp(GRATIS_DESDE)} y a todo Chile desde ${clp(GRATIS_CHILE)}. Bajo eso, lo ves en tu pedido antes de confirmar.</p></details></div>
+  ${otros.length?`<div class="bloque"><h3>También te puede gustar</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
+  </div><div class="barra-fija"><button class="btn-grande" data-acta></button></div>`;
+  const pinta=()=>{const k=n();v.querySelector("[data-ac]").textContent=k;
+    v.querySelectorAll(".ani").forEach(a=>{const c=eliSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
+    v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=!k;b.textContent=k?`Agregar al pedido · ${clp(tot())}`:`Elige tu ${g.una}`})};
+  v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{eliSel[b.dataset.as]=(eliSel[b.dataset.as]||0)+1;pinta()});
+  v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(eliSel[s]&&--eliSel[s]<1)delete eliSel[s];pinta()});
+  v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(eliSel).forEach(([s,c])=>agregar(s,c,true));eliSel={};fijarMeta();paso=0;location.hash="#pedido"});
+  pinta();
 }
 
 /* ---------- Ficha «Animalitos» (Caro, 24-dic-2026) ----------

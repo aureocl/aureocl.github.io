@@ -113,6 +113,15 @@ let carro=[];try{carro=JSON.parse(localStorage.getItem("aureo-pedido")||"[]")}ca
 /* Camisetas (Áureo, 3-dic-2026): se guardan en el navegador igual que el carro, para que no se pierdan al recargar. */
 let PRECIO_PACK_CAM={}, PRECIO_PACK_ANI={};
 const esAni=p=>!!p&&p.tema==="Animalitos";
+/* Grupos «a elección» sin pack (Caro, 25-dic-2026: «para elegir por grupo»): las minis de estas series salen en UNA tarjeta y se eligen en
+   su ficha (vistaElige, vitrina.js), cada una a su precio. Para sumar una figura basta su fila en la planilla con esa serie y su foto. */
+const ELIGE=[{id:"donas",tema:"Donas",nom:"Donas mini: elige las tuyas",tit:"Donas,<br>armadas por ti.",una:"dona",g:"a",tam:"≈ 6 a 8 cm de ancho"},
+  {id:"autitos",tema:"Autitos",nom:"Autitos mini: elige los tuyos",tit:"Autitos,<br>armados por ti.",una:"autito",g:"o",tam:"≈ 9 a 20 cm de largo"},
+  {id:"frutas-y-verduras",tema:"Frutas y verduras",nom:"Frutas y verduras mini: elige las tuyas",tit:"Frutas y verduras,<br>armadas por ti.",una:"figura",g:"a",tam:"De 3,5 a 12 cm de alto"},
+  {id:"comidas-mini",tema:"Comidas",nom:"Comidas mini: elige las tuyas",tit:"Comidas mini,<br>armadas por ti.",una:"figura",g:"a",tam:"≈ 4 a 8 cm de alto"}];
+const eligeDe=p=>p&&p.cat==="Figuras 3D mini"?ELIGE.find(g=>g.tema===p.tema):undefined;
+const eligeL=g=>P.filter(p=>eligeDe(p)===g&&p.precio&&!p.oculto);
+const eligeTarj=g=>{const L=eligeL(g);return L.length?{eli:1,slug:g.id,nombre:g.nom,cat:"Figuras 3D mini",tema:g.tema,precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",tam:`${L.length} para elegir`,foto:`fotos/grupo-${g.id==="comidas-mini"?"comidas":g.id}.jpg`,det:"",busca:L.map(p=>p.nombre).join(" ")}:null};
 let camisetas=[];try{camisetas=JSON.parse(localStorage.getItem("aureo-cams")||"[]");if(!Array.isArray(camisetas))camisetas=[]}catch(e){camisetas=[]}
 let minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
 function regionClub(s,reg,com){const r=REGION_CLUB[ALIAS[s]||s];if(!r)return false;const[rr,cc]=r.split("|");return rr===reg&&(!cc||norm(com)===cc)}

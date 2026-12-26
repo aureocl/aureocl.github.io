@@ -80,7 +80,7 @@ def lineas(P):
          "4 tamaños: Mini, Mediana, Grande y Gigante (25 a 49 cm).", rango(P, cat("Camisetas")), "#c/camisetas"),
         ("Cuadros de música", "Discos y artistas: Bad Bunny, Harry Styles, Arctic Monkeys, Michael Jackson, Stray Kids.",
          "22 a 42 cm.", rango(P, cat("Música")), "#c/musica"),
-        ("Figuras 3D mini", "Personajes de anime, videojuegos, series y películas, y animalitos. Quedan de pie.",
+        ("Figuras 3D mini", "Personajes de anime, videojuegos, series y películas, animalitos, donas, autitos, frutas y comidas. Quedan de pie.",
          "La mayoría mide entre 5 y 12 cm de alto.", rango(P, cat("Figuras 3D mini")), "#c/figuras-3d-mini"),
         ("Figuras 3D grandes", "Personajes y objetos en 3D, para el escritorio o la repisa.",
          "Hasta 18 cm de alto.", rango(P, cat("Figuras 3D grandes")), "#c/figuras-3d-grandes"),
