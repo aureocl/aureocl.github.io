@@ -705,14 +705,14 @@ function abrirWhatsApp(texto){
 }
 /* Vista previa (VISTA_PREVIA, config.js): en vez de enviar, muestra el mensaje de WhatsApp y el pedido que habrían salido.
    Quedan también en window.PREVIA (y los eventos de medición en window.MEDIDOS). «volver» redibuja la pantalla de antes. */
-function mostrarPrevia(texto,p,volver,tit){
+function mostrarPrevia(texto,p,volver,tit,titP){
   window.PREVIA={texto:texto||"",pedido:p||null};
   modo("en-pedido","Vista previa");window.scrollTo(0,0);
   const v=document.getElementById("vista");
   v.innerHTML=`<div class="wrap pedido"><div class="panel previa-aviso"><h3>${tit||"Vista previa: no se envió nada"}</h3>
     <p class="nota" style="margin:0">Esta página está abierta desde tu computador o tu red, no desde la web pública. No se guardó el pedido, no se abrió WhatsApp y no se mandó ninguna medición. Esto es lo que habría salido:</p></div>
     ${texto?`<div class="panel"><h3>Mensaje de WhatsApp</h3><pre class="previa-pre" id="previaWA">${esc(texto)}</pre></div>`:""}
-    ${p?`<div class="panel"><h3>Pedido (bandeja y Cloudflare)</h3><pre class="previa-pre" id="previaJSON">${esc(JSON.stringify(p,null,2))}</pre></div>`:""}</div>
+    ${p?`<div class="panel"><h3>${titP||"Pedido (bandeja y Cloudflare)"}</h3><pre class="previa-pre" id="previaJSON">${esc(JSON.stringify(p,null,2))}</pre></div>`:""}</div>
     <div class="barra-fija"><button class="btn-grande" data-previa-volver>Volver</button></div>`;
   v.querySelector("[data-previa-volver]").onclick=()=>{if(typeof volver==="function")volver();else history.back()};
 }

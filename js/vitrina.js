@@ -766,10 +766,12 @@ function vistaAnimalitos(p0){
    Solo se ve al ENTRAR DIRECTO a la ficha (anuncio, link) y sin nada en el pedido. Quien llega desde el catálogo, la portada u otra página
    nuestra, o ya lleva algo, ve la ficha de siempre (vistaFicha).
    AP = estado en esta pestaña (sessionStorage «aureo-ap»): on, va (hasta qué paso llegó, por producto) y d (lo que respondió: nombre de la
-   mascota, si es regalo, para cuándo). Nunca teléfono, correo ni dirección. Lo escrito solo sale en el mensaje de WhatsApp; no va a la medición.
+   mascota, si es regalo, para cuándo) y sol (llave y N° de la solicitud). El nombre, teléfono, región y comuna de «Tus datos» quedan solo
+   en memoria (apK), nunca en el navegador, como dice /privacidad/. Todo viaja a nuestra base (POST /api/solicitud) al tocar «Seguir» ahí,
+   aunque la persona no llegue a WhatsApp. Nada de lo escrito va a la medición.
    Lo que falta confirmar (repuestos, gancho, plazos) no se dice. */
 let AP={on:false};try{AP=JSON.parse(sessionStorage.getItem("aureo-ap")||"null")||{on:false}}catch(e){AP={on:false}}
-let apY=0,apPrevia=false;
+let apY=0,apPrevia=false,apK={nom:"",tel:"",reg:"Metropolitana",com:""},apUlt={},apVez=0;
 const apGuardar=()=>{try{sessionStorage.setItem("aureo-ap",JSON.stringify(AP))}catch(e){}};
 /* Carga nueva (no refrescar ni volver atrás): directo a una ficha y sin venir de una página nuestra. */
 try{if(!performance.navigation||performance.navigation.type===0){AP={on:/^#p\//.test(location.hash)&&document.referrer.indexOf(location.origin+"/")!==0};apGuardar()}}catch(e){}
@@ -801,7 +803,7 @@ const AP_FAQ={
   noSe:["¿Y si no sé armar?","Si sabes seguir colores, lo armas: la lámina va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos."],
   muestra:["¿Muestran mi diseño?","Puede salir en nuestra galería. Si prefieres que no se muestre, nos lo dices y no entra."]};
 const AP_TXT={
-  mascota:{paso:"Tu mascota",etapas:["nombre","imagen"],regalo:true,fotos:MASCOTA_GUIA_FOTO,boton:"La quiero en mini bloques",
+  mascota:{paso:"Tu mascota",etapas:["nombre","datos","imagen"],regalo:true,fotos:MASCOTA_GUIA_FOTO,boton:"La quiero en mini bloques",
     ceja:"El regalo que nadie más tiene",titulo:"Regálale su mascota<br>en mini bloques",bajada:"O date el gusto con la tuya. Pasa de una foto en el celular a la pared, armada pieza por pieza.",
     hero:()=>apPar(6,"Un perro blanco y negro","principal",true),precio:p=>`<b>${apRango(p)}</b>${apRangoSi()?`<span class="ap-seg">según el tamaño</span>`:""}`,
     prueba:()=>`<h3>Así se vería en la pared</h3><figure class="ap-fig ap-casa">${apFoto("mascota-colgada",900,1125,"Mascota en mini bloques colgada en la pared de un living")}<figcaption>Imagen referencial</figcaption></figure>`,
@@ -821,8 +823,8 @@ const AP_TXT={
     res:(p,d)=>[["Mascota",esc(d.nombre)+" · "+esc(d.tipo)],["Para regalo",d.regalo?"Sí"+(d.para?", para "+esc(d.para):""):"No"]].concat(apCuandoRes(d),[["Precio",apRango(p)+(apRangoSi()?", según el tamaño":"")]]),
     chat:["Mandas la foto","Te decimos si se puede","Abonas $ABONO por el diseño (se descuentan del total)","Te mandamos 3 diseños, en 3 tamaños, y eliges el que más te guste"],
     boton2:"Seguir por WhatsApp y mandar la foto",
-    wa:d=>["Hola! Quiero una mascota en mini bloques.","",`- Mascota: ${d.nombre} (${d.tipo.toLowerCase()})`,`- Para regalo: ${d.regalo?"sí"+(d.para?", para "+d.para:""):"no"}`].concat(apCuandoWA(d),["- Les mando la foto por aquí.","","Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?"]).join("\n")},
-  logo:{paso:"Tu diseño",etapas:["nombre","imagen"],boton:"Quiero el mío",
+    wa:d=>["Hola! Quiero una mascota en mini bloques."].concat(apNum("mascota"),["",`- Mascota: ${d.nombre} (${d.tipo.toLowerCase()})`,`- Para regalo: ${d.regalo?"sí"+(d.para?", para "+d.para:""):"no"}`],apCuandoWA(d),["- Les mando la foto por aquí.","","Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?"]).join("\n")},
+  logo:{paso:"Tu diseño",etapas:["nombre","datos","imagen"],boton:"Quiero el mío",
     ceja:"Tu escudo, tu logo, tu mascota",titulo:"Si existe,<br>lo armamos",bajada:"Mándanos la imagen y la pasamos a mini bloques. Tú lo armas en casa.",
     hero:()=>apPar(1,"Escudo de una escuela","principal",true),precio:()=>`<b>Desde ${clp(A_PEDIDO.desde)}</b>`,
     pasosTit:"Así lo diseñamos",
@@ -842,8 +844,8 @@ const AP_TXT={
     res:(p,d)=>[["Qué pides",`Escudo o logo · ${esc(d.nombre)} (${esc(d.tipo.toLowerCase())})`]].concat(apCuandoRes(d),[["Precio",`Desde ${clp(A_PEDIDO.desde)}, según el detalle`]]),
     chat:["Mandas la imagen","Te decimos si se puede","Abonas $ABONO por el diseño (se descuentan del total)","Te mostramos cómo queda y cuánto sale, antes de armar la caja"],
     boton2:"Seguir por WhatsApp y mandar mi imagen",
-    wa:d=>["Hola! Quiero que armen mi escudo/logo en mini bloques.","",`- Es de: ${d.nombre} (${d.tipo.toLowerCase()})`].concat(apCuandoWA(d),["- Les mando la imagen por aquí.","","Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?"]).join("\n")}};
-/* «¿Para cuándo lo necesitas?» (opcional). Va solo en el mensaje de WhatsApp: a la medición llega qué botón tocó, nunca la fecha. No promete plazos. */
+    wa:d=>["Hola! Quiero que armen mi escudo/logo en mini bloques."].concat(apNum("logo"),["",`- Es de: ${d.nombre} (${d.tipo.toLowerCase()})`],apCuandoWA(d),["- Les mando la imagen por aquí.","","Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?"]).join("\n")}};
+/* «¿Para cuándo lo necesitas?» (opcional). Va en la solicitud y en el mensaje de WhatsApp: a la medición llega qué botón tocó, nunca la fecha. No promete plazos. */
 const AP_CUANDO=[["sin-apuro","Sin apuro"],["2-semanas","En unas 2 semanas"],["1-mes","En un mes"],["fecha","Tengo fecha"]];
 const apHoy=()=>{const f=new Date();return f.getFullYear()+"-"+("0"+(f.getMonth()+1)).slice(-2)+"-"+("0"+f.getDate()).slice(-2)};
 /* «14 de enero»; vacío si no hay fecha o ya pasó */
@@ -857,10 +859,30 @@ function apRuta(h){
   if(!e){if(AP.on){AP.on=false;apGuardar()}return false}
   const k=m[2]?AP_TXT[e].etapas.indexOf(m[2])+1:0,ficha=()=>{location.replace("#p/"+p.slug);return true};
   if(!AP.on||EQUIPO||carro.length||camisetas.length){if(AP.on){AP.on=false;apGuardar()}return m[2]?ficha():false}
+  if(m[2]==="imagen"&&!apK.tel&&!apSol(e).id){location.replace("#p/"+p.slug+"/datos");return true}   /* refrescó sin alcanzar a guardar */
   if(m[2]&&(!k||(AP.va&&AP.va[p.slug]||0)<k))return ficha();   /* a un paso solo se llega respondiendo los anteriores */
   if(k)apPaso(p,e,k);else apLanding(p,e);
   return true}
 const apDatos=e=>{AP.d=AP.d||{};return AP.d[e]=AP.d[e]||{nombre:"",tipo:"",para:"",regalo:false,cuando:"",fecha:""}};
+/* ---------- Solicitud guardada en nuestra base (POST /api/solicitud, api/worker.js) ----------
+   llave: número al azar que la identifica; si llega dos veces es la misma. Si ya salió a WhatsApp y cambia de mascota o de club, es otra. */
+const apSol=e=>{AP.sol=AP.sol||{};return AP.sol[e]=AP.sol[e]||{}};
+const apNum=e=>{const id=apSol(e).id;return id?["SOLICITUD "+id]:[]};
+const apLlave=()=>{let s="";try{const a=new Uint8Array(16);crypto.getRandomValues(a);a.forEach(x=>{s+=("0"+x.toString(16)).slice(-2)})}catch(x){while(s.length<32)s+=Math.floor(Math.random()*16).toString(16)}return s};
+function apSolicitud(e){
+  const d=apDatos(e),que=d.tipo+"|"+d.nombre,o=(location.search.match(/[?&]o=([\w-]{1,30})/)||[])[1]||"";let s=apSol(e);
+  if(!s.llave||(s.fin&&s.que!==que))s=AP.sol[e]={llave:apLlave()};
+  s.que=que;apGuardar();
+  return{tipo:"solicitud",llave:s.llave,rama:e,que:d.nombre,especie:d.tipo,esRegalo:!!d.regalo,paraQuien:d.regalo?d.para:"",paraCuando:d.cuando||"",fecha:d.cuando==="fecha"&&apFecha(d)?d.fecha:"",
+    cliente:{nombre:apK.nom,tel:apK.tel,region:apK.reg,comuna:apK.com},origen:o}}
+/* En segundo plano: el embudo sigue aunque falle. Reintenta como copiaCloudflare (3 s, 10 s, 30 s, 90 s); si se manda de nuevo, el anterior se bota. */
+function apEnvia(e,p,n,vez){
+  if(VISTA_PREVIA){apSol(e).id="AP-PRUEBA";apGuardar();return}
+  if(typeof API_BASE==="undefined"||!API_BASE||vez!==apVez)return;
+  const otra=()=>{if(n<4)setTimeout(()=>apEnvia(e,p,n+1,vez),[3e3,1e4,3e4,9e4][n])};
+  try{fetch(API_BASE+"/solicitud",{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(p)})
+    .then(r=>{if(r.status>=500||r.status===429){otra();return null}return r.json()})
+    .then(r=>{const s=apSol(e);if(r&&r.ok&&s.llave===p.llave){s.id=r.id;apGuardar()}}).catch(otra)}catch(x){otra()}}
 /* Pasa al paso k (1 = el primero después de la landing) */
 function apSigue(p,e,k){AP.va=AP.va||{};AP.va[p.slug]=Math.max(AP.va[p.slug]||0,k);apGuardar();location.hash="#p/"+p.slug+"/"+AP_TXT[e].etapas[k-1]}
 const apMide=(ev,k,e,mas)=>medir(ev,Object.assign({paso:k+1,pantalla:k?AP_TXT[e].etapas[k-1]:"landing",rama:"a-pedido",entrada:e},mas||{}));
@@ -895,7 +917,7 @@ const apGaleria=()=>`<h3>Mascotas en mini bloques</h3><div class="ap-gal">${MASC
 /* Las pantallas después de la landing. k = 1 es la primera; el título dice «Paso k+1 de N». */
 function apPaso(p,e,k){
   const T=AP_TXT[e],et=T.etapas[k-1],d=apDatos(e),v=document.getElementById("vista"),Q=T.preg;
-  modo("en-pedido",`Paso ${k+1} de ${T.etapas.length+1} · ${et==="nombre"?"Cuéntanos":e==="mascota"?"La foto":"Tu imagen"}`);
+  modo("en-pedido",`Paso ${k+1} de ${T.etapas.length+1} · ${et==="nombre"?"Cuéntanos":et==="datos"?"Tus datos":e==="mascota"?"La foto":"Tu imagen"}`);
   document.body.classList.add("embudo","emb-ap");window.scrollTo({top:0,behavior:"instant"});apMide("EmbudoPaso",k,e);
   let html="",si="",no="";
   if(et==="nombre"){html=`<h1 class="serif">${Q.tit}</h1><div class="ap-tipos" role="group" aria-label="Qué es">${Q.tipos.map((x,i)=>`<button type="button" class="op${d.tipo===x?" sel":""}" data-tipo="${x}" aria-pressed="${d.tipo===x}"><i>${Q.ico[i]}</i>${x}</button>`).join("")}</div>
@@ -904,6 +926,15 @@ function apPaso(p,e,k){
     <label class="campo" data-para${d.regalo?"":" hidden"}>¿Para quién? (opcional)<input data-campo="para" maxlength="40" autocomplete="off" placeholder="Ej.: mi mamá" value="${esc(d.para)}"></label>`:""}
     <div class="ap-cuando" role="group" aria-label="¿Para cuándo lo necesitas? (opcional)"><p>¿Para cuándo lo necesitas? (opcional)</p><div>${AP_CUANDO.map(([c,x])=>`<button type="button" class="op${d.cuando===c?" sel":""}" data-cuando="${c}" aria-pressed="${d.cuando===c}">${x}</button>`).join("")}</div>
       <label class="campo" data-fecha${d.cuando==="fecha"?"":" hidden"}>¿Qué día?<input type="date" min="${apHoy()}" value="${esc(d.fecha||"")}"></label><p class="nota">Así te decimos en el chat si alcanzamos.</p></div>`;
+    si=`<button class="btn-grande" data-si>Seguir</button>`}
+  else if(et==="datos"){const dias=d.cuando&&d.cuando!=="sin-apuro";
+    html=`<h1 class="serif">Tus datos</h1><label class="campo">Nombre<input id="apNom" maxlength="80" autocomplete="name"></label>
+    <label class="campo">Teléfono<input id="apTel" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="9 1234 5678"></label>
+    <label class="campo">Región<select id="apReg">${REGIONES.map(r=>`<option value="${r}">${r} (${NUM_REGION[r]})</option>`).join("")}</select></label>
+    <label class="campo">Comuna<select id="apCom"></select></label>
+    <label class="campo" id="apComMano" hidden>Escribe tu comuna<input id="apComTxt" maxlength="60" autocomplete="address-level2" placeholder="Ej.: Puerto Varas"></label>
+    ${dias?`<p class="ap-envio" id="apEnvio"></p>`:""}
+    <p class="nota">Guardamos estos datos para preparar tu diseño y avisarte antes de tu fecha. <a href="privacidad/" target="_blank" rel="noopener">Cómo cuidamos tus datos</a></p>`;
     si=`<button class="btn-grande" data-si>Seguir</button>`}
   else{html=`<h1 class="serif">${T.tit2}</h1><p class="ap-sirve">${T.sirve}</p><div class="ap-dibs ap-4">${[apFigs(T,true)[0]].concat(apFigs(T,false).slice(0,3)).join("")}</div>
     <div class="panel"><h3>Lo que nos llega al chat</h3>${T.res(p,d).map(([a,b])=>`<div class="ap-res"><span>${a}</span><b>${b}</b></div>`).join("")}</div>
@@ -925,11 +956,27 @@ function apPaso(p,e,k){
       v.querySelectorAll("[data-cuando]").forEach(x=>{const y=x.dataset.cuando===d.cuando;x.classList.toggle("sel",y);x.setAttribute("aria-pressed",String(y))})})}
   if(et==="nombre")S.onclick=()=>{if(!d.tipo){falta("Toca una de las opciones de arriba.");return}if(!d.nombre){falta("Escribe el nombre para seguir.");v.querySelector("[data-campo=nombre]").focus();return}
     apMide("EmbudoDecision",k,e,Object.assign({decision:"sigue",tipo:d.tipo,conPlazo:!!d.cuando,plazo:d.cuando||""},T.regalo?{regalo:!!d.regalo}:{}));apSigue(p,e,k+1)};
-  else{const texto=apAbono(T.wa(d));
-    S.onclick=()=>{apMide("EmbudoDecision",k,e,{decision:"si"});medir("ContactoWhatsApp",{rama:"a-pedido",entrada:e});
-      if(VISTA_PREVIA){mostrarPrevia(texto,null,()=>{apPrevia=false;apPaso(p,e,k)},"Vista previa: no se abrió WhatsApp");document.body.classList.add("embudo","emb-ap");apPrevia=true;return}
+  else if(et==="datos"){
+    const q=i=>document.getElementById(i),nom=q("apNom"),tel=q("apTel"),reg=q("apReg"),com=q("apCom"),mano=q("apComMano"),txt=q("apComTxt"),env=q("apEnvio");
+    /* Mismas listas y misma regla que el pedido (js/comunas.js): si la escribe a mano y está en la lista, se elige sola. */
+    const pinta=val=>{const l=COMUNAS[reg.value]||[],m=val?l.find(c=>normCom(c)===normCom(val)):"";
+      com.innerHTML=`<option value="">Elige tu comuna…</option>${l.map(c=>`<option${c===m?" selected":""}>${esc(c)}</option>`).join("")}<option value="__otra">No la encuentro / no sé mi región</option>`;
+      mano.hidden=!(val&&!m);if(!mano.hidden){com.value="__otra";txt.value=val}apK.reg=reg.value;apK.com=m||val||"";linea()};
+    const linea=()=>{if(env)env.textContent=`🚚 Envío a ${apK.com||reg.options[reg.selectedIndex].value}: ${diasEnvio(apK.reg)}`};
+    nom.value=apK.nom;tel.value=apK.tel;reg.value=apK.reg;pinta(apK.com);
+    nom.oninput=()=>{apK.nom=nom.value.replace(/\s+/g," ").trim();err.hidden=true};tel.oninput=()=>{apK.tel=tel.value.trim();err.hidden=true};
+    reg.onchange=()=>{err.hidden=true;pinta(mano.hidden?"":txt.value.trim())};
+    com.onchange=()=>{err.hidden=true;mano.hidden=com.value!=="__otra";apK.com=mano.hidden?com.value:txt.value.trim();if(!mano.hidden)txt.focus();linea()};
+    txt.oninput=()=>{err.hidden=true;const v2=txt.value.trim(),f=buscarComuna(v2,reg.value);if(f){reg.value=f.region;pinta(f.comuna)}else{apK.com=v2;linea()}};
+    S.onclick=()=>{const f=[[nom,apK.nom,"tu nombre"],[tel,apK.tel,"tu teléfono"],[mano.hidden?com:txt,apK.com,"tu comuna"]].filter(x=>!x[1])[0];
+      if(f){falta("Falta "+f[2]+".");f[0].focus();return}
+      if(apK.tel.replace(/\D/g,"").length<8){falta("Revisa el teléfono: debe tener al menos 8 números.");tel.focus();return}
+      apUlt[e]=apSolicitud(e);apEnvia(e,apUlt[e],0,++apVez);apMide("EmbudoDecision",k,e,{decision:"sigue"});apSigue(p,e,k+1)}}
+  else{const escrito=()=>apAbono(T.wa(d));   /* se arma al tocar: el N° de solicitud puede llegar mientras mira esta pantalla */
+    S.onclick=()=>{const texto=escrito(),s=apSol(e);s.fin=1;apGuardar();v.querySelector(".wa-alt").href=waURL(texto,"wame");apMide("EmbudoDecision",k,e,{decision:"si"});medir("ContactoWhatsApp",{rama:"a-pedido",entrada:e});
+      if(VISTA_PREVIA){mostrarPrevia(texto,apUlt[e]||null,()=>{apPrevia=false;apPaso(p,e,k)},"Vista previa: no se abrió WhatsApp","Solicitud (se habría guardado en Cloudflare)");document.body.classList.add("embudo","emb-ap");apPrevia=true;return}
       abrirWhatsApp(texto)};
     /* Vuelve a la landing; lo que respondió queda guardado */
     N.onclick=()=>{apMide("EmbudoDecision",k,e,{decision:"no"});history.go(-k);setTimeout(()=>{if(location.hash==="#p/"+p.slug+"/"+et)location.replace("#p/"+p.slug)},900)};
-    v.querySelector("[data-copiar]").onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(texto);b.textContent="✓ Copiado"}catch(x){b.textContent="Mantén apretado para copiar"}}}
+    v.querySelector("[data-copiar]").onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(escrito());b.textContent="✓ Copiado"}catch(x){b.textContent="Mantén apretado para copiar"}}}
 }

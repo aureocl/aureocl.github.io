@@ -20,6 +20,8 @@
                           guardarRecetas). Pide la clave de la bandeja. Lo carga clientes-pedidos/metricas/kilos_recetas.py (repo Aureo).
      POST /api/espejo   → copia de VENTAS y de la bandeja (25-dic-2026, fase 3): cargar · control. Pide la clave de la bandeja. Tablas aparte que
                           ni la web ni la bandeja leen todavía. Lo usa clientes-pedidos/respaldos/espejo_d1.py (repo Aureo).
+     POST /api/solicitud → «a pedido» (25-dic-2026): la landing guarda la solicitud y recibe su N° (AP-0001). Público: solo agrega (o corrige la suya, con su llave).
+     POST /api/solicitudes → pestaña «A pedido» de la bandeja: listar · estado · nota · avisado · config. Pide la clave de la bandeja.
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
    Fase 2, paso 1 (4-dic-2026): en la semana de prueba se perdió 1 pedido en cada lado. Desde ahora este Worker es la entrada
@@ -28,6 +30,8 @@
    respaldo: el script de Google ignora un N° que ya tiene, así que nunca se duplica. GET /api/salud dice cuántos faltan.
    Reglas: este repo es público → nunca claves ni datos de clientes en el código (las claves van en los secretos de Cloudflare).
    Estructura de la base: api/esquema.sql. */
+
+import '../js/plazos.js';   // deja en globalThis: seguimientoAP, masDiasISO (misma tabla de días de envío que la web)
 
 const ORIGENES = ['https://aureocl.github.io', 'http://localhost:8792'];
 const MAX_BYTES = 30000;               // un pedido real pesa ~2-4 KB
@@ -60,6 +64,8 @@ export default {
       if (url.pathname === '/api/metricas' && req.method === 'POST') return await metricas(req, env, cors);
       if (url.pathname === '/api/recetario' && req.method === 'POST') return await recetario(req, env, cors);
       if (url.pathname === '/api/espejo' && req.method === 'POST') return await espejo(req, env, cors);
+      if (url.pathname === '/api/solicitud' && req.method === 'POST') return await crearSolicitud(req, env, cors);
+      if (url.pathname === '/api/solicitudes' && req.method === 'POST') return await solicitudes(req, env, cors);
       return json({ ok: false, error: 'no existe' }, 404, cors);
     } catch (err) {
       console.log('Error API', url.pathname, err && err.message);
@@ -698,4 +704,122 @@ async function listarGastos(env) {
   const { results } = await env.DB.prepare(`SELECT id, fecha, concepto, tipo, monto, quien, debe, devuelto_el, pendiente, nota, va_con, foto, drive, origen, creado_por
       FROM gastos WHERE borrado = 0 ORDER BY fecha DESC, id DESC LIMIT 5000`).all();
   return results;
+}
+
+/* ---------- Solicitudes «a pedido» (25-dic-2026): landing de mascota y de escudo/logo + bandeja/a-pedido.html ----------
+   La página la guarda al tocar «Seguir» en «Tus datos», aunque la persona no llegue a WhatsApp. NADIE le escribe solo al cliente: ni este
+   Worker ni el cron. El aviso se calcula al listar (seguimientoAP, js/plazos.js) y escribirle es siempre una acción de Javi o Caro. */
+const ESTADOS_S = { nueva: 'Nueva', escribio: 'Escribió', factible: 'Factible', abono: 'Abonó', disenos: 'Diseños enviados', eligio: 'Eligió', pago: 'Pagó', perdida: 'Perdida' };
+const CUANDO_S = { 'sin-apuro': 0, '2-semanas': 14, '1-mes': 30, fecha: 0 };   // días corridos desde que la pidió
+const DIAS_S = ['diseno', 'armado', 'margen'];
+let tablasSolicitudes = false;
+
+async function crearTablasSolicitudes(env) {
+  if (tablasSolicitudes) return;
+  await env.DB.batch([
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS solicitudes (
+      id TEXT PRIMARY KEY, llave TEXT NOT NULL UNIQUE, creado TEXT NOT NULL, tipo TEXT NOT NULL, que TEXT NOT NULL, especie TEXT,
+      es_regalo INTEGER NOT NULL DEFAULT 0, para_quien TEXT, para_cuando TEXT, fecha TEXT, nombre TEXT NOT NULL, telefono TEXT NOT NULL,
+      region TEXT, comuna TEXT, origen TEXT, estado TEXT NOT NULL DEFAULT 'nueva', nota TEXT, avisado TEXT, actualizado TEXT NOT NULL)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS solicitudes_creado ON solicitudes(creado)'),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS solicitud_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, solicitud_id TEXT NOT NULL, cuando TEXT NOT NULL,
+      quien TEXT, accion TEXT NOT NULL, detalle TEXT)`),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS solicitud_cambios_sol ON solicitud_cambios(solicitud_id)'),
+    env.DB.prepare("INSERT OR IGNORE INTO config (k, v) VALUES ('ap_n', '0'), ('ap_diseno', '1'), ('ap_armado', ''), ('ap_margen', '')"),
+  ]);
+  tablasSolicitudes = true;
+}
+const cambioSol = (env, id, quien, accion, detalle) => env.DB.prepare('INSERT INTO solicitud_cambios (solicitud_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
+  .bind(id, ahoraChile(), quien, accion, txt(detalle, 300));
+/** 'AAAA-MM-DD' que existe de verdad (no 2027-02-31). */
+const fechaReal = f => FECHA_C.test(String(f)) && !isNaN(new Date(f + 'T12:00:00Z')) && new Date(f + 'T12:00:00Z').toISOString().slice(0, 10) === f;
+
+async function crearSolicitud(req, env, cors) {
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+  const cuerpo = await req.text();
+  if (cuerpo.length > 4000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return mal('formato'); }
+  if (!p || p.tipo !== 'solicitud' || !['mascota', 'logo'].includes(p.rama)) return mal('tipo');
+  if (!/^[a-f0-9]{32}$/.test(String(p.llave))) return mal('llave');
+  const k = p.cliente || {}, tel = txt(k.tel, 30);
+  if (!txt(p.que) || !txt(k.nombre) || tel.replace(/\D/g, '').length < 8 || !txt(k.region) || !txt(k.comuna)) return mal('faltan datos');
+  const cuando = Object.prototype.hasOwnProperty.call(CUANDO_S, p.paraCuando) ? p.paraCuando : null;
+  const c = { tipo: p.rama, que: txt(p.que, 60), especie: txt(p.especie, 20) || null, es_regalo: p.esRegalo ? 1 : 0, para_quien: (p.esRegalo && txt(p.paraQuien, 60)) || null,
+    para_cuando: cuando, fecha: cuando === 'fecha' && fechaReal(p.fecha) ? p.fecha : null, nombre: txt(k.nombre, 80), telefono: tel, region: txt(k.region, 60), comuna: txt(k.comuna, 80) };
+  const col = Object.keys(c), ahora = ahoraChile();
+
+  const n = await contarConsulta(env, req, 'sol');   // freno: 20 por hora por conexión, 300 en total
+  if (n.mio > 20 || n.todos > 300) return json({ ok: false, error: 'demasiados' }, 429, cors);
+  await crearTablasSolicitudes(env);
+  const buscar = () => env.DB.prepare('SELECT * FROM solicitudes WHERE llave = ?').bind(p.llave).first();
+  let ya = await buscar();
+  if (!ya) {
+    const r = await env.DB.prepare("UPDATE config SET v = CAST(CAST(v AS INTEGER) + 1 AS TEXT) WHERE k = 'ap_n' RETURNING v").first();
+    const id = 'AP-' + String(Number(r && r.v)).padStart(4, '0');
+    if (!/^AP-\d{4,}$/.test(id) || id === 'AP-0000') return json({ ok: false, error: 'interno' }, 500, cors);
+    const x = await env.DB.prepare(`INSERT OR IGNORE INTO solicitudes (id, llave, creado, actualizado, origen, ${col.join(', ')}) VALUES (?, ?, ?, ?, ?, ${col.map(() => '?').join(', ')})`)
+      .bind(id, p.llave, ahora, ahora, txt(p.origen, 30) || null, ...col.map(a => c[a])).run();
+    if (x.meta && x.meta.changes) { await cambioSol(env, id, 'cliente', 'recibida', c.que).run(); return json({ ok: true, id }, 200, cors); }
+    ya = await buscar();   // la misma llegó dos veces al mismo tiempo
+    if (!ya) return json({ ok: false, error: 'interno' }, 500, cors);
+  }
+  // Misma llave: un reenvío, o volvió atrás y corrigió algo. Solo se corrige mientras nadie del equipo la haya movido.
+  const cambio = col.filter(a => ya[a] !== c[a]);
+  if (cambio.length && ya.estado === 'nueva') await env.DB.batch([
+    env.DB.prepare(`UPDATE solicitudes SET ${cambio.map(a => a + ' = ?').join(', ')}, actualizado = ? WHERE id = ?`).bind(...cambio.map(a => c[a]), ahora, ya.id),
+    cambioSol(env, ya.id, 'cliente', 'corregida', cambio.join(', ')),
+  ]);
+  return json({ ok: true, id: ya.id, repetida: true }, 200, cors);
+}
+
+async function solicitudes(req, env, cors) {
+  const cuerpo = await req.text();
+  if (cuerpo.length > 5000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
+  if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
+  await crearTablasSolicitudes(env);
+  const quien = QUIENES_G.includes(p.quien) ? p.quien : 'equipo', ahora = ahoraChile();
+  const mal = e => json({ ok: false, error: e }, 400, cors);
+  const lista = async () => json(Object.assign({ ok: true }, await listarSolicitudes(env)), 200, cors);
+
+  if (p.accion === 'listar') return lista();
+  if (p.accion === 'config') {          // días hábiles; vacío = pendiente
+    const d = p.dias || {}, st = [];
+    for (const x of DIAS_S) {
+      if (!Object.prototype.hasOwnProperty.call(d, x)) continue;
+      const v = d[x] === '' || d[x] === null ? '' : Number(d[x]);
+      if (v !== '' && !(Number.isInteger(v) && v >= 0 && v <= 60)) return mal('días de ' + x);
+      st.push(env.DB.prepare('INSERT INTO config (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').bind('ap_' + x, String(v)));
+    }
+    if (st.length) await env.DB.batch(st);
+    return lista();
+  }
+
+  const s = await env.DB.prepare('SELECT id, estado FROM solicitudes WHERE id = ?').bind(String(p.id || '')).first();
+  if (!s) return json({ ok: false, error: 'no existe' }, 404, cors);
+  let set = '', val = null, detalle = '';
+  if (p.accion === 'estado') {
+    if (!Object.prototype.hasOwnProperty.call(ESTADOS_S, p.estado)) return mal('estado');
+    set = 'estado'; val = p.estado; detalle = `${ESTADOS_S[s.estado] || s.estado} → ${ESTADOS_S[p.estado]}`;
+  } else if (p.accion === 'nota') { set = 'nota'; val = txt(p.nota, 500) || null; detalle = val || 'nota borrada';
+  } else if (p.accion === 'avisado') { set = 'avisado'; val = p.si === false ? null : ahora; detalle = val ? 'Le escribió por su fecha' : 'Quitó la marca de avisado';
+  } else return mal('acción desconocida');
+  await env.DB.batch([env.DB.prepare(`UPDATE solicitudes SET ${set} = ?, actualizado = ? WHERE id = ?`).bind(val, ahora, s.id), cambioSol(env, s.id, quien, p.accion, detalle)]);
+  return lista();
+}
+
+async function listarSolicitudes(env) {
+  const { results: cf } = await env.DB.prepare("SELECT k, v FROM config WHERE k IN ('ap_diseno', 'ap_armado', 'ap_margen')").all();
+  const config = {}, hoy = ahoraChile().slice(0, 10);
+  DIAS_S.forEach(x => { const f = cf.find(y => y.k === 'ap_' + x); config[x] = f && f.v !== '' ? Number(f.v) : null; });
+  const { results } = await env.DB.prepare(`SELECT id, creado, tipo, que, especie, es_regalo, para_quien, para_cuando, fecha, nombre, telefono, region, comuna, origen, estado, nota, avisado
+      FROM solicitudes ORDER BY creado DESC LIMIT 2000`).all();
+  const { results: ca } = await env.DB.prepare('SELECT solicitud_id, cuando, quien, detalle FROM solicitud_cambios ORDER BY id DESC LIMIT 8000').all();
+  const h = {};
+  ca.forEach(x => { (h[x.solicitud_id] = h[x.solicitud_id] || []).push([x.cuando, x.quien || '', x.detalle || '']); });
+  // «En unas 2 semanas» / «En un mes»: fecha aproximada contada desde el día en que la pidió.
+  return { config, hoy, solicitudes: results.map(s => {
+    const mas = CUANDO_S[s.para_cuando] || 0, fecha = s.fecha || (mas ? masDiasISO(s.creado.slice(0, 10), mas) : '');
+    return Object.assign(s, { para: fecha, aprox: !s.fecha && !!mas, seg: seguimientoAP(Object.assign({ fecha, region: s.region, hoy }, config)), hist: h[s.id] || [] });
+  }) };
 }

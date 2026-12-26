@@ -98,3 +98,25 @@ CREATE TABLE IF NOT EXISTS rec_pesos (color TEXT NOT NULL, proveedor TEXT NOT NU
 
 -- Espejo del maestro (25-dic-2026, POST /api/espejo): tablas «ventas» (una fila por producto) y «bandeja» (cada pedido de PEDIDOS WEB).
 -- Las crea el Worker; sus columnas están en ESPEJO (api/worker.js). Ni la web ni la bandeja las leen todavía.
+
+-- Solicitudes «a pedido» (25-dic-2026): mascota o escudo/logo. Las crea la landing (POST /api/solicitud) y las sigue el equipo en
+-- bandeja/a-pedido.html (POST /api/solicitudes). El Worker crea las tablas solo la primera vez. Nombres y teléfonos SOLO en D1.
+-- Días para calcular el aviso, en config: ap_diseno (parte en 1), ap_armado y ap_margen (vacíos = falta configurar).
+CREATE TABLE IF NOT EXISTS solicitudes (
+  id TEXT PRIMARY KEY,                 -- AP-0001… (contador ap_n en config; puede haber saltos)
+  llave TEXT NOT NULL UNIQUE,          -- la pone la página: la misma llave = la misma solicitud
+  creado TEXT NOT NULL,
+  tipo TEXT NOT NULL,                  -- mascota | logo
+  que TEXT NOT NULL,                   -- nombre de la mascota o del club
+  especie TEXT,                        -- Perro | Gato | Club | Empresa…
+  es_regalo INTEGER NOT NULL DEFAULT 0, para_quien TEXT,
+  para_cuando TEXT,                    -- sin-apuro | 2-semanas | 1-mes | fecha | vacío
+  fecha TEXT,                          -- 'AAAA-MM-DD' solo si eligió «Tengo fecha»
+  nombre TEXT NOT NULL, telefono TEXT NOT NULL, region TEXT, comuna TEXT, origen TEXT,
+  estado TEXT NOT NULL DEFAULT 'nueva',  -- nueva | escribio | factible | abono | disenos | eligio | pago | perdida
+  nota TEXT, avisado TEXT,             -- avisado = cuándo el equipo le escribió por su fecha
+  actualizado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS solicitudes_creado ON solicitudes(creado);
+CREATE TABLE IF NOT EXISTS solicitud_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, solicitud_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT);
+CREATE INDEX IF NOT EXISTS solicitud_cambios_sol ON solicitud_cambios(solicitud_id);
