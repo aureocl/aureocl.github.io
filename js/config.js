@@ -81,6 +81,21 @@ const LOGO_EJEMPLOS = [
   { img:"landing/a-pedido/par-5.jpg", que:"Escudo de un club" },
   { img:"landing/a-pedido/par-1.jpg", que:"Escudo de una escuela" },
 ];
+/* Landing y embudo de las Figuras 3D, por serie (27-dic-2026). Una entrada por serie; con esto basta para sumar otra (no se toca código).
+   Sale por cualquier camino (anuncio, link, menú, catálogo, buscador), salvo con algo en el pedido o en modo equipo: ahí va la ficha de siempre.
+   serie: igual que en la planilla («Figuras 3D mini · Pokémon») · figuras: las que abren la landing (sus tamaños entran solos, máximo 3)
+   sugeridas: en qué orden se ofrecen en «¿Le sumas otra?»; la primera sale destacada (después van las demás de la serie)
+   piezas: redondeadas hacia abajo, como en PIEZAS (nunca la cifra exacta). Sin dato = no se muestra
+   fotos: fotos reales, { img:"landing/figuras-3d/x.jpg", txt:"En la mano" }. Vacío = no sale nada en la web pública.
+   titulos (opcional): { propio:["…","…"], regalo:["…","…"] } = [título, bajada] si la serie necesita los suyos. {n} = nombre de la figura. */
+const LANDING_3D = [
+  { serie:"Pokémon", figuras:["charizard-mini"], sugeridas:["gengar-mini","pikachu-mini","eevee-mini","mewtwo-mini","snorlax-mini","blastoise-mini","lucario-mini","umbreon-mini","charmander-mini","psyduck-mini","greninja-mini"],
+    piezas:{"charizard-mini":"850","charizard-pequeno-mini":"200"}, fotos:[] },
+];
+/* Lo mismo para todas las series. titulo: "propio" (la arma para sí) o "regalo" (la regala); en vista previa, ?titulo=regalo o ?titulo=propio
+   muestra la otra. POR CONFIRMAR (Áureo): tiempo = cuánto demora armarla (ej.: "2 horas") · edad = desde qué edad (ej.: "8 años") · firme =
+   true si queda firme y se puede desarmar y volver a armar. En null/false sale en amarillo solo en vista previa y en la web pública no se dice. */
+const FIGURA_3D = { titulo:"propio", tiempo:null, edad:null, firme:false };
 /* Fuera de las ofertas del pedido (Áureo, 6-dic-2026: «estamos muy cortos de blanco y negro»): estos productos siguen en el
    catálogo, pero nunca se ofrecen en el checkout (minis «por poco», colección). Slug del producto; se saca de aquí cuando vuelva el stock. */
 const SIN_STOCK = ["pelota-de-futbol-mini"];

@@ -85,7 +85,7 @@ function totales(){
    Para volver a la colección, sacar el «return[]» del principio. */
 function complementos(){return[];const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!SIN_STOCK.includes(x.slug)&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
-function pasos(){if(embActivo())return embPasos(ganaRegalo());const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
+function pasos(){if(embActivo())return emb3D()?f3Pasos(ganaRegalo()):embPasos(ganaRegalo());const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
 let metaRegalo=0;
 const sumaRegalo=p=>p&&(p.precio||0)>=PROP.regaloMinProducto;
@@ -112,14 +112,14 @@ function mirar(){
 }
 /* ---------- Embudo de escudos en el pedido (25-dic-2026, Áureo: «cada pantalla es una decisión, sí o no, en todas») ----------
    Solo si se entró por la página 1 (vitrina.js, EMB). Cada pantalla: una pregunta, un «sí» grande y un «No, gracias» en la barra fija. */
-const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",regalo:"Tu regalo",entrega:"Tus datos",pago:"Pago"};
+const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",otra:"Otra figura",regalo:"Tu regalo",entrega:"Tus datos",pago:"Pago"};
 /* Antes de dibujar: retoma el paso si la página se recargó, apaga el embudo si el carro ya no es el suyo y, al volver a la oferta
    única, saca el escudo que esa pantalla había agregado (se decide de nuevo, sin sumar dos). */
 function embPrepara(){
   if(!EMB.on)return;
   if(!embActivo()){embApaga();paso=0;return}
   embCarga();EMB.cat=false;
-  if(pasos()[paso]==="segundo")embQuitaSeg();
+  const et=pasos()[paso];if(et==="segundo")embQuitaSeg();else if(et==="otra")f3Quita();
 }
 /* Recién recargada la página: el paso y la meta de la mini en que iba. */
 function embCarga(){if(embVivo)return;embRecupera();metaRegalo=EMB.meta||0;fijarMeta();
@@ -144,7 +144,7 @@ function embGrilla(e0,desc,elegir){
 /* Lleva a la primera casilla vacía de las camisetas (el aviso solo no dice cuál falta). */
 function embFalta(){const L=[...document.querySelectorAll("#vista [data-cn],#vista [data-cd]")].find(i=>!i.value.trim());if(L){L.focus({preventScroll:true});L.scrollIntoView({behavior:"smooth",block:"center"})}}
 function embAnota(etapa){Object.assign(EMB,{paso:etapa,meta:metaRegalo,mini:datos.miniSi,series:datos.series,camReg:datos.camReg});embGuardar()}
-const embDecide=(etapa,decision,mas)=>medir("EmbudoDecision",Object.assign({paso:paso+2,pantalla:etapa,decision,rama:"E"},mas||{}));
+const embDecide=(etapa,decision,mas)=>medir("EmbudoDecision",Object.assign({paso:paso+2,pantalla:etapa,decision,rama:embRama()},mas||{}));
 const embPie=(si,no)=>`<div class="emb-pie">${si}${no}</div>`;
 function siguiente(){const S=pasos();paso=Math.min(paso+1,S.length-1);vistaPedido()}
 
@@ -160,7 +160,7 @@ function vistaPedido(){
   const emb=embActivo();   /* embudo de escudos: la misma etapa, como una sola decisión */
   if(emb){document.body.classList.add("embudo");document.getElementById("titulo").textContent=`Paso ${paso+2} de ${S.length+1} · ${EMB_NOMBRE[etapa]}`;embAnota(etapa);
     if(embVista!==etapa){embVista=etapa;document.getElementById("toast").classList.remove("ver");   /* un aviso de la pantalla anterior no pasa a esta */
-      medir("EmbudoPaso",{paso:paso+2,pantalla:etapa,rama:"E"})}}
+      medir("EmbudoPaso",{paso:paso+2,pantalla:etapa,rama:embRama()})}}
   const e0=escudosEn()[0], h=e0?hincha(e0.p):null, apodo=h?h[0]:"hincha";
   let html="", pie="";
 
@@ -277,6 +277,9 @@ function vistaPedido(){
       pie=embPie(`<button class="btn-grande oro" data-seg="${e0.s}">Sí, otro ${esc(e0.p.nombre)} · <span>${clp(e0.p.precio-desc)}</span></button>`,`<button class="no-gracias" data-nogracias="segundo">No, gracias</button>`);
     }
   }
+
+  /* Embudo de Figuras 3D: «¿Le sumas otra de la serie?» (vitrina.js, f3Otra). A precio normal: hoy no hay oferta para estas figuras. */
+  if(etapa==="otra"){html=f3Otra();pie=embPie(`<button class="btn-grande oro" data-f3si></button>`,`<button class="no-gracias" data-nogracias="otra">No, gracias, solo mi ${esc(f3Nom(porSlug(embS)))}</button>`)}
 
   /* Mini de regalo como pantalla propia (solo en el embudo y solo si la ganó); en el pedido de siempre va dentro de «entrega». */
   if(etapa==="regalo"){
@@ -415,6 +418,7 @@ function vistaPedido(){
     const elegir=s=>{if(EMB.seg)return;const x=porSlug(s);embDecide(etapa,s===e0.s?"si":"otro-equipo",{producto:x?x.nombre:s});agregar(s,1,true);EMB.seg=x?x.slug:s;siguiente()};
     v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>elegir(b.dataset.seg));
     if(etapa==="segundo")embGrilla(e0,embDesc(),elegir);
+    if(etapa==="otra")f3Elige();
     v.querySelectorAll("[data-segcat]").forEach(b=>b.onclick=ev=>{ev.preventDefault();embDecide(etapa,"catalogo");embCatalogo(e0.p)});
     v.querySelectorAll("[data-emini]").forEach(b=>b.onclick=()=>{embDecide(etapa,"si");datos.miniSi=true;vistaPedido()});
     if(etapa==="regalo")v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value;embAnota(etapa)});
