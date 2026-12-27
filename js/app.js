@@ -20,6 +20,8 @@ document.getElementById("carroFlot").onclick=()=>{embApaga();paso=0;location.has
 document.getElementById("carroTop").onclick=()=>{embApaga();paso=0;location.hash="#pedido"};
 document.getElementById("toastVer").onclick=()=>{document.getElementById("toast").classList.remove("ver");embApaga();paso=0;location.hash="#pedido"};
 window.addEventListener("hashchange",()=>{if(hayNueva&&seguro()&&recargar())return;ruta();if(location.hash==="#pedido")revisarVersion()});
+/* Vista previa: aviso de que los precios por cantidad de las figuras 3D son una propuesta (OFERTA_3D sin confirmar), con el cambio de versión. */
+if(VISTA_PREVIA&&!OFERTA_3D.confirmado){const d=document.createElement("div"),b="#p/"+LANDING_3D[0].figuras[0];d.className="f3-previa";d.innerHTML=of3On()?`Vista previa · Figuras ${LANDING_3D.map(s=>esc(s.serie)).join(", ")} con precios de propuesta, sin confirmar. <a href="?version=suelta${b}">Ver la versión de una figura, con los precios de hoy</a>`:`Vista previa · Una sola figura, con los precios de hoy. <a href="?version=pack${b}">Ver «arma tu equipo»</a>`;document.body.insertBefore(d,document.body.firstChild)}
 if(EQUIPO){const d=document.createElement("div");d.style.cssText="background:#2b2540;color:#fff;font:600 13px/1.3 system-ui;padding:8px 16px;text-align:center";d.innerHTML=`Modo equipo · ${esc(EQUIPO)}: los pedidos van a la bandeja · <a href="#rapido" style="color:#ffd76a">⚡ Ingreso rápido</a> · <a href="?equipo=salir" style="color:#e8d9ff">Salir</a>`;document.body.prepend(d)}
 
 /* ---------- Versión nueva (Áureo, 20-nov-2026) ----------

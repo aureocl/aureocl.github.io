@@ -510,7 +510,9 @@ function tarjetaOferta(p){const d=embDesc();return `<article class="card" data-i
     <div class="foto">${img(p)}${selloDim(p)}</div>
     <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}</div>`:""}
     <div class="precio"><s>${clp(p.precio)}</s>${clp(p.precio-d)}</div><button class="btn-agregar" data-oseg="${p.slug}">+ Sumar</button></div></article>`}
-const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):p.precio*n;
+const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):of3De(p)?precio3Mas(p,n):p.precio*n;
+/* Lo que suben n figuras más de la serie, con las que ya van en el pedido (OFERTA_3D). */
+const precio3Mas=(p,n)=>{const g=grupos3D().find(x=>x.s===of3De(p)),k=g?g.n:0;return of3Tot(k+n)-of3Tot(k)};
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if((s==="animalitos"&&tarjAni().length)||esAni(p))return vistaAnimalitos(p);
@@ -721,10 +723,17 @@ function vistaCamJug(p){
    Se toca la que guste, se pueden mezclar y repetir; cada una entra al carro como producto a su precio, sin pack.
    El link de una figura (#p/dona-frutilla-mini) abre su grupo con esa ya elegida. */
 let eliSel={},eliG="";
+/* La figura con su − / + (la usan estos grupos y «arma tu equipo», más abajo). sinPr: sin precio en cada una. */
+const eliTile=(p,g,sinPr)=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b>${sinPr?"":`<span class="eli-pr">${clp(p.precio)}</span>`}<small class="eli-tam">${esc(p.tam)}</small></button>
+        <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar ${g.g==="a"?"otra":"otro"} ${esc(p.nombre)}">+</button></div></div>`;
+const eliMarca=v=>v.querySelectorAll(".ani").forEach(a=>{const c=eliSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
+function eliEnlaza(v,pinta){v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{eliSel[b.dataset.as]=(eliSel[b.dataset.as]||0)+1;pinta()});
+  v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(eliSel[s]&&--eliSel[s]<1)delete eliSel[s];pinta()})}
+const eliN=()=>Object.values(eliSel).reduce((a,b)=>a+b,0);
 function vistaElige(g,p0){
   const L=eligeL(g),t=eligeTarj(g),una=g.g==="a"?"una":"uno";if(eliG!==g.id){eliG=g.id;eliSel={}}
   modo("en-ficha",g.tema);window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:g.tema+" mini",value:p0?p0.precio:t.precio,currency:"CLP"});
-  const n=()=>Object.values(eliSel).reduce((a,b)=>a+b,0),tot=()=>L.reduce((a,p)=>a+p.precio*(eliSel[p.slug]||0),0);
+  const n=eliN,tot=()=>L.reduce((a,p)=>a+p.precio*(eliSel[p.slug]||0),0);
   if(p0&&eligeDe(p0)===g&&!n())eliSel={[p0.slug]:1};
   const otros=visibles().filter(x=>x.cat==="Figuras 3D mini"&&x.slug!==g.id&&x.precio).sort((a,b)=>(b.eli||b.ani||0)-(a.eli||a.ani||0)).slice(0,8);
   const v=document.getElementById("vista");
@@ -734,8 +743,7 @@ function vistaElige(g,p0){
       <div class="datos"><span class="dato dato-dim">🧊 Figura 3D</span><span class="dato">📏 ${g.tam}</span><span class="dato">Desde ${clp(t.precio)} cada ${una}</span></div>
       <div class="v-tit" style="margin-top:18px">Elige cuáles <span class="ani-cuenta" data-ac></span></div>
       <p class="nota" style="margin:2px 0 0">Toca ${g.g==="a"?"la":"el"} que te guste. Puedes mezclar y repetir.</p>
-      <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b><span class="eli-pr">${clp(p.precio)}</span><small class="eli-tam">${esc(p.tam)}</small></button>
-        <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar ${g.g==="a"?"otra":"otro"} ${esc(p.nombre)}">+</button></div></div>`).join("")}</div>
+      <div class="ani-grilla">${L.map(p=>eliTile(p,g)).join("")}</div>
       <div class="cta-info"><button class="btn-grande" data-acta></button></div>
       <ul class="confianza"><li>📦 Cada ${una} llega con sus piezas y su grilla de armado</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div></div>
@@ -745,10 +753,9 @@ function vistaElige(g,p0){
   ${otros.length?`<div class="bloque"><h3>También te puede gustar</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
   </div><div class="barra-fija"><button class="btn-grande" data-acta></button></div>`;
   const pinta=()=>{const k=n();v.querySelector("[data-ac]").textContent=k;
-    v.querySelectorAll(".ani").forEach(a=>{const c=eliSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
+    eliMarca(v);
     v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=!k;b.textContent=k?`Agregar al pedido · ${clp(tot())}`:`Elige tu ${g.una}`})};
-  v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{eliSel[b.dataset.as]=(eliSel[b.dataset.as]||0)+1;pinta()});
-  v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(eliSel[s]&&--eliSel[s]<1)delete eliSel[s];pinta()});
+  eliEnlaza(v,pinta);
   v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(eliSel).forEach(([s,c])=>agregar(s,c,true));eliSel={};fijarMeta();paso=0;location.hash="#pedido"});
   pinta();
 }
@@ -1089,7 +1096,7 @@ let f3Y=null;   /* dónde iba en la landing: al cambiar de tamaño o volver no s
 const emb3D=()=>EMB.r==="3d";
 const embRama=()=>emb3D()?"3d":"E";
 const f3Serie=p=>{if(!p||!p.precio||p.oculto||!esFig3(p))return null;const g=grupoDe(p.slug);
-  return LANDING_3D.filter(s=>s.serie===p.tema&&s.figuras.some(x=>x===p.slug||!!(g&&g.some(([y])=>y===x))))[0]||null};
+  return LANDING_3D.filter(s=>(s.publica||VISTA_PREVIA)&&s.serie===p.tema&&s.figuras.some(x=>x===p.slug||!!(g&&g.some(([y])=>y===x))))[0]||null};
 const f3Nom=p=>(NOMBRE_VARIANTES[p.slug]||p.nombre).replace(/\s+mini$/i,"");
 const f3Base=p=>{const g=grupoDe(p.slug);return g&&porSlugX(g[0][0])||p};
 const f3Tams=p=>{const g=grupoDe(p.slug),L=g?g.map(([s,l])=>({p:porSlugX(s),l})).filter(x=>x.p&&x.p.precio&&!x.p.oculto):[];return(L.length?L:[{p,l:""}]).slice(0,3)};
@@ -1097,21 +1104,24 @@ const f3Tams=p=>{const g=grupoDe(p.slug),L=g?g.map(([s,l])=>({p:porSlugX(s),l}))
 function f3Otras(p,todas){const s=f3Serie(p),g=grupoDe(p.slug),pos=x=>{const i=s.sugeridas.indexOf(x.slug);return i<0?999:i};if(!s)return[];
   return P.filter(x=>esFig3(x)&&x.tema===s.serie&&x.precio&&!x.oculto&&!SIN_STOCK.includes(x.slug)&&x.slug!==p.slug&&!(g&&g.some(([y])=>y===x.slug))&&(todas||!esVarSec(x)))
     .sort((a,b)=>pos(a)-pos(b)||P.indexOf(a)-P.indexOf(b))}
-const f3Pasos=gana=>[...(f3Otras(porSlug(embS)||{}).length?["otra"]:[]),...(gana?["regalo"]:[]),"entrega","pago"];
+const f3Pasos=gana=>EMB.pack?f3PasosP(gana):[...(f3Otras(porSlug(embS)||{}).length?["otra"]:[]),...(gana?["regalo"]:[]),"entrega","pago"];
 /* El pedido es exactamente lo que puso este embudo: la figura y las que sumó. */
-function f3Cuadra(){if(camisetas.length||!f3Serie(porSlug(embS)))return false;const q={};[embS].concat(EMB.mas||[]).forEach(s=>{q[s]=(q[s]||0)+1});
+function f3Cuadra(){if(EMB.pack){const q=EMB.sel||{};return of3On()&&!camisetas.length&&carro.length>0&&carro.length===Object.keys(q).length&&carro.every(x=>q[x.s]===x.c)}
+  if(camisetas.length||!f3Serie(porSlug(embS)))return false;const q={};[embS].concat(EMB.mas||[]).forEach(s=>{q[s]=(q[s]||0)+1});
   return carro.length===Object.keys(q).length&&carro.every(x=>q[x.s]===x.c)}
 function f3Quita(){const L=EMB.mas||[];if(!L.length)return;carro=carro.filter(x=>L.indexOf(x.s)<0);EMB.eleg=L;EMB.mas=[];guardar();embGuardar()}
 /* La llama ruta() (app.js). true = esta dirección la dibujó la landing. */
 function f3Ruta(h){
+  const a=h.match(/^#arma\/([\w-]+?)(\/1)?$/),sa=a&&of3On()&&LANDING_3D.filter(x=>slug(x.serie)===a[1]&&(x.publica||VISTA_PREVIA))[0];
+  if(sa){if(EQUIPO||!f3Solo(sa)){armarPaginas();location.replace("#c/"+(idTema(sa.serie)||"figuras-3d"));return true}f3Arma(sa,!!a[2]);return true}
   if(h==="#pedido")return false;   /* conserva f3Y para volver al mismo lugar */
   const m=h.match(/^#p\/([^\/]+)$/),p=m?porSlug(m[1]):null,s=f3Serie(p);
-  if(!s||EQUIPO||!soloEmb(p)){f3Y=null;return false}
+  if(!s||EQUIPO||!f3Libre(p,s)){f3Y=null;return false}
   if(p.slug!==m[1]){location.replace("#p/"+p.slug);return true}
   f3Landing(p,s);return true}
 function f3Sigue(p){
   embRecupera();if(embActivo())f3Quita();
-  const eleg=embS===p.slug&&emb3D()?EMB.eleg:null;carro=carro.filter(x=>x.s!==embS);agregar(p.slug,1,true);embS=p.slug;try{sessionStorage.setItem("aureo-emb",embS)}catch(e){}
+  const eleg=embS===p.slug&&emb3D()&&!EMB.pack?EMB.eleg:null;carro=carro.filter(x=>x.s!==embS);agregar(p.slug,1,true);embS=p.slug;try{sessionStorage.setItem("aureo-emb",embS)}catch(e){}
   medir("EmbudoDecision",{paso:1,pantalla:"figura",decision:"sigue",rama:"3d",producto:p.nombre});
   metaRegalo=embMeta(p,1);EMB={on:true,r:"3d",n:1,seg:"",mas:[],eleg,meta:metaRegalo,mini:datos.miniSi,series:datos.series};EMB.paso=f3Pasos(false)[0];embGuardar();
   embVista="";paso=0;location.hash="#pedido"}
@@ -1119,47 +1129,52 @@ const f3Falta=t=>VISTA_PREVIA?`<mark class="ap-falta">${t}</mark>`:"";   /* lo q
 /* Los dos títulos (la compra para sí / la regala). La bajada de cada uno habla también del otro. */
 const F3_TIT={propio:["Tu {n},<br>armado por ti.","Lo armas capa por capa y queda de pie en tu repisa o tu escritorio. ¿Es para regalar? Se lo mandamos directo."],
   regalo:["Regala un {n}<br>para armar.","Un panorama para el más fan y una figura que se queda en su repisa. ¿Es para ti? También: lo armas capa por capa."]};
-const f3Titulo=(s,n)=>{let k=FIGURA_3D.titulo;const m=VISTA_PREVIA&&location.search.match(/[?&]titulo=(propio|regalo)(&|$)/);if(m)k=m[1];return((s.titulos||{})[k]||F3_TIT[k]).map(t=>t.replace(/\{n\}/g,esc(n)))};
+const F3_TIT_PACK={propio:["Arma tu equipo:<br>elige tus {k} {s}.","Mezcla y repite los que quieras. Los armas capa por capa y quedan de pie en tu repisa. ¿Es para regalar? Se lo mandamos directo."],
+  regalo:["Regala un equipo {s}<br>para armar.","Eliges a sus {k} favoritos y le regalas el panorama de armarlos. ¿Es para ti? También: mezcla y repite los que quieras."]};
+const f3Titulo=(s,n)=>{let k=FIGURA_3D.titulo;const m=VISTA_PREVIA&&location.search.match(/[?&]titulo=(propio|regalo)(&|$)/);if(m)k=m[1];const c=OFERTA_3D.escalera.length;
+  return(of3On()?F3_TIT_PACK[k]:(s.titulos||{})[k]||F3_TIT[k]).map(t=>t.replace(/\{n\}/g,esc(n)).replace(/\{k\}/g,c).replace(/\{s\}/g,esc(s.serie)))};
 /* Envío real para el precio de esta figura (regla de envio(), base.js) */
 const f3Envio=pr=>{const s=envio("Metropolitana","","Domicilio",pr).c,r=envio("Valparaíso","","Domicilio",pr).c;
   return s?`Envío ${s===r?`a todo Chile ${clp(s)}`:`en Santiago ${clp(s)}, a regiones ${clp(r)}`} · gratis en Santiago desde ${clp(GRATIS_DESDE)}`:r?`Envío gratis en Santiago · a regiones ${clp(r)}`:"Envío gratis a todo Chile"};
 /* Dibujo a escala: el alto de cada tamaño al lado de una tarjeta de banco parada (8,56 × 5,4 cm, medida estándar). */
-function f3Escala(T,p){const L=T.map(x=>({h:altoCm(x.p),p:x.p})).filter(x=>x.h>0);if(!L.length)return"";
-  const max=Math.max.apply(null,L.map(x=>x.h).concat(8.56)),K=150/max,W=100+L.length*76,y=h=>(176-h*K).toFixed(1),cm=h=>String(h).replace(".",",")+" cm";
+function f3Escala(T,p,nombres){const L=T.map(x=>({h:altoCm(x.p),p:x.p})).filter(x=>x.h>0);if(!L.length)return"";
+  const max=Math.max.apply(null,L.map(x=>x.h).concat(8.56)),K=(nombres?142:150)/max,W=100+L.length*76,y=h=>(176-h*K).toFixed(1),cm=h=>String(h).replace(".",",")+" cm";
   return `<figure class="f3-escala"><svg viewBox="0 0 ${W} 200" role="img" aria-label="Alto de la figura al lado de una tarjeta de banco parada: ${L.map(x=>cm(x.h)).join(" y ")}">
     <rect x="14" y="${y(8.56)}" width="${(5.4*K).toFixed(1)}" height="${(8.56*K).toFixed(1)}" rx="5" fill="#e9e3d6" stroke="#b9ae97"/><rect x="14" y="${(176-7.4*K).toFixed(1)}" width="${(5.4*K).toFixed(1)}" height="${(1.1*K).toFixed(1)}" fill="#b9ae97"/>
     <text x="${(14+2.7*K).toFixed(1)}" y="193" text-anchor="middle">Tarjeta</text>
-    ${L.map((x,i)=>{const X=112+i*76,on=x.p.slug===p.slug;return `<rect x="${X}" y="${y(x.h)}" width="46" height="${(x.h*K).toFixed(1)}" rx="4" fill="${on?"#b8924a":"#ddd2bb"}"/><text x="${X+23}" y="193" text-anchor="middle"${on?` font-weight="700"`:""}>${cm(x.h)}</text>`}).join("")}
+    ${L.map((x,i)=>{const X=112+i*76,on=x.p.slug===p.slug;return `<rect x="${X}" y="${y(x.h)}" width="46" height="${(x.h*K).toFixed(1)}" rx="4" fill="${on?"#b8924a":"#ddd2bb"}"/>${nombres?`<text x="${X+23}" y="${(+y(x.h)-6).toFixed(1)}" text-anchor="middle">${esc(f3Nom(x.p))}</text>`:""}<text x="${X+23}" y="193" text-anchor="middle"${on?` font-weight="700"`:""}>${cm(x.h)}</text>`}).join("")}
     <line x1="4" x2="${W-4}" y1="176" y2="176" stroke="#111" stroke-width="2"/></svg><figcaption>Alto a escala, al lado de una tarjeta de banco parada</figcaption></figure>`}
 function f3Landing(p,s){
   const b=f3Base(p),n=f3Nom(b),T=f3Tams(p),pz=(s.piezas||{})[p.slug]||PIEZAS[p.slug]||"",[tit,baj]=f3Titulo(s,n),O=f3Otras(p),nS=O.length+1,F=s.fotos||[],
-    N=1+(O.length?1:0)+2,foto=esc(fotoDe(p)),alt=`${esc(n)} en mini bloques, armado`,ref=`<figcaption>Imagen referencial</figcaption>`,
-    boton=`Quiero mi ${esc(n)} · <span>${clp(p.precio)}</span>`;
+    k=of3On()?OFERTA_3D.escalera.length:0,g=(una,pack)=>k?pack:una,A=k?f3Pool(s):[],Q=A.slice(0,k),H=A.map(altoCm).filter(x=>x>0),cm=x=>String(x).replace(".",","),   /* k>0: «arma tu equipo», la landing vende k figuras */
+    N=k?2+f3PasosP(false).length:1+(O.length?1:0)+2,foto=esc(fotoDe(p)),alt=`${esc(n)} en mini bloques, armado`,ref=`<figcaption>Imagen referencial</figcaption>`,
+    boton=g(`Quiero mi ${esc(n)} · <span>${clp(p.precio)}</span>`,`Elegir mis ${k} · <span>${clp(of3Tot(k))}</span>`);
   if(/en-catalogo/.test(document.body.className))retorno=lugar();armarPaginas();   /* volver al mismo lugar del catálogo · la página de la serie */
-  modo("en-ficha",`Paso 1 de ${N} · Tu figura`);document.body.classList.add("embudo","emb-ap");embVista="";
+  modo("en-ficha",`Paso 1 de ${N} · ${g("Tu figura","Tu equipo")}`);document.body.classList.add("embudo","emb-ap");embVista="";
   medir("ViewContent",{content_name:p.nombre,value:p.precio,currency:"CLP"});medir("EmbudoPaso",{paso:1,pantalla:"figura",rama:"3d",producto:p.nombre});
   document.getElementById("vista").innerHTML=`<div class="ficha ap f3">
-  <div class="f-top"><div class="f-galeria"><figure class="f3-foto"><img class="principal" src="${foto}" width="1200" height="1200" alt="${alt}">${ref}</figure></div>
+  <div class="f-top"><div class="f-galeria">${g(`<figure class="f3-foto"><img class="principal" src="${foto}" width="1200" height="1200" alt="${alt}">${ref}</figure>`,`<figure class="f3-foto f3-cuatro">${Q.map(x=>`<img src="${esc(fotoDe(x))}" width="600" height="600" alt="${esc(f3Nom(x))} en mini bloques, armado">`).join("")}${ref.replace("Imagen referencial","Imágenes referenciales")}</figure>`)}</div>
     <div class="f-info"><div class="eyebrow">Para el fan de ${esc(s.serie)}</div><h1 class="serif">${tit}</h1><p class="ap-bajada">${baj}</p>
-      <div class="f-precio"><b>${clp(p.precio)}</b><span>${f3Envio(p.precio)}</span></div>
-      <div class="datos"><span class="dato dato-dim">🧊 Figura 3D, de pie</span>${p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz?`<span class="dato">🧩 +${pz} piezas</span>`:""}${FIGURA_3D.tiempo?`<span class="dato">⏳ ${esc(FIGURA_3D.tiempo)}</span>`:f3Falta("⏳ tiempo de armado: por confirmar")}</div></div></div>
+      <div class="f-precio"><b>${clp(k?of3Tot(k):p.precio)}</b><span>${g("",`${k} figuras · `)}${f3Envio(k?of3Tot(k):p.precio)}</span></div>${k?f3Escalera():""}
+      <div class="datos"><span class="dato dato-dim">🧊 ${g("Figura 3D, de pie","Figuras 3D, de pie")}</span>${k?(H.length?`<span class="dato">📏 De ${cm(Math.min.apply(null,H))} a ${cm(Math.max.apply(null,H))} cm de alto</span>`:""):p.tam?`<span class="dato">📏 ${esc(p.tam)}</span>`:""}${pz&&!k?`<span class="dato">🧩 +${pz} piezas</span>`:""}${FIGURA_3D.tiempo?`<span class="dato">⏳ ${esc(FIGURA_3D.tiempo)}</span>`:f3Falta("⏳ tiempo de armado: por confirmar")}</div></div></div>
   ${F.length?`<div class="bloque"><h3>Así se ve de verdad</h3><div class="ap-gal">${F.map(f=>`<figure><div class="ft"><img src="${esc(f.img)}" width="600" height="600" alt="${esc(f.txt)}" loading="lazy"></div><figcaption>${esc(f.txt)}</figcaption></figure>`).join("")}</div></div>`
     :VISTA_PREVIA?`<div class="bloque f3-falta">${f3Falta("Fotos reales por entregar: en la mano, en una repisa y las piezas con el instructivo")}</div>`:""}
-  <div class="bloque historia"><div><h3>De la pantalla<br><em>a tu repisa.</em></h3><p>Ya lo ves todos los días en la pantalla. Ahora puede estar al lado de tu teclado, de verdad, con su volumen y su sombra.</p>
-    <div class="ap-pq"><div><i>🧱</i><b>No llega hecho</b>Lo armas de abajo hacia arriba y lo ves crecer hasta que queda de pie. Es tuyo porque lo hiciste tú.</div>
-      <div><i>🙌</i><b>Para ti</b>Un rato sin pantalla y algo tuyo en el escritorio.</div>
-      <div><i>🎁</i><b>Para regalar</b>Regalas el panorama de armarlo y la figura que queda. Va directo a quien lo recibe.</div></div></div></div>
-  <div class="bloque"><h3>Cómo es armarlo</h3><div class="f3-armar"><figure class="f3-foto f3-crece"><img class="f3-som" src="${foto}" width="1200" height="1200" alt="" loading="lazy"><img class="f3-sube" src="${foto}" width="1200" height="1200" alt="${esc(n)} creciendo de abajo hacia arriba" loading="lazy">${ref}</figure>
+  <div class="bloque historia"><div><h3>De la pantalla<br><em>a tu repisa.</em></h3><p>${g("Ya lo ves todos los días en la pantalla. Ahora puede estar al lado de tu teclado, de verdad, con su volumen y su sombra.","Ya tienes tu equipo en la pantalla. Ahora puede estar parado al lado de tu teclado, de verdad, con su volumen y su sombra.")}</p>
+    <div class="ap-pq"><div><i>🧱</i>${g("<b>No llega hecho</b>Lo armas de abajo hacia arriba y lo ves crecer hasta que queda de pie. Es tuyo porque lo hiciste tú.","<b>No llegan hechos</b>Los armas de abajo hacia arriba, uno por uno, y los ves crecer. Son tuyos porque los hiciste tú.")}</div>
+      <div><i>🙌</i><b>Para ti</b>${g("Un rato sin pantalla y algo tuyo en el escritorio.","Eliges a tus favoritos y tienes un rato sin pantalla por cada uno.")}</div>
+      <div><i>🎁</i><b>Para regalar</b>${g("Regalas el panorama de armarlo y la figura que queda. Va directo a quien lo recibe.","Eliges a sus favoritos, o los repartes entre hermanos. Va directo a quien lo recibe.")}</div></div></div></div>
+  <div class="bloque"><h3>${g("Cómo es armarlo","Cómo se arma cada uno")}</h3><div class="f3-armar"><figure class="f3-foto f3-crece"><img class="f3-som" src="${foto}" width="1200" height="1200" alt="" loading="lazy"><img class="f3-sube" src="${foto}" width="1200" height="1200" alt="${esc(n)} creciendo de abajo hacia arriba" loading="lazy">${ref}</figure>
     <ol class="ap-pasos">${[["Separa las piezas por color","Así encuentras rápido la que sigue."],["Arma la capa 1, la base","Mirando tu instructivo."],["Monta la siguiente capa encima","Y así hasta la última. Si te trabas, nos escribes por WhatsApp y te ayudamos."],["Déjalo de pie","En la repisa, el escritorio o donde quieras verlo."]].map(([t,x],i)=>`<li><i>${i+1}</i><div><b>${t}</b>${x}</div></li>`).join("")}</ol></div></div>
-  <div class="bloque"><h3>Lo que llega en la caja</h3><div class="caja"><div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla de armado, capa por capa</div>
+  <div class="bloque"><h3>Lo que llega en la caja</h3><div class="caja"><div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>${g("Tu grilla de armado, capa por capa","La grilla de armado de cada figura, capa por capa")}</div>
     <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar + misiones con premio</div></div></div>
-  <div class="bloque"><h3>${T.length>1?"Elige el tamaño":"De qué porte es"}</h3><div class="f3-tam">${f3Escala(T,p)}${T.length>1?`<div class="variantes"><div class="v-ops">${T.map(x=>`<button type="button" class="v-op${x.p.slug===p.slug?" sel":""}" data-f3t="${x.p.slug}" aria-pressed="${x.p.slug===p.slug}"><b>${esc(x.l)}</b><span>${esc(x.p.tam)}</span><span class="v-precio">${clp(x.p.precio)}</span></button>`).join("")}</div></div>`:p.tam?`<p>Armado mide <b>${esc(p.tam)}</b>.</p>`:""}</div></div>
-  ${O.length>3?`<div class="bloque"><h3>Y no está solo</h3><p>Hoy hay <b>${nS} figuras de ${esc(s.serie)}</b> para armar. Una queda bien; dos o tres juntas se ven como una colección.</p><div class="f3-serie">${O.slice(0,4).map(x=>`<div>${img(x)}<b>${esc(f3Nom(x))}</b></div>`).join("")}</div></div>`:""}
+  ${k?`<div class="bloque"><h3>De qué porte son</h3><div class="f3-tam">${f3Escala(Q.map(x=>({p:x})),{},true)}<p>No todas miden lo mismo: van de <b>${cm(Math.min.apply(null,H))} a ${cm(Math.max.apply(null,H))} cm de alto</b>. Al elegir ves la medida de cada una.</p></div></div>`:`<div class="bloque"><h3>${T.length>1?"Elige el tamaño":"De qué porte es"}</h3><div class="f3-tam">${f3Escala(T,p)}${T.length>1?`<div class="variantes"><div class="v-ops">${T.map(x=>`<button type="button" class="v-op${x.p.slug===p.slug?" sel":""}" data-f3t="${x.p.slug}" aria-pressed="${x.p.slug===p.slug}"><b>${esc(x.l)}</b><span>${esc(x.p.tam)}</span><span class="v-precio">${clp(x.p.precio)}</span></button>`).join("")}</div></div>`:p.tam?`<p>Armado mide <b>${esc(p.tam)}</b>.</p>`:""}</div></div>`}
+  ${O.length>3?`<div class="bloque"><h3>${g("Y no está solo","De dónde eliges")}</h3><p>${g(`Hoy hay <b>${nS} figuras de ${esc(s.serie)}</b> para armar. Una queda bien; dos o tres juntas se ven como una colección.`,`Hoy hay <b>${A.length} figuras mini de ${esc(s.serie)}</b> para mezclar como quieras. También puedes repetir.`)}</p><div class="f3-serie">${(k?A.slice(k,k+4):O.slice(0,4)).map(x=>`<div>${img(x)}<b>${esc(f3Nom(x))}</b></div>`).join("")}</div></div>`:""}
   <div class="bloque obj"><h3>¿Y si…?</h3>
-    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. Vas capa por capa. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    ${k?`<details open><summary>¿Y si quiero menos de ${k}, o más?</summary><p>Llevas las que quieras: el precio depende de cuántas son. Una vale ${clp(of3Tot(1))} y, después de la ${k}.ª, cada una suma ${clp(OFERTA_3D.extra)}.</p></details>`:""}
+    <details${g(" open","")}><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. Vas capa por capa. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
     ${FIGURA_3D.firme||VISTA_PREVIA?`<details${FIGURA_3D.firme?"":" data-falta"}><summary>¿Se desarma?</summary><p>${FIGURA_3D.firme?"":f3Falta("por confirmar, no sale en la web pública")+" "}Queda firme: cada pieza encaja con las del lado, y no hace falta pegamento. Si quieres, lo puedes desarmar y volver a armar con el mismo instructivo.</p></details>`:""}
     <details><summary>¿Es para niños?</summary><p>${FIGURA_3D.edad?`Desde los ${esc(FIGURA_3D.edad)}. `:f3Falta("edad mínima: por confirmar")+" "}Trae piezas chicas: si es para un niño, que lo arme con un adulto al lado. Los grandes lo disfrutan igual.</p></details>
-    <details><summary>¿No es caro para una figura chica?</summary><p>${pz?`Son más de ${pz} piezas, `:"Es "}un panorama para armar con tus manos y una figura que se queda contigo.</p></details>
+    <details><summary>¿No es caro para una figura chica?</summary><p>${k?`Llevando ${k}, cada una sale ${clp(of3Tot(k)/k)}. Y cada una es `:pz?`Son más de ${pz} piezas, `:"Es "}un panorama para armar con tus manos y una figura que se queda contigo.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento.</p></details></div>
   <div class="bloque"><h3>Nuestras garantías</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div><div class="garantias">
     <div><i>🧩</i><b>Piezas de más</b>Siempre enviamos piezas de repuesto. Y si igual te falta alguna, te la mandamos.</div><div><i>💬</i><b>Te ayudamos a armarlo</b>Si te trabas, nos escribes y te guiamos.</div>
@@ -1173,15 +1188,18 @@ function f3Landing(p,s){
     <details><summary>¿Es para regalo?</summary><p>Lo mandamos directo a quien lo recibe. Márcalo al completar tus datos.</p></details>
     <details><summary>¿Lo hace la marca ${esc(s.serie)}?</summary><p>No. Es una figura para armar en mini bloques, inspirada en el personaje. Áureo no tiene relación con la marca.</p></details>
     <p class="ap-somos">Somos Javi y Caro: te atendemos por WhatsApp, de persona a persona.</p>
-    ${O.length?`<a class="emb-otro" href="#c/${idTema(s.serie)||"figuras-3d"}" data-f3otro>¿Buscas otro personaje?</a>`:""}</div>
-  </div><div class="barra-fija"><div class="emb-pie"><button class="btn-grande" data-cta>${boton}</button></div></div>`;
+    ${O.length&&!k?`<a class="emb-otro" href="#c/${idTema(s.serie)||"figuras-3d"}" data-f3otro>¿Buscas otro personaje?</a>`:""}</div>
+  </div><div class="barra-fija"><div class="emb-pie"><button class="btn-grande" data-cta>${boton}</button>${k?`<button class="no-gracias" data-f3una>Quiero solo una figura · ${clp(of3Tot(1))}</button>`:""}</div></div>`;
   window.scrollTo({top:f3Y||0,behavior:"instant"});f3Y=null;
-  document.querySelector("#vista [data-cta]").onclick=()=>{f3Y=window.scrollY;f3Sigue(p)};
+  const va=una=>{f3Y=null;medir("EmbudoDecision",{paso:1,pantalla:"figura",decision:una?"solo-una":"sigue",rama:"3d",producto:s.serie});location.hash="#arma/"+slug(s.serie)+(una?"/1":"")};
+  document.querySelector("#vista [data-cta]").onclick=()=>{if(k){va(false);return}f3Y=window.scrollY;f3Sigue(p)};
+  if(k)document.querySelector("[data-f3una]").onclick=()=>va(true);
   document.querySelectorAll("[data-f3t]").forEach(x=>x.onclick=()=>{if(x.dataset.f3t!==p.slug){f3Y=window.scrollY;location.replace("#p/"+x.dataset.f3t)}});
   const o=document.querySelector("[data-f3otro]");if(o)o.addEventListener("click",()=>medir("EmbudoDecision",{paso:1,pantalla:"figura",decision:"otro-personaje",rama:"3d",producto:p.nombre}));
 }
 /* En la página de la serie, un acceso arriba a la landing (solo si la landing le va a salir). */
-function f3Aviso(id){if(EQUIPO||!PAGS[id]||!PAGS[id].tema)return"";const s=LANDING_3D.filter(x=>x.serie===PAGS[id].nom)[0],p=s&&porSlug(s.figuras[0]);if(!f3Serie(p)||!soloEmb(p))return"";
+function f3Aviso(id){if(EQUIPO||!PAGS[id]||!PAGS[id].tema)return"";const s=LANDING_3D.filter(x=>x.serie===PAGS[id].nom)[0],p=s&&porSlug(s.figuras[0]);if(!f3Serie(p)||!f3Libre(p,s))return"";
+  if(of3On()){const k=OFERTA_3D.escalera.length;return `<a class="f3-aviso" href="#p/${p.slug}">${img(p)}<span><b>Arma tu equipo: ${k} por ${clp(of3Tot(k))}</b><small>Eliges, mezclas y repites · ${f3Envio(of3Tot(k))}</small>${f3Prop()}</span><i aria-hidden="true">→</i></a>`}
   return `<a class="f3-aviso" href="#p/${p.slug}">${img(p)}<span><b>${esc(f3Nom(f3Base(p)))}, armado por ti</b><small>Mira cómo se arma y qué llega · desde ${clp(Math.min.apply(null,f3Tams(p).map(x=>x.p.precio)))}</small></span><i aria-hidden="true">→</i></a>`}
 /* Paso 2: una destacada ya marcada y, debajo, las demás de la serie. Tocar otra reemplaza a la destacada mientras la persona no la haya tocado. */
 function f3Otra(){const p=porSlug(embS),s=f3Serie(p),d=f3Otras(p)[0];
@@ -1212,3 +1230,56 @@ function f3Elige(){
   si.onclick=()=>{if(!sel.length||(EMB.mas||[]).length)return;embDecide("otra","si",{figuras:sel.length,producto:sel.map(s=>porSlug(s).nombre).join(", ")});
     sel.forEach(s=>agregar(s,1,true));EMB.mas=sel.slice();EMB.eleg=null;embGuardar();siguiente()};
   pinta()}
+/* ---------- «Arma tu equipo»: la oferta por cantidad de las figuras 3D (OFERTA_3D, config.js; 27-dic-2026) ----------
+   Landing (#p/charizard-mini) → elegir (#arma/pokemon; #arma/pokemon/1 = quiere una sola) → mini de regalo si la ganó → tus datos → pago.
+   Elegir usa lo mismo que «elige las tuyas» (eliSel, eliTile). El precio por cantidad lo pone pedido.js (desc3D) en cualquier carro, así
+   que lo prometido se mantiene aunque la persona salga del embudo. EMB.pack = la serie · EMB.sel = lo que puso · EMB.arma = lo marcado. */
+const f3PasosP=gana=>[...(gana?["regalo"]:[]),"entrega","pago"];
+const f3Solo=s=>!camisetas.length&&!carro.length||(embActivo()&&emb3D()&&EMB.pack===s.serie);
+const f3Libre=(p,s)=>of3On()?f3Solo(s):soloEmb(p);
+const f3Prop=()=>OFERTA_3D.confirmado?"":f3Falta("precios de propuesta, por confirmar");
+/* Las figuras mini de la serie, una por personaje (todas = también los otros tamaños); primero las de la landing y las sugeridas. */
+const f3Pool=(s,todas)=>{const L=s.figuras.concat(s.sugeridas),pos=x=>{const i=L.indexOf(x.slug);return i<0?999:i};
+  return P.filter(x=>of3De(x)===s&&!x.oculto&&!SIN_STOCK.includes(x.slug)&&(todas||!esVarSec(x))).sort((a,b)=>pos(a)-pos(b)||P.indexOf(a)-P.indexOf(b))};
+const f3Desde=monto=>{let n=1;while(n<99&&of3Tot(n)<monto)n++;return n};   /* con cuántas figuras se llega a ese monto */
+function f3Escalera(){const E=OFERTA_3D.escalera,R=f3Desde(OFERTA_3D.regaloDesde);
+  return `<div class="f3-esc">${E.map((x,i)=>`<div${i===E.length-1?' class="on"':""}><span>${i?`${i+1} figuras`:"1 figura"}</span><b>${clp(x)}</b></div>`).join("")}</div>
+      <p class="f3-linea">Cada figura más, ${clp(OFERTA_3D.extra)}. Con ${R} (${clp(of3Tot(R))}) te ganas una mini sorpresa de regalo 🎁 ${f3Prop()}</p>`}
+/* Lo que lleva y lo que gana con la próxima. El envío sale siempre de la regla real (envio, base.js): gratis solo donde es gratis. */
+function f3Avance(n){const t=of3Tot(n),G=f3Desde(GRATIS_DESDE),R=f3Desde(OFERTA_3D.regaloDesde),reg=datos.reg&&datos.reg!=="Metropolitana"?datos.reg:"",
+    e=x=>envio("Metropolitana","","Domicilio",x).c,k=n?`Llevas <b>${n} · ${clp(t)}</b>. `:"",gr=x=>of3Tot(x)>=OFERTA_3D.regaloDesde;
+  const a=n<G?`${n?`${k}Con ${G-n} más`:`1 por ${clp(of3Tot(1))}`}${n?": ":" · "}${G} por ${clp(of3Tot(G))}${reg?"":" y envío gratis en Santiago"}.`:!gr(n)?`${k}Con ${R-n} más (${clp(of3Tot(R))}), mini sorpresa de regalo 🎁`:`${k}Ganaste una mini sorpresa de regalo 🎁`;
+  const er=reg?envio(reg,"","Domicilio",t):null,b=!n?"":reg?`Envío a ${esc(reg)}: ${er.c?`${clp(er.c)} · gratis desde ${clp(GRATIS_CHILE)}`:"gratis"}`
+    :n===G-1&&t+e(t)>=of3Tot(G)+e(of3Tot(G))?`En Santiago, ${n} con su envío (${clp(e(t))}) cuestan lo mismo que ${G} con envío gratis.`:f3Envio(t);
+  return{a,b,reg,pct:Math.min(100,t/OFERTA_3D.regaloDesde*100),G,R}}
+function f3Arma(s,una){
+  const id="3d-"+s.serie,L=f3Pool(s),T=f3Pool(s,true),k=OFERTA_3D.escalera.length,v=document.getElementById("vista"),ya=EMB.arma&&EMB.arma.id===id?EMB.arma.sel:{};
+  if(eliG!==id){eliG=id;eliSel={}}if(!eliN())Object.keys(ya).forEach(x=>{if(T.some(p=>p.slug===x))eliSel[x]=ya[x]});
+  modo("en-ficha","");document.body.classList.add("embudo","emb-ap");embVista="";window.scrollTo({top:0,behavior:"instant"});medir("EmbudoPaso",{paso:2,pantalla:"elegir",rama:"3d",producto:s.serie});
+  const A0=f3Avance(0);
+  v.innerHTML=`<div class="ficha ficha-ani ap f3 f3-arma"><div class="bloque"><div class="eyebrow">Serie ${esc(s.serie)}</div><h1 class="serif">${una?"Elige tu figura.":`Elige tus ${k}.`}</h1>
+    <p class="nota">Toca la que te guste. Puedes mezclar y repetir. ${f3Prop()}</p>
+    <div class="f3-equipo" data-eq aria-label="Las que llevas"></div>
+    <input class="seg-busca" id="f3Busca" type="search" enterkeyhint="search" autocomplete="off" placeholder="Busca un personaje…" aria-label="Busca un personaje">
+    <div class="ani-grilla" id="f3Grilla"></div><button type="button" class="seg-mas" id="f3Mas" hidden></button>
+    <p class="nota">Imágenes referenciales. Cada figura llega con sus piezas y su grilla de armado: la armas tú.</p></div></div>
+  <div class="barra-fija"><div class="emb-pie f3-pie"><div class="f3-avance" aria-live="polite"><p data-av></p><div class="riel"><div data-riel></div>${A0.reg?"":`<i style="left:${of3Tot(A0.G)/OFERTA_3D.regaloDesde*100}%">🚚</i>`}<i style="left:100%">🎁</i></div><small data-env></small></div>
+    <button class="btn-grande" data-cta></button></div></div>`;
+  const caja=document.getElementById("f3Grilla"),bus=document.getElementById("f3Busca"),mas=document.getElementById("f3Mas"),cta=v.querySelector("[data-cta]"),eq=v.querySelector("[data-eq]");let todo=false;
+  const marca=()=>{const n=eliN(),A=f3Avance(n),M=[];Object.keys(eliSel).forEach(x=>{for(let i=0;i<eliSel[x];i++)M.push(porSlugX(x))});
+    EMB.arma={id,sel:Object.assign({},eliSel)};embGuardar();eliMarca(v);
+    eq.innerHTML=M.map(p=>`<button type="button" data-ar="${p.slug}" aria-label="Quitar ${esc(f3Nom(p))}">${img(p).replace(' loading="lazy"',"")}<i aria-hidden="true">✕</i></button>`).join("")+Array.from({length:Math.max(0,(una?1:k)-n)},(_,i)=>`<span>${n+i+1}</span>`).join("");
+    v.querySelector("[data-av]").innerHTML=A.a;v.querySelector("[data-env]").textContent=A.b;v.querySelector("[data-riel]").style.width=A.pct+"%";
+    document.getElementById("titulo").textContent=`Paso 2 de ${2+f3PasosP(of3Tot(n)>=OFERTA_3D.regaloDesde).length} · Elige`;
+    cta.disabled=!n;cta.innerHTML=n?`${n===1?"Quiero esta":`Quiero mis ${n}`} · <span>${clp(of3Tot(n))}</span>`:"Elige tu primera figura";eliEnlaza(v,marca)};
+  const pinta=()=>{const q=bus.value.trim(),X=q?T.filter(x=>coincide(x.nombre,q)):L,M=q||todo?X:X.slice(0,24);
+    caja.innerHTML=M.map(p=>eliTile(p,{g:"a"},true)).join("")||`<p class="nota">No encontramos «${esc(q)}» en esta serie.</p>`;mas.hidden=M.length>=X.length;mas.textContent=`Ver más figuras (${X.length-M.length})`;marca()};
+  bus.oninput=pinta;bus.onkeydown=e=>{if(e.key==="Enter")bus.blur()};mas.onclick=()=>{todo=true;pinta()};
+  cta.onclick=()=>{if(eliN()&&f3Solo(s))f3Junta(s)};
+  pinta()}
+/* Deja en el pedido exactamente lo elegido (reemplaza lo que este mismo embudo había puesto antes) y sigue. */
+function f3Junta(s){
+  embRecupera();const sel=Object.assign({},eliSel),n=eliN(),L=Object.keys(sel);carro=[];L.forEach(x=>agregar(x,sel[x],true));embS=L[0];try{sessionStorage.setItem("aureo-emb",embS)}catch(e){}
+  medir("EmbudoDecision",{paso:2,pantalla:"elegir",decision:"sigue",rama:"3d",cantidad:n,producto:s.serie});
+  metaRegalo=0;fijarMeta();EMB={on:true,r:"3d",pack:s.serie,sel,arma:{id:"3d-"+s.serie,sel},n:1,seg:"",meta:metaRegalo,mini:datos.miniSi,series:datos.series};EMB.paso=f3PasosP(gana3D())[0];embGuardar();
+  embVista="";paso=0;location.hash="#pedido"}
