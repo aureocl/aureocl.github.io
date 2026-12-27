@@ -940,10 +940,14 @@ const apCuandoRes=d=>{const c=apCuando(d);return c?[["Para cuándo",c.charAt(0).
 const apCuandoWA=d=>{const c=apCuando(d);return c?[`- Lo necesito${d.cuando==="fecha"?" para":""}: ${c}`]:d.cuando==="fecha"?["- Lo necesito para una fecha: se las digo por aquí."]:[]};
 /* La llama ruta() (app.js). true = esta dirección la dibujó el embudo. */
 function apRuta(h){
+  /* 27-dic-2026: la sección «Tu mascota» / «Diseño a pedido» del menú tiene un solo producto: se entra directo a su landing. */
+  const sec=h==="#c/mascotas"?"mascota":h==="#c/a-pedido"?"logo":"";
+  if(sec&&!EQUIPO&&!carro.length&&!camisetas.length){const u=P.filter(x=>apEntrada(x)===sec);if(u.length===1&&P.filter(x=>x.cat==="Personalizados"&&(sec==="mascota")===esMascota(x)).length===1){AP.on=true;apGuardar();location.replace("#p/"+u[0].slug);return true}}
   const m=h.match(/^#p\/([^\/]+)(?:\/([a-z]+))?$/),p=m?porSlug(m[1]):null,e=apEntrada(p);apPrevia=false;
   if(!e){if(AP.on){AP.on=false;apGuardar()}return false}
   const k=m[2]?AP_TXT[e].etapas.indexOf(m[2])+1:0,ficha=()=>{location.replace("#p/"+p.slug);return true};
-  if(!AP.on||EQUIPO||carro.length||camisetas.length){if(AP.on){AP.on=false;apGuardar()}return m[2]?ficha():false}
+  if(EQUIPO||carro.length||camisetas.length){if(AP.on){AP.on=false;apGuardar()}return m[2]?ficha():false}
+  if(!AP.on){AP.on=true;apGuardar()}   /* 27-dic-2026: la landing sale siempre (también llegando desde el catálogo), no solo entrando directo */
   if(m[2]==="imagen"&&!apK.tel&&!apSol(e).id){location.replace("#p/"+p.slug+"/datos");return true}   /* refrescó sin alcanzar a guardar */
   if(m[2]&&(!k||(AP.va&&AP.va[p.slug]||0)<k))return ficha();   /* a un paso solo se llega respondiendo los anteriores */
   if(k)apPaso(p,e,k);else apLanding(p,e);
