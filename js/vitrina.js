@@ -28,8 +28,8 @@ function tarjeta(p){
   return `<article class="card${p.oculto?" oculto":""}" data-ir="${p.slug}">
     <div class="foto">${img(p)}${p.oculto?`<span class="etq etq-oculto">Oculto</span>`:""}${p.etq&&!p.oculto?`<span class="etq">${esc(p.etq)}</span>`:""}${selloDim(p)}</div>
     <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}${grupoDe(p.slug)&&!esVarSec(p)&&grupoDe(p.slug).filter(([s])=>porSlugX(s)).length>1?` · ${grupoDe(p.slug).filter(([s])=>porSlugX(s)).length} ${esTam(grupoDe(p.slug))?"tamaños":"versiones"}`:""}</div>`:""}
-    ${p.precio?`<div class="precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}${p.antes>p.precio?(/lanzamiento/i.test(p.etq)?`<span class="nota-lanz">Precio de lanzamiento · después ${clp(p.antes)}</span>`:`<span class="nota-lanz">Ahorras ${clp(p.antes-p.precio)}</span>`):""}</div>`:`<div class="precio consultar">${esc(p.det||"Precio a consultar")}</div>`}
-    ${p.ani?Object.keys(PRECIO_PACK_ANI).map(k=>`<div class="nota-lanz">${k} por ${clp(PRECIO_PACK_ANI[k])}</div>`).join("")+`<button class="btn-agregar" data-ir="animalitos">Elegir los míos</button>`:p.precio?`<button class="btn-agregar" data-add="${p.slug}">+ Agregar</button>`:""}</div></article>`;
+    ${p.precio?`<div class="precio">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${p.eli?"Desde ":""}${clp(p.precio)}${p.antes>p.precio?(/lanzamiento/i.test(p.etq)?`<span class="nota-lanz">Precio de lanzamiento · después ${clp(p.antes)}</span>`:`<span class="nota-lanz">Ahorras ${clp(p.antes-p.precio)}</span>`):""}</div>`:`<div class="precio consultar">${esc(p.det||"Precio a consultar")}</div>`}
+    ${p.ani?Object.keys(PRECIO_PACK_ANI).map(k=>`<div class="nota-lanz">${k} por ${clp(PRECIO_PACK_ANI[k])}</div>`).join("")+`<button class="btn-agregar" data-ir="animalitos">Elegir los míos</button>`:p.eli?`<button class="btn-agregar" data-ir="${p.slug}">Elegir</button>`:p.precio?`<button class="btn-agregar" data-add="${p.slug}">+ Agregar</button>`:""}</div></article>`;
 }
 const masVendidos=()=>(typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[]).map(porSlug).filter(p=>p&&p.precio);
 function vistaCatalogo(){
@@ -66,12 +66,13 @@ const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
 /* Camisetas de jugador (Messi, Ronaldo y su pack): en la planilla van en «Figuras 2D · Fútbol», pero se muestran con las camisetas (6-dic-2026). */
 const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
-const TEMAS_ORDEN=["Fútbol","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Animalitos":"🐾","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
+const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_FRASE={"Arte":"Las grandes obras, para armar y colgar en tu pared.","Comidas":"Tus antojos en mini bloques, para armar y colgar.","Memes":"Los memes que todos conocen, para armar y colgar.","Otros":"Más figuras para armar."};
+const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
 /* Animalitos (Caro, 24-dic-2026: «con los animalitos a elección»): los 20 salen en UNA tarjeta; se eligen en su ficha (vistaAnimalitos). */
 const tarjAni=()=>{const L=P.filter(p=>esAni(p)&&p.precio&&!p.oculto);return L.length?[{ani:1,slug:"animalitos",nombre:"Animalitos: arma tu pack",cat:"Figuras 3D mini",tema:"Animalitos",precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",
   tam:`${L.length} para elegir · ≈ 5 a 7 cm`,foto:"fotos/animalitos.jpg",det:"",busca:L.map(p=>p.nombre).join(" ")}]:[]};
-const visibles=()=>[...P.filter(p=>!esAni(p)&&!esVarSec(p)),...tarjAni()];
+const visibles=()=>[...P.filter(p=>!esAni(p)&&!eligeDe(p)&&!esVarSec(p)),...tarjAni(),...ELIGE.map(eligeTarj).filter(Boolean)];
 /* Serie de una figura (planilla: «Figuras 3D mini · Pokémon»). La Pelota de fútbol va en Fútbol aunque la planilla no lo diga. */
 const temaDe=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
 /* 2D o 3D para filtrar y agrupar figuras (mismo criterio que el sello) */
@@ -109,7 +110,7 @@ function armarPaginas(){
   const pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
   const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
   const ids=temas.map(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t),fig=p=>esFigura(p)&&!esCamJug(p)&&temaDe(p)===t;
-    PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:t==="Otros"?"Más figuras para armar.":`Figuras de ${t} para armar.`,f:fig,tema:1};
+    PAGS[id]={nom:t,ico:TEMAS_ICO[t]||"🎬",frase:TEMAS_FRASE[t]||`Figuras de ${t} para armar.`,f:fig,tema:1};
     /* Temática que también es categoría (Fútbol): sus figuras + todo lo de esa categoría, por secciones (Áureo, 2-dic-2026) */
     const extra=SECCIONES_TEMA[t];if(extra){PAGS[id].frase="Figuras, escudos de tu club y camisetas con tu nombre.";PAGS[id].rep="colo-colo";
       PAGS[id].secciones=[["🧩 Figuras",null,fig],...extra.map(s=>[PAGS[s].ico+" "+PAGS[s].nom,s,PAGS[s].f])];PAGS[id].f=p=>PAGS[id].secciones.some(x=>x[2](p))}
@@ -238,7 +239,7 @@ function vistaInicio(){
     <h2 class="h-t">Así de fácil</h2><p class="h-sub">Una tarde de panorama: solo, en familia o con amigos.</p>
     <div class="h-pasos">
       <div class="h-paso"><div class="h-collage">${collage.map(p=>`<img src="${esc(fotoDe(p))}" alt="${esc(p.nombre)}" loading="lazy">`).join("")}</div><div><b>Eliges tu diseño</b><p>Lo pides aquí y lo confirmas con nosotros por WhatsApp.</p></div></div>
-      <div class="h-paso"><img src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas por color" loading="lazy"><div><b>Te llega la caja</b><p>Piezas separadas por color, instructivo impreso y piezas de más.</p></div></div>
+      <div class="h-paso"><img src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas por color" loading="lazy"><div><b>Te llega la caja</b><p>Piezas separadas por color, grilla de armado y piezas de más.</p></div></div>
       <div class="h-paso"><img src="landing/colo-colo/armando.jpg" alt="Armando el escudo" loading="lazy"><div><b>Lo armas y lo cuelgas</b><p>Fila por fila, y el gancho lo armas con las mismas piezas.</p></div></div>
     </div>
     <div class="h-nota">Si sabes seguir colores, lo armas. Y si te trabas, nos escribes y te ayudamos.</div>
@@ -260,8 +261,8 @@ function vistaInicio(){
   </div></div></section>
   <section class="h-bloque h-pt0 h-faq"><div class="h-wrap">
     <h2 class="h-t">Preguntas</h2>
-    <details open><summary>¿Viene armado?</summary><p>No: lo armas tú, esa es la gracia. Llega con todo lo necesario, incluido el instructivo impreso.</p></details>
-    <details><summary>¿Es difícil?</summary><p>Si sabes seguir colores, lo armas. El instructivo va fila por fila, y si te trabas te ayudamos por WhatsApp.</p></details>
+    <details open><summary>¿Viene armado?</summary><p>No: lo armas tú, esa es la gracia. Llega con todo lo necesario, incluida la grilla de armado.</p></details>
+    <details><summary>¿Es difícil?</summary><p>Si sabes seguir colores, lo armas. La grilla va fila por fila, y si te trabas te ayudamos por WhatsApp.</p></details>
     <details><summary>¿Cuánto demora en llegar?</summary><p>Santiago 1 a 3 días hábiles. Regiones de Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Siempre con número de seguimiento.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Haces tu pedido aquí, lo confirmamos contigo por WhatsApp y ahí transfieres.</p></details>
     <details><summary>¿Se puede mandar de regalo?</summary><p>Sí, directo a quien lo recibe. Márcalo al completar tus datos.</p></details>
@@ -295,7 +296,7 @@ function vistaElegir(){
   const caja=(href,ico,t,s)=>`<a class="el-op" href="${href}"><i>${ico}</i><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:""}</a>`;
   const tipo=(id,dim,txt)=>{const n=prods(id).length,f=prods(id).find(p=>/goku|pikachu|mario|stitch/i.test(p.nombre))||prods(id)[0];
     return `<a class="h-cat el-tipo" href="#c/${id}"><div class="h-cat-ft"><img src="${esc(f?fotoDe(f):"isotipo.svg")}" alt="" loading="lazy"><span class="dim dim-${dim.toLowerCase()}">${dim}</span></div><div class="h-cat-tx"><b>Figuras ${dim}</b><small>${txt}</small><span>${n} figuras${desdeDe(id)?" · desde "+clp(desdeDe(id)):""}</span></div></a>`};
-  const mv=masVendidos(),nuevos=visibles().filter(p=>p.precio&&/nuevo|lanzamiento/i.test(p.etq||"")&&!mv.includes(p)),top=[...mv,...nuevos].slice(0,8);
+  const mv=masVendidos(),nuevos=recientes(visibles().filter(p=>!mv.includes(p)),8),top=[...mv,...nuevos].slice(0,8);
   document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
   <div class="pc-top"><div class="h-wrap pc-top-in"><div><div class="pc-migas"><a href="#">Inicio</a> › ¿No sabes qué elegir?</div>
     <h1>💡 ¿No sabes qué elegir?</h1><p>Te ayudamos. Y si es regalo, se lo mandamos directo a quien lo recibe.</p></div></div></div>
@@ -322,7 +323,7 @@ function conCamisetas(L){const s=solaFila(),E=L.filter(esEscudo);if(!s||!E.lengt
 function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[];
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
-  if(ordenCat==="nuevo")return[...L].sort((a,b)=>nuevo(a)-nuevo(b));
+  if(ordenCat==="nuevo")return[...L].reverse().sort((a,b)=>nuevo(a)-nuevo(b));
   const cp=p=>(typeof CAM_PRIMERO!=="undefined"?CAM_PRIMERO.indexOf(p.slug)+1:0)||99;
   return[...L].sort((a,b)=>((mv.indexOf(a.slug)+1||99)-(mv.indexOf(b.slug)+1||99))||(cp(a)-cp(b))||((b.antes>b.precio)-(a.antes>a.precio)))}
 function vistaCategoria(id){
@@ -513,6 +514,7 @@ const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?pre
 function vistaFicha(s){
   if(/en-catalogo/.test(document.body.className))retorno=lugar();
   const p=porSlug(s);if((s==="animalitos"&&tarjAni().length)||esAni(p))return vistaAnimalitos(p);
+  const ge=eligeDe(p)||ELIGE.find(g=>g.id===s);if(ge&&eligeL(ge).length)return vistaElige(ge,p);
   if(!p){location.hash="";return}
   if(p.slug!==s){embReemplaza("#p/"+p.slug);return}   // oculto → el que se vende
   if(landingCam(p))return vistaCamJug(p);
@@ -561,15 +563,15 @@ function vistaFicha(s){
     <p>No es un cuadro que compraste: <b>es uno que hiciste</b>.</p>
     <button class="btn-grande oro cta-medio" data-cta>${of?txtOf:emb?txtEmb(p,cant):`Lo quiero · ${p.precio?clp(p.precio):""}`}</button></div></div>
   <div class="bloque split inv"><div>${fotoO("pared","[Foto: el escudo colgado en una pared]")}</div><div><h3>Del porte de un póster</h3><p>${p.tam?`Armado mide <b>${esc(p.tam)}</b>${pz?`, con más de ${pz} piezas`:""}.`:""} Se ve desde la puerta, en tu pieza, el living o la oficina.</p></div></div>
-  <div class="bloque split"><div>${pl?`<div class="placeholder video" style="aspect-ratio:1/1">[Aquí va el timelapse del armado, 15 a 20 s, sin sonido. Ya existe en los reels de Colo-Colo]</div>`:`<div class="placeholder video">[Video corto del armado, 15 a 20 s, vertical]</div>`}</div><div><h3>Una tarde de panorama</h3><p>Son 2 a 3 horas: solo, en familia o con amigos. Vas fila por fila con el instructivo impreso y ves cómo aparece tu escudo.</p></div></div>
+  <div class="bloque split"><div>${pl?`<div class="placeholder video" style="aspect-ratio:1/1">[Aquí va el timelapse del armado, 15 a 20 s, sin sonido. Ya existe en los reels de Colo-Colo]</div>`:`<div class="placeholder video">[Video corto del armado, 15 a 20 s, vertical]</div>`}</div><div><h3>Una tarde de panorama</h3><p>Son 2 a 3 horas: solo, en familia o con amigos. Vas fila por fila con la grilla de armado y ves cómo aparece tu escudo.</p></div></div>
   <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">
     <div><i>⚽</i><b>Para ti, hincha</b>Tu escudo en tu pieza, armado con tus manos.</div>
     <div><i>🎁</i><b>Para regalar</b>Al papá, la pareja o el amigo más ${h?esc(h[0]):"hincha"}. Se lo mandamos directo.</div>
     <div><i>👨‍👧</i><b>Para armar juntos</b>Una tarde con tus hijos sin pantallas, y algo que queda colgado.</div>
     <div><i>🏆</i><b>Para tu colección</b>Escudo, camisetas con nombre y figuras, todo en un envío.</div></div></div>`:""}
   <div class="bloque split inv"><div>${fotoO("caja","[Foto de la caja abierta]")}</div><div><h3>Lo que llega en la caja</h3><div class="caja">
-    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Instructivo impreso, paso a paso</div>
-    <div><b>➕</b>Piezas de repuesto</div><div><b>🪝</b>Tarjeta para armar el gancho con las mismas piezas</div></div></div></div>
+    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla: sigue el patrón y ármalo</div>
+    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar y colgar + misiones con premio</div></div></div></div>
   ${h&&(pl||!FINAL)?`<div class="bloque"><h3>Para el ${esc(h[0])}</h3><p>${pl?esc(pl.hincha):"[2 o 3 líneas para el hincha: un recuerdo, una gesta, lo que se siente.]"}</p></div>`:""}
   <div class="bloque"><h3>Ya lo armaron</h3>
     <div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${nEsc}</b>escudos para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div>
@@ -577,7 +579,7 @@ function vistaFicha(s){
       <p class="cita-grande">«${esc(pl.cita)}»<small>Cliente de Áureo, por WhatsApp</small></p>`:
       `<div class="clientes"><div class="placeholder">[Foto cliente 1]</div><div class="placeholder">[Foto cliente 2]</div><div class="placeholder">[Foto cliente 3]</div></div><p class="cita">[Frase real de un cliente, con su permiso]</p>`}</div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
-    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. El instructivo va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
     <details><summary>¿No es caro para unas piezas?</summary><p>${pz?`Son más de ${pz} piezas, `:""}2 a 3 horas de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo hiciste tú.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento. ¿Apurado? Al final puedes pasar tu pedido adelante en la fila de despacho.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
@@ -593,7 +595,7 @@ function vistaFicha(s){
     <a class="avisame" target="_blank" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a></div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
     <details><summary>¿Viene armado?</summary><p>No: lo armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
-    <details><summary>¿Cómo se cuelga?</summary><p>Viene una tarjeta que enseña a armar el gancho con las mismas piezas.</p></details>
+    <details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>
     <details><summary>¿Cuánto demora en llegar?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte (Arica a Coquimbo) y sur (Araucanía a Los Lagos) 3 a 6, Aysén y Magallanes 5 a 10.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>Lo mandamos directo a quien lo recibe. Márcalo al completar tus datos.</p></details></div>
@@ -670,19 +672,19 @@ function vistaCamJug(p){
     <div class="cp-tabla">${V.map(v=>`<button class="cp-fila${v.s===p.slug?" sel":""}" data-var="${v.s}"><b>${esc(v.l)}</b><span>${esc(v.p.tam||"")}</span><small>${v.pz?`+${v.pz} piezas`:""}</small><em>${clp(v.p.precio)}</em></button>`).join("")}</div></div>
   <div class="bloque"><h3>Así de fácil</h3><div class="cp-pasos">
     <div><i>1</i><b>Eliges el tamaño</b>Lo pides aquí y lo confirmas con nosotros por WhatsApp.</div>
-    <div><i>2</i><b>Te llega la caja</b>Piezas separadas por color, instructivo impreso y piezas de más.</div>
+    <div><i>2</i><b>Te llega la caja</b>Piezas separadas por color, grilla de armado y piezas de más.</div>
     <div><i>3</i><b>La armas y la cuelgas</b>Fila por fila. El gancho se arma con las mismas piezas.</div></div>
     ${cta("Lo quiero · "+clp(p.precio))}</div>
   <div class="bloque"><h3>¿Para quién es?</h3><div class="quien">${L.quien.map(([i,b,t])=>`<div><i>${i}</i><b>${esc(b)}</b>${esc(t)}</div>`).join("")}</div></div>
   ${otra&&otra.precio?`<div class="bloque"><h3>Mejor de a dos</h3><p>Llevando la de ${esc(L.parNom)} del mismo tamaño, el par sale ${clp(dPar)} menos. Si las agregas por separado, el descuento igual se aplica solo.</p>
     <div class="otros">${[otra,pack].filter(x=>x&&x.precio).map(tarjeta).join("")}</div></div>`:""}
   <div class="bloque split inv"><div><img class="foto-bloque" src="landing/colo-colo/caja.jpg" alt="La caja abierta con las piezas separadas por color" loading="lazy"></div><div><h3>Lo que llega en la caja</h3><div class="caja">
-    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Instructivo impreso, paso a paso</div>
-    <div><b>➕</b>Piezas de repuesto</div><div><b>🪝</b>Tarjeta para armar el gancho con las mismas piezas</div></div></div></div>
+    <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla: sigue el patrón y ármalo</div>
+    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar y colgar + misiones con premio</div></div></div></div>
   <div class="bloque"><h3>Ya armaron con Áureo</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${V.length}</b>tamaños para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div></div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
     <details open><summary>¿Se parece a la de verdad?</summary><p>${esc(L.version)} En los tamaños más grandes, el nombre y el número salen más gruesos y con más detalle.</p></details>
-    <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. El instructivo va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
     <details><summary>¿No es caro para unas piezas?</summary><p>${yo.pz?`Son más de ${yo.pz} piezas, `:""}una tarde de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo armaste tú.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
@@ -697,7 +699,7 @@ function vistaCamJug(p){
     <p><a href="${INSTAGRAM}" target="_blank" rel="noopener">Míranos en Instagram @aureo.cl →</a></p></div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
     <details><summary>¿Viene armada?</summary><p>No: la armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
-    <details><summary>¿Cómo se cuelga?</summary><p>Viene una tarjeta que enseña a armar el gancho con las mismas piezas.</p></details>
+    <details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>La mandamos directo a quien la recibe. Márcalo al completar tus datos.</p></details></div>
   </div>
@@ -713,6 +715,42 @@ function vistaCamJug(p){
   Vw.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{agregar(p.slug,cant,true);fijarMeta();embApaga();paso=0;location.hash="#pedido"});
   const bp=Vw.querySelector("[data-par]");if(bp)bp.onclick=()=>{agregar(p.slug,1,true);agregar(otra.slug,1,true);medir("OfertaAceptada",{oferta:"par-camisetas"});fijarMeta();embApaga();paso=0;location.hash="#pedido"};
   transiciones();
+}
+
+/* ---------- Ficha de un grupo a elección (Caro, 25-dic-2026: donas, autitos, frutas y verduras, comidas) ----------
+   Se toca la que guste, se pueden mezclar y repetir; cada una entra al carro como producto a su precio, sin pack.
+   El link de una figura (#p/dona-frutilla-mini) abre su grupo con esa ya elegida. */
+let eliSel={},eliG="";
+function vistaElige(g,p0){
+  const L=eligeL(g),t=eligeTarj(g),una=g.g==="a"?"una":"uno";if(eliG!==g.id){eliG=g.id;eliSel={}}
+  modo("en-ficha",g.tema);window.scrollTo({top:0,behavior:"instant"});medir("ViewContent",{content_name:g.tema+" mini",value:p0?p0.precio:t.precio,currency:"CLP"});
+  const n=()=>Object.values(eliSel).reduce((a,b)=>a+b,0),tot=()=>L.reduce((a,p)=>a+p.precio*(eliSel[p.slug]||0),0);
+  if(p0&&eligeDe(p0)===g&&!n())eliSel={[p0.slug]:1};
+  const otros=visibles().filter(x=>x.cat==="Figuras 3D mini"&&x.slug!==g.id&&x.precio).sort((a,b)=>(b.eli||b.ani||0)-(a.eli||a.ani||0)).slice(0,8);
+  const v=document.getElementById("vista");
+  v.innerHTML=`<div class="ficha ficha-ani">
+  <div class="f-top"><div class="f-galeria"><div class="f-hero"><img src="${t.foto}" alt="${esc(g.tema)} en mini bloques"></div></div>
+    <div class="f-info"><div class="eyebrow">Figuras 3D mini</div><h1 class="serif">${g.tit}</h1>
+      <div class="datos"><span class="dato dato-dim">🧊 Figura 3D</span><span class="dato">📏 ${g.tam}</span><span class="dato">Desde ${clp(t.precio)} cada ${una}</span></div>
+      <div class="v-tit" style="margin-top:18px">Elige cuáles <span class="ani-cuenta" data-ac></span></div>
+      <p class="nota" style="margin:2px 0 0">Toca ${g.g==="a"?"la":"el"} que te guste. Puedes mezclar y repetir.</p>
+      <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b><span class="eli-pr">${clp(p.precio)}</span><small class="eli-tam">${esc(p.tam)}</small></button>
+        <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar ${g.g==="a"?"otra":"otro"} ${esc(p.nombre)}">+</button></div></div>`).join("")}</div>
+      <div class="cta-info"><button class="btn-grande" data-acta></button></div>
+      <ul class="confianza"><li>📦 Cada ${una} llega con sus piezas y su grilla de armado</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
+    </div></div>
+  <div class="bloque faq"><h3>Preguntas</h3>
+    <details><summary>¿Vienen armad${g.g}s?</summary><p>No: ${g.g==="a"?"las":"los"} armas tú, capa por capa, con la grilla de armado. Esa es la gracia.</p></details>
+    <details><summary>¿Cuánto sale el envío?</summary><p>En Santiago es gratis desde ${clp(GRATIS_DESDE)} y a todo Chile desde ${clp(GRATIS_CHILE)}. Bajo eso, lo ves en tu pedido antes de confirmar.</p></details></div>
+  ${otros.length?`<div class="bloque"><h3>También te puede gustar</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
+  </div><div class="barra-fija"><button class="btn-grande" data-acta></button></div>`;
+  const pinta=()=>{const k=n();v.querySelector("[data-ac]").textContent=k;
+    v.querySelectorAll(".ani").forEach(a=>{const c=eliSel[a.dataset.a]||0;a.classList.toggle("en",c>0);a.querySelector(".cant span").textContent=c});
+    v.querySelectorAll("[data-acta]").forEach(b=>{b.disabled=!k;b.textContent=k?`Agregar al pedido · ${clp(tot())}`:`Elige tu ${g.una}`})};
+  v.querySelectorAll("[data-as]").forEach(b=>b.onclick=()=>{eliSel[b.dataset.as]=(eliSel[b.dataset.as]||0)+1;pinta()});
+  v.querySelectorAll("[data-ar]").forEach(b=>b.onclick=()=>{const s=b.dataset.ar;if(eliSel[s]&&--eliSel[s]<1)delete eliSel[s];pinta()});
+  v.querySelectorAll("[data-acta]").forEach(b=>b.onclick=()=>{Object.entries(eliSel).forEach(([s,c])=>agregar(s,c,true));eliSel={};fijarMeta();paso=0;location.hash="#pedido"});
+  pinta();
 }
 
 /* ---------- Ficha «Animalitos» (Caro, 24-dic-2026) ----------
@@ -737,10 +775,10 @@ function vistaAnimalitos(p0){
       <div class="ani-grilla">${L.map(p=>`<div class="ani" data-a="${p.slug}"><button class="ani-ft" data-as="${p.slug}" aria-label="Agregar ${esc(p.nombre)}">${img(p)}<b>${esc(p.nombre.replace(/ mini$/,""))}</b></button>
         <div class="cant"><button data-ar="${p.slug}" aria-label="Quitar ${esc(p.nombre)}">−</button><span></span><button data-as="${p.slug}" aria-label="Agregar otro ${esc(p.nombre)}">+</button></div></div>`).join("")}</div>
       <div class="cta-info"><button class="btn-grande" data-acta></button></div>
-      <ul class="confianza"><li>📦 Cada animalito llega con sus piezas y su instructivo impreso</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
+      <ul class="confianza"><li>📦 Cada animalito llega con sus piezas y su grilla de armado</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
-    <details><summary>¿Vienen armados?</summary><p>No: los armas tú, capa por capa, con el instructivo impreso. Esa es la gracia.</p></details>
+    <details><summary>¿Vienen armados?</summary><p>No: los armas tú, capa por capa, con la grilla de armado. Esa es la gracia.</p></details>
     <details><summary>¿Puedo llevar más de 8?</summary><p>Sí. Al agregar más, el descuento de los packs se suma solo en tu pedido (12 = pack de 8 + pack de 4).</p></details></div>
   ${otros.length?`<div class="bloque"><h3>También te puede gustar</h3><div class="otros">${otros.map(tarjeta).join("")}</div></div>`:""}
   </div><div class="barra-fija"><button class="btn-grande" data-acta></button></div>`;
