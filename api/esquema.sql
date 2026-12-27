@@ -109,6 +109,8 @@ CREATE TABLE IF NOT EXISTS solicitudes (
   tipo TEXT NOT NULL,                  -- mascota | logo
   que TEXT NOT NULL,                   -- nombre de la mascota o del club
   especie TEXT,                        -- Perro | Gato | Club | Empresa…
+  cantidad INTEGER NOT NULL DEFAULT 1, -- cuántas mascotas (1 a 4)
+  mascotas TEXT,                       -- con 2 o más: JSON [{nombre, tipo}], la primera es la de «que»
   es_regalo INTEGER NOT NULL DEFAULT 0, para_quien TEXT,
   para_cuando TEXT,                    -- sin-apuro | 2-semanas | 1-mes | fecha | vacío
   fecha TEXT,                          -- 'AAAA-MM-DD' solo si eligió «Tengo fecha»

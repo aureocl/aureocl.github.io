@@ -719,7 +719,7 @@ async function crearTablasSolicitudes(env) {
   await env.DB.batch([
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS solicitudes (
       id TEXT PRIMARY KEY, llave TEXT NOT NULL UNIQUE, creado TEXT NOT NULL, tipo TEXT NOT NULL, que TEXT NOT NULL, especie TEXT,
-      es_regalo INTEGER NOT NULL DEFAULT 0, para_quien TEXT, para_cuando TEXT, fecha TEXT, nombre TEXT NOT NULL, telefono TEXT NOT NULL,
+      cantidad INTEGER NOT NULL DEFAULT 1, mascotas TEXT, es_regalo INTEGER NOT NULL DEFAULT 0, para_quien TEXT, para_cuando TEXT, fecha TEXT, nombre TEXT NOT NULL, telefono TEXT NOT NULL,
       region TEXT, comuna TEXT, origen TEXT, estado TEXT NOT NULL DEFAULT 'nueva', nota TEXT, avisado TEXT, actualizado TEXT NOT NULL)`),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS solicitudes_creado ON solicitudes(creado)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS solicitud_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, solicitud_id TEXT NOT NULL, cuando TEXT NOT NULL,
@@ -744,7 +744,9 @@ async function crearSolicitud(req, env, cors) {
   const k = p.cliente || {}, tel = txt(k.tel, 30);
   if (!txt(p.que) || !txt(k.nombre) || tel.replace(/\D/g, '').length < 8 || !txt(k.region) || !txt(k.comuna)) return mal('faltan datos');
   const cuando = Object.prototype.hasOwnProperty.call(CUANDO_S, p.paraCuando) ? p.paraCuando : null;
-  const c = { tipo: p.rama, que: txt(p.que, 60), especie: txt(p.especie, 20) || null, es_regalo: p.esRegalo ? 1 : 0, para_quien: (p.esRegalo && txt(p.paraQuien, 60)) || null,
+  // Varias mascotas (máx. 4): la primera es la de «que»; las demás pueden venir sin nombre.
+  const varias = p.rama === 'mascota' && Array.isArray(p.mascotas) ? p.mascotas.slice(0, 4).map(m => ({ nombre: txt(m && m.nombre, 40), tipo: m && ['Perro', 'Gato', 'Otro'].includes(m.tipo) ? m.tipo : '' })) : [];
+  const c = { tipo: p.rama, que: txt(p.que, 60), especie: txt(p.especie, 20) || null, cantidad: Math.max(1, varias.length), mascotas: varias.length > 1 ? JSON.stringify(varias) : null, es_regalo: p.esRegalo ? 1 : 0, para_quien: (p.esRegalo && txt(p.paraQuien, 60)) || null,
     para_cuando: cuando, fecha: cuando === 'fecha' && fechaReal(p.fecha) ? p.fecha : null, nombre: txt(k.nombre, 80), telefono: tel, region: txt(k.region, 60), comuna: txt(k.comuna, 80) };
   const col = Object.keys(c), ahora = ahoraChile();
 
@@ -812,7 +814,7 @@ async function listarSolicitudes(env) {
   const { results: cf } = await env.DB.prepare("SELECT k, v FROM config WHERE k IN ('ap_diseno', 'ap_armado', 'ap_margen')").all();
   const config = {}, hoy = ahoraChile().slice(0, 10);
   DIAS_S.forEach(x => { const f = cf.find(y => y.k === 'ap_' + x); config[x] = f && f.v !== '' ? Number(f.v) : null; });
-  const { results } = await env.DB.prepare(`SELECT id, creado, tipo, que, especie, es_regalo, para_quien, para_cuando, fecha, nombre, telefono, region, comuna, origen, estado, nota, avisado
+  const { results } = await env.DB.prepare(`SELECT id, creado, tipo, que, especie, cantidad, mascotas, es_regalo, para_quien, para_cuando, fecha, nombre, telefono, region, comuna, origen, estado, nota, avisado
       FROM solicitudes ORDER BY creado DESC LIMIT 2000`).all();
   const { results: ca } = await env.DB.prepare('SELECT solicitud_id, cuando, quien, detalle FROM solicitud_cambios ORDER BY id DESC LIMIT 8000').all();
   const h = {};

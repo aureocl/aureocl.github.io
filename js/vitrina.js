@@ -779,8 +779,33 @@ const apEntrada=p=>!p||p.cat!=="Personalizados"?"":esMascota(p)?(p.precio?"masco
 const AP_IMG=LANDING_BASE+"a-pedido/";
 const apFoto=(f,w,h,alt,cls,ya)=>`<img class="${cls||""}" src="${AP_IMG}${f}.jpg" width="${w}" height="${h}" alt="${alt}"${ya?"":` loading="lazy"`}>`;
 const apParAlt=que=>`${que}: a la izquierda la imagen que nos llegó, a la derecha el diseño en mini bloques`;
-const apPar=(n,que,cls,ya)=>apFoto("par-"+n,1000,533,apParAlt(que),cls,ya);
 const apParImg=(img,que)=>`<img src="${esc(img)}" width="1000" height="533" alt="${esc(apParAlt(que))}" loading="lazy">`;
+/* Rotador de pares (MASCOTA_PARES y LOGO_EJEMPLOS, config.js): uno cada 3 s con fundido. El alto queda reservado. La primera imagen carga al tiro;
+   las demás recién cuando terminó de cargar la página, y la que no carga se salta. Tocar la imagen (o ⏸) lo pausa. Con «reducir movimiento»
+   no avanza solo: se pasa con los puntitos o tocando la imagen. Con un solo par es la imagen fija de siempre. */
+const AP_CADA=3000;
+const apQuieto=()=>!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+const apLamina=(x,i)=>{const s=i?"data-src":"src",c=i?"":" principal",alt=esc(apParAlt(x.que||"Tu mascota"));
+  return x.img?`<img class="ap-comp${c}" ${s}="${esc(x.img)}" width="1000" height="533" alt="${alt}">`
+    :`<div class="ap-dupla"><figure><img class="${c.trim()}" ${s}="${esc(x.foto)}" width="600" height="600" alt="${alt}"><figcaption>Así nos llegó</figcaption></figure><i aria-hidden="true">→</i><figure><img ${s}="${esc(x.armada)}" width="600" height="600" alt=""><figcaption>Así quedó en mini bloques</figcaption></figure></div>`};
+const apRota=L=>L.length<2?`<div class="ap-marco"><div class="ap-lam on">${apLamina(L[0],0)}</div></div>`
+  :`<div class="ap-rota" role="group" aria-label="Ejemplos: así nos llegó y así quedó"><div class="ap-marco">${L.map((x,i)=>`<div class="ap-lam${i?"":" on"}" aria-hidden="${i?"true":"false"}">${apLamina(x,i)}</div>`).join("")}</div>
+    <div class="ap-puntos">${apQuieto()?"":`<button type="button" data-pausa aria-label="Pausar">⏸</button>`}${L.map((x,i)=>`<button type="button" class="pt${i?"":" on"}" data-pt="${i}" aria-label="Ver el ejemplo ${i+1} de ${L.length}"></button>`).join("")}<span aria-hidden="true">${esc(L[0].nombre||"")}</span></div></div>`;
+let apReloj=0;
+function apGira(L){
+  clearInterval(apReloj);const R=document.querySelector("#vista .ap-rota");if(!R)return;
+  const lam=[...R.querySelectorAll(".ap-lam")],pt=[...R.querySelectorAll("[data-pt]")],nom=R.querySelector(".ap-puntos span"),bp=R.querySelector("[data-pausa]"),quieto=apQuieto();let en=0,pausa=false;
+  const carga=()=>{if(R.isConnected)R.querySelectorAll("[data-src]").forEach(i=>{i.src=i.dataset.src;i.removeAttribute("data-src")})};
+  const lista=i=>[...lam[i].querySelectorAll("img")].every(x=>!x.dataset.src&&x.complete&&x.naturalWidth>0);
+  const ve=i=>{en=i;lam.forEach((x,j)=>{x.classList.toggle("on",j===i);x.setAttribute("aria-hidden",String(j!==i))});pt.forEach((x,j)=>x.classList.toggle("on",j===i));nom.textContent=L[i].nombre||""};
+  const sigue=()=>{for(let k=1;k<lam.length;k++){const i=(en+k)%lam.length;if(lista(i)){ve(i);return}}};
+  const reloj=()=>{clearInterval(apReloj);if(!pausa&&!quieto)apReloj=setInterval(()=>{if(!R.isConnected){clearInterval(apReloj);return}if(!document.hidden)sigue()},AP_CADA)};
+  const para=si=>{pausa=si;if(bp){bp.textContent=si?"▶":"⏸";bp.setAttribute("aria-label",si?"Seguir":"Pausar")}reloj()};
+  R.querySelector(".ap-marco").onclick=()=>{if(quieto)sigue();else para(!pausa)};
+  if(bp)bp.onclick=()=>para(!pausa);
+  pt.forEach((b,i)=>b.onclick=()=>{carga();para(true);ve(i)});
+  if(document.readyState==="complete")carga();else window.addEventListener("load",carga,{once:true});
+  reloj()}
 /* Precio de la mascota: el rango de MASCOTA_RANGO (config.js). Sin confirmar: amarillo en vista previa; en la web pública, el de la planilla. */
 const apRangoSi=()=>MASCOTA_RANGO.confirmado||VISTA_PREVIA;
 const apRango=p=>{if(!apRangoSi())return clp(p.precio);const t=`${clp(MASCOTA_RANGO.desde)} a ${clp(MASCOTA_RANGO.hasta)}`;return MASCOTA_RANGO.confirmado?t:`<mark class="ap-falta">${t}</mark>`};
@@ -795,6 +820,25 @@ const apDib=(que,modo)=>{const D=AP_DIB[que],g={si:D,oscura:`<g opacity=".22">${
   return `<svg viewBox="0 0 120 90" aria-hidden="true"><path fill="${modo==="oscura"?"#17191d":"#e6eef3"}" d="M0 0h120v90H0z"/>${modo==="si"?`<circle cx="106" cy="13" r="7" fill="#f6c445"/>`:""}${g}</svg>`};
 const apFig=([que,modo,txt])=>`<figure class="${modo==="si"?"si":"no"}">${apDib(que,modo)}<figcaption><b>${modo==="si"?"✓":"✕"}</b> ${txt}</figcaption></figure>`;
 const apFigFoto=f=>`<figure class="${f.ok?"si":"no"}"><img src="${esc(f.img)}" width="400" height="300" alt="${f.ok?"Así sí":"Así no"}: ${esc(f.txt)}" loading="lazy"><figcaption><b>${f.ok?"✓":"✕"}</b> ${esc(f.txt)}</figcaption></figure>`;
+/* Varias mascotas (hasta 4). d.nombre y d.tipo son de la primera; d.mas = las demás [{nombre,tipo}], con nombre opcional y el tipo de la primera
+   mientras no lo cambie. Si baja el contador, lo escrito queda guardado por si lo vuelve a subir. */
+const AP_MAX=4;
+const apN=d=>Math.min(AP_MAX,Math.max(1,d.cant||1));
+const apTodas=d=>{const m=d.mas||[],r=[{nombre:d.nombre,tipo:d.tipo}];for(let i=1;i<apN(d);i++){const x=m[i-1]||{};r.push({nombre:x.nombre||"",tipo:x.tipo||d.tipo})}return r};
+const apY2=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" y "+l[l.length-1];
+const apNombres=d=>apY2(apTodas(d).map(x=>`${x.nombre||"otra, sin nombre"} (${x.tipo.toLowerCase()})`));
+/* Escalera del abono (MASCOTA_ESCALERA). Sin confirmar: en pantalla solo en vista previa, en amarillo; en el mensaje, nunca. */
+const apEscSi=()=>MASCOTA_ESCALERA.confirmado||VISTA_PREVIA;
+const apEscM=t=>MASCOTA_ESCALERA.confirmado?t:`<mark class="ap-falta">${t}</mark>`;
+const apEscDe=i=>{const a=MASCOTA_ESCALERA.abono;return a[Math.min(i,a.length-1)]};
+const apEscTotal=n=>{let t=0;for(let i=0;i<n;i++)t+=apEscDe(i);return t};
+const AP_ORD=["","segunda","tercera","cuarta"];
+function apBeneficio(n){
+  const g=[],l=[],base=apEscDe(0);
+  if(apEscSi()){for(let i=1;i<n;i++){const v=apEscDe(i),u=g[g.length-1];if(v>=base)continue;if(u&&u.v===v)u.q.push("la "+AP_ORD[i]);else g.push({v:v,q:["la "+AP_ORD[i]]})}
+    g.forEach(x=>l.push(apEscM(`Por ${apY2(x.q)}, el abono de diseño es ${clp(x.v)}${x.q.length>1?" cada una":""} en vez de ${clp(base)}.`)))}
+  if(MASCOTA_ESCALERA.descPorMascota)l.push(`−${clp(MASCOTA_ESCALERA.descPorMascota)} en cada mascota adicional.`);
+  return `<b>🐾 Cuéntanos de cada una.</b>${l.length?" "+l.join(" "):""}`}
 const apFigs=(T,bien)=>{const F=(T.fotos||[]).filter(f=>!!f.ok===bien);return F.length?F.map(apFigFoto):(bien?T.si:T.no).map(apFig)};
 const apGuia=T=>`<div class="ap-guia"><ul>${T.guia.map(x=>`<li>${x}</li>`).join("")}</ul><p class="ap-asi">Así sí</p><div class="ap-dibs">${apFigs(T,true).join("")}</div><p class="ap-asi">Así no</p><div class="ap-dibs ap-3">${apFigs(T,false).join("")}</div></div>`;
 const AP_FAQ={
@@ -805,7 +849,7 @@ const AP_FAQ={
 const AP_TXT={
   mascota:{paso:"Tu mascota",etapas:["nombre","datos","imagen"],regalo:true,fotos:MASCOTA_GUIA_FOTO,boton:"La quiero en mini bloques",
     ceja:"El regalo que nadie más tiene",titulo:"Regálale su mascota<br>en mini bloques",bajada:"O date el gusto con la tuya. Pasa de una foto en el celular a la pared, armada pieza por pieza.",
-    hero:()=>apPar(6,"Un perro blanco y negro","principal",true),precio:p=>`<b>${apRango(p)}</b>${apRangoSi()?`<span class="ap-seg">según el tamaño</span>`:""}`,
+    pares:MASCOTA_PARES,varias:true,precio:p=>`<b>${apRango(p)}</b>${apRangoSi()?`<span class="ap-seg">según el tamaño</span>`:""}`,
     prueba:()=>`<h3>Así se vería en la pared</h3><figure class="ap-fig ap-casa">${apFoto("mascota-colgada",900,1125,"Mascota en mini bloques colgada en la pared de un living")}<figcaption>Imagen referencial</figcaption></figure>`,
     pasosTit:"Así la diseñamos",
     pasos:[["📸","Tómale una foto a la mascota","Con el celular sirve, o usa una que ya tengas. Fíjate en esto:",1],["💬","Nos la mandas por WhatsApp","La miramos y te decimos si es factible diseñarla."],["✏️","Si se puede, partimos a diseñar","Para ver tu diseño solo abonas $ABONO, y se descuentan del total. Lo ves antes de comprarlo."],
@@ -820,13 +864,16 @@ const AP_TXT={
     faq:[["¿La pueden mandar directo?","Sí, la mandamos directo a quien la recibe. Nos dices a dónde en el chat."],AP_FAQ.abono,["¿Se puede con cualquier foto?","Casi. Mándanos la foto y te decimos si se puede."],AP_FAQ.noSe,AP_FAQ.armado,AP_FAQ.muestra],
     preg:{tit:"Cuéntanos de tu mascota",campo:"Nombre de la mascota",ph:"Ej.: Polo",tipos:["Perro","Gato","Otro"],ico:["🐶","🐱","🐾"]},
     tit2:"¿Tienes la foto a mano?",sirve:"Con buena luz, bien enfocada, sin filtros y donde se le vea bien la cara.",
-    res:(p,d)=>[["Mascota",esc(d.nombre)+" · "+esc(d.tipo)],["Para regalo",d.regalo?"Sí"+(d.para?", para "+esc(d.para):""):"No"]].concat(apCuandoRes(d),[["Precio",apRango(p)+(apRangoSi()?", según el tamaño":"")]]),
+    res:(p,d)=>[apN(d)>1?["Mascotas",esc(apNombres(d))]:["Mascota",esc(d.nombre)+" · "+esc(d.tipo)],["Para regalo",d.regalo?"Sí"+(d.para?", para "+esc(d.para):""):"No"]].concat(apCuandoRes(d),[["Precio",apRango(p)+(apN(d)>1?" cada una":"")+(apRangoSi()?", según el tamaño":"")]]),
     chat:["Mandas la foto","Te decimos si se puede","Abonas $ABONO por el diseño (se descuentan del total)","Te mandamos 3 diseños, en 3 tamaños, y eliges el que más te guste"],
     boton2:"Seguir por WhatsApp y mandar la foto",
-    wa:d=>["Hola! Quiero una mascota en mini bloques."].concat(apNum("mascota"),["",`- Mascota: ${d.nombre} (${d.tipo.toLowerCase()})`,`- Para regalo: ${d.regalo?"sí"+(d.para?", para "+d.para:""):"no"}`],apCuandoWA(d),["- Les mando la foto por aquí.","","Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?"]).join("\n")},
+    /* Con 2 o más, la última pantalla habla en plural */
+    plural:d=>({tit2:"¿Tienes las fotos a mano?",boton2:"Seguir por WhatsApp y mandar las fotos",no2:"Todavía no las tengo",
+      chat:["Mandas una foto de cada una","Te decimos si se puede",apEscSi()?`Abonas ${apEscM(clp(apEscTotal(apN(d))))} por el diseño de las ${apN(d)} (se descuentan del total)`:`Abonas por el diseño (se descuenta del total). Cuánto sería por las ${apN(d)}, te lo decimos en el chat`,"Te mandamos 3 diseños, en 3 tamaños, y eliges el que más te guste"]}),
+    wa:d=>[apN(d)>1?`Hola! Quiero ${apN(d)} mascotas en mini bloques.`:"Hola! Quiero una mascota en mini bloques."].concat(apNum("mascota"),["",apN(d)>1?`- Mascotas: ${apNombres(d)}`:`- Mascota: ${d.nombre} (${d.tipo.toLowerCase()})`,`- Para regalo: ${d.regalo?"sí"+(d.para?", para "+d.para:""):"no"}`],apCuandoWA(d),[apN(d)>1?"- Les mando las fotos por aquí.":"- Les mando la foto por aquí.","",apN(d)<2?"Sé que se parte con un abono de $ABONO por el diseño, que se descuenta del total. ¿Cómo seguimos?":MASCOTA_ESCALERA.confirmado?`Sé que se parte con un abono de ${clp(apEscTotal(apN(d)))} por el diseño de las ${apN(d)}, que se descuenta del total. ¿Cómo seguimos?`:`Sé que se parte con un abono por el diseño, que se descuenta del total. ¿Cuánto sería por las ${apN(d)}?`]).join("\n")},
   logo:{paso:"Tu diseño",etapas:["nombre","datos","imagen"],boton:"Quiero el mío",
     ceja:"Tu escudo, tu logo, tu mascota",titulo:"Si existe,<br>lo armamos",bajada:"Mándanos la imagen y la pasamos a mini bloques. Tú lo armas en casa.",
-    hero:()=>apPar(1,"Escudo de una escuela","principal",true),precio:()=>`<b>Desde ${clp(A_PEDIDO.desde)}</b>`,
+    pares:LOGO_EJEMPLOS.slice(-1).concat(LOGO_EJEMPLOS.slice(0,-1)),precio:()=>`<b>Desde ${clp(A_PEDIDO.desde)}</b>`,
     pasosTit:"Así lo diseñamos",
     pasos:[["🖼️","Busca tu escudo, insignia o logo","Una foto sirve. Fíjate en esto:",1],["💬","Nos lo mandas por WhatsApp","Lo miramos y te decimos si es factible diseñarlo."],["✏️","Si se puede, partimos a diseñar","Para ver tu diseño solo abonas $ABONO, y se descuentan del total. Lo ves antes de comprarlo."],
       ["🎨","Te mostramos cómo queda y cuánto sale","Mientras más detalle, más piezas y más valor. Lo decides antes de que armemos la caja."],["📦","Te llega la caja y lo armas tú","Con las piezas clasificadas por color y la lámina para armarlo, pieza por pieza."]],
@@ -873,8 +920,8 @@ function apSolicitud(e){
   const d=apDatos(e),que=d.tipo+"|"+d.nombre,o=(location.search.match(/[?&]o=([\w-]{1,30})/)||[])[1]||"";let s=apSol(e);
   if(!s.llave||(s.fin&&s.que!==que))s=AP.sol[e]={llave:apLlave()};
   s.que=que;apGuardar();
-  return{tipo:"solicitud",llave:s.llave,rama:e,que:d.nombre,especie:d.tipo,esRegalo:!!d.regalo,paraQuien:d.regalo?d.para:"",paraCuando:d.cuando||"",fecha:d.cuando==="fecha"&&apFecha(d)?d.fecha:"",
-    cliente:{nombre:apK.nom,tel:apK.tel,region:apK.reg,comuna:apK.com},origen:o}}
+  return Object.assign({tipo:"solicitud",llave:s.llave,rama:e,que:d.nombre,especie:d.tipo},AP_TXT[e].varias?{cantidad:apN(d),mascotas:apTodas(d)}:{},{esRegalo:!!d.regalo,paraQuien:d.regalo?d.para:"",paraCuando:d.cuando||"",fecha:d.cuando==="fecha"&&apFecha(d)?d.fecha:"",
+    cliente:{nombre:apK.nom,tel:apK.tel,region:apK.reg,comuna:apK.com},origen:o})}
 /* En segundo plano: el embudo sigue aunque falle. Reintenta como copiaCloudflare (3 s, 10 s, 30 s, 90 s); si se manda de nuevo, el anterior se bota. */
 function apEnvia(e,p,n,vez){
   if(VISTA_PREVIA){apSol(e).id="AP-PRUEBA";apGuardar();return}
@@ -892,7 +939,7 @@ function apLanding(p,e){
   modo("en-ficha",`Paso 1 de ${T.etapas.length+1} · ${T.paso}`);document.body.classList.add("embudo","emb-ap");
   medir("ViewContent",{content_name:p.nombre,value:p.precio||A_PEDIDO.desde,currency:"CLP"});apMide("EmbudoPaso",0,e);
   document.getElementById("vista").innerHTML=apAbono(`<div class="ficha ap">
-  <div class="f-top"><div class="f-galeria">${T.hero()}</div>
+  <div class="f-top"><div class="f-galeria">${apRota(T.pares)}</div>
     <div class="f-info"><div class="eyebrow">${T.ceja}</div><h1 class="serif">${T.titulo}</h1><p class="ap-bajada">${T.bajada}</p>
       <div class="f-precio">${T.precio(p)}</div></div></div>
   ${T.prueba?`<div class="bloque">${T.prueba()}</div>`:""}
@@ -909,19 +956,20 @@ function apLanding(p,e){
   <div class="bloque faq"><h3>Preguntas</h3>${T.faq.map(([q,r])=>`<details><summary>${q}</summary><p>${r}</p></details>`).join("")}
     <p class="ap-somos">Somos Javi y Caro: te atendemos por WhatsApp, de persona a persona.</p></div>
   </div><div class="barra-fija"><div class="emb-pie"><button class="btn-grande" data-cta>${T.boton}</button></div></div>`);
-  window.scrollTo({top:apY,behavior:"instant"});apY=0;
+  window.scrollTo({top:apY,behavior:"instant"});apY=0;apGira(T.pares);
   document.querySelector("#vista [data-cta]").onclick=()=>{apMide("EmbudoDecision",0,e,{decision:"sigue"});apY=window.scrollY;apSigue(p,e,1)};
 }
 /* Mascotas de ejemplo (MASCOTA_EJEMPLOS, config.js). La última tarjeta invita a la suya, así con un solo ejemplo no queda un hueco. */
 const apGaleria=()=>`<h3>Mascotas en mini bloques</h3><div class="ap-gal">${MASCOTA_EJEMPLOS.map(m=>`<figure><div class="ft"><img src="${esc(m.armada)}" width="600" height="600" alt="${esc(m.nombre)} en mini bloques" loading="lazy">${m.foto?`<img class="ori" src="${esc(m.foto)}" width="300" height="300" alt="La foto de ${esc(m.nombre)}" loading="lazy">`:""}</div><figcaption><b>${esc(m.nombre)}</b>${m.ejemplo?"<span>Ejemplo de diseño</span>":""}</figcaption></figure>`).join("")}<div class="ap-tuya"><b class="serif">¿Y la tuya?</b><span>Mándanos la foto</span></div></div>`;
 /* Las pantallas después de la landing. k = 1 es la primera; el título dice «Paso k+1 de N». */
 function apPaso(p,e,k){
-  const T=AP_TXT[e],et=T.etapas[k-1],d=apDatos(e),v=document.getElementById("vista"),Q=T.preg;
+  const T0=AP_TXT[e],d=apDatos(e),T=T0.plural&&apN(d)>1?Object.assign({},T0,T0.plural(d)):T0,et=T.etapas[k-1],v=document.getElementById("vista"),Q=T.preg;
   modo("en-pedido",`Paso ${k+1} de ${T.etapas.length+1} · ${et==="nombre"?"Cuéntanos":et==="datos"?"Tus datos":e==="mascota"?"La foto":"Tu imagen"}`);
   document.body.classList.add("embudo","emb-ap");window.scrollTo({top:0,behavior:"instant"});apMide("EmbudoPaso",k,e);
   let html="",si="",no="";
   if(et==="nombre"){html=`<h1 class="serif">${Q.tit}</h1><div class="ap-tipos" role="group" aria-label="Qué es">${Q.tipos.map((x,i)=>`<button type="button" class="op${d.tipo===x?" sel":""}" data-tipo="${x}" aria-pressed="${d.tipo===x}"><i>${Q.ico[i]}</i>${x}</button>`).join("")}</div>
-    <label class="campo">${Q.campo}<input data-campo="nombre" maxlength="40" autocomplete="off" placeholder="${Q.ph}" value="${esc(d.nombre)}"></label>${T.regalo?`
+    <label class="campo">${Q.campo}<input data-campo="nombre" maxlength="40" autocomplete="off" placeholder="${Q.ph}" value="${esc(d.nombre)}"></label>${T.varias?`
+    <div class="ap-cuantas"><span id="apCuantas">¿Cuántas mascotas?</span><div class="cant" role="group" aria-labelledby="apCuantas"><button type="button" data-cant="-1" aria-label="Una menos">−</button><span data-cuantas aria-live="polite"></span><button type="button" data-cant="1" aria-label="Una más">+</button></div></div><div data-mas></div>`:""}${T.regalo?`
     <label class="ap-regalo"><input type="checkbox" data-regalo${d.regalo?" checked":""}><span>🎁 Es para regalo</span></label>
     <label class="campo" data-para${d.regalo?"":" hidden"}>¿Para quién? (opcional)<input data-campo="para" maxlength="40" autocomplete="off" placeholder="Ej.: mi mamá" value="${esc(d.para)}"></label>`:""}
     <div class="ap-cuando" role="group" aria-label="¿Para cuándo lo necesitas? (opcional)"><p>¿Para cuándo lo necesitas? (opcional)</p><div>${AP_CUANDO.map(([c,x])=>`<button type="button" class="op${d.cuando===c?" sel":""}" data-cuando="${c}" aria-pressed="${d.cuando===c}">${x}</button>`).join("")}</div>
@@ -941,21 +989,29 @@ function apPaso(p,e,k){
     <div class="ap-chat"><b>Qué pasa ahora</b><ol>${T.chat.map(x=>`<li>${x}</li>`).join("")}</ol></div>
     <div id="waAviso"><div class="wa-box fallo" data-falla hidden><p class="wa-falla">⚠️ No se abrió WhatsApp.</p><a class="wa-alt" href="${esc(waURL(apAbono(T.wa(d)),"wame"))}">Prueba aquí</a>
       <div class="wa-copia"><button type="button" data-copiar>Copiar el mensaje</button><span>y pégalo en un chat con <b>${numeroWA()}</b></span></div></div></div>`;
-    si=`<button class="btn-grande wa" data-si>${T.boton2}</button>`;no=`<button class="no-gracias" data-no>Todavía no la tengo</button>`}
+    si=`<button class="btn-grande wa" data-si>${T.boton2}</button>`;no=`<button class="no-gracias" data-no>${T.no2||"Todavía no la tengo"}</button>`}
   v.innerHTML=apAbono(`<div class="wrap pedido ap-img">${html}<p class="ap-error" role="alert" hidden></p></div><div class="barra-fija">${embPie(si,no)}</div>`);
   const S=v.querySelector("[data-si]"),N=v.querySelector("[data-no]"),reg=v.querySelector("[data-regalo]"),err=v.querySelector(".ap-error");
   const falta=t=>{err.textContent=t;err.hidden=false};
   v.querySelectorAll("[data-campo]").forEach(c=>{c.oninput=()=>{d[c.dataset.campo]=c.value.replace(/\s+/g," ").trim();err.hidden=true;apGuardar()};c.onkeydown=ev=>{if(ev.key==="Enter")c.blur()}});
+  /* Las demás mascotas: un renglón por cada una (nombre opcional + qué es) */
+  const M=v.querySelector("[data-mas]");
+  const pintaMas=()=>{if(!M)return;const n=apN(d);v.querySelector("[data-cuantas]").textContent=n;v.querySelector('[data-cant="-1"]').disabled=n<2;v.querySelector('[data-cant="1"]').disabled=n>=AP_MAX;
+    M.innerHTML=n<2?"":apTodas(d).slice(1).map((x,i)=>`<div class="ap-otra"><label class="campo">Nombre de la ${AP_ORD[i+1]} (opcional)<input data-otra="${i}" maxlength="40" autocomplete="off" value="${esc(x.nombre)}"></label><select data-otipo="${i}" aria-label="Qué es la ${AP_ORD[i+1]}">${x.tipo?"":`<option value="">¿Qué es?</option>`}${Q.tipos.map(t=>`<option${t===x.tipo?" selected":""}>${t}</option>`).join("")}</select></div>`).join("")+`<p class="ap-benef">${apBeneficio(n)}</p>`;
+    const otra=i=>{d.mas=d.mas||[];while(d.mas.length<=i)d.mas.push({nombre:"",tipo:""});return d.mas[i]};
+    M.querySelectorAll("[data-otra]").forEach(c=>{c.oninput=()=>{otra(Number(c.dataset.otra)).nombre=c.value.replace(/\s+/g," ").trim();apGuardar()};c.onkeydown=ev=>{if(ev.key==="Enter")c.blur()}});
+    M.querySelectorAll("[data-otipo]").forEach(c=>c.onchange=()=>{otra(Number(c.dataset.otipo)).tipo=c.value;apGuardar()})};
+  v.querySelectorAll("[data-cant]").forEach(b=>b.onclick=()=>{d.cant=Math.min(AP_MAX,Math.max(1,apN(d)+Number(b.dataset.cant)));apGuardar();pintaMas()});pintaMas();
   if(reg)reg.onchange=()=>{d.regalo=reg.checked;v.querySelector("[data-para]").hidden=!d.regalo;apGuardar()};
   v.querySelectorAll("[data-tipo]").forEach(b=>b.onclick=()=>{d.tipo=b.dataset.tipo;err.hidden=true;apGuardar();
-    v.querySelectorAll("[data-tipo]").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",String(x===b))})});
+    v.querySelectorAll("[data-tipo]").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",String(x===b))});pintaMas()});
   /* Para cuándo: tocar el mismo botón lo desmarca (es opcional) */
   const F=v.querySelector("[data-fecha]");
   if(F){F.querySelector("input").onchange=ev=>{d.fecha=ev.target.value;apGuardar()};
     v.querySelectorAll("[data-cuando]").forEach(b=>b.onclick=()=>{d.cuando=d.cuando===b.dataset.cuando?"":b.dataset.cuando;F.hidden=d.cuando!=="fecha";apGuardar();
       v.querySelectorAll("[data-cuando]").forEach(x=>{const y=x.dataset.cuando===d.cuando;x.classList.toggle("sel",y);x.setAttribute("aria-pressed",String(y))})})}
   if(et==="nombre")S.onclick=()=>{if(!d.tipo){falta("Toca una de las opciones de arriba.");return}if(!d.nombre){falta("Escribe el nombre para seguir.");v.querySelector("[data-campo=nombre]").focus();return}
-    apMide("EmbudoDecision",k,e,Object.assign({decision:"sigue",tipo:d.tipo,conPlazo:!!d.cuando,plazo:d.cuando||""},T.regalo?{regalo:!!d.regalo}:{}));apSigue(p,e,k+1)};
+    apMide("EmbudoDecision",k,e,Object.assign({decision:"sigue",tipo:d.tipo,conPlazo:!!d.cuando,plazo:d.cuando||""},T.regalo?{regalo:!!d.regalo}:{},T.varias?{mascotas:apN(d)}:{}));apSigue(p,e,k+1)};
   else if(et==="datos"){
     const q=i=>document.getElementById(i),nom=q("apNom"),tel=q("apTel"),reg=q("apReg"),com=q("apCom"),mano=q("apComMano"),txt=q("apComTxt"),env=q("apEnvio");
     /* Mismas listas y misma regla que el pedido (js/comunas.js): si la escribe a mano y está en la lista, se elige sola. */

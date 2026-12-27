@@ -47,6 +47,17 @@ const A_PEDIDO = { desde:22000, abono:3000 };
 /* Precio de «Tu mascota» en su landing: rango según el tamaño. POR CONFIRMAR (Áureo dio 22.000 a 32.000 como tentativo, 25-dic-2026).
    Con confirmado:false sale en amarillo solo en vista previa; en la web pública se muestra el precio de la planilla. Al confirmarlo: true. */
 const MASCOTA_RANGO = { desde:22000, hasta:32000, confirmado:false };
+/* Más de una mascota (Áureo, 26-dic-2026: «les cobramos 1000 pesos menos de abono»). POR CONFIRMAR.
+   abono: cuánto se abona por la 1.ª, 2.ª, 3.ª y 4.ª mascota. Con confirmado:false el contador funciona igual, pero la rebaja solo sale (en
+   amarillo) en vista previa y el mensaje de WhatsApp no dice montos. El abono se descuenta del total: rebajarlo NO baja el precio final.
+   descPorMascota: rebaja real en el precio de cada mascota adicional (ej.: 5000). null = no hay y no se muestra. */
+const MASCOTA_ESCALERA = { confirmado:false, abono:[A_PEDIDO.abono,2000,2000,2000], descPorMascota:null };
+/* Pares «así nos llegó → así quedó» que van rotando arriba en la landing de la mascota (uno cada 3 segundos). Con uno solo no rota.
+   Para sumar uno: { foto:"landing/a-pedido/luna-foto.jpg", armada:"landing/a-pedido/luna-armada.jpg", que:"Una gata gris", nombre:"Luna" }
+   foto y armada: cuadradas · que: qué es (para quien no ve la imagen) · nombre: opcional. También sirve img con el par ya armado (1000 × 533). */
+const MASCOTA_PARES = [
+  { img:"landing/a-pedido/par-6.jpg", que:"Un perro blanco y negro", nombre:"Polo" },
+];
 /* Los 3 diseños que se mandan después del abono. Solo se explican en la landing: se eligen por WhatsApp, con los diseños a la vista. */
 const MASCOTA_OPCIONES = [
   { nom:"Simple", txt:"Lo esencial de tu mascota." },

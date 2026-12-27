@@ -47,6 +47,7 @@
   .t-cab b{display:block;font-size:17px;overflow-wrap:anywhere}.t-cab small{color:#6B665C;font-size:13px}
   .pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F3EEE4;color:#5E5A52}
   .pill.hoy{background:#141414;color:#fff}.pill.tarde{background:#FBE4E0;color:#8C1D18}.pill.conf{background:#FFE9A8;color:#5B4A00}
+  .cuantas{background:#C9A45C;color:#141414;font-weight:700;border-radius:999px;padding:1px 8px}
   dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
   dt{color:#6B665C}dd{margin:0;overflow-wrap:anywhere}
   textarea{width:100%;resize:vertical;font-size:14px}
@@ -111,8 +112,12 @@ const grupoDe = s => s.estado === 'pago' || s.estado === 'perdida' ? 'cerrada' :
 const ordenDe = s => s.seg.estado === 'justa' ? '0' + s.para : '1' + (s.seg.aviso || s.para || '9') + (s.para ? '' : 'z');
 /* «mi mamá» lo escribió el cliente: al hablarle a él es «tu mamá». */
 const deTu = q => String(q).replace(/^mi /i, 'tu ').replace(/^mis /i, 'tus ');
+/* Varias mascotas: «Toby y Luna», «Toby y la otra»; una sola o un escudo: su nombre. */
+const lasMascotas = s => { try { return JSON.parse(s.mascotas || '[]'); } catch (e) { return []; } };
+const juntar = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+const nombresDe = s => { const m = lasMascotas(s); if (m.length < 2) return s.que; const c = m.map(x => x.nombre).filter(Boolean), sin = m.length - c.length; return juntar(c.concat(sin ? [sin > 1 ? 'las otras ' + sin : 'la otra'] : [])); };
 function mensaje(s) {
-  const n = String(s.nombre).trim().split(/\s+/)[0], f = s.seg.faltan, que = s.que;
+  const n = String(s.nombre).trim().split(/\s+/)[0], f = s.seg.faltan, que = nombresDe(s);
   if (!s.para || f < 1) return 'Hola ' + n + ', somos Áureo. ¿Seguimos con ' + que + '?';
   const cuanto = (s.aprox ? (f === 1 ? 'falta como 1 día' : 'faltan como ' + f + ' días') : (f === 1 ? 'falta 1 día' : 'faltan ' + f + ' días'));
   const para = s.es_regalo ? (s.para_quien ? 'el regalo de ' + deTu(s.para_quien) : 'tu regalo') : 'la fecha que nos diste';
@@ -134,9 +139,9 @@ function tarjeta(s) {
   const [cl, tx] = pillDe(s), g = s.seg, id = esc(s.id);
   const cuando = s.para ? (s.aprox ? 'Cerca del ' : '') + dia(s.para) + (g.faltan >= 0 ? ' (en ' + g.faltan + ' días)' : ' (ya pasó)') : s.para_cuando === 'sin-apuro' ? 'Sin apuro' : s.para_cuando === 'fecha' ? 'Tiene fecha, no la escribió' : 'No dijo';
   return `<article class="tarjeta${g.estado === 'justa' && grupoDe(s) !== 'cerrada' ? ' tarde' : ''}" data-id="${id}">
-    <div class="t-cab"><div><b>${esc(s.que)}</b><small>${s.tipo === 'mascota' ? 'Mascota' : 'Escudo o logo'}${s.especie ? ' · ' + esc(s.especie) : ''} · ${id}</small></div><span class="${cl}">${esc(tx)}</span></div>
+    <div class="t-cab"><div><b>${esc(nombresDe(s))}</b><small>${s.tipo !== 'mascota' ? 'Escudo o logo' : s.cantidad > 1 ? '<span class="cuantas">' + Number(s.cantidad) + ' mascotas</span>' : 'Mascota'}${s.especie && !(s.cantidad > 1) ? ' · ' + esc(s.especie) : ''} · ${id}</small></div><span class="${cl}">${esc(tx)}</span></div>
     ${g.estado === 'justa' && grupoDe(s) !== 'cerrada' ? '<p class="error">Con los plazos de hoy no da para esa fecha. Conversarlo antes de cobrar el abono.</p>' : ''}
-    <dl><dt>Cliente</dt><dd>${esc(s.nombre)} · ${esc(s.telefono)}</dd>
+    <dl>${s.cantidad > 1 ? `<dt>Mascotas</dt><dd>${esc(juntar(lasMascotas(s).map(x => (x.nombre || 'sin nombre') + (x.tipo ? ' (' + x.tipo.toLowerCase() + ')' : ''))))}</dd>` : ''}<dt>Cliente</dt><dd>${esc(s.nombre)} · ${esc(s.telefono)}</dd>
       <dt>Para cuándo</dt><dd>${esc(cuando)}</dd>
       <dt>Regalo</dt><dd>${s.es_regalo ? 'Sí' + (s.para_quien ? ', para ' + esc(s.para_quien) : '') : 'No'}</dd>
       <dt>Zona</dt><dd>${esc(s.comuna)}, ${esc(s.region)} · ${esc(diasEnvio(s.region))}</dd>
