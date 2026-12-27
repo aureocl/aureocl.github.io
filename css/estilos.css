@@ -926,14 +926,162 @@ body.embudo .ap-img{max-width:560px;padding:8px 16px 150px}
 .ap-pq b{color:#fff;font-size:15.5px}
 .ap-pq b::after{content:"";display:block;height:3px}
 .ap-pares+.nota{margin-bottom:16px}
+/* Letra de «A pedido» (27-dic-2026, Áureo: «me gusta la B»): la misma del home, Anton en mayúsculas para títulos y Manrope para el resto.
+   Solo en la landing y sus pasos (body.emb-ap); el resto de la tienda sigue con Cormorant + Montserrat. La fuente la pide index.html al entrar
+   directo, o apLetra() (vitrina.js) al llegar desde otra página. Tamaños en variables: --ap-h1 título de arriba, --ap-h3 secciones,
+   --ap-h3n «por qué», --ap-h3f «así se vería», --ap-hp títulos de los pasos, --ap-hy «¿y la tuya?». En vw para que no se partan feo en 360 px.
+   Las mayúsculas con tilde de Anton son altas: por eso el interlineado no baja de 1.12. */
+html.ap-ya body:not(.en-ficha):not(.en-pedido):not(.en-catalogo){font-family:Manrope,system-ui,sans-serif}
+body.emb-ap{--ap-tit:Anton,Impact,sans-serif;--ap-peso:400;--ap-esp:.008em;--ap-may:uppercase;--ap-lh:1.14;font-family:Manrope,system-ui,sans-serif;
+  --ap-h1:min(40px,10.1vw);--ap-h3:min(29px,7.5vw);--ap-h3n:min(35px,8.9vw);--ap-h3f:var(--ap-h3);--ap-hp:min(32px,8vw);--ap-hy:23px}
+.emb-ap .ap .serif,.emb-ap .ap-img .serif,.emb-ap .ap .bloque h3{font-family:var(--ap-tit);font-weight:var(--ap-peso);letter-spacing:var(--ap-esp);text-transform:var(--ap-may);line-height:var(--ap-lh);text-wrap:balance}
+.emb-ap .ap .f-info h1{font-size:var(--ap-h1);margin:8px 0 12px}
+.emb-ap .ap .bloque h3{font-size:var(--ap-h3);margin-bottom:12px}
+.emb-ap .ap .historia h3{font-size:var(--ap-h3n)}
+.emb-ap .ap .ap-con-foto>.bloque:first-child h3{font-size:var(--ap-h3f)}
+.emb-ap .ap-img h1{font-size:var(--ap-hp)}
+.emb-ap .ap-tuya b{font-size:var(--ap-hy)}
+.emb-ap .ap b,.emb-ap .ap-img b,.emb-ap .ap-img h3,.emb-ap .btn-grande{font-weight:800}
+.emb-ap .ap .ap-tuya b{font-weight:var(--ap-peso)}
+/* Como en el home: rótulo dorado oscuro (se lee sobre blanco), lo destacado en mostaza sobre negro y las cifras en Anton */
+.emb-ap .f-info .eyebrow{font:800 12px/1.4 Manrope,system-ui,sans-serif;letter-spacing:.16em;color:#8a6a2c}
+.emb-ap .ap .historia em{background:#F0B429;color:#1c1406;display:inline-block;line-height:1.12;margin-top:.14em;padding:.03em .14em .05em}
+.emb-ap .ap .contador b{font-family:var(--ap-tit);font-weight:var(--ap-peso);letter-spacing:.01em;text-transform:var(--ap-may);font-size:29px;line-height:1.2;color:#F0B429}
+
+/* Piezas que solo existen en PC: en el celular no se ven */
+.ap-cta-pc,.ap-barra-pc,.ap-guia-pc,.ap-lado{display:none}
+/* PC (27-dic-2026, Áureo: «que ocupe mejor los espacios»). Contenido de hasta 1240 px, con el fondo de cada sección de borde a borde.
+   --ap-m = margen a cada lado: centra el contenido sin achicar el fondo. */
 @media(min-width:900px){
-  .ap .bloque{padding-top:40px;padding-bottom:40px}
-  .ap-pares{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;overflow:visible}
-  .ap-pares img{width:100%}
-  .ap .ap-dos{grid-template-columns:1fr 1fr;max-width:760px}
+  body.emb-ap{--ap-m:max(40px,calc((100% - 1240px)/2));--ap-h1:min(54px,3.95vw);--ap-h3:44px;--ap-h3n:54px;--ap-h3f:32px;--ap-hp:42px;--ap-hy:38px}
+  .ap{padding-bottom:0;--ap-c:#fff}
+  .ap .bloque,.ap .historia{max-width:none;margin:0;padding:64px var(--ap-m)}
+  .emb-ap .ap .bloque h3{margin-bottom:22px}
+  .ap .bloque p{max-width:68ch}
+  .ap .ap-blanco{background:#fff;--ap-c:var(--crema)}
+  /* Arriba: el par grande y, al lado, título, precio y botón */
+  .ap .f-top{max-width:none;margin:0;padding:44px var(--ap-m) 52px;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:56px;align-items:center}
+  .ap .f-galeria{border-radius:22px;overflow:hidden}
+  .ap .f-galeria .principal{border-radius:0}
+  .ap .f-info{position:static;padding:0}
+  .emb-ap .f-info .eyebrow{font-size:13px;letter-spacing:.2em}
+  .emb-ap .ap .f-info h1{margin:12px 0 16px}
+  .ap-bajada{font-size:18px;line-height:1.5}
+  .ap .f-info .f-precio{margin:20px 0 0}.ap .f-info .f-precio b{font-size:32px}
+  body.emb-ap .ap-cta-pc{display:block;width:100%;max-width:420px;height:58px;margin-top:24px;background:var(--oro);color:#000;font-size:17px;transition:background .15s}
+  body.emb-ap .ap-cta-pc:hover,body.en-ficha.emb-ap .btn-grande[data-cta]:hover{background:var(--oro2)}
+  /* Barra fija: precio a un lado y botón al otro. No sale mientras se ve el botón de arriba */
+  body.en-ficha.emb-ap .barra-fija{padding:12px var(--ap-m);justify-content:space-between;transition:transform .2s}
+  body.en-ficha.emb-ap.ap-arriba .barra-fija{transform:translateY(110%);visibility:hidden}
+  .ap-barra-pc{display:flex;align-items:baseline;gap:18px}.ap-barra-pc>b{font-size:17px}
+  .ap-barra-pc .f-precio{margin:0;flex-wrap:nowrap;font-size:15px}.ap-barra-pc .f-precio b{font-size:20px}.ap-barra-pc .ap-seg{color:#2b2925;font-size:14px}
+  body.en-ficha.emb-ap .emb-pie{flex:0 0 360px;margin:0}
+  body.emb-ap .pie-legal{padding-bottom:100px}
+  /* Dos bloques seguidos, lado a lado */
+  .ap-junta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;padding:64px var(--ap-m)}
+  .ap .ap-junta .bloque{padding:0}
+  .ap-negra{background:var(--negro)}
+  .ap-negra:not(.ap-con-foto){grid-template-columns:1fr}
+  .ap .historia>div{max-width:none;margin:0;text-align:left;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;align-items:center}
+  .emb-ap .ap .historia h3{margin:0}
+  .ap .historia p{margin:0;font-size:17px}
+  .ap-pq{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+  .ap-pq div{padding:20px;font-size:15px;line-height:1.45}
+  .ap-pq i{display:block;font-size:28px;margin:0 0 10px}.ap-pq b{font-size:18px}.ap-pq b::after{height:6px}
+  .ap .ap-con-foto{grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:64px;align-items:center}
+  .ap .ap-con-foto h3{color:#fff}
+  .emb-ap .ap .ap-con-foto>.bloque:first-child h3{margin-bottom:16px}
+  .ap-con-foto .historia>div{display:block}.emb-ap .ap .ap-con-foto .historia h3{margin-bottom:18px}
+  .ap-fig{max-width:none;margin:0}.ap-casa{max-width:none}
+  /* Galerías */
+  .ap-g-mascota{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:56px;align-items:center}
+  .emb-ap .ap .ap-g-mascota h3{margin:0}
+  .ap-gal{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;align-items:start}
+  .ap-gal .ft img{border-radius:18px}.ap-gal .ft .ori{border-radius:12px}
+  .ap-gal figcaption{font-size:16px}
+  .ap-tuya{font-size:16px;border-radius:18px;gap:6px}
+  .ap-g-logo{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:40px;align-items:start}
+  .ap-g-logo h3{grid-column:1/-1}
+  .ap-pares{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0;padding:0;overflow:visible}
+  .ap-pares img{width:100%}.ap-pares img:first-child:nth-last-child(odd){grid-column:1/-1}
+  .ap .ap-g-logo .nota{margin:14px 0 0;font-size:14px}
+  .ap-g-logo .ap-fig{grid-column:2;grid-row:2/4}
+  /* Cómo se hace: los pasos en fila y la guía de la foto debajo, a lo ancho */
+  .ap-pasos{max-width:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+  .ap-pasos>li{display:block;font-size:15px;line-height:1.5;position:relative}
+  .ap-pasos>li>i{width:42px;height:42px;font-size:18px;margin-bottom:14px;position:relative;z-index:1}
+  .ap-pasos>li:not(:last-child)::before{content:"";position:absolute;left:52px;right:-14px;top:20px;border-top:2px dashed #dccfb2}
+  .ap-pasos>li>div>b{font-size:17px;margin:0 0 6px}
+  .ap-pasos .ap-guia{display:none}
+  .ap-guia-pc{display:block;margin-top:32px}
+  .ap-guia-pc .ap-guia{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.5fr);grid-template-rows:auto 1fr;gap:10px 32px;margin:0;padding:26px 28px;background:var(--crema);border-radius:20px}
+  .ap-guia-pc .ap-guia ul{grid-row:1/3;font-size:15px;gap:10px;align-content:center}
+  .ap-guia-pc .ap-asi{margin:0!important;font-size:15px!important;grid-row:1}
+  .ap-guia-pc .ap-dibs{grid-row:2}
+  .ap-guia-pc .ap-dibs figure{font-size:13px}
+  /* Tarjetas */
+  .ap .ap-opcs{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+  .ap-opcs>div{padding:22px;grid-template-columns:84px 1fr;column-gap:18px;border-radius:18px}
+  .ap-opcs .ap-det{width:84px;height:84px}.ap-opcs b{font-size:19px}.ap-tx{font-size:15px;margin-top:3px}
+  .ap .ap-junta .caja,.ap .ap-junta .quien{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .ap .ap-junta .caja div,.ap .ap-junta .quien div{background:var(--ap-c);padding:20px;font-size:15px;line-height:1.45;border-radius:18px}
+  .ap .ap-junta .caja b,.ap-junta .quien i{font-size:28px}.ap .ap-junta .quien b{font-size:17px}
+  .ap .bloque .ap-somos{font-size:16px;margin-top:18px!important}
+  .ap-b-gar{display:grid;grid-template-columns:2fr 3fr;gap:0 16px}
+  .ap-b-gar h3{grid-column:1/-1}
+  .ap .ap-b-gar .contador,.ap .ap-b-gar .garantias{margin:0;gap:16px}
   .ap .ap-tres{grid-template-columns:repeat(3,1fr)}.ap .ap-tres div:last-child{grid-column:auto}
-  .ap-fig{max-width:620px;margin:0 auto}.ap-casa{max-width:480px}
-  .ap-pq{grid-template-columns:repeat(3,1fr)}
-  .ap .ap-opcs{grid-template-columns:repeat(3,1fr)}
-  .ap-gal{grid-template-columns:repeat(auto-fit,minmax(220px,300px))}
+  .emb-ap .ap .contador b{font-size:40px}
+  .ap-b-gar .contador div{display:flex;flex-direction:column;justify-content:center}
+  .ap .ap-b-gar .garantias div{padding:20px;font-size:14.5px;line-height:1.45}.ap .ap-b-gar .garantias b{font-size:16.5px}
+  .ap .faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;align-items:start}
+  .emb-ap .ap .faq h3{margin-bottom:8px}.ap .faq h3,.ap .faq .ap-somos{grid-column:1/-1}
+  .ap .faq details{max-width:none;margin:0;padding:18px 20px;background:var(--ap-c);font-size:16px}
+  .ap .faq details p{font-size:15px}
+  /* Pasos: el formulario a un lado y el panel de apoyo al otro */
+  body.embudo .ap-img{max-width:none;padding:28px var(--ap-m) 130px;display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:40px;align-items:start}
+  .ap-form{background:#fff;border:1px solid var(--linea);border-radius:22px;padding:30px 36px 34px}
+  .emb-ap .ap-form h1{margin:0 0 14px}
+  .ap-form .ap-tipos{gap:14px;margin:14px 0 6px}.ap-form .ap-tipos .op{padding:16px 6px;font-size:16px}.ap-form .ap-tipos i{font-size:32px}
+  .ap-form label.campo,.ap-form .ap-cuando p,.ap-form .ap-cuantas{font-size:15px}
+  .ap-form .ap-cuando>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .ap-form .ap-cuando p.nota,.ap-form .nota{font-size:13.5px}
+  .ap-form .campo input,.ap-form .campo select{padding:13px 14px}
+  .ap-form .ap-otra{grid-template-columns:minmax(0,1fr) 180px;gap:14px}
+  .ap-f-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
+  .ap-f-datos h1,.ap-f-datos p,.ap-f-datos #apComMano{grid-column:1/-1}
+  .ap-form .ap-sirve{font-size:17px}.ap-form .ap-dibs.ap-4{gap:14px;margin-top:20px}.ap-form .ap-dibs figure{font-size:14px}
+  /* Última pantalla: lo que llega al chat va con el formulario y «Qué pasa ahora» en el panel; así nada sale dos veces */
+  .ap-form>.panel{border:0;padding:0;margin-top:26px}.ap-form>.panel h3{font-size:16px;margin-bottom:4px}.ap-form>.panel .ap-res{font-size:15px;padding:9px 0}
+  .ap-form>.ap-chat,.ap-f-imagen~.ap-lado h3,.ap-f-imagen~.ap-lado .ap-res{display:none}
+  .ap-f-imagen~.ap-lado .ap-chat{margin-top:0}
+  .ap-lado{display:block;position:sticky;top:76px;background:#fff;border:1px solid var(--linea);border-radius:22px;overflow:hidden}
+  .ap-lado .f-galeria{border-radius:0}
+  .ap-lado .ap-dupla figcaption{font-size:9px;letter-spacing:.06em}
+  .ap-lado [data-lado]{padding:14px 24px 18px}
+  .ap-lado h3{margin:0 0 6px;font-size:16px}
+  .ap-lado .ap-res{padding:5px 0}.ap-lado .ap-chat li{margin:2px 0}
+  body.en-pedido.emb-ap .barra-fija{padding:12px var(--ap-m)}
+  body.en-pedido.emb-ap .emb-pie{flex:0 1 calc(100% - 480px);max-width:none;margin:0;flex-direction:row;align-items:center;gap:20px}
+  body.en-pedido.emb-ap .emb-pie .btn-grande{flex:1;min-height:54px;font-size:16.5px}
+  body.en-pedido.emb-ap .emb-pie .no-gracias{flex:none;width:auto}
+}
+/* Pantallas grandes: un poco más de ancho y de letra */
+@media(min-width:1600px){
+  body.emb-ap{--ap-m:calc((100% - 1400px)/2);--ap-h1:61px}
+  .ap .f-top{padding-top:56px;padding-bottom:64px;gap:64px}
+  .ap-bajada{font-size:20px}.ap .f-info .f-precio b{font-size:36px}
+  .ap .ap-con-foto{grid-template-columns:minmax(0,500px) minmax(0,1fr)}
+}
+@media(min-width:900px) and (max-width:1159px){
+  .ap .f-top{gap:36px}body.emb-ap{--ap-h1:3.85vw;--ap-h3:38px;--ap-h3n:42px;--ap-h3f:27px}
+  .emb-ap .ap .ap-junta .bloque h3{font-size:min(38px,3.4vw)}.emb-ap .ap .ap-con-foto .historia h3{font-size:var(--ap-h3n)}
+  .ap-con-foto .ap-pq{grid-template-columns:1fr;gap:10px}.ap-con-foto .ap-pq div{padding:14px 16px}
+  .ap .ap-con-foto{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px}
+  .ap-pasos{grid-template-columns:repeat(3,minmax(0,1fr))}.ap-pasos>li::before{display:none}
+  .ap-g-mascota{grid-template-columns:minmax(0,1fr);gap:22px}
+  .ap-b-gar{grid-template-columns:1fr;gap:16px}
+  body.embudo .ap-img{grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+  body.en-pedido.emb-ap .emb-pie{flex-basis:calc(100% - 364px)}
+  .ap-form{padding:24px}.ap-form .ap-cuando>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

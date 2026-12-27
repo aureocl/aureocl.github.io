@@ -25,7 +25,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261226h">
+<script>/* «A pedido» usa la letra del home (Anton + Manrope): entrando directo se pide al tiro, antes de dibujar. Las letras de arriba quedan
+   anotadas para el resto de la tienda, pero el navegador no las baja mientras no se usen. Ver apLetra() en js/vitrina.js. */
+if(/^#(p\/(tu-mascota-en-pixel|escudo-a-pedido)|c\/(mascotas|a-pedido)$)/.test(location.hash)){document.documentElement.classList.add("ap-ya");
+  document.write('<link id="apFuente" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap">')}</script>
+<link rel="stylesheet" href="css/estilos.css?v=20261227b">
 </head>
 <body>
 <div class="aviso-proto" id="avisoProto" style="display:none"></div>
@@ -49,7 +53,7 @@
 <script src="js/medicion.js?v=20261226h"></script>
 <script src="js/plazos.js?v=20261226h"></script>
 <script src="js/base.js?v=20261226h"></script>
-<script src="js/vitrina.js?v=20261227a"></script>
+<script src="js/vitrina.js?v=20261227b"></script>
 <script src="js/comunas.js?v=20261226h"></script>
 <script src="js/pedido.js?v=20261226h"></script>
 <script src="js/interno.js?v=20261226h"></script>

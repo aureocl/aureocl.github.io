@@ -976,38 +976,48 @@ function apEnvia(e,p,n,vez){
 function apSigue(p,e,k){AP.va=AP.va||{};AP.va[p.slug]=Math.max(AP.va[p.slug]||0,k);apGuardar();location.hash="#p/"+p.slug+"/"+AP_TXT[e].etapas[k-1]}
 const apMide=(ev,k,e,mas)=>medir(ev,Object.assign({paso:k+1,pantalla:k?AP_TXT[e].etapas[k-1]:"landing",rama:"a-pedido",entrada:e},mas||{}));
 const apAbono=t=>t.replace(/\$ABONO/g,clp(A_PEDIDO.abono));
+/* La letra de estas páginas (Anton + Manrope, la del home). index.html ya la pide si se entra directo; aquí, si se llega desde otra página. */
+function apLetra(){if(document.getElementById("apFuente"))return;const l=document.createElement("link");l.id="apFuente";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap";document.head.appendChild(l)}
 function apLanding(p,e){
   const T=AP_TXT[e];
-  modo("en-ficha",`Paso 1 de ${T.etapas.length+1} · ${T.paso}`);document.body.classList.add("embudo","emb-ap");
+  apLetra();modo("en-ficha embudo emb-ap",`Paso 1 de ${T.etapas.length+1} · ${T.paso}`);
   medir("ViewContent",{content_name:p.nombre,value:p.precio||A_PEDIDO.desde,currency:"CLP"});apMide("EmbudoPaso",0,e);
   document.getElementById("vista").innerHTML=apAbono(`<div class="ficha ap">
   <div class="f-top"><div class="f-galeria">${apRota(T.pares)}</div>
     <div class="f-info"><div class="eyebrow">${T.ceja}</div><h1 class="serif">${T.titulo}</h1><p class="ap-bajada">${T.bajada}</p>
-      <div class="f-precio">${T.precio(p)}</div></div></div>
-  ${T.prueba?`<div class="bloque">${T.prueba()}</div>`:""}
-  <div class="bloque historia"><div><h3>${T.porque[0]}</h3><p>${T.porque[1]}</p><div class="ap-pq">${T.porque[2].map(([i,t,x])=>`<div><i>${i}</i><b>${t}</b>${x}</div>`).join("")}</div></div></div>
-  <div class="bloque">${T.galeria()}</div>
-  <div class="bloque"><h3>${T.pasosTit}</h3><ol class="ap-pasos">${T.pasos.map(([ic,t,x,g],i)=>`<li><i>${i+1}</i><div><b>${ic} ${t}</b>${x}${g?apGuia(T):""}</div></li>`).join("")}</ol></div>
+      <div class="f-precio">${T.precio(p)}</div><button type="button" class="btn-grande ap-cta-pc" data-cta-pc>${T.boton}</button></div></div>
+  <div class="ap-junta ap-negra${T.prueba?" ap-con-foto":""}">${T.prueba?`<div class="bloque">${T.prueba()}</div>`:""}
+  <div class="bloque historia"><div><h3>${T.porque[0]}</h3><p>${T.porque[1]}</p><div class="ap-pq">${T.porque[2].map(([i,t,x])=>`<div><i>${i}</i><b>${t}</b>${x}</div>`).join("")}</div></div></div></div>
+  <div class="bloque ap-b-gal ap-g-${e}">${T.galeria()}</div>
+  <div class="bloque ap-blanco"><h3>${T.pasosTit}</h3><ol class="ap-pasos">${T.pasos.map(([ic,t,x,g],i)=>`<li><i>${i+1}</i><div><b>${ic} ${t}</b>${x}${g?apGuia(T):""}</div></li>`).join("")}</ol><div class="ap-guia-pc">${apGuia(T)}</div></div>
   ${T.opciones?`<div class="bloque"><h3>Las 3 opciones</h3><p>Una vez que abonas los $ABONO te mandamos 3 diseños, en 3 tamaños, para que elijas el que más te guste. El precio depende del tamaño que elijas${apRangoSi()?", dentro del rango":""}.</p><div class="ap-opcs">${MASCOTA_OPCIONES.map((o,i)=>`<div>${apOpc(o,i)}</div>`).join("")}</div></div>`:""}
-  <div class="bloque"><h3>Qué llega y cómo se arma</h3><div class="caja ap-dos"><div><b>🎨</b>Piezas por color, clasificadas</div><div><b>📄</b>Instructivo para armar, impreso y por QR</div></div>
+  <div class="ap-junta${T.opciones?" ap-blanco":""}"><div class="bloque"><h3>Qué llega y cómo se arma</h3><div class="caja ap-dos"><div><b>🎨</b>Piezas por color, clasificadas</div><div><b>📄</b>Instructivo para armar, impreso y por QR</div></div>
     <p class="ap-somos">Se arma fila por fila, siguiendo los colores de la lámina. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></div>
-  <div class="bloque"><h3>${T.quienTit}</h3><div class="quien${T.quien.length<3?" ap-dos":""}">${T.quien.map(([i,t,x])=>`<div><i>${i}</i><b>${t}</b>${x}</div>`).join("")}</div></div>
-  <div class="bloque"><h3>Nuestras garantías</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div><div class="garantias ap-tres">
+  <div class="bloque"><h3>${T.quienTit}</h3><div class="quien${T.quien.length<3?" ap-dos":""}">${T.quien.map(([i,t,x])=>`<div><i>${i}</i><b>${t}</b>${x}</div>`).join("")}</div></div></div>
+  <div class="bloque ap-b-gar${T.opciones?"":" ap-blanco"}"><h3>Nuestras garantías</h3><div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div><div class="garantias ap-tres">
     <div><i>💬</i><b>Te ayudamos a armarlo</b>Si te trabas, nos escribes y te guiamos.</div><div><i>📦</i><b>Seguimiento</b>Te mandamos el número apenas sale.</div>
     <div><i>🛠️</i><b>Llega bien</b>Si algo llega dañado, te lo solucionamos.</div></div></div>
-  <div class="bloque faq"><h3>Preguntas</h3>${T.faq.map(([q,r])=>`<details><summary>${q}</summary><p>${r}</p></details>`).join("")}
+  <div class="bloque faq${T.opciones?" ap-blanco":""}"><h3>Preguntas</h3>${T.faq.map(([q,r])=>`<details><summary>${q}</summary><p>${r}</p></details>`).join("")}
     <p class="ap-somos">Somos Javi y Caro: te atendemos por WhatsApp, de persona a persona.</p></div>
-  </div><div class="barra-fija"><div class="emb-pie"><button class="btn-grande" data-cta>${T.boton}</button></div></div>`);
+  </div><div class="barra-fija"><div class="ap-barra-pc"><b>${T.paso}</b><div class="f-precio">${T.precio(p)}</div></div><div class="emb-pie"><button class="btn-grande" data-cta>${T.boton}</button></div></div>`);
   window.scrollTo({top:apY,behavior:"instant"});apY=0;apGira(T.pares);
-  document.querySelector("#vista [data-cta]").onclick=()=>{apMide("EmbudoDecision",0,e,{decision:"sigue"});apY=window.scrollY;apSigue(p,e,1)};
+  const sigue=()=>{apMide("EmbudoDecision",0,e,{decision:"sigue"});apY=window.scrollY;apSigue(p,e,1)},arriba=document.querySelector("#vista [data-cta-pc]");
+  document.querySelector("#vista [data-cta]").onclick=sigue;arriba.onclick=sigue;
+  /* En PC el botón va arriba, junto al precio; la barra fija aparece recién cuando ese botón deja de verse (ap-arriba, css) */
+  if(window.IntersectionObserver){const o=new IntersectionObserver(l=>{if(!arriba.isConnected){o.disconnect();return}
+    document.body.classList.toggle("ap-arriba",l[l.length-1].isIntersecting)},{rootMargin:"-56px 0px 0px 0px",threshold:1});o.observe(arriba)}
 }
 /* Mascotas de ejemplo (MASCOTA_EJEMPLOS, config.js). La última tarjeta invita a la suya, así con un solo ejemplo no queda un hueco. */
 const apGaleria=()=>`<h3>Mascotas en mini bloques</h3><div class="ap-gal">${MASCOTA_EJEMPLOS.map(m=>`<figure><div class="ft"><img src="${esc(m.armada)}" width="600" height="600" alt="${esc(m.nombre)} en mini bloques" loading="lazy">${m.foto?`<img class="ori" src="${esc(m.foto)}" width="300" height="300" alt="La foto de ${esc(m.nombre)}" loading="lazy">`:""}</div><figcaption><b>${esc(m.nombre)}</b>${m.ejemplo?"<span>Ejemplo de diseño</span>":""}</figcaption></figure>`).join("")}<div class="ap-tuya"><b class="serif">¿Y la tuya?</b><span>Mándanos la foto</span></div></div>`;
+/* Panel de apoyo de los pasos, solo en PC (en el celular no se ve): el par, lo que lleva escrito y qué pasa ahora. Mismos textos de la última pantalla.
+   Se vuelve a dibujar con cada respuesta; mientras no diga qué es y cómo se llama, esa línea no sale. */
+const apLado=(p,e)=>{const T0=AP_TXT[e],d=apDatos(e),T=T0.plural&&apN(d)>1?Object.assign({},T0,T0.plural(d)):T0,R=T.res(p,d);if(!d.nombre||!d.tipo)R.shift();
+  return apAbono(`<h3>Lo que nos llega al chat</h3>${R.map(([a,b])=>`<div class="ap-res"><span>${a}</span><b>${b}</b></div>`).join("")}<div class="ap-chat"><b>Qué pasa ahora</b><ol>${T.chat.map(x=>`<li>${x}</li>`).join("")}</ol></div>`)};
 /* Las pantallas después de la landing. k = 1 es la primera; el título dice «Paso k+1 de N». */
 function apPaso(p,e,k){
   const T0=AP_TXT[e],d=apDatos(e),T=T0.plural&&apN(d)>1?Object.assign({},T0,T0.plural(d)):T0,et=T.etapas[k-1],v=document.getElementById("vista"),Q=T.preg;
-  modo("en-pedido",`Paso ${k+1} de ${T.etapas.length+1} · ${et==="nombre"?"Cuéntanos":et==="datos"?"Tus datos":e==="mascota"?"La foto":"Tu imagen"}`);
-  document.body.classList.add("embudo","emb-ap");window.scrollTo({top:0,behavior:"instant"});apMide("EmbudoPaso",k,e);
+  apLetra();modo("en-pedido embudo emb-ap",`Paso ${k+1} de ${T.etapas.length+1} · ${et==="nombre"?"Cuéntanos":et==="datos"?"Tus datos":e==="mascota"?"La foto":"Tu imagen"}`);
+  window.scrollTo({top:0,behavior:"instant"});apMide("EmbudoPaso",k,e);
   let html="",si="",no="";
   if(et==="nombre"){html=`<h1 class="serif">${Q.tit}</h1><div class="ap-tipos" role="group" aria-label="Qué es">${Q.tipos.map((x,i)=>`<button type="button" class="op${d.tipo===x?" sel":""}" data-tipo="${x}" aria-pressed="${d.tipo===x}"><i>${Q.ico[i]}</i>${x}</button>`).join("")}</div>
     <label class="campo">${Q.campo}<input data-campo="nombre" maxlength="40" autocomplete="off" placeholder="${Q.ph}" value="${esc(d.nombre)}"></label>${T.varias?`
@@ -1032,9 +1042,11 @@ function apPaso(p,e,k){
     <div id="waAviso"><div class="wa-box fallo" data-falla hidden><p class="wa-falla">⚠️ No se abrió WhatsApp.</p><a class="wa-alt" href="${esc(waURL(apAbono(T.wa(d)),"wame"))}">Prueba aquí</a>
       <div class="wa-copia"><button type="button" data-copiar>Copiar el mensaje</button><span>y pégalo en un chat con <b>${numeroWA()}</b></span></div></div></div>`;
     si=`<button class="btn-grande wa" data-si>${T.boton2}</button>`;no=`<button class="no-gracias" data-no>${T.no2||"Todavía no la tengo"}</button>`}
-  v.innerHTML=apAbono(`<div class="wrap pedido ap-img">${html}<p class="ap-error" role="alert" hidden></p></div><div class="barra-fija">${embPie(si,no)}</div>`);
+  v.innerHTML=apAbono(`<div class="wrap pedido ap-img"><div class="ap-form ap-f-${et}">${html}<p class="ap-error" role="alert" hidden></p></div><aside class="ap-lado"><div class="ap"><div class="f-galeria"><div class="ap-marco">${apLamina(T.pares[0],0).replace(/<img /g,'<img loading="lazy" ')}</div></div></div><div data-lado></div></aside></div><div class="barra-fija">${embPie(si,no)}</div>`);
   const S=v.querySelector("[data-si]"),N=v.querySelector("[data-no]"),reg=v.querySelector("[data-regalo]"),err=v.querySelector(".ap-error");
   const falta=t=>{err.textContent=t;err.hidden=false};
+  const caja=v.querySelector(".ap-form"),lado=v.querySelector("[data-lado]"),pintaLado=()=>{lado.innerHTML=apLado(p,e)};
+  pintaLado();["input","change","click"].forEach(t=>caja.addEventListener(t,pintaLado));
   v.querySelectorAll("[data-campo]").forEach(c=>{c.oninput=()=>{d[c.dataset.campo]=c.value.replace(/\s+/g," ").trim();err.hidden=true;apGuardar()};c.onkeydown=ev=>{if(ev.key==="Enter")c.blur()}});
   /* Las demás mascotas: un renglón por cada una (nombre opcional + qué es) */
   const M=v.querySelector("[data-mas]");
@@ -1078,3 +1090,17 @@ function apPaso(p,e,k){
     N.onclick=()=>{apMide("EmbudoDecision",k,e,{decision:"no"});history.go(-k);setTimeout(()=>{if(location.hash==="#p/"+p.slug+"/"+et)location.replace("#p/"+p.slug)},900)};
     v.querySelector("[data-copiar]").onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(escrito());b.textContent="✓ Copiado"}catch(x){b.textContent="Mantén apretado para copiar"}}}
 }
+/* ---------- Letras para comparar: SOLO en vista previa ----------
+   ?letra=a|b|c cambia la letra de «A pedido» (a = la de antes, Cormorant + Montserrat · b = la publicada · c = Bricolage Grotesque + Manrope).
+   ?letra-tienda=b muestra el resto de la tienda con la letra del home (borrador para decidir); ?letra-tienda=no lo apaga.
+   Quedan en esta pestaña (sessionStorage). Los estilos viven en css/ap-letras.css, que la web pública nunca pide (va sin ?v= para que la
+   revisión de versión nueva de app.js no lo tome por un cambio). */
+(function(){if(!VISTA_PREVIA)return;
+  const lee=(re,k)=>{const m=location.search.match(re);let l=m?m[1].toLowerCase():"";try{if(l)sessionStorage.setItem(k,l);else l=sessionStorage.getItem(k)||""}catch(e){}return l};
+  const l=lee(/[?&]letra=([abc])(&|$)/i,"aureo-letra"),t=lee(/[?&]letra-tienda=(b|no)(&|$)/i,"aureo-letra-tienda"),H=document.documentElement;
+  const pone=h=>{const k=document.createElement("link");k.rel="stylesheet";k.href=h;document.head.appendChild(k)};
+  if(l==="a"||l==="c")H.setAttribute("data-letra",l);
+  if(t==="b"){H.setAttribute("data-tienda","b");apLetra()}
+  if(l==="c")pone("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap");
+  if(l==="a"||l==="c"||t==="b")pone("css/ap-letras.css?n=2");
+})();

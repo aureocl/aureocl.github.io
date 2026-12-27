@@ -1,0 +1,36 @@
+/* SOLO vista previa (lo carga js/vitrina.js con ?letra=a|c o ?letra-tienda=b); la web pública no pide este archivo. */
+/* A · la de antes: Cormorant Garamond + Montserrat */
+html[data-letra=a] body.emb-ap{--ap-tit:"Cormorant Garamond",Georgia,serif;--ap-peso:700;--ap-esp:normal;--ap-may:none;--ap-lh:1.06;font-family:Montserrat,system-ui,sans-serif;
+  --ap-h1:38px;--ap-h3:25px;--ap-h3n:30px;--ap-hp:31px;--ap-hy:26px}
+html[data-letra=a] .emb-ap .ap b,html[data-letra=a] .emb-ap .ap-img b,html[data-letra=a] .emb-ap .btn-grande{font-weight:700}
+html[data-letra=a] .emb-ap .f-info .eyebrow{font:600 11.5px Montserrat,sans-serif;letter-spacing:.16em;color:var(--oro)}
+html[data-letra=a] .emb-ap .ap .historia em{background:none;color:var(--oro2);display:inline;line-height:inherit;margin:0;padding:0}
+html[data-letra=a] .emb-ap .ap .contador b{font-family:inherit;font-size:24px;color:var(--oro2)}
+/* C · Bricolage Grotesque + Manrope */
+html[data-letra=c] body.emb-ap{--ap-tit:"Bricolage Grotesque",system-ui,sans-serif;--ap-peso:800;--ap-esp:-.022em;--ap-may:none;--ap-lh:1.06;
+  --ap-h1:min(35px,9vw);--ap-h3:24px;--ap-h3n:28px;--ap-hp:28px;--ap-hy:22px}
+@media(min-width:900px){
+  html[data-letra=a] body.emb-ap{--ap-h1:58px;--ap-h3:42px;--ap-h3n:54px;--ap-h3f:32px;--ap-hp:44px;--ap-hy:38px}
+  html[data-letra=a] .emb-ap .ap .contador b{font-size:34px}
+  html[data-letra=c] body.emb-ap{--ap-h1:51px;--ap-h3:38px;--ap-h3n:48px;--ap-h3f:28px;--ap-hp:38px;--ap-hy:34px}
+}
+@media(min-width:1600px){html[data-letra=a] body.emb-ap{--ap-h1:66px}html[data-letra=c] body.emb-ap{--ap-h1:58px}}
+@media(min-width:900px) and (max-width:1159px){html[data-letra] body.emb-ap{--ap-h1:min(40px,3.8vw);--ap-h3:32px;--ap-h3n:38px;--ap-h3f:26px}}
+
+/* BORRADOR · el resto de la tienda con la letra del home (?letra-tienda=b). Solo letra y tamaño de títulos; nada más cambia. */
+html[data-tienda=b] body{font-family:Manrope,system-ui,sans-serif}
+html[data-tienda=b] :is(.chip,h2.sec small,.etq,.dim,.combo .t1,.f-cab .eyebrow,.prop,.oferta .t1,.f-info .eyebrow,.cita-grande small,.urgencia,.oc-tag,.oc-cuantas button,.mg-grupo>a,.mg-grupo>button,.cp-pasos i,.of-talla,.carro-top .n){font-family:Manrope,system-ui,sans-serif}
+html[data-tienda=b] body:not(.emb-ap) :is(.serif,h2.sec,.bloque h3,.oferta h2,.listo h2,.h-t,.h-hero h1,.h-rota,.pc-top h1,.h-paso b::before){font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.008em;text-transform:uppercase;line-height:1.14;text-wrap:balance}
+html[data-tienda=b] body:not(.emb-ap) .cita-grande{font-family:Manrope,system-ui,sans-serif;font-weight:700;font-size:20px;line-height:1.35}
+html[data-tienda=b] body:not(.emb-ap) :is(.f-info,.f-cab) .eyebrow{font-weight:800;color:#8a6a2c}
+html[data-tienda=b] body:not(.emb-ap) :is(.f-info,.f-cab) h1{font-size:36px}
+html[data-tienda=b] body:not(.emb-ap) .bloque h3{font-size:26px}
+html[data-tienda=b] body:not(.emb-ap) .historia h3{font-size:31px}
+html[data-tienda=b] body:not(.emb-ap) .oferta h2{font-size:27px}
+html[data-tienda=b] body:not(.emb-ap) .pc-top h1{font-size:clamp(32px,4.8vw,52px)}
+html[data-tienda=b] body:not(.emb-ap) h2.sec{font-size:26px}
+@media(min-width:900px){
+  html[data-tienda=b] body:not(.emb-ap) .f-info h1{font-size:50px}
+  html[data-tienda=b] body:not(.emb-ap) .bloque h3{font-size:36px}
+  html[data-tienda=b] body:not(.emb-ap) .historia h3{font-size:46px}
+}
