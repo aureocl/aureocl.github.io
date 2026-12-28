@@ -81,6 +81,28 @@ const LOGO_EJEMPLOS = [
   { img:"landing/a-pedido/par-5.jpg", que:"Escudo de un club" },
   { img:"landing/a-pedido/par-1.jpg", que:"Escudo de una escuela" },
 ];
+/* Landing y embudo de las Figuras 3D, por serie (27-dic-2026). Una entrada por serie; con esto basta para sumar otra (no se toca código).
+   Sale por cualquier camino (anuncio, link, menú, catálogo, buscador), salvo con algo en el pedido o en modo equipo: ahí va la ficha de siempre.
+   serie: igual que en la planilla («Figuras 3D mini · Pokémon») · figuras: las que abren la landing (sus tamaños entran solos, máximo 3)
+   sugeridas: en qué orden se ofrecen en «¿Le sumas otra?»; la primera sale destacada (después van las demás de la serie)
+   piezas: redondeadas hacia abajo, como en PIEZAS (nunca la cifra exacta). Sin dato = no se muestra
+   fotos: fotos reales, { img:"landing/figuras-3d/x.jpg", txt:"En la mano" }. Vacío = no sale nada en la web pública.
+   titulos (opcional): { propio:["…","…"], regalo:["…","…"] } = [título, bajada] si la serie necesita los suyos. {n} = nombre de la figura.
+   publica: false = la landing sale solo en vista previa y en la web pública esas figuras siguen con la ficha de siempre. Para publicarla: true. */
+const LANDING_3D = [
+  { serie:"Pokémon", figuras:["charizard-mini"], sugeridas:["gengar-mini","pikachu-mini","eevee-mini","mewtwo-mini","snorlax-mini","blastoise-mini","lucario-mini","umbreon-mini","charmander-mini","psyduck-mini","greninja-mini"],
+    piezas:{"charizard-mini":"850","charizard-pequeno-mini":"200"}, fotos:[], publica:false },
+];
+/* Oferta por cantidad de las figuras 3D mini de esas series («arma tu equipo», 27-dic-2026). NÚMEROS DE PROPUESTA, SIN CONFIRMAR por Áureo.
+   lista: precio de una figura suelta (reemplaza el de la planilla) · escalera: total por llevar 1, 2, 3, 4… · extra: cada figura después de la
+   última · regaloDesde: con ese monto en estas figuras se gana la mini sorpresa. Es precio por cantidad: no se muestra «antes» ni «ahorras».
+   confirmado:false = existe solo en vista previa, en amarillo; en la web pública nada cambia (ni precios, ni fichas, ni carrito). En vista
+   previa, ?version=suelta muestra la landing de una sola figura con los precios de hoy, para comparar. */
+const OFERTA_3D = { confirmado:false, lista:7000, escalera:[7000,13000,18000,20000], extra:5000, regaloDesde:25000 };
+/* Lo mismo para todas las series. titulo: "propio" (la arma para sí) o "regalo" (la regala); en vista previa, ?titulo=regalo o ?titulo=propio
+   muestra la otra. POR CONFIRMAR (Áureo): tiempo = cuánto demora armarla (ej.: "2 horas") · edad = desde qué edad (ej.: "8 años") · firme =
+   true si queda firme y se puede desarmar y volver a armar. En null/false sale en amarillo solo en vista previa y en la web pública no se dice. */
+const FIGURA_3D = { titulo:"propio", tiempo:null, edad:null, firme:false };
 /* Fuera de las ofertas del pedido (Áureo, 6-dic-2026: «estamos muy cortos de blanco y negro»): estos productos siguen en el
    catálogo, pero nunca se ofrecen en el checkout (minis «por poco», colección). Slug del producto; se saca de aquí cuando vuelva el stock. */
 const SIN_STOCK = ["pelota-de-futbol-mini"];

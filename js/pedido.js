@@ -60,14 +60,18 @@ function descAniN(n){const u=uAni(),b=[0];for(let k=1;k<=n;k++){b[k]=b[k-1];for(
 const descAni=()=>descAniN(nAni());
 function avisoAni(){const n=nAni();if(!n)return"";const k=Object.keys(PRECIO_PACK_ANI).map(Number).sort((a,b)=>a-b).find(t=>t>n&&t-n<=8);
   return k?`<button class="of-talla" onclick="aniMeta=0;location.hash='#p/animalitos'">🐾 Agrega ${k-n} animalito${k-n>1?"s":""} más y llévate ${k} por ${clp(PRECIO_PACK_ANI[k])} <b>+ Elegir</b></button>`:""}
-const descPackMR=()=>descMR()+descCP()+descAni();
+/* Figuras 3D por cantidad (OFERTA_3D, config.js): automático en el carro, por serie. Sin la oferta vigente todo da 0 y nada cambia. */
+const grupos3D=()=>LANDING_3D.map(s=>({s,n:items().filter(x=>of3De(x.p)===s).reduce((a,x)=>a+x.c,0)})).filter(g=>g.n);
+const desc3D=()=>grupos3D().reduce((d,g)=>d+g.n*OFERTA_3D.lista-of3Tot(g.n),0);
+const gana3D=()=>{const t=grupos3D().reduce((a,g)=>a+of3Tot(g.n),0);return t>0&&t>=OFERTA_3D.regaloDesde};
+const descPackMR=()=>descMR()+descCP()+descAni()+desc3D();
 /* Aviso en «Lo que llevas»: con 1 o 2 personalizables del mismo tamaño, la oferta de agregar una más; con 2 o 3, la oferta ya aplicada. */
 function avisoOfertaTalla(x){const t=tallaCam(x.p);if(!t)return"";const n=x.c,u=x.p.precio||0,sig=n+1;
   const ya=n>1&&n*u>precioTallaN(t,n)?`<div class="of-talla ok">🔥 Oferta aplicada: ${n} por ${clp(precioTallaN(t,n))} · ahorras ${clp(n*u-precioTallaN(t,n))}</div>`:"";
   const mas=sig<=3&&PRECIO_PACK_CAM[t+sig]?`<button class="of-talla" data-q="${x.s}" data-d="1">🔥 Agrega 1 más y llévate ${sig} por ${clp(PRECIO_PACK_CAM[t+sig])} <b>+ Agregar</b></button>`:"";
   return ya+mas}
-const txtPackMR=()=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;const c=descCP()?(n?"Ofertas de camisetas":"Oferta camisetas personalizables"):n?mr:"";
-  return[c,descAni()?"Pack de animalitos":""].filter(Boolean).join(" + ")};
+const txtPackMR=sin3D=>{const n=paresMR().length,mr=`Pack Messi + Ronaldo${n>1?` × ${n}`:""}`;const c=descCP()?(n?"Ofertas de camisetas":"Oferta camisetas personalizables"):n?mr:"";
+  return[c,descAni()?"Pack de animalitos":"",...(sin3D?[]:grupos3D().filter(g=>g.n>1).map(g=>`Precio por llevar ${g.n} figuras ${g.s.serie}`))].filter(Boolean).join(" + ")};
 /* Empaques de regalo (16-dic-2026): hasta uno por producto del carro (máx. 10). datos.emps = [{de, para, ded}, …]. */
 const maxEmp=()=>Math.min(10,Math.max(1,items().reduce((a,x)=>a+x.c,0)+camisetas.length));
 function empaques(){if(!Array.isArray(datos.emps)||!datos.emps.length)datos.emps=[{}];if(datos.emps.length>maxEmp())datos.emps.length=maxEmp();return datos.emps}
@@ -85,19 +89,19 @@ function totales(){
    Para volver a la colección, sacar el «return[]» del principio. */
 function complementos(){return[];const e0=escudosEn()[0];if(!e0)return[];const club=norm(e0.p.nombre);
   return P.filter(x=>x.precio&&!SIN_STOCK.includes(x.slug)&&!esEscudo(x)&&!/camiseta/i.test(x.nombre)&&(norm(x.nombre).includes(club)||/pelota|copa|bufanda/i.test(x.nombre)))}
-function pasos(){if(embActivo())return embPasos(ganaRegalo());const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
+function pasos(){if(embActivo())return emb3D()?f3Pasos(ganaRegalo()):embPasos(ganaRegalo());const e=escudosEn().length>0;return["pedido",...(e?["camisetas",complementos().length?"coleccion":"segundo"]:[...(camisetas.length?["camisetas"]:[]),"minis"]),"entrega","pago"]}
 /* Mini de regalo: solo suman los productos desde PROP.regaloMinProducto ($13.000) y el pack de camisetas. */
 let metaRegalo=0;
 const sumaRegalo=p=>p&&(p.precio||0)>=PROP.regaloMinProducto;
 const baseRegalo=()=>items().filter(x=>sumaRegalo(x.p)).reduce((a,x)=>a+x.p.precio*x.c,0)+precioCamsTot(camisetas.length);
 function fijarMeta(){if(!metaRegalo)metaRegalo=Math.max(baseRegalo(),PROP.regaloMinProducto)+PROP.regaloMas}
-const ganaRegalo=()=>!!(PROP.barra&&metaRegalo&&baseRegalo()>=metaRegalo);
+const ganaRegalo=()=>!!(PROP.barra&&(gana3D()||(metaRegalo&&baseRegalo()>=metaRegalo)));
 /* La mini de regalo ya no se agrega sola (Áureo, 21-nov-2026): se desbloquea y la persona dice «Sí, la quiero» y elige series.
    ganaRegalo() = la desbloqueó; llevaMini() = la aceptó (solo esa va al pedido, al resumen y a la bandeja). */
 const llevaMini=()=>ganaRegalo()&&datos.miniSi===true;
 function barra(base){if(!PROP.barra)return"";const meta=metaRegalo,br=baseRegalo(),pct=Math.min(100,(base<GRATIS_DESDE?base:br)/meta*100);
   const dg=dondeGratis();
-  const txt=base<GRATIS_DESDE?`Te faltan <b>${clp(GRATIS_DESDE-base)}</b> para el envío gratis ${dg} 🚚`:br<meta?`¡Envío gratis ${dg}! Te faltan <b>${clp(meta-br)}</b> para una <b>mini sorpresa de regalo</b> 🎁<small style="display:block;color:var(--suave)">Suman los productos desde ${clp(PROP.regaloMinProducto)}</small>`:`<b>¡Ganaste una mini sorpresa de regalo!</b> 🎁`;
+  const txt=base<GRATIS_DESDE?`Te faltan <b>${clp(GRATIS_DESDE-base)}</b> para el envío gratis ${dg} 🚚`:br<meta&&!gana3D()?`¡Envío gratis ${dg}! Te faltan <b>${clp(meta-br)}</b> para una <b>mini sorpresa de regalo</b> 🎁<small style="display:block;color:var(--suave)">Suman los productos desde ${clp(PROP.regaloMinProducto)}</small>`:`<b>¡Ganaste una mini sorpresa de regalo!</b> 🎁`;
   return `<div class="progreso">${txt}<div class="riel"><div style="width:${pct}%"></div></div><div class="hitos"><span>$0</span><span>🚚 $20.000</span><span>🎁 ${clp(meta)}</span></div></div>`}
 function puntos(){const S=pasos();return `<div class="puntos">${S.map((_,k)=>`<i class="${k<=paso?"ok":""}"></i>`).join("")}</div>`}
 function mirar(){
@@ -112,14 +116,14 @@ function mirar(){
 }
 /* ---------- Embudo de escudos en el pedido (25-dic-2026, Áureo: «cada pantalla es una decisión, sí o no, en todas») ----------
    Solo si se entró por la página 1 (vitrina.js, EMB). Cada pantalla: una pregunta, un «sí» grande y un «No, gracias» en la barra fija. */
-const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",regalo:"Tu regalo",entrega:"Tus datos",pago:"Pago"};
+const EMB_NOMBRE={camisetas:"Camisetas",segundo:"Oferta única",otra:"Otra figura",regalo:"Tu regalo",entrega:"Tus datos",pago:"Pago"};
 /* Antes de dibujar: retoma el paso si la página se recargó, apaga el embudo si el carro ya no es el suyo y, al volver a la oferta
    única, saca el escudo que esa pantalla había agregado (se decide de nuevo, sin sumar dos). */
 function embPrepara(){
   if(!EMB.on)return;
   if(!embActivo()){embApaga();paso=0;return}
   embCarga();EMB.cat=false;
-  if(pasos()[paso]==="segundo")embQuitaSeg();
+  const et=pasos()[paso];if(et==="segundo")embQuitaSeg();else if(et==="otra")f3Quita();
 }
 /* Recién recargada la página: el paso y la meta de la mini en que iba. */
 function embCarga(){if(embVivo)return;embRecupera();metaRegalo=EMB.meta||0;fijarMeta();
@@ -144,7 +148,8 @@ function embGrilla(e0,desc,elegir){
 /* Lleva a la primera casilla vacía de las camisetas (el aviso solo no dice cuál falta). */
 function embFalta(){const L=[...document.querySelectorAll("#vista [data-cn],#vista [data-cd]")].find(i=>!i.value.trim());if(L){L.focus({preventScroll:true});L.scrollIntoView({behavior:"smooth",block:"center"})}}
 function embAnota(etapa){Object.assign(EMB,{paso:etapa,meta:metaRegalo,mini:datos.miniSi,series:datos.series,camReg:datos.camReg});embGuardar()}
-const embDecide=(etapa,decision,mas)=>medir("EmbudoDecision",Object.assign({paso:paso+2,pantalla:etapa,decision,rama:"E"},mas||{}));
+const embN=()=>EMB.pack?3:2;   /* pantallas antes del pedido + 1: la landing y, en «arma tu equipo», la de elegir */
+const embDecide=(etapa,decision,mas)=>medir("EmbudoDecision",Object.assign({paso:paso+embN(),pantalla:etapa,decision,rama:embRama()},mas||{}));
 const embPie=(si,no)=>`<div class="emb-pie">${si}${no}</div>`;
 function siguiente(){const S=pasos();paso=Math.min(paso+1,S.length-1);vistaPedido()}
 
@@ -158,9 +163,9 @@ function vistaPedido(){
   fijarMeta();
   const etapa=S[paso], T=totales(), tc=tramosCombo(), sola=solaFila();
   const emb=embActivo();   /* embudo de escudos: la misma etapa, como una sola decisión */
-  if(emb){document.body.classList.add("embudo");document.getElementById("titulo").textContent=`Paso ${paso+2} de ${S.length+1} · ${EMB_NOMBRE[etapa]}`;embAnota(etapa);
+  if(emb){document.body.classList.add("embudo");document.getElementById("titulo").textContent=`Paso ${paso+embN()} de ${S.length+embN()-1} · ${EMB_NOMBRE[etapa]}`;embAnota(etapa);
     if(embVista!==etapa){embVista=etapa;document.getElementById("toast").classList.remove("ver");   /* un aviso de la pantalla anterior no pasa a esta */
-      medir("EmbudoPaso",{paso:paso+2,pantalla:etapa,rama:"E"})}}
+      medir("EmbudoPaso",{paso:paso+embN(),pantalla:etapa,rama:embRama()})}}
   const e0=escudosEn()[0], h=e0?hincha(e0.p):null, apodo=h?h[0]:"hincha";
   let html="", pie="";
 
@@ -278,6 +283,9 @@ function vistaPedido(){
     }
   }
 
+  /* Embudo de Figuras 3D: «¿Le sumas otra de la serie?» (vitrina.js, f3Otra). A precio normal: hoy no hay oferta para estas figuras. */
+  if(etapa==="otra"){html=f3Otra();pie=embPie(`<button class="btn-grande oro" data-f3si></button>`,`<button class="no-gracias" data-nogracias="otra">No, gracias, solo mi ${esc(f3Nom(porSlug(embS)))}</button>`)}
+
   /* Mini de regalo como pantalla propia (solo en el embudo y solo si la ganó); en el pedido de siempre va dentro de «entrega». */
   if(etapa==="regalo"){
     const fotos=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)).slice(0,3), si=datos.miniSi===true;
@@ -292,7 +300,7 @@ function vistaPedido(){
     const M=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)&&x.precio<=7000&&!carro.some(c=>c.s===x.slug)).slice(0,9);
     html=`<div class="oferta">${tag("1 de 1")}<div class="t1">Antes de terminar</div>
       <h2>Agrégale una mini por poco</h2><p style="margin:0">Van en el mismo envío. ${T.prod<GRATIS_DESDE?`Con ${clp(GRATIS_DESDE-T.prod)} más, el envío es gratis ${dondeGratis()}.`:""}</p>
-      <div class="elige">${M.map(x=>`<button data-mas="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(x.precio)}</button>`).join("")}</div></div>
+      <div class="elige">${M.map(x=>`<button data-mas="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(precioFicha(x,1))}</button>`).join("")}</div></div>
       <button class="no-gracias" data-nogracias="minis">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
   }
@@ -415,6 +423,7 @@ function vistaPedido(){
     const elegir=s=>{if(EMB.seg)return;const x=porSlug(s);embDecide(etapa,s===e0.s?"si":"otro-equipo",{producto:x?x.nombre:s});agregar(s,1,true);EMB.seg=x?x.slug:s;siguiente()};
     v.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>elegir(b.dataset.seg));
     if(etapa==="segundo")embGrilla(e0,embDesc(),elegir);
+    if(etapa==="otra")f3Elige();
     v.querySelectorAll("[data-segcat]").forEach(b=>b.onclick=ev=>{ev.preventDefault();embDecide(etapa,"catalogo");embCatalogo(e0.p)});
     v.querySelectorAll("[data-emini]").forEach(b=>b.onclick=()=>{embDecide(etapa,"si");datos.miniSi=true;vistaPedido()});
     if(etapa==="regalo")v.querySelectorAll("[data-serie]").forEach(s=>s.onchange=()=>{datos.series=datos.series||[];datos.series[+s.dataset.serie]=s.value;embAnota(etapa)});
@@ -481,7 +490,7 @@ function vistaPedido(){
     if(camRegalo())A.push(["Camiseta de regalo",solaFila()?solaFila().precio:0]);
     if(T.desc)A.push([`Descuento por ${nEscudos()} escudos`,T.desc]);
     if(T.descCol)A.push(["Oferta de la colección",T.descCol]);
-    if(T.descPack)A.push([txtPackMR(),T.descPack]);
+    if(T.descPack-desc3D())A.push([txtPackMR(true),T.descPack-desc3D()]);   /* las figuras 3D son precio por cantidad, no un ahorro */
     if(llevaMini())A.push(["Minifigura sorpresa de regalo",5000]);
     if(!e.c)A.push(["Envío gratis",3000]);
     const ah=A.reduce((s,x)=>s+x[1],0);
@@ -550,7 +559,8 @@ const dePara=()=>{if(!datos.regalo||bumps.empaque)return"";const d=(datos.de||""
 function resumenCorto(F){
   const L=items().map(x=>`${x.p.nombre}${x.c>1?` x${x.c}`:""}${tallaCam(x.p)?`: ${detCamG(x.s).join(", ")}`:""}`);
   if(camisetas.length)L.push(`${camisetas.length} camiseta${camisetas.length>1?"s":""}${camRegalo()?" + 1 de regalo":""}: ${[...camisetas,...(camRegalo()?[datos.camReg||{}]:[])].map(c=>`${c.n} ${c.d}${(c.eq||eqBase())!==eqBase()?` (${c.eq})`:""}`).join(", ")}`);
-  if(F.T.descPack)L.push(`${txtPackMR()}: -${clp(F.T.descPack)}`);
+  if(F.T.descPack-desc3D())L.push(`${txtPackMR(true)}: -${clp(F.T.descPack-desc3D())}`);
+  grupos3D().forEach(g=>L.push(`${g.n} figura${g.n>1?"s":""} ${g.s.serie}: ${clp(of3Tot(g.n))}`));
   if(F.T.mini)L.push(`Mini sorpresa x${minis}`);
   if(llevaMini())L.push(`Mini de regalo${(datos.series||[]).filter(Boolean).length?` (${datos.series.filter(Boolean).join(", ")})`:""}`);
   if(F.T.emp)empaques().forEach((e,i)=>L.push(`Empaque de regalo${nEmp()>1?` ${i+1}`:""}${textoEmp(e)?`: ${textoEmp(e)}`:""}`));
@@ -650,9 +660,12 @@ function packsCP(x){const m=x.s.match(/^camiseta-personalizada-(mediana|grande|g
   if(!L.length)return null;const det=detCamG(x.s),o={escudo:false,col:false};
   const R=L.map(([k,pu])=>({n:`Pack ${k} camisetas personalizadas ${T}`,c:1,pu,...o,det:det.splice(0,k)}));
   if(n)R.push({n:x.p.nombre,c:n,pu:x.p.precio||0,...o,det:det.splice(0,n)});return R}
-function itemsPagados(){const L=preciosAni();return items().flatMap(x=>{const o={n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})};
+/* Las figuras 3D por cantidad también van a la bandeja ya a lo que se pagó (4 = $5.000 cada una), por lo mismo que los animalitos. */
+function precios3D(){return grupos3D().map(({s,n})=>{const t=of3Tot(n),b=Math.floor(t/n),r=t-b*n;return{s,L:Array.from({length:n},(_,i)=>b+(i<r?1:0))}})}
+function itemsPagados(){const L=preciosAni(),L3=precios3D();return items().flatMap(x=>{const o={n:x.p.nombre,c:x.c,pu:x.p.precio||0,escudo:esEscudo(x.p),col:coleccion.has(x.s),...(tallaCam(x.p)?{det:detCamG(x.s)}:{})};
   const cp=packsCP(x);if(cp)return cp;
-  if(!esAni(x.p))return[o];const g=[];L.splice(0,x.c).forEach(pu=>{const f=g.find(y=>y.pu===pu);f?f.c++:g.push({...o,c:1,pu})});return g})}
+  const d3=L3.find(y=>y.s===of3De(x.p));
+  if(!esAni(x.p)&&!d3)return[o];const g=[];(d3?d3.L:L).splice(0,x.c).forEach(pu=>{const f=g.find(y=>y.pu===pu);f?f.c++:g.push({...o,c:1,pu})});return g})}
 /* El pedido tal como viaja a Cloudflare y a Google (la vista previa lo muestra sin mandarlo). */
 function armarPedido({id,e,mod,base,g,pagoA}){
     const T=totales(),eqB=eqBase();
@@ -718,7 +731,7 @@ function mostrarPrevia(texto,p,volver,tit,titP){
 }
 function avisoWA(){const a=document.getElementById("waAviso");if(!a)return;a.classList.add("fallo");const f=a.querySelector("[data-falla]");if(f)f.hidden=false;a.scrollIntoView({behavior:"smooth",block:"center"})}
 function enviadoReciente(){try{const x=JSON.parse(localStorage.getItem("aureo-enviado")||"null");return x&&Date.now()-x.t<2*864e5?x:null}catch(e){return null}}
-function pedidoNuevo(){carro=[];camisetas=[];camG={};guardarCamG();guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;embApaga();try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
+function pedidoNuevo(){carro=[];camisetas=[];camG={};guardarCamG();guardar();coleccion=new Set();bumps={};datos={};metaRegalo=0;paso=0;ultimo=null;embApaga();delete EMB.arma;eliSel={};embGuardar();try{localStorage.removeItem("aureo-enviado")}catch(e){}location.hash=""}
 
 function vistaListo(){
   modo("en-pedido","Pedido listo");window.scrollTo(0,0);
