@@ -3276,6 +3276,12 @@
   "producto": "Real Betis Chico",
   "protegida": true
  },
+ "real-betis-grande": {
+  "fecha": "2026-12-28T16:24:22",
+  "origen": "taller",
+  "producto": "Real Betis Grande",
+  "protegida": true
+ },
  "real-betis-mediano": {
   "fecha": "2026-12-28T16:24:20",
   "origen": "taller",
