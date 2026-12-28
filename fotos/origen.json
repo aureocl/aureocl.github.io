@@ -3247,6 +3247,12 @@
   "producto": "Ramen",
   "protegida": true
  },
+ "ramo-de-rosas": {
+  "fecha": "2026-12-28T16:32:12",
+  "origen": "taller",
+  "producto": "Ramo de rosas",
+  "protegida": true
+ },
  "rangers-de-talca": {
   "fecha": "2026-11-03T20:00:00",
   "origen": "laboratorio",
