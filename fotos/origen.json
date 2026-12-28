@@ -3265,6 +3265,12 @@
   "producto": "Ramo de lirios",
   "protegida": true
  },
+ "ramo-de-margaritas": {
+  "fecha": "2026-12-28T16:32:29",
+  "origen": "taller",
+  "producto": "Ramo de margaritas",
+  "protegida": true
+ },
  "ramo-de-peonias": {
   "fecha": "2026-12-28T16:32:28",
   "origen": "taller",
