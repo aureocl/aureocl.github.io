@@ -530,7 +530,9 @@ function vistaFicha(s){
   const grp=grupoDe(p.slug),base=grp&&porSlug(grp[0][0])||p;
   const pz=(grp&&(grp.find(([s])=>s===p.slug)||[])[2])||(h&&!esVarSec(p)?h[1]:null)||PIEZAS[p.slug]||null;
   const nombreCorto=(NOMBRE_VARIANTES[base.slug]||base.nombre).replace(/ \(.*\)$/,"");
-  const titulo=esEscudo(p)?`Tu ${esc(nombreCorto)},<br>armado por ti.`:`${esc(nombreCorto)},<br>armado por ti.`;
+  const titulo=esEscudo(p)?`Tu ${esc(nombreCorto)},<br>armado por ti.`:`${esc(nombreCorto)},<br>pieza por pieza.`;
+  /* Los textos de escudo solo van en los escudos; las figuras 3D son de pie, no se cuelgan (28-dic-2026) */
+  const es3=dimension(p)==="3D",nDis=Math.floor(visibles().filter(x=>x.precio).length/10)*10;
   const otros=P.filter(x=>x.cat===p.cat&&x.slug!==p.slug&&x.precio&&!esVarSec(x)&&!(grp&&grp.some(([s])=>s===x.slug))).slice(0,10);
   const nEsc=P.filter(esEscudo).length;
   const txtOf=of?`Sumar a mi pedido · <span>${clp(p.precio-embDesc())}</span>`:"";
@@ -573,16 +575,16 @@ function vistaFicha(s){
     <div><i>🏆</i><b>Para tu colección</b>Escudo, camisetas con nombre y figuras, todo en un envío.</div></div></div>`:""}
   <div class="bloque split inv"><div>${fotoO("caja","[Foto de la caja abierta]")}</div><div><h3>Lo que llega en la caja</h3><div class="caja">
     <div><b>🎨</b>Piezas separadas por color</div><div><b>📄</b>Tu grilla: sigue el patrón y ármalo</div>
-    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar y colgar + misiones con premio</div></div></div></div>
+    <div><b>➕</b>Piezas de repuesto, por si acaso</div><div><b>🎁</b>Por correo: guía para armar${es3?"":" y colgar"} + misiones con premio</div></div></div></div>
   ${h&&(pl||!FINAL)?`<div class="bloque"><h3>Para el ${esc(h[0])}</h3><p>${pl?esc(pl.hincha):"[2 o 3 líneas para el hincha: un recuerdo, una gesta, lo que se siente.]"}</p></div>`:""}
   <div class="bloque"><h3>Ya lo armaron</h3>
-    <div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div><b>${nEsc}</b>escudos para elegir</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div>
+    <div class="contador"><div><b>${PEDIDOS}</b>pedidos a todo Chile</div><div>${esEscudo(p)?`<b>${nEsc}</b>escudos para elegir`:`<b>+${nDis}</b>diseños para elegir`}</div><div><b>Todo Chile</b>despachamos a todas las regiones</div></div>
     ${pl?`<div class="clientes">${pl.clientes.map(([k,txt])=>`<figure><img src="${fp(pl,k)}" alt="" loading="lazy"><figcaption>${esc(txt)}</figcaption></figure>`).join("")}</div>
       <p class="cita-grande">«${esc(pl.cita)}»<small>Cliente de Áureo, por WhatsApp</small></p>`:
       `<div class="clientes"><div class="placeholder">[Foto cliente 1]</div><div class="placeholder">[Foto cliente 2]</div><div class="placeholder">[Foto cliente 3]</div></div><p class="cita">[Frase real de un cliente, con su permiso]</p>`}</div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
-    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
-    <details><summary>¿No es caro para unas piezas?</summary><p>${pz?`Son más de ${pz} piezas, `:""}2 a 3 horas de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo hiciste tú.</p></details>
+    <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. La grilla va ${es3?"capa por capa":"fila por fila"}. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
+    <details><summary>¿No es caro para unas piezas?</summary><p>${pz?`Son más de ${pz} piezas, `:""}${es3?`${pz?"un":"Un"} rato entretenido y una figura para tu repisa. Y la hiciste tú.`:`2 a 3 horas de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo hiciste tú.`}</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento. ¿Apurado? Al final puedes pasar tu pedido adelante en la fila de despacho.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
   <div class="bloque"><h3>Nuestras garantías</h3><div class="garantias">
@@ -592,12 +594,12 @@ function vistaFicha(s){
     <div><i>🛠️</i><b>Llega bien</b>Si algo llega dañado, te lo solucionamos.</div></div>
     ${p.precio?`<button class="btn-grande oro cta-medio" style="max-width:420px" data-cta>${of?txtOf:emb?txtEmb(p,cant):`Lo quiero · ${clp(p.precio)}`}</button>`:""}</div>
   <div class="bloque quienes"><div class="placeholder foto">[Foto de Javi y Caro armando o empacando]</div><div><h3>Quiénes somos</h3>
-    <p>Somos Javi y Caro. Diseñamos cada escudo pieza por pieza, lo empacamos nosotros y te atendemos por WhatsApp, de persona a persona.</p>
+    <p>Somos Javi y Caro. ${esEscudo(p)?"Diseñamos cada escudo":"Preparamos cada diseño"} pieza por pieza, lo empacamos nosotros y te atendemos por WhatsApp, de persona a persona.</p>
     <p><a href="${INSTAGRAM}" target="_blank" rel="noopener">Míranos en Instagram @aureo.cl →</a></p>
     <a class="avisame" target="_blank" href="https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola Áureo! Quiero que me avisen cuando lancen escudos y figuras nuevas.")}">🔔 Avísame de los lanzamientos</a></div></div>
   <div class="bloque faq"><h3>Preguntas</h3>
     <details><summary>¿Viene armado?</summary><p>No: lo armas tú. Esa es la gracia. Llega con todo lo necesario.</p></details>
-    <details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>
+    ${es3?`<details><summary>¿Dónde la pongo?</summary><p>Se para sola: en tu repisa, el escritorio o el velador.</p></details>`:`<details><summary>¿Cómo se cuelga?</summary><p>Con un gancho que armas con las mismas piezas. La guía te llega por correo.</p></details>`}
     <details><summary>¿Cuánto demora en llegar?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte (Arica a Coquimbo) y sur (Araucanía a Los Lagos) 3 a 6, Aysén y Magallanes 5 a 10.</p></details>
     <details><summary>¿Cómo pago?</summary><p>Por transferencia. Al enviar tu pedido por WhatsApp te mandamos los datos.</p></details>
     <details><summary>¿Es para regalo?</summary><p>Lo mandamos directo a quien lo recibe. Márcalo al completar tus datos.</p></details></div>
