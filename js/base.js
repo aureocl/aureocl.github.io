@@ -62,6 +62,7 @@ async function cargar(){
   /* Packs de animalitos (Caro, 24-dic-2026): las filas «Pack 4|8 animalitos» solo dan el precio; se eligen en la ficha «Animalitos». */
   PRECIO_PACK_ANI={};P=P.filter(p=>{const m=p.slug.match(/^pack-(\d+)-animalitos$/);if(!m)return true;if(p.precio)PRECIO_PACK_ANI[+m[1]]=p.precio;return false});
   tamanosSolos();
+  P.forEach(p=>{if(of3De(p))p.precio=OFERTA_3D.lista});   /* oferta 3D (config.js): el precio de una sola, igual en todas las pantallas */
 }
 /* Tamaños automáticos (Áureo, 5-dic-2026: «todos los productos deben ser así, sino salen publicados demasiadas veces»):
    «Cobresal» + «Cobresal Grande» (o «X Mini / Chico / Mediano / Grande / Gigante») = UNA tarjeta, y en la ficha se elige
@@ -120,6 +121,11 @@ const ELIGE=[{id:"donas",tema:"Donas",nom:"Donas mini: elige las tuyas",tit:"Don
   {id:"comidas-mini",tema:"Comidas",nom:"Comidas mini: elige las tuyas",tit:"Comidas mini,<br>armadas por ti.",una:"figura",g:"a",tam:"≈ 4 a 8 cm de alto"}];
 const eligeDe=p=>p&&p.cat==="Figuras 3D mini"?ELIGE.find(g=>g.tema===p.tema):undefined;
 const eligeL=g=>P.filter(p=>eligeDe(p)===g&&p.precio&&!p.oculto);
+/* Oferta por cantidad de las figuras 3D (OFERTA_3D, config.js). of3On: está vigente (confirmada, o en vista previa) · of3De: la serie de
+   LANDING_3D a la que pertenece la figura, si le toca la oferta · of3Tot: lo que se paga por n figuras de la serie. */
+const of3On=()=>OFERTA_3D.confirmado||(VISTA_PREVIA&&!/[?&]version=suelta(&|$)/.test(location.search));
+const of3De=p=>p&&p.cat==="Figuras 3D mini"&&p.precio&&p.precio<=OFERTA_3D.lista&&of3On()?LANDING_3D.find(s=>s.serie===p.tema&&(s.publica||VISTA_PREVIA)):undefined;
+const of3Tot=n=>{const E=OFERTA_3D.escalera;return n<1?0:n<=E.length?E[n-1]:E[E.length-1]+(n-E.length)*OFERTA_3D.extra};
 const eligeTarj=g=>{const L=eligeL(g);return L.length?{eli:1,slug:g.id,nombre:g.nom,cat:"Figuras 3D mini",tema:g.tema,precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",tam:`${L.length} para elegir`,foto:`fotos/grupo-${g.id==="comidas-mini"?"comidas":g.id}.jpg`,det:"",busca:L.map(p=>p.nombre).join(" ")}:null};
 let camisetas=[];try{camisetas=JSON.parse(localStorage.getItem("aureo-cams")||"[]");if(!Array.isArray(camisetas))camisetas=[]}catch(e){camisetas=[]}
 let minis=0, series="", datos={}, bumps={}, paso=0, vistos={}, mirando=false, mirarCat="";
