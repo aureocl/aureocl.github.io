@@ -61,6 +61,8 @@ async function cargar(){
   PRECIO_PACK_CAM={};P=P.filter(p=>{const m=p.slug.match(/^pack-([23])-camisetas-personalizadas-(mediana|grande|gigante)$/);if(!m)return true;if(p.precio)PRECIO_PACK_CAM[m[2]+m[1]]=p.precio;return false});
   /* Packs de animalitos (Caro, 24-dic-2026): las filas «Pack 4|8 animalitos» solo dan el precio; se eligen en la ficha «Animalitos». */
   PRECIO_PACK_ANI={};P=P.filter(p=>{const m=p.slug.match(/^pack-(\d+)-animalitos$/);if(!m)return true;if(p.precio)PRECIO_PACK_ANI[+m[1]]=p.precio;return false});
+  /* Ramos (28-dic-2026: «3 x $22.000»): la fila «Pack 3 ramos» solo da el precio de la oferta; se ve en la ficha de cada ramo y en el carro. */
+  PRECIO_PACK_RAMO={};P=P.filter(p=>{const m=p.slug.match(/^pack-(\d+)-ramos$/);if(!m)return true;if(p.precio)PRECIO_PACK_RAMO[+m[1]]=p.precio;return false});
   tamanosSolos();
   P.forEach(p=>{if(of3De(p))p.precio=OFERTA_3D.lista});   /* oferta 3D (config.js): el precio de una sola, igual en todas las pantallas */
 }
@@ -111,8 +113,9 @@ const porSlug=s=>porSlugX(s)||(VARIANTES.find(g=>g.some(([x])=>x===s))||[]).map(
 let EQUIPO="";try{const q=(new URLSearchParams(location.search).get("equipo")||"").toLowerCase();if(q==="salir")localStorage.removeItem("aureo-equipo");else if(q==="javi"||q==="caro")localStorage.setItem("aureo-equipo",q==="javi"?"Javi":"Caro");EQUIPO=localStorage.getItem("aureo-equipo")||""}catch(e){}
 let carro=[];try{carro=JSON.parse(localStorage.getItem("aureo-pedido")||"[]")}catch(e){}
 /* Camisetas (Áureo, 3-dic-2026): se guardan en el navegador igual que el carro, para que no se pierdan al recargar. */
-let PRECIO_PACK_CAM={}, PRECIO_PACK_ANI={};
+let PRECIO_PACK_CAM={}, PRECIO_PACK_ANI={}, PRECIO_PACK_RAMO={};
 const esAni=p=>!!p&&p.tema==="Animalitos";
+const esRamo=p=>!!p&&/^ramo-de-/.test(p.slug);
 /* Grupos «a elección» sin pack (Caro, 25-dic-2026: «para elegir por grupo»): las minis de estas series salen en UNA tarjeta y se eligen en
    su ficha (vistaElige, vitrina.js), cada una a su precio. Para sumar una figura basta su fila en la planilla con esa serie y su foto. */
 const ELIGE=[{id:"donas",tema:"Donas",nom:"Donas mini: elige las tuyas",tit:"Donas,<br>armadas por ti.",una:"dona",g:"a",tam:"≈ 6 a 8 cm de ancho"},

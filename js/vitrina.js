@@ -510,7 +510,10 @@ function tarjetaOferta(p){const d=embDesc();return `<article class="card" data-i
     <div class="foto">${img(p)}${selloDim(p)}</div>
     <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}</div>`:""}
     <div class="precio"><s>${clp(p.precio)}</s>${clp(p.precio-d)}</div><button class="btn-agregar" data-oseg="${p.slug}">+ Sumar</button></div></article>`}
-const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):of3De(p)?precio3Mas(p,n):p.precio*n;
+const precioFicha=(p,n)=>tallaCam(p)?precioTallaN(tallaCam(p),n):esCamisa(p)?precioCamsTot(camisetas.length+n)-precioCamsTot(camisetas.length):of3De(p)?precio3Mas(p,n):p.precio*n-(esRamo(p)?descRamoN(nRamo()+n)-descRamoN(nRamo()):0);
+/* Oferta de ramos en su ficha (28-dic-2026): cuenta los que ya van en el pedido más los que está por agregar. */
+function ofertaRamo(cant){const k=kRamo(),a=descRamoN(k);if(!a)return"";const f=(k-(nRamo()+cant)%k)%k,t=clp(PRECIO_PACK_RAMO[k]);
+  return `<div class="of-talla${f?"":" ok"}">💐 <span>${f?`${k} ramos por ${t}`:`Oferta lista: ${k} ramos por ${t}`}</span>, iguales o distintos · ahorras ${clp(a)}${PRECIO_PACK_RAMO[k]>=GRATIS_DESDE?" · envío gratis en Santiago":""}${f&&nRamo()?` · te falta${f>1?"n":""} ${f}`:""}</div>`}
 /* Lo que suben n figuras más de la serie, con las que ya van en el pedido (OFERTA_3D). */
 const precio3Mas=(p,n)=>{const g=grupos3D().find(x=>x.s===of3De(p)),k=g?g.n:0;return of3Tot(k+n)-of3Tot(k)};
 function vistaFicha(s){
@@ -534,6 +537,7 @@ function vistaFicha(s){
   /* Los textos de escudo solo van en los escudos; las figuras 3D son de pie, no se cuelgan (28-dic-2026) */
   const es3=dimension(p)==="3D",nDis=Math.floor(visibles().filter(x=>x.precio).length/10)*10;
   const otros=P.filter(x=>x.cat===p.cat&&x.slug!==p.slug&&x.precio&&!esVarSec(x)&&!(grp&&grp.some(([s])=>s===x.slug))).slice(0,10);
+  if(esRamo(p))otros.unshift(...P.filter(x=>esRamo(x)&&x.slug!==p.slug&&x.precio&&!x.oculto)),otros.splice(0,otros.length,...[...new Set(otros)].slice(0,10));
   const nEsc=P.filter(esEscudo).length;
   const txtOf=of?`Sumar a mi pedido · <span>${clp(p.precio-embDesc())}</span>`:"";
   const fotoO=(k,ph,ratio="1/1")=>pl&&pl[k]?`<img class="foto-bloque" src="${fp(pl,pl[k])}" alt="" loading="lazy">`:`<div class="placeholder" style="aspect-ratio:${ratio}">${ph}</div>`;
@@ -554,7 +558,7 @@ function vistaFicha(s){
       <button type="button" class="emb-otro emb-mas-esc" data-of-atras>‹ Ver los otros escudos</button>`:emb?`<div class="cta-info">${conMas(`<button class="btn-grande" data-cta>${txtEmb(p,cant)}</button>`)}</div>
       <a class="emb-otro" href="#c/${esIntl(p)?"escudos-internacionales":"escudos-chilenos"}" data-otro-eq>¿No es tu equipo?</a>`
       :p.precio?`<div class="cta-info"><div class="cant"><button data-menos>−</button><span data-cantn>1</span><button data-mas1>+</button></div><button class="btn-grande" data-cta>Agregar al pedido</button></div>`:""}
-      ${esEscudo(p)&&p.precio&&!of&&(!emb||cajaEnFicha())?ofertaCam(p):""}${tallaCam(p)&&p.precio?`<div id="ofTalla">${ofertaTalla(p,1)}</div>`:""}
+      ${esEscudo(p)&&p.precio&&!of&&(!emb||cajaEnFicha())?ofertaCam(p):""}${tallaCam(p)&&p.precio?`<div id="ofTalla">${ofertaTalla(p,1)}</div>`:""}${esRamo(p)&&p.precio?`<div id="ofRamo">${ofertaRamo(1)}</div>`:""}
       <ul class="confianza"><li>📦 Llega en caja, con las piezas separadas por color</li><li>🧩 Siempre van piezas de más</li><li>🚚 Santiago 1 a 3 días hábiles · regiones 2 a 6 (Aysén y Magallanes 5 a 10)</li><li>💬 Confirmas y pagas por WhatsApp, con Javi y Caro</li></ul>
     </div>
   </div>
@@ -611,9 +615,9 @@ function vistaFicha(s){
   if(sv!=null)window.scrollTo(0,sv);
   document.querySelectorAll("[data-gal]").forEach(m=>m.onclick=()=>{document.getElementById("fotoP").src=m.dataset.gal;document.querySelectorAll("[data-gal]").forEach(x=>x.classList.toggle("sel",x===m))});
   if(p.precio){
-    const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);if(emb){embCant=cant;document.querySelectorAll("[data-cta]").forEach(b=>b.innerHTML=txtEmb(p,cant));document.getElementById("titulo").textContent=`Paso 1 de ${embTotal(p,cant)} · Tu escudo`;return}const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(precioFicha(p,cant))}`};
+    const upd=()=>{document.querySelectorAll("[data-cantn]").forEach(n=>n.textContent=cant);if(emb){embCant=cant;document.querySelectorAll("[data-cta]").forEach(b=>b.innerHTML=txtEmb(p,cant));document.getElementById("titulo").textContent=`Paso 1 de ${embTotal(p,cant)} · Tu escudo`;return}const b=document.getElementById("agregarF");if(b)b.textContent=`Agregar al pedido · ${clp(precioFicha(p,cant))}`;const r=document.getElementById("ofRamo");if(r)r.innerHTML=ofertaRamo(cant)};
     document.querySelectorAll("[data-menos]").forEach(x=>x.onclick=()=>{if(cant>1){cant--;upd()}});
-    document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p))upd();
+    document.querySelectorAll("[data-mas1]").forEach(x=>x.onclick=()=>{cant++;upd()});if(esCamisa(p)||esRamo(p))upd();
     document.querySelectorAll("[data-cta]").forEach(x=>x.onclick=()=>{if(of){embSuma(p.slug);return}if(emb){embudoSigue(p,cant);return}agregar(p.slug,cant,true);fijarMeta();embApaga();paso=0;location.hash="#pedido"});
     ofertaCamBotones(p,()=>cant);
     if(emb)setTimeout(()=>[fotoDe(p),...parCam(p)].forEach(u=>{new Image().src=u}),900);   /* las fotos del paso 2, listas para su entrada */
