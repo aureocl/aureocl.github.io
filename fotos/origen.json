@@ -3253,6 +3253,12 @@
   "producto": "Ramo de calas",
   "protegida": true
  },
+ "ramo-de-flores": {
+  "fecha": "2026-12-28T16:32:30",
+  "origen": "taller",
+  "producto": "Ramo de flores",
+  "protegida": true
+ },
  "ramo-de-girasoles": {
   "fecha": "2026-12-28T16:32:26",
   "origen": "taller",
