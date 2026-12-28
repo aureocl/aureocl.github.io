@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 28-dic-2026 · Mac (Claude) · W1 · **Pucca y Garu** (aprobado en el Taller): cuadro 2D, 29 × 21 cm, $11.000, «Nuevo». Edición 762, foto y `PIEZAS` (650).
 - 28-dic-2026 · Mac (Claude) · W1/W2 · **Camisetas de ejemplo del Real Betis** (aprobado: «Sí, publícala»): PAPA 1 e HIJO 10 junto a los 3 escudos (`CAM_PAR`) y «Real Betis» en la lista de equipos (`EQUIPOS_CAM`). Espalda blanca, mangas verdes y franjas abajo, según la camiseta real 2026/27.
 - 28-dic-2026 · Mac (Claude) · W1 · **Ramos: «lleva 2 más» a elección en la ficha** («a elección… así como el tema de las camisetas»). Recuadro rojo como el de camisetas (`ofertaRamo`, `ofertaRamoBotones`): se eligen los otros 2 entre los 8, 3 por $22.000 y envío gratis en Santiago. Cuenta los ramos que ya van en el pedido.
 - 28-dic-2026 · Mac (Claude) · W1 + W2 + Comunes · **8 ramos de flores a $8.000 y 3 por $22.000** («aprobados subelos, y coloca los 3 x $22.000»). Cada ramo es un producto («Figuras 2D», slug `ramo-de-…`, `esRamo` en `base.js`). La oferta sale en su ficha (`ofertaRamo`) y se aplica sola en el carro, iguales o distintos (`descRamo`); 6 = dos veces. El precio sale de la fila «Pack 3 ramos» de Edición, que no se muestra como producto. A la bandeja van a lo pagado (7.334 + 7.333 + 7.333).
