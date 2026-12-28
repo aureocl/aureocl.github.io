@@ -3247,6 +3247,12 @@
   "producto": "Ramen",
   "protegida": true
  },
+ "ramo-de-calas": {
+  "fecha": "2026-12-28T16:32:24",
+  "origen": "taller",
+  "producto": "Ramo de calas",
+  "protegida": true
+ },
  "ramo-de-lirios": {
   "fecha": "2026-12-28T16:32:23",
   "origen": "taller",
