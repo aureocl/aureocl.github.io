@@ -584,7 +584,6 @@ function vistaFicha(s){
       `<div class="clientes"><div class="placeholder">[Foto cliente 1]</div><div class="placeholder">[Foto cliente 2]</div><div class="placeholder">[Foto cliente 3]</div></div><p class="cita">[Frase real de un cliente, con su permiso]</p>`}</div>
   <div class="bloque obj"><h3>¿Y si…?</h3>
     <details open><summary>¿Y si no sé armarlo?</summary><p>Si sabes seguir colores, lo armas. La grilla va ${es3?"capa por capa":"fila por fila"}. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
-    <details><summary>¿No es caro para unas piezas?</summary><p>${pz?`Son más de ${pz} piezas, `:""}${es3?`${pz?"un":"Un"} rato entretenido y una figura para tu repisa. Y la hiciste tú.`:`2 a 3 horas de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo hiciste tú.`}</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento. ¿Apurado? Al final puedes pasar tu pedido adelante en la fila de despacho.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
   <div class="bloque"><h3>Nuestras garantías</h3><div class="garantias">
@@ -689,7 +688,6 @@ function vistaCamJug(p){
   <div class="bloque obj"><h3>¿Y si…?</h3>
     <details open><summary>¿Se parece a la de verdad?</summary><p>${esc(L.version)} En los tamaños más grandes, el nombre y el número salen más gruesos y con más detalle.</p></details>
     <details><summary>¿Y si no sé armarla?</summary><p>Si sabes seguir colores, la armas. La grilla va fila por fila. Y si te trabas, nos escribes por WhatsApp y te ayudamos.</p></details>
-    <details><summary>¿No es caro para unas piezas?</summary><p>${yo.pz?`Son más de ${yo.pz} piezas, `:""}una tarde de panorama y un cuadro ${p.tam?`de ${esc(p.tam)} `:""}que vas a tener colgado por años. Y lo armaste tú.</p></details>
     <details><summary>¿Llega a tiempo?</summary><p>Desde que confirmamos el pago: Santiago 1 a 3 días hábiles, Valparaíso a Biobío 2 a 4, norte y sur 3 a 6, Aysén y Magallanes 5 a 10. Te mandamos el número de seguimiento.</p></details>
     <details><summary>¿Es seguro pagar por transferencia?</summary><p>Confirmas tu pedido por WhatsApp con nosotros, Javi y Caro. Te mandamos los datos y, cuando sale, el número de seguimiento.</p></details></div>
   <div class="bloque"><h3>Nuestras garantías</h3><div class="garantias">
