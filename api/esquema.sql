@@ -137,3 +137,5 @@ CREATE TABLE IF NOT EXISTS proyectos (
 CREATE TABLE IF NOT EXISTS proyecto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, proyecto_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, detalle TEXT);
 CREATE INDEX IF NOT EXISTS proyecto_cambios_pr ON proyecto_cambios(proyecto_id);
 CREATE TABLE IF NOT EXISTS proyecto_tareas (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, de TEXT NOT NULL, nota TEXT, hecha TEXT, borrada INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT);
+-- Líneas «Tablero:» de PROGRESS ya aplicadas (acción sinc): la huella de cada una, para no repetirlas.
+CREATE TABLE IF NOT EXISTS proyecto_sinc (llave TEXT PRIMARY KEY, cuando TEXT NOT NULL, proyecto_id TEXT);

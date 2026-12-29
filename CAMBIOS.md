@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 29-dic-2026 · Windows (Áureo, Claude) · W3 · **Tablero de proyectos: acción `sinc` en `/api/proyectos`** (tabla `proyecto_sinc`). Recibe las líneas «Tablero:» que los hilos anotan en PROGRESS del repo privado (`estrategia-ia/sincronizar_tablero.py`, lo corre `verificar.sh`) y aplica cada una una sola vez, con «PROGRESS ·» en el historial. La página no cambia.
 - 29-dic-2026 · Windows (Áureo, Claude) · W3 · **Tablero de proyectos en vivo** (`bandeja/proyectos.html`, link «Proyectos» en el menú del panel): en qué está cada proyecto, el eslabón más débil, decisiones pendientes y tareas de la semana de Javi y Caro; los dos pueden editar y queda historial. Datos solo en Cloudflare D1 (ruta nueva `/api/proyectos` en `api/worker.js`, tablas `proyectos`, `proyecto_cambios`, `proyecto_tareas`); la página no trae ningún dato. Carga inicial con `estrategia-ia/cargar_proyectos.py` del repo privado. Menú: `negocio/menu.js` suma «Proyectos», `?v=20261229b` en las 5 páginas y el menú pasa al botón de 3 líneas hasta 1200 px (antes 1080) porque ahora son 10 secciones.
 - 29-dic-2026 · Mac (Claude) · Común · **Monitos enamorados** en la 14f♥, primero de la lista ($14.000, 978 piezas; aprobado por la cuenta de Aureo): foto, `PIEZAS` y `CATORCE_F`.
 - 29-dic-2026 · Mac (Claude) · Común · **Pepe triste** en Memes ($10.000, 596 piezas; aprobado por la cuenta de Aureo): foto y `PIEZAS`.

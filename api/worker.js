@@ -22,7 +22,7 @@
                           ni la web ni la bandeja leen todavía. Lo usa clientes-pedidos/respaldos/espejo_d1.py (repo Aureo).
      POST /api/solicitud → «a pedido» (25-dic-2026): la landing guarda la solicitud y recibe su N° (AP-0001). Público: solo agrega (o corrige la suya, con su llave).
      POST /api/proyectos → tablero de proyectos del negocio (29-dic-2026), bandeja/proyectos.html: listar · guardar · crear · nota · borrar ·
-                          tarea · tareaHecha · tareaBorrar · cargar. Pide la clave de la bandeja. Los datos viven solo en D1 (no en el repo).
+                          tarea · tareaHecha · tareaBorrar · cargar · sinc. Pide la clave de la bandeja. Los datos viven solo en D1 (no en el repo).
      POST /api/solicitudes → pestaña «A pedido» de la bandeja: listar · estado · nota · avisado · config. Pide la clave de la bandeja.
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
    Fase 1 = prueba en paralelo: la página manda cada pedido a Google (bandeja de siempre) Y aquí. Nada de la bandeja depende de esto todavía.
@@ -853,6 +853,7 @@ async function crearTablasProyectos(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS proyecto_cambios_pr ON proyecto_cambios(proyecto_id)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS proyecto_tareas (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, de TEXT NOT NULL, nota TEXT, hecha TEXT,
       borrada INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT)`),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS proyecto_sinc (llave TEXT PRIMARY KEY, cuando TEXT NOT NULL, proyecto_id TEXT)'),
   ]);
   tablasProyectos = true;
 }
@@ -862,7 +863,7 @@ async function proyectos(req, env, cors) {
   if (cuerpo.length > 150000) return json({ ok: false, error: 'muy grande' }, 413, cors);
   let p; try { p = JSON.parse(cuerpo); } catch (e) { return json({ ok: false, error: 'formato' }, 400, cors); }
   if (!(await claveOk(p && p.clave, env))) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, error: 'Clave incorrecta' }, 401, cors); }
-  if (p.accion !== 'cargar' && cuerpo.length > 8000) return json({ ok: false, error: 'muy grande' }, 413, cors);
+  if (p.accion !== 'cargar' && p.accion !== 'sinc' && cuerpo.length > 8000) return json({ ok: false, error: 'muy grande' }, 413, cors);
   await crearTablasProyectos(env);
   const quien = QUIENES_P.includes(p.quien) ? p.quien : 'equipo', ahora = ahoraChile(), hoy = ahora.slice(0, 10);
   const mal = e => json({ ok: false, error: e }, 400, cors);
@@ -870,7 +871,73 @@ async function proyectos(req, env, cors) {
   const cambio = (id, detalle) => env.DB.prepare('INSERT INTO proyecto_cambios (proyecto_id, cuando, quien, detalle) VALUES (?, ?, ?, ?)').bind(id, ahora, quien, txt(detalle, 900));
   const textos = x => { const d = {}; for (const k of Object.keys(CAMPOS_P)) d[k] = txt(x[k], CAMPOS_P[k][1]); return d; };
 
+  /* Cambios de un proyecto → sentencias listas para el batch (o error). «origen» dice en el historial de dónde vino (PROGRESS). */
+  const stGuardar = (f, c, origen, nota) => {
+    const set = [], val = [], det = [];
+    let datos = {}; try { datos = JSON.parse(f.datos) || {}; } catch (e) { }
+    for (const k of Object.keys(CAMPOS_P)) {
+      if (!tiene(c, k)) continue;
+      const v = txt(c[k], CAMPOS_P[k][1]);
+      if (k === 'n' && !v) return { error: 'el nombre no puede quedar vacío' };
+      if (v !== (datos[k] || '')) { datos[k] = v; det.push(CAMPOS_P[k][0] + ': ' + (v || '(vacío)')); }
+    }
+    if (tiene(c, 'f')) {
+      const v = entero(c.f, 1, 6);
+      if (!v) return { error: 'fase' };
+      if (v !== f.fase) { set.push('fase = ?'); val.push(v); det.push(`Fase: ${FASES_P[f.fase - 1]} → ${FASES_P[v - 1]}`); }
+    }
+    if (tiene(c, 'e')) {
+      if (!tiene(EST_P, c.e)) return { error: 'estado' };
+      if (c.e !== f.estado) { set.push('estado = ?', 'espera_desde = ?'); val.push(c.e, c.e === 'decide' ? hoy : null); det.push(`Estado: ${EST_P[f.estado] || f.estado} → ${EST_P[c.e]}`); }
+    }
+    if (tiene(c, 'a')) {
+      const v = entero(c.a, 0, 30);
+      if (v === null) return { error: 'área' };
+      if (v !== f.area) { set.push('area = ?'); val.push(v); det.push('Cambió de área'); }
+    }
+    if (nota) det.push('Nota: ' + nota);
+    if (!det.length) return { st: [] };
+    return { st: [
+      env.DB.prepare(`UPDATE proyectos SET datos = ?, movido = ?, actualizado = ?${set.map(x => ', ' + x).join('')} WHERE id = ?`).bind(JSON.stringify(datos), hoy, ahora, ...val, f.id),
+      cambio(f.id, (origen || '') + det.join(' · ')),
+    ] };
+  };
+
   if (p.accion === 'listar') return lista();
+
+  /* Lo que los hilos anotan en PROGRESS (líneas «Tablero:»), mandado por estrategia-ia/sincronizar_tablero.py del repo privado.
+     Cada línea trae su llave (huella del texto): la que ya se aplicó no se repite, así no pisa lo que después editen Javi o Caro. */
+  if (p.accion === 'sinc') {
+    const res = { aplicadas: 0, repetidas: 0, errores: [] };
+    for (const x of (Array.isArray(p.lineas) ? p.lineas.slice(0, 40) : [])) {
+      const llave = String((x && x.llave) || '');
+      if (!/^[a-f0-9]{40}$/.test(llave)) { res.errores.push('llave'); continue; }
+      if (await env.DB.prepare('SELECT 1 AS s FROM proyecto_sinc WHERE llave = ?').bind(llave).first()) { res.repetidas++; continue; }
+      const marca = id => env.DB.prepare('INSERT OR IGNORE INTO proyecto_sinc (llave, cuando, proyecto_id) VALUES (?, ?, ?)').bind(llave, ahora, id);
+      const c = x.cambios && typeof x.cambios === 'object' ? x.cambios : {}, nota = txt(x.nota, 600);
+      if (x.nuevo) {
+        const d = textos(Object.assign({}, c, { n: x.nuevo }));
+        if (!d.n) { res.errores.push('proyecto nuevo sin nombre'); continue; }
+        d.prox = d.prox || 'Definir objetivo, responsable, primer resultado y cómo se mide';
+        const { n } = await env.DB.prepare("SELECT COALESCE(MAX(CAST(SUBSTR(id, 4) AS INTEGER)), 0) + 1 AS n FROM proyectos").first();
+        const id = 'PR-' + String(n).padStart(2, '0');
+        const est = tiene(EST_P, c.e) && c.e !== 'foco' ? c.e : 'decide';
+        await env.DB.batch([
+          env.DB.prepare("INSERT INTO proyectos (id, orden, area, fase, estado, datos, movido, espera_desde, creado, actualizado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+            .bind(id, n, entero(c.a, 0, 30) ?? 0, entero(c.f, 1, 6) ?? 1, est, JSON.stringify(d), hoy, est === 'decide' ? hoy : null, ahora, ahora),
+          cambio(id, 'PROGRESS · Proyecto creado' + (nota ? ' · Nota: ' + nota : '')), marca(id),
+        ]);
+        res.aplicadas++; continue;
+      }
+      const f = await env.DB.prepare('SELECT id, area, fase, estado, datos FROM proyectos WHERE id = ? AND borrado = 0').bind(String(x.id || '')).first();
+      if (!f) { res.errores.push('no existe ' + txt(x.id, 12)); continue; }
+      const g = stGuardar(f, c, 'PROGRESS · ', nota);
+      if (g.error) { res.errores.push(f.id + ': ' + g.error); continue; }
+      await env.DB.batch(g.st.concat([marca(f.id)]));
+      res.aplicadas++;
+    }
+    return json(Object.assign({ ok: true, sinc: res }, await listarProyectos(env)), 200, cors);
+  }
 
   if (p.accion === 'cargar') {
     const st = [];
@@ -941,33 +1008,9 @@ async function proyectos(req, env, cors) {
   }
   if (p.accion !== 'guardar') return mal('acción desconocida');
 
-  const c = p.cambios && typeof p.cambios === 'object' ? p.cambios : {}, set = [], val = [], det = [];
-  let datos = {}; try { datos = JSON.parse(f.datos) || {}; } catch (e) { }
-  for (const k of Object.keys(CAMPOS_P)) {
-    if (!tiene(c, k)) continue;
-    const v = txt(c[k], CAMPOS_P[k][1]);
-    if (k === 'n' && !v) return mal('el nombre no puede quedar vacío');
-    if (v !== (datos[k] || '')) { datos[k] = v; det.push(CAMPOS_P[k][0] + ': ' + (v || '(vacío)')); }
-  }
-  if (tiene(c, 'f')) {
-    const v = entero(c.f, 1, 6);
-    if (!v) return mal('fase');
-    if (v !== f.fase) { set.push('fase = ?'); val.push(v); det.push(`Fase: ${FASES_P[f.fase - 1]} → ${FASES_P[v - 1]}`); }
-  }
-  if (tiene(c, 'e')) {
-    if (!tiene(EST_P, c.e)) return mal('estado');
-    if (c.e !== f.estado) { set.push('estado = ?', 'espera_desde = ?'); val.push(c.e, c.e === 'decide' ? hoy : null); det.push(`Estado: ${EST_P[f.estado] || f.estado} → ${EST_P[c.e]}`); }
-  }
-  if (tiene(c, 'a')) {
-    const v = entero(c.a, 0, 30);
-    if (v === null) return mal('área');
-    if (v !== f.area) { set.push('area = ?'); val.push(v); det.push('Cambió de área'); }
-  }
-  if (!det.length) return lista();
-  await env.DB.batch([
-    env.DB.prepare(`UPDATE proyectos SET datos = ?, movido = ?, actualizado = ?${set.map(x => ', ' + x).join('')} WHERE id = ?`).bind(JSON.stringify(datos), hoy, ahora, ...val, f.id),
-    cambio(f.id, det.join(' · ')),
-  ]);
+  const g = stGuardar(f, p.cambios && typeof p.cambios === 'object' ? p.cambios : {});
+  if (g.error) return mal(g.error);
+  if (g.st.length) await env.DB.batch(g.st);
   return lista();
 }
 
