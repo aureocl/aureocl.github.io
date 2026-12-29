@@ -220,7 +220,7 @@
   .det-sub{color:var(--gris);font-size:12px;margin-top:4px}
   .det-sub a{color:var(--negro)}
   .det-der{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .det-der .suave{border:1px solid var(--linea);background:#fff;padding:5px 12px;font:600 13px inherit;cursor:pointer;color:var(--negro)}
+  .det-der .suave{border:1px solid var(--linea);background:#fff;padding:5px 12px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;color:var(--negro)}
   .det-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
   .det-copiar{padding:14px 20px 4px 0;border-right:1px solid var(--linea);min-width:0}
   .det-pedido{padding:14px 0 4px 20px;min-width:0}
@@ -345,7 +345,7 @@
   .mt{display:block}
   .mt-meses{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
   .mt-meses>span{font-size:13px;color:var(--gris);margin-right:2px}
-  .mt-meses button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px/1.2 inherit;cursor:pointer;color:var(--negro)}
+  .mt-meses button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:6px 12px;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer;color:var(--negro)}
   .mt-meses button.on{background:var(--negro);border-color:var(--negro);color:#fff}
   .mt-meses small{font-weight:400;opacity:.7}
   .mt-nota{font-size:12.5px;color:var(--gris);margin:4px 0 6px}
@@ -366,7 +366,7 @@
   .mt-grande small{font-size:14px;font-weight:600;color:var(--gris)}
   .mt-ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:9px 0 0;font-size:13px}
   .mt-ctrl>span{color:var(--gris);min-width:92px}
-  .mt-ctrl button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 11px;font:600 13px/1.2 inherit;cursor:pointer;color:var(--negro)}
+  .mt-ctrl button{border:1px solid var(--linea);background:#fff;border-radius:999px;padding:5px 11px;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer;color:var(--negro)}
   .mt-ctrl button.on{background:var(--oro);border-color:var(--oro);color:#111}
   .mt-res{margin-top:12px;background:var(--crema);border-radius:10px;padding:12px}
   .mt-res b{font-size:22px}
@@ -403,9 +403,9 @@
   [hidden]{display:none!important}
   button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
   #vistas{display:flex;gap:4px}
-  #vistas button{border:0;background:none;color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+  #vistas button{border:0;background:none;color:#bdb8ae;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;padding:8px 12px;border-radius:8px;cursor:pointer}
   #vistas button.on{color:var(--oro);background:#2a2824}
-  #vistas a.ir-colab{color:#bdb8ae;font:600 14px/1.2 inherit;padding:8px 12px;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+  #vistas a.ir-colab{color:#bdb8ae;font-family:inherit;font-weight:600;font-size:14px;line-height:1.2;padding:8px 12px;border-radius:8px;text-decoration:none;display:flex;align-items:center;justify-content:center}
   #vistas a.ir-colab:hover{color:#fff}
   #vistas .corto{display:none}
   #vistas .globo{display:inline-block;min-width:18px;margin-left:5px;padding:1px 5px;border-radius:999px;background:var(--rojo);color:#fff;font-size:11px;text-align:center}
@@ -447,13 +447,13 @@
   .ultimo .der{text-align:right;white-space:nowrap;font-weight:700}
 
   .periodo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--pista);border-radius:12px}
-  .periodo button{border:0;background:none;color:inherit;border-radius:9px;min-height:40px;font:600 13px/1.2 inherit;cursor:pointer}
+  .periodo button{border:0;background:none;color:inherit;border-radius:9px;min-height:40px;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer}
   .periodo button.on{background:var(--negro);color:var(--oro)}
   .periodo.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
   .fechas{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
   .fechas label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--gris);flex:1 1 130px;max-width:200px}
   .fechas input{height:42px;padding:0 10px;border:1px solid var(--linea);border-radius:10px;background:#fff;color:inherit;font:inherit;font-size:16px;width:100%;min-width:0}
-  .fechas button{height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--negro);color:var(--oro);font:600 14px/1 inherit;cursor:pointer}
+  .fechas button{height:42px;padding:0 18px;border:0;border-radius:10px;background:var(--negro);color:var(--oro);font-family:inherit;font-weight:600;font-size:14px;line-height:1;cursor:pointer}
   .fechas p{flex-basis:100%;margin:0;font-size:12px;color:var(--gris)}
   .fechas p.mal{color:var(--rojo);font-weight:600}
   .periodo.fuente{grid-template-columns:repeat(2,minmax(0,1fr));background:#fff;border:1px solid var(--linea)}
@@ -490,6 +490,7 @@
     #vistas{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(9,auto);background:var(--negro);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
     #vistas button{min-height:48px}
     #vistas button,#vistas a.ir-colab{padding:8px 0;font-size:10px;min-width:0;white-space:nowrap;text-align:center}  /* 9 secciones desde A pedido (25-dic) */
+    #vistas a.ir-colab,#vistas button{position:relative}#vistas .globo{position:absolute;top:1px;left:50%;transform:translateX(-50%);margin:0;min-width:15px;padding:0 4px;font-size:9px;line-height:14px}
     #vistas .largo{display:none}#vistas .corto{display:inline}
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
@@ -707,8 +708,8 @@
   .mp-p.sel{stroke:var(--negro);stroke-width:3}
   .mp-ctr{fill:var(--negro);stroke:var(--oro);stroke-width:2;vector-effect:non-scaling-stroke}
   .mp-zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
-  .mp-zoom button{width:40px;height:40px;border:1px solid var(--linea);border-radius:10px;background:#fff;font:700 18px/1 inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .mp-zoom button.txt{font-size:11px;font-weight:600}
+  .mp-zoom button{width:40px;height:40px;border:1px solid var(--linea);border-radius:10px;background:#fff;font-family:inherit;font-weight:700;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .mp-zoom button.txt{font-size:10px;font-weight:600;padding:0}
   .mp-ley{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);border:1px solid var(--linea);border-radius:10px;padding:6px 9px;font-size:11px;color:var(--gris);line-height:1.6}
   .mp-ley i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
   .mp-ley .an{display:inline-block;width:16px;border-top:2px dashed;margin-right:5px;vertical-align:3px}
@@ -725,7 +726,7 @@
   .mp-dir{margin-top:12px;padding:10px;border-radius:10px;background:var(--pista);font-size:14px}
   .mp-dir .aprox{color:var(--rojo);font-size:12px;margin-top:4px}
   .mp-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-  .mp-acc a,.mp-acc button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;border-radius:10px;border:1px solid var(--linea);background:#fff;color:inherit;text-decoration:none;font:600 13px/1.2 inherit;cursor:pointer}
+  .mp-acc a,.mp-acc button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;border-radius:10px;border:1px solid var(--linea);background:#fff;color:inherit;text-decoration:none;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;cursor:pointer}
   .mp-acc .copiar{grid-column:1/-1;background:var(--negro);color:#fff;border-color:var(--negro)}
   .mp-cab .mp-zona{grid-template-columns:repeat(2,minmax(0,1fr));max-width:300px;min-width:220px;flex:0 1 300px;background:#fff;border:1px solid var(--linea)}
   .mp-tit{position:absolute;left:12px;top:10px;margin:0;font-size:14px;background:rgba(255,255,255,.92);padding:4px 9px;border-radius:8px;border:1px solid var(--linea);pointer-events:none}
