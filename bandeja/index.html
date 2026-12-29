@@ -606,10 +606,42 @@
   .mini-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .mini-acc button{background:#fff;border:1px solid #CFC8BA;padding:6px 12px;min-height:36px;cursor:pointer;font:inherit;font-size:13px;color:var(--negro);border-radius:0}
   .mini-acc .anular{border-color:var(--rojo);color:var(--rojo);margin-left:auto}
-  .sin-hablar{margin-top:8px;gap:10px}
-  .sin-hablar a.wsp{display:inline-flex;align-items:center;min-height:36px;padding:6px 12px;border:1px solid #1E8E4A;background:#fff;color:#155C37;font-size:13px;font-weight:700;text-decoration:none}
-  .sin-hablar a.wsp.hecho{border-color:#CFC8BA;color:#555;font-weight:400}
-  .sin-hablar .ya{font-size:13px;color:var(--verde);font-weight:700}
+  /* «Por confirmar» compacto (29-dic-2026, Áureo): una sola lista numerada, solo lo justo; el resto en «Más detalles» */
+  .cf-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cf-lista:has(.abierto){align-items:start}
+  .card.cf{margin:0;padding:8px 14px 10px;border:1px solid var(--linea);border-radius:12px;background:#fff;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto auto auto;grid-template-areas:'n q der' 'ojo ojo der' 'bot bot bot' 'det det det';column-gap:12px}
+  .card.cf.urgente{border-color:#C62828;box-shadow:inset 0 0 0 1px #C62828;background:#FFF6F5}
+  .cf-n{grid-area:n;min-width:28px;height:28px;padding:0 6px;border-radius:8px;background:var(--negro);color:#fff;font-size:15px;font-weight:800;line-height:28px;text-align:center;font-variant-numeric:tabular-nums}
+  .cf-q{grid-area:q;min-width:0}
+  .cf-nom{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px;font-size:18px;font-weight:800;line-height:1.3}
+  .cf-nom .tag{margin:0;font-size:12px;letter-spacing:0;padding:3px 7px;border-radius:5px}
+  .cf-id{font-size:13.5px;font-weight:700}.cf-id.paket{color:var(--pk)}.cf-id.blue{color:var(--bl)}
+  .cf-h{font-size:13.5px;font-weight:600;color:var(--gris);white-space:nowrap}.cf-h.tarde{color:#C62828;font-weight:800}
+  .cf-ant{font-size:13.5px;font-weight:600;color:var(--verde)}
+  .cf-pide{list-style:none;margin:1px 0 0;padding:0;font-size:18px;font-weight:800;line-height:1.3}
+  .cf-pide li{display:flex;gap:7px;overflow-wrap:anywhere}.cf-pide .c{flex:none;color:var(--verde)}
+  .cf-pide small{display:block;font-size:14px;font-weight:600;color:#444}
+  /* El lápiz y el 💬 van bajo «Más detalles» (Áureo): son para casos especiales, no para la fila de pago */
+  .cf-der{grid-area:der;display:flex;flex-direction:column;align-items:flex-end}
+  .cf-ic{display:flex;gap:6px;margin-top:2px}
+  .cf-ic button,.cf-ic a.wsp{width:38px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid #CFC8BA;border-radius:8px;background:#fff;font-family:inherit;font-size:16px;text-decoration:none;cursor:pointer}
+  .cf-ic a.wsp{border-color:#9CCBB0}.cf-ic a.wsp.hecho{background:#DDF0E4}
+  .cf-tot{font-size:24px;font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cf-mas{border:0;background:none;padding:1px 0 2px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--gris);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .cf-ojo{grid-area:ojo;justify-self:start;margin-top:7px;border:0;border-radius:7px;background:#C62828;color:#fff;padding:6px 11px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+  .cf-bot{grid-area:bot;display:flex;gap:7px;margin-top:7px}
+  .cf-bot button{height:38px;border:1px solid transparent;border-radius:9px;padding:0 12px;font-family:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
+  .cf-bot .pg{flex:1 1 0;background:var(--verde);color:#fff}
+  .cf-bot .an{background:#fff;border-color:#D5B5B2;color:var(--rojo)}
+  .cf .pc-det{grid-area:det;margin:9px 0 0;border-top:1px solid var(--linea);padding:8px 0 0}
+  .cf .pc-det .chips{margin:0 0 6px}
+  .cf .aviso.ojo{background:#FBE9E7;color:#8C1D18;font-weight:700}
+  @media (max-width:860px){
+    .cf-lista{grid-template-columns:minmax(0,1fr);gap:8px}
+    .card.cf{padding:9px 11px;column-gap:9px;}
+    .cf-nom,.cf-pide{font-size:17px}.cf-tot{font-size:21px}.cf-mas{padding:6px 0}
+    .cf-bot{gap:6px}.cf-ic button,.cf-ic a.wsp{width:42px;height:38px;font-size:18px}.cf-bot button{height:42px;padding:0 10px;font-size:14px}.cf-bot .pg{padding:0 3px}
+  }
   .pc .acciones{margin-top:10px}
   .pc .acciones button{border-radius:0}
   .fases{display:flex;flex-direction:column;gap:6px;margin-top:10px}
@@ -813,6 +845,7 @@
     <div><b>Colores</b>Morado = Paket (Santiago). Azul = Blue Express (regiones y Punto Blue). El más antiguo va arriba; el reloj rojo = lleva más de 24 h esperando.</div>
     <div><b>+ Manual</b>Para ventas cerradas por WhatsApp, Instagram o en persona: se abre una ventana aquí mismo con el cliente, la entrega, los productos y a cuánto se vendió cada uno. Si ya pagó, entra directo a «Por armar».</div>
     <div><b>Ver todo el pedido</b>Toca el nombre del cliente: se abre ahí mismo con lo que pidió, qué preparar, total, dirección, teléfono y correo. Ahí están Editar, cambiar Paket ⇄ Blue, Volver atrás y Anular.</div>
+    <div><b>Revisar antes de aprobar</b>En «Por confirmar», en rojo y solo en los pedidos que lo necesitan: el total no calza con los productos, un precio más bajo que el del catálogo o un descuento raro. Tócalo para ver el motivo.</div>
     <div><b>💬 No nos habló</b>En «Por confirmar»: para el que armó el pedido en la web y no lo mandó por WhatsApp. Se abre el chat con su nombre, su pedido y el total escritos; tú lo envías. Queda anotado quién le escribió, en todos los equipos. No sale en los MANUAL.</div>
     <div><b>Pagó a Javi / Caro</b>Revisa el banco y aprieta a quién le llegó la plata. Pasa a «Por armar».</div>
     <div><b>Por armar, en 2 partes</b>1 Piezas pesadas y echadas: queda con ✓ y el pedido no se mueve. 2 Grilla, cupón y sticker: el pedido ya está armado y sale de «Por armar» a «Empacados». Arriba hay un botón para hacer cada parte con todos de una.</div>
@@ -1007,7 +1040,8 @@ const SIN_HABLAR_BASE = '¡Hola {nombre}! 😊 Te escribimos de Áureo. Vimos qu
 function botonSinHablar(p, wa) {
   if (!wa || tagManual(p) || (p.panel && p.panel.declarado)) return '';
   const E = recupEscritos(p), u = E[E.length - 1];
-  return `<div class="fila-mini sin-hablar"><a class="wsp recup ${u ? 'hecho' : ''}" data-recup="${esc(p.id)}" target="_blank" href="${waTexto(wa, mensajeRecuperar(p, SIN_HABLAR_BASE))}" title="Abre WhatsApp con el mensaje escrito; lo mandas tú">💬 ${u ? 'Escribirle otra vez' : '¿No nos habló? Escribirle'}</a>${u ? `<span class="ya">✓ ${u.quien ? esc(u.quien) + ' le escribió' : 'Ya se le escribió'} · ${esc(u.el)}</span>` : ''}</div>`;
+  const t = u ? `Ya se le escribió${u.quien ? ' (' + u.quien + ')' : ''} el ${u.el}. Puedes apretarlo otra vez.` : 'Escribirle por WhatsApp: el mensaje va escrito, lo mandas tú';
+  return `<a class="wsp recup ${u ? 'hecho' : ''}" data-recup="${esc(p.id)}" target="_blank" href="${waTexto(wa, mensajeRecuperar(p, SIN_HABLAR_BASE))}" title="${esc(t)}" aria-label="${esc(t)}">💬</a>`;
 }
 function mensajeRecuperar(p, base) {
   const nombre = String(p.cliente || '').trim().split(/\s+/)[0] || '';
@@ -1073,7 +1107,7 @@ function clavePago(p) {
 
 const NOMBRE_PASO = { Pendiente: 'Por confirmar', Armar: 'Por armar', Empacado: 'Empacados', Despachar: 'Para despachar', Enviado: 'Enviados', Descartado: 'Anulados', Recuperar: '💬 Recuperar' };
 const GUIA = {
-  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». 💬 = para el que no nos habló por WhatsApp: abre el chat con su pedido escrito y tú lo mandas. Arriba van los que dicen que ya transfirieron; el reloj cuenta desde que llegó. MANUAL = lo ingresaron ustedes (+ Manual). Urgente: el que pagó prioridad queda en rojo solo; si pidió que salga antes, se marca abriendo el pedido. Queda en rojo y sube al primer lugar.',
+  Pendiente: 'Revisa el banco y aprieta «Pagó a Javi» o «Pagó a Caro». El número es el orden en que llegaron: cuando sale uno, los demás corren. En rojo, «Revisar antes de aprobar»: tócalo y te dice por qué. ✏️ = arreglar el pedido. 💬 = escribirle al que no nos habló.',
   Armar: 'Todos en una lista: arriba los urgentes (en rojo) y después el que pagó primero. Morado = Paket, azul = Blue. «📝 Hasta aquí anoté» marca el último que pasaste al papel. 1 Piezas pesadas y echadas: queda con ✓. 2 Grilla, cupón y sticker: el pedido queda armado y sale de aquí a «Empacados». Arriba, un botón para hacer cada parte con todos de una.',
   Empacado: 'Arriba el que pagó primero. Pedidos ya armados (piezas, grilla, cupón y sticker), esperando el viaje. No cuentan en «Por armar». El día del despacho, se meten en la bolsa de envío y pasan a «Para despachar».',
   Despachar: 'Arriba el que pagó primero. Paket: abre el pedido y «Copiar siguiente». Blue a domicilio: Excel automático y después pega los seguimientos. Blue a sucursal: a mano, con «Copiar siguiente».',
@@ -1088,12 +1122,12 @@ function pintar() {
   $('#nR').textContent = listaRecuperar().pend.filter(p => !recupEscritos(p).length).length;
   const q = norm($('#buscar').value);
   const B = TODOS.filter(p => etapa(p) === FILTRO && (!q || norm([p.id, p.cliente, p.tel, p.mail, p.comuna, p.region, p.seguimiento, p.numero].join(' ')).includes(q)));
-  const L = B.filter(pasaFiltro);
+  const L = FILTRO === 'Pendiente' ? B : B.filter(pasaFiltro);   // «Por confirmar» va sin filtros de región y comuna (29-dic, Áureo)
   const vacios = { Enviado: 'Todavía no hay pedidos enviados.' };
   /* Sin el script versión 20, las fases, «Pasar a despachar» y «Anular» no se pueden guardar: se avisa en vez de fallar callado. */
   const sinV20 = TODOS.length && !TODOS.some(p => 'extra' in p) && ['Armar', 'Empacado', 'Despachar'].includes(FILTRO)
     ? '<p class="aviso" style="margin:0;font-size:14px"><b>Falta instalar el script nuevo (versión 20) en Google.</b> Hasta entonces las fases, «Pasar a despachar» y «Anular» no se guardan: al apretarlos, el pedido vuelve a como estaba.</p>' : '';
-  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Recuperar' ? '' : filtrosHtml(B, L.length)) + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
+  const arriba = sinV20 + tilesHtml() + `<p class="guia"><b>${NOMBRE_PASO[FILTRO]}.</b> ${GUIA[FILTRO]}</p>` + (FILTRO === 'Recuperar' || FILTRO === 'Pendiente' ? '' : filtrosHtml(B, L.length)) + (FILTRO === 'Armar' || FILTRO === 'Empacado' ? '<aside id="resumen" class="arriba"></aside>' : '');
   const cuerpo = FILTRO === 'Recuperar' ? tablaRecuperar(q) : FILTRO === 'Enviado' ? (L.length ? tablaEnviados(L) : `<p class="vacio">${vacios.Enviado}</p>`) : columnasPaso(L);
   $('#lista').innerHTML = `<div class="ped">${arriba}${cuerpo}</div>`;
   pintarResumen();
@@ -1280,7 +1314,7 @@ function ordenPaso(f) {
   return (a, b) => (esUrgente(b) - esUrgente(a)) || orden(a, b);   // 🚨 Urgente siempre arriba (3-dic, Áureo)
 }
 function ordenBase(f) {
-  if (f === 'Pendiente') return (a, b) => (!!(b.panel && b.panel.declarado) - !!(a.panel && a.panel.declarado)) || claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));
+  if (f === 'Pendiente') return (a, b) => claveFecha(a.recibido).localeCompare(claveFecha(b.recibido));
   if (f === 'Descartado') return (a, b) => claveFecha((b.extra || {}).anuladoEl || b.recibido).localeCompare(claveFecha((a.extra || {}).anuladoEl || a.recibido));
   /* Siempre por FECHA DE PAGO, nunca por cuándo llegó (3-dic, Áureo): el que llegó hace 5 días y pagó recién va después
      del que llegó y pagó antes. Mismo minuto: el que llegó primero. */
@@ -1290,6 +1324,11 @@ function ordenBase(f) {
 let MARCA_PAPEL = (() => { try { return localStorage.getItem('aureo-marca-papel') || ''; } catch (e) { return ''; } })();
 function columnasPaso(L) {
   L = L.slice().sort(ordenPaso(FILTRO));
+  if (FILTRO === 'Pendiente') {
+    /* N° = lugar en la fila en este momento, no se guarda. Al buscar, cada uno mantiene su lugar en la fila completa. */
+    const lugar = new Map(TODOS.filter(p => etapa(p) === 'Pendiente').sort(ordenPaso('Pendiente')).map((p, i) => [p.id, i + 1]));
+    return L.length ? `<div class="cf-lista">${L.map(p => tarjetaConfirmar(p, lugar.get(p.id))).join('')}</div>` : '<p class="vacio">Nada por confirmar.</p>';
+  }
   if (FILTRO === 'Armar') {
     const pk = L.filter(p => p.empresa === 'Paket').length;
     const cab = `<span>${conLejos('Armar') ? 'TODOS · DEL QUE MÁS DEMORA EN LLEGAR AL QUE MENOS' : 'TODOS · DEL QUE PAGÓ PRIMERO AL ÚLTIMO'}</span><span class="cuenta"><span class="tag tp">PAKET ${pk}</span><span class="tag tb">BLUE ${L.length - pk}</span>· ${L.length}</span>`;
@@ -1335,6 +1374,58 @@ function resumenCorto(p) {
   const L = (p.armar || []).filter(x => x.mano !== 'quitado').map(x => x.n.replace(/^Minifigura sorpresa de regalo$/, 'mini de regalo') + (tamTexto(x.n) ? ` (${tamTexto(x.n)})` : '') + (Number(x.c) > 1 ? ' ×' + x.c : ''));
   return L.length ? L.join(' + ') : String(p.resumen || '').split('\n')[0];
 }
+/* ---------- «Por confirmar» compacto (29-dic-2026) ---------- */
+/* Avisos que solo informan y no piden revisar nada. Lo que no esté aquí sale en rojo, así un aviso nuevo nunca pasa callado. */
+const AVISO_INFORMA = /va sumad[ao] al envío cobrado|no se reparten? parej|lo ingresó (Javi|Caro)/;
+function avisosOjo(p) {
+  return (p.avisos || []).filter(a => {
+    if (AVISO_INFORMA.test(a) || (esManual(p) && /^Trae un descuento interno/.test(a))) return false;
+    const m = /^Los productos suman \$([\d.]+) \+ envío \$([\d.]+), pero el total fue \$([\d.]+)/.exec(a);
+    if (!m) return true;
+    const [x, y, t] = m.slice(1).map(v => Number(v.replace(/\D/g, '')));
+    return Math.abs(x + y - t) > 20;   // unos pesos de diferencia son el redondeo de repartir un descuento
+  });
+}
+function pideHtml(p) {
+  const L = (p.armar || []).filter(x => x.mano !== 'quitado' && !/^(Minifigura sorpresa de regalo|Tarjeta De \/ Para)$/.test(x.n));
+  if (!L.length) return `<li><span>${esc(resumenCorto(p))}</span></li>`;
+  const varios = L.length > 1 || Number(L[0].c || 1) > 1;
+  return L.map(x => {
+    const d = x.n === 'Empaque de regalo' ? [] : Array.isArray(x.det) ? x.det : x.det ? [x.det] : [];
+    return `<li>${varios ? `<span class="c">${Number(x.c || 1)}×</span>` : ''}<span>${esc(x.n)}${d.map(t => `<small>${camisetaTxt(t)}</small>`).join('')}</span></li>`;
+  }).join('');
+}
+/* Las mismas filas que antes se leían de «Cómo queda en el maestro»; ahora se corrigen con ✏️. */
+const filasPago = p => (p.filas || []).map((f, i) => {
+  const n = v => Number(String(v == null ? '' : v).replace(/\D/g, '') || 0);
+  return { Producto: String(f.Producto || '').trim(), Cantidad: n(f.Cantidad), 'Precio Unit.': n(f['Precio Unit.']), ...(i ? {} : { 'Envio Cobrado': n(f['Envio Cobrado']) }) };
+}).filter(o => o.Producto && o.Cantidad > 0);
+function tarjetaConfirmar(p, n) {
+  const ab = OPEN.has(p.id), h = horasDesde(p.recibido), ojo = avisosOjo(p);
+  const tel = String(p.tel).replace(/\D/g, ''), wa = tel ? WA + telWa(tel) : '';
+  const m = /\(pedido (.+)\)/.exec(p.previo || ''), ant = m ? `Cliente antiguo (${m[1].includes(',') ? 'pedidos' : 'pedido'} ${m[1]})` : p.previo ? 'Cliente antiguo' : '';
+  let det = '';
+  if (ab) {
+    const chip = (t, c) => `<span class="chip ${c || ''}">${esc(t)}</span>`, sin = (p.filas || []).filter(f => !f.enCatalogo).map(f => f.Producto);
+    const ch = [p.panel && p.panel.declarado ? chip('En la web marcó que le transfirió a ' + p.panel.declarado) : '', p.esRegalo ? chip('🎁 Es regalo') : '', p.necesita ? chip(necTxt(p.necesita), 'amarillo') : '',
+      p.cambiada ? chip('Empresa cambiada a mano') : '', p.comuna && !buscarComuna(p.comuna) ? chip('Comuna escrita a mano: revisarla con el cliente', 'amarillo') : '', sin.length ? chip('Sin costo en CATALOGO: ' + sin.join(', ')) : ''].join('');
+    const filas = [['Pidió', `${p.resumen}\nEnvío: ${p.envio ? clp(p.envio) : 'gratis'}`], ['Llegó', p.recibido], ['Entrega', empresaTxt(p)], ['Dirección', `${p.dir}, ${p.comuna}, ${p.region}`], ['Correo', p.mail || '—']];
+    det = `<div class="pc-det">${ojo.map(a => `<div class="aviso ojo">⚠ ${esc(a)}</div>`).join('')}${ch || tagManual(p) ? `<div class="chips">${tagManual(p)}${ch}</div>` : ''}
+      ${filas.map(([k, v]) => `<div class="r"><span>${k}</span><span style="white-space:pre-line">${esc(v)}</span></div>`).join('')}
+      <div class="r"><span>Teléfono</span><span>${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)} · WhatsApp</a>` : esc(p.tel || '—')}</span></div>
+      ${(p.avisos || []).filter(a => !ojo.includes(a)).map(a => `<div class="info">${esc(a)}</div>`).join('')}
+      <div><button class="urg" data-urgente aria-pressed="${esUrgente(p)}" title="Pagó prioridad o pidió que salga antes: pasa al primer lugar"><span class="caja-u">${esUrgente(p) ? '✓' : ''}</span>urgente</button></div>
+      ${btnEmpresa(p) ? `<div class="mini-acc">${btnEmpresa(p)}</div>` : ''}</div>`;
+  }
+  return `<div class="card cf ${esUrgente(p) ? 'urgente' : ''} ${ab ? 'abierto' : ''}" data-id="${esc(p.id)}">
+    <span class="cf-n" title="Lugar en la fila">${n}</span><div class="cf-q">
+      <div class="cf-nom">${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}<span>${esc(p.cliente)}</span><span class="cf-id ${claseEmp(p)}">${esc(p.id)}</span>${h == null ? '' : `<span class="cf-h ${h > 24 ? 'tarde' : ''}">${duracion(h)}</span>`}${ant ? `<span class="cf-ant">${esc(ant)}</span>` : ''}</div>
+      <ul class="cf-pide">${pideHtml(p)}</ul></div>
+      <div class="cf-der"><div class="cf-tot">${clp(p.total)}</div><button class="cf-mas" data-abrir aria-expanded="${ab}">${ab ? 'Cerrar' : 'Más detalles'}</button>
+      <div class="cf-ic"><button data-editar title="Editar el pedido" aria-label="Editar el pedido">✏️</button>${botonSinHablar(p, wa)}</div></div>
+    ${ojo.length ? `<button class="cf-ojo" data-abrir aria-expanded="${ab}">⚠ Revisar antes de aprobar</button>` : ''}
+    <div class="cf-bot"><button class="pg" data-pago="Javi">Pagó a Javi</button><button class="pg" data-pago="Caro">Pagó a Caro</button><button class="an" data-anular>Anular</button></div>${det}</div>`;
+}
 function tarjetaPaso(p) {
   const e = etapa(p), ab = OPEN.has(p.id), x = p.extra || {};
   const tel = String(p.tel).replace(/\D/g, ''), wa = tel ? WA + telWa(tel) : '';
@@ -1343,11 +1434,6 @@ function tarjetaPaso(p) {
   const l2 = (e === 'Descartado' ? `Anulado: ${x.motivo || 'no pagó'} · ` : '') + (esPunto(p) ? 'Punto Blue · ' : '') + `${p.comuna || p.region} · ${resumenCorto(p)} · ${clp(p.total)}`;
   const ch = [];
   const chip = (t, c) => ch.push(`<span class="chip ${c || ''}">${esc(t)}</span>`);
-  if (e === 'Pendiente' && p.panel && p.panel.declarado) chip('Dice que transfirió a ' + p.panel.declarado + ': míralo en el banco', 'verde');
-  /* «Dice que lo ingresó…» ya se ve en la etiqueta MANUAL: no cuenta como aviso para abrir. */
-  const avisosVer = (p.avisos || []).filter(a => !/lo ingresó (Javi|Caro)/.test(a));
-  if (e === 'Pendiente' && avisosVer.length) chip('⚠ ' + plural(avisosVer.length, 'aviso', 'avisos') + ': ábrelo antes de confirmar', 'amarillo');
-  if (e === 'Pendiente' && h > 72) chip('Más de 3 días sin pagar', 'rojo');
   if (p.previo) chip('↺ ' + p.previo);
   if (conEmpaque(p) && e !== 'Descartado') chip('🎁 Empaque de regalo' + (empaquesDe(p).length > 1 ? ` ×${empaquesDe(p).length}` : empaqueDe(p).det ? ': ' + empaqueDe(p).det : ''));
   if (p.esRegalo) chip('🎁 Es regalo', 'amarillo');
@@ -1370,17 +1456,11 @@ function tarjetaPaso(p) {
       <div class="r"><span>Teléfono</span><span>${wa ? `<a href="${wa}" target="_blank">${esc(p.tel)} · WhatsApp</a>` : esc(p.tel)}</span></div>
       ${e === 'Despachar' && (p.empresa === 'Paket' || esPunto(p)) ? '' : datosEnvio(p)}
       ${e !== 'Descartado' ? quePreparar(p) : ''}
-      ${e === 'Pendiente' ? (p.avisos || []).map(a => `<div class="aviso">⚠ ${esc(a)}</div>`).join('') : ''}
       ${['Pendiente', 'Armar', 'Empacado', 'Despachar'].includes(e) ? `<div><button class="urg" data-urgente aria-pressed="${esUrgente(p)}" title="Pagó prioridad o pidió que salga antes: pasa al primer lugar"><span class="caja-u">${esUrgente(p) ? '✓' : ''}</span>urgente</button></div>` : ''}
       <div class="mini-acc"><button data-editar>✏️ Editar</button>${btnEmpresa(p)}${atras}${e === 'Pendiente' || p.estado === 'Pagado' ? '<button class="anular" data-anular>Anular pedido</button>' : ''}</div></div>`;
   }
   let paso = '';
-  if (e === 'Pendiente') {
-    const sin = p.filas.some(f => !f.enCatalogo);
-    paso = `<details ${sin ? 'open' : ''}><summary>Cómo queda en el maestro (VENTAS)${sin ? ' · hay productos sin costo en CATALOGO' : ''}</summary>
-      <div class="filas">${p.filas.map((f, i) => fila(f, i)).join('')}</div><button class="mas" data-mas>+ agregar fila</button></details>
-      <div class="acciones"><button class="javi" data-pago="Javi">Pagó a Javi</button><button class="caro" data-pago="Caro">Pagó a Caro</button><button class="descartar" data-anular>Anular</button></div>`;
-  } else if (e === 'Armar') {
+  if (e === 'Armar') {
     const fz = faseDe(p), fb = (n, t, d) => `<button class="fase ${fz >= n ? 'hecha' : ''}" data-fase="${n}" aria-pressed="${fz >= n}"><b>${fz >= n ? '✓' : '○'} ${t}</b><small>${d}</small></button>`;
     const piezas = (p.armar || []).filter(a => a.mano !== 'quitado' && !/Minifigura|Mini sorpresa|Empaque de regalo/.test(a.n)).map(a => a.n === 'Camiseta con escudo' ? 'camiseta' : a.n + (tamTexto(a.n) ? ` (${tamTexto(a.n)})` : '')).join(' + ');
     const extras = ['Grilla', 'cupón', 'sticker'].concat((p.armar || []).some(a => /Minifigura|Mini sorpresa/.test(a.n)) ? ['mini'] : []).concat((p.armar || []).some(a => a.n === 'Empaque de regalo') ? ['empaque de regalo'] : []);
@@ -1407,7 +1487,7 @@ function tarjetaPaso(p) {
   return `<div class="card pc ${esUrgente(p) ? 'urgente' : ''}" data-id="${esc(p.id)}">
     <button class="pc-cab" data-abrir aria-expanded="${ab}"><span class="l1"><span class="nom">${ab ? '▾' : '▸'} ${arm ? tagEmp(p) : ''}${esUrgente(p) ? '<span class="tag tu">URGENTE</span>' : ''}${conEmpaque(p) ? `<span class="tag te">🎁 EMPAQUE${nEmpTxt(p)}</span>` : ''}${tagManual(p)}${esc(p.cliente)}${nPed(p)}${arm && p.numero ? ` <span class="num">N° ${esc(p.numero)}</span>` : ''}</span>${der}</span><span class="l2">${esc(l2)}</span></button>
     ${arm ? `<div class="fila-mini"><button class="anotar" data-anotar>${MARCA_PAPEL === p.id ? 'Quitar marca' : '📝 Hasta aquí anoté'}</button></div>` : ''}
-    ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${e === 'Pendiente' ? botonSinHablar(p, wa) : ''}${det}${paso}</div>`;
+    ${ch.length ? `<div class="chips">${ch.join('')}</div>` : ''}${det}${paso}</div>`;
 }
 
 /* Copia al portapapeles; si el navegador no deja (algunos celulares o vistas), prueba a la antigua. */
@@ -1813,7 +1893,7 @@ document.addEventListener('click', async ev => {
   }
   if ('mas' in b.dataset) { const fs = card.querySelector('.filas'); fs.insertAdjacentHTML('beforeend', fila({ Producto: '', Cantidad: 1, 'Precio Unit.': 0, 'Envio Cobrado': 0 }, fs.children.length)); editando = true; return; }
   if (b.dataset.pago) {
-    const filas = leerFilas(card);
+    const filas = card.querySelector('.fl') ? leerFilas(card) : filasPago(p);
     if (!filas.length) { toast('No quedó ningún producto'); return; }
     const suma = filas.reduce((s, f) => s + f.Cantidad * f['Precio Unit.'], 0) + (filas[0]['Envio Cobrado'] || 0);
     const dif = suma !== p.total ? `\n\nOjo: las filas suman ${clp(suma)} y el pedido dice ${clp(p.total)}.` : '';
