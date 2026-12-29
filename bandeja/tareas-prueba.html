@@ -134,7 +134,7 @@
   .num.javi{background:#CDEBD9;color:#14532F}.num.caro{background:#FFD9BF;color:#7E3407}.num.dos{grid-template-columns:none;background:linear-gradient(120deg,#FFD9BF 50%,#CDEBD9 50%);color:#3A3226}
   .tx{padding-top:8px}.tx b,.tx s{margin-right:8px;text-transform:uppercase;font-size:14px;font-weight:700;letter-spacing:.02em}.it s{color:var(--gris)}.it small{display:block;color:var(--gris);font-size:13.5px;white-space:pre-line}
   .etq{display:inline-block;margin-right:4px;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#F0ECF9;color:#54408C}.etq.javi{background:#E3F4EA;color:#1B5E3B}.etq.caro{background:#FFEBDD;color:#8F3F0C}
-  .desc{margin:4px 0 0;font-size:15px;white-space:pre-line;max-width:70ch}.obs{margin:4px 0 0;font-size:14.5px}
+  .desc{margin:4px 0 0;font-size:15px;white-space:pre-line;max-width:70ch}.obs{margin:4px 0 0;font-size:14.5px}.obs i{font-style:normal;color:var(--gris)}
   main .ed{display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 0;border:0;background:none;padding:0;color:#A39C8E;vertical-align:middle;border-radius:50%}.ed:hover{background:#EFEAE0;color:var(--negro)}.ed svg{width:17px;height:17px;stroke-width:2}
   .fch{border:0;background:#EFEAE0;padding:1px 9px;font-size:12.5px;font-weight:600;margin-right:4px}
   .fdesc textarea{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #BDB6A7;background:#fff}.fdesc .pie{margin-top:8px}
@@ -155,7 +155,8 @@
   main .tt{border:0;background:none;padding:5px 0 0;border-radius:4px;text-align:left;text-transform:uppercase;font-size:13.5px;line-height:1.35;font-weight:700;letter-spacing:.02em}
   .tt,.tres .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.tres .desc{-webkit-line-clamp:2}.ab .tt,.tres .ab .desc{-webkit-line-clamp:none}
   .tres .ac{gap:0}.tres .ac button{width:32px;height:32px;background:none}.tres .ac svg{width:18px;height:18px}
-  .tres .it:nth-child(3n+3){background:#F8F4EB}.tres .it:nth-child(3n+4){background:#EFEAE0}
+  /* Tres tonos con la misma claridad: solo cambia el matiz, así ninguna tarea parece más importante que otra. */
+  .tres .it:nth-child(3n+2){background:#FAF6EC}.tres .it:nth-child(3n+3){background:#F5F5F2}.tres .it:nth-child(3n+4){background:#FAF4EF}
   main button.num{border:0;padding:0;border-radius:50%}button.num:hover{box-shadow:0 0 0 3px rgba(0,0,0,.1)}
   .tres .it.va{background:#FFF0C4;box-shadow:inset 4px 0 0 var(--oro)}.va button.num{background:#1F1D1A;color:#fff;box-shadow:0 0 0 2px #FFF0C4,0 0 0 4px var(--oro)}.etq.curso{background:var(--oro);color:#1A1A1A}
   .res{display:flex;gap:16px;opacity:1!important}.res i{display:flex;gap:4px;align-items:center;font-style:normal}.res svg{width:17px;height:17px}.listo .lk{margin:0 18px 6px}
@@ -234,6 +235,8 @@ function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { ret
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
 /* Temporadas de partida (Caro, 29-dic). Se cambian desde el calendario. */
+/* Tarea inventada, ya terminada, para ver cómo queda en Terminadas. Se borra al pasar a la versión definitiva. */
+const EJEMPLO = { id: -9999, texto: 'Ejemplo: sacar fotos de los escudos nuevos', de: 'Caro', nota: 'Fotos con luz de día y fondo blanco, una de frente y una de lado.', hecha: '2026-12-29', hora: '17:30', res: 'si', obs: 'Quedaron listas. Falta repetir una que salió oscura.', por: 'Caro' };
 const TEMP0 = [{ id: 'a', n: 'Recompra de verano', a: '2026-12-25', b: '2027-01-20', c: 'agua' }, { id: 'b', n: '14 de febrero', a: '2027-01-20', b: '2027-02-14', c: 'rosa' }];
 /* COURIER: lunes a domingo; 1 = reparte, .5 = hasta mediodía, 0 = no reparte (Caro, 29-dic). Feriados nunca. */
 let TEMP = [], COURIER = {}, HACIENDO = {}, ABRE = '';
@@ -250,7 +253,7 @@ async function api(accion, datos) {
   if (!j.ok) throw new Error(j.error || 'error');
   P = j.proyectos || []; T = j.tablero || {}; TAREAS = j.tareas || []; HOY = j.hoy || ''; LISTO = true;
   TEMP = TEMP0.map(t => Object.assign({}, t)); COURIER = { Paket: [1, 1, 1, 1, 1, 0, 0], Blue: [1, 1, 1, 1, 1, .5, 0] }; HACIENDO = {};
-  numerar(); CAMBIOS.forEach(aplicar);
+  numerar(); TAREAS.push(Object.assign({}, EJEMPLO)); CAMBIOS.forEach(aplicar);
 }
 /* Repite sobre los datos reales lo que se marcó en esta prueba. */
 function aplicar(c) {
@@ -305,6 +308,7 @@ function numerar() {
   NUMS = Object.assign({}, MAPA); let n = Math.max(...Object.values(MAPA));
   TAREAS.map(t => 't' + t.id).concat(P.filter(enLista).map(p => p.id).sort()).forEach(k => { if (!NUMS[k]) NUMS[k] = ++n; });
   CAMBIOS.filter(c => c.accion === 'tarea').forEach(c => { NUMS['t' + -c.n] = ++n; });
+  NUMS['t' + EJEMPLO.id] = ++n;
 }
 const corto = q => ({ Javier: 'Javi', 'Javier y Caro': 'Los dos' }[q] || (q && q !== '—' ? q : 'Los dos'));
 const delFiltro = q => QUIEN === 'todas' || (QUIEN === 'Claude' ? q === 'Claude' : String(q || '').includes(QUIEN) || corto(q) === 'Los dos');
@@ -334,7 +338,7 @@ function item(x) {
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 const lista = (l, historia) => l.map(t => { const s = t.res || 'si', nota = sinFoco(t.nota);
-  return `<div class="it fin">${bola(NUMS[t.pid || 't' + t.id], t.de)}<div class="tx">${historia ? `<b>${esc(t.texto)}</b>` : `<s>${esc(t.texto)}</s>`}${etq(t.de)}${nota ? `<small>${esc(nota)}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
+  return `<div class="it fin">${bola(NUMS[t.pid || 't' + t.id], t.de)}<div class="tx">${historia ? `<b>${esc(t.texto)}</b>` : `<s>${esc(t.texto)}</s>`}${etq(t.de)}${nota ? `<small>${esc(nota)}</small>` : ''}${t.obs ? `<p class="obs"><i>Observación:</i> ${esc(t.obs)}</p>` : ''}</div>
   <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? 'por ' + esc(t.por) : ''}${historia ? '' : ' · ' + (t.hecha === HOY ? 'hoy' : dia(t.hecha))}${t.hora ? ' · ' + esc(t.hora) : ''}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
 function pestanas() {
   const en = VISTA === 'plan' ? 'proyectos' : VISTA;
