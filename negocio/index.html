@@ -675,6 +675,8 @@
   .m-libre{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:10px;background:var(--crema);border:1px dashed #CFC8BA}
   .m-libre label{flex:1 1 220px}.m-libre label.chico{flex:0 1 140px}
   .m-emp{padding:10px;background:#FFF4FA;border:1px dashed #E7A6C8;margin-top:8px}
+  .m-mini{background:#F1F8F2;border-color:#9CC7A5}.m-emp-cab .sm{min-height:36px;padding:4px 14px;background:#fff;border:1px solid var(--negro);font:inherit;font-weight:700;cursor:pointer}
+  .m-series{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.m-series select{width:100%;min-height:40px;padding:6px 8px;border:1px solid #CFC8BA;background:#fff;font-family:inherit;font-size:16px}
   .m-emp-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.m-emp-cab small{color:var(--gris)}
   .m-emp-uno{margin-top:8px;padding-top:8px;border-top:1px solid #F2D3E3}.m-emp-uno>b{font-size:14.5px}
   .m-libre button{min-height:40px;padding:6px 14px;background:#fff;border:1px solid var(--negro);font:inherit;font-weight:700;cursor:pointer}
@@ -2031,7 +2033,8 @@ async function cargarReglas() {
   const club = JSON.parse((base.match(/const REGION_CLUB\s*=\s*(\{[^;]*\});/) || [])[1]);
   const g = base.match(/const GRATIS_DESDE\s*=\s*(\d+),\s*GRATIS_CHILE\s*=\s*(\d+)(?:,\s*SANTIAGO_2000\s*=\s*(\d+))?/);
   const c = new Function(cfg + '\n;return { ALIAS, PROP };')();
-  REGLAS = { club, alias: c.ALIAS, prop: c.PROP, desde: +g[1], chile: +g[2], stgo2000: +(g[3] || g[1]) };
+  let series = []; try { series = JSON.parse((base.match(/const SERIES\s*=\s*(\[[^\]]*\])/) || [])[1]); } catch (e) { }   // las mismas de la mini de regalo de la web
+  REGLAS = { series, club, alias: c.ALIAS, prop: c.PROP, desde: +g[1], chile: +g[2], stgo2000: +(g[3] || g[1]) };
   return REGLAS;
 }
 const slugM = x => norm(x).trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -2172,6 +2175,17 @@ function envioAutoM(base) {
 const precioEmpM = () => (REGLAS && REGLAS.prop && REGLAS.prop.empaque) || 2000;
 const textoEmpM = e => { const d = String(e.de || '').trim(), pa = String(e.para || '').trim(), m = String(e.ded || '').trim();
   return [d || pa ? `De: ${d || '-'} / Para: ${pa || '-'}` : '', m ? `"${m}"` : ''].filter(Boolean).join(' · '); };
+/* Mini sorpresa de regalo en el pedido manual (29-dic-2026): se marca y se eligen hasta 4 series, como en la web. La lista es
+   SERIES de ../js/base.js. Va al script como «regaloMini» + «series», igual que un pedido web. Si se escribe «mini de regalo»
+   en «Otra cosa» a $0, se marca sola para que no se pierdan las series. */
+const seriesListaM = () => (REGLAS && REGLAS.series) || [];
+const seriesM = () => [...new Set((MAN.series || []).filter(Boolean))];
+const esMiniRegaloM = n => /^(1 )?mini ?(figura)?( sorpresa)?( de regalo)?$/.test(norm(n).trim());
+const miniManualHTML = () => { const M = MAN, S = seriesListaM();
+  return `<div class="m-emp m-mini"><div class="m-emp-cab"><b>🎁 Mini sorpresa de regalo</b><button type="button" class="sm" data-mmini aria-pressed="${!!M.mini}">${M.mini ? 'Quitar' : '+ Agregar'}</button>
+      <small>${M.mini ? 'Va a $0. Marca hasta 4 series que le gusten.' : '$0, con las series que eligió el cliente'}</small></div>
+      ${!M.mini ? '' : S.length ? `<div class="m-series">${[0, 1, 2, 3].map(i => `<select data-ms="${i}" aria-label="Serie ${i + 1}"><option value="">Serie ${i + 1}…</option>${S.map(x => `<option ${(M.series || [])[i] === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`).join('')}</div>`
+        : '<small>Cargando las series…</small>'}</div>`; };
 function calcManual() {
   const M = MAN, sub = M.filas.reduce((s, f) => s + ventaFila(f), 0), lista = M.filas.reduce((s, f) => s + listaFila(f), 0);
   const nE = nEscudosM(), descEsc = nE >= 2 ? (nE - 1) * DESC_ESCUDO : 0;
@@ -2257,8 +2271,9 @@ function pintarManual() {
         ${!f.pack && f.cam && f.c > 1 && f.det ? `<small style="flex-basis:100%;color:var(--verde);font-weight:700">Precio de pack: ${f.c} por ${clp(listaFila(f))} (sueltas ${clp(f.c * f.lista)})</small>` : ''}
         ${f.cam ? (ajustarCams(f), f.cams).map((k, j) => `<div class="cam"><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">${j >= f.c ? '🎁 Camiseta de regalo' : 'Camiseta ' + (j + 1)}: nombre y número<input data-fi="${i}" data-fj="${j}" data-fk="nom" value="${esc(k.nom)}" placeholder="ROJAS 14"></label><label style="display:flex;flex-direction:column;gap:3px;font-size:12px;color:#444">Equipo<input data-fi="${i}" data-fj="${j}" data-fk="eq" value="${esc(eqCam(k))}" placeholder="Colo-Colo"></label></div>`).join('') : ''}
       </div>`).join('') || '<p style="margin:4px 0;font-size:13px;color:var(--gris)">Todavía no hay productos: búscalos arriba o agrega «Otra cosa».</p>'}</div>
-    <div class="m-libre"><label>Otra cosa (mini de regalo, canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Mini sorpresa de regalo"></label>
+    <div class="m-libre"><label>Otra cosa (canje, a pedido, reposición…)<input data-mk="libreN" value="${esc(M.libreN)}" placeholder="Reposición de piezas"></label>
       <label class="chico">Precio ($, puede ser 0)<input data-mk="libreP" value="${esc(M.libreP)}" inputmode="numeric" placeholder="0"></label><button type="button" data-mlibre>+ Agregar</button></div>
+    ${miniManualHTML()}
     <div class="m-emp"><div class="m-emp-cab"><b>🎁 Empaque de regalo</b><span class="m-cant"><button type="button" data-memp="-1" aria-label="Un empaque menos">−</button><b>${(M.emps || []).length}</b><button type="button" data-memp="1" aria-label="Un empaque más">+</button></span>
       <small>${(M.emps || []).length ? `${clp(T.emp)} · ${clp(precioEmpM())} c/u` : `${clp(precioEmpM())} c/u, cada uno con su tarjeta De / Para y mensaje`}</small></div>
       ${(M.emps || []).map((e, i) => `<div class="m-emp-uno">${M.emps.length > 1 ? `<b>Regalo ${i + 1}</b>` : ''}<div class="m-grid">
@@ -2291,6 +2306,7 @@ function totalesManual() {
 $('#manual').addEventListener('input', ev => {
   const t = ev.target, M = MAN; if (!M) return;
   if (t.dataset.mk) { M[t.dataset.mk] = t.value; if (t.dataset.mk === 'q') pintarRes(); if (t.dataset.mk === 'nom') { M.cliUsado = ''; $('#manCli').innerHTML = cliManualHTML(); } if (t.dataset.mk === 'reg') pintarManual(); totalesManual(); return; }
+  if (t.dataset.ms !== undefined) { M.series = M.series || []; M.series[+t.dataset.ms] = t.value; return; }
   if (t.dataset.ei !== undefined) { (M.emps || [])[+t.dataset.ei][t.dataset.ek] = t.value; return; }
   if (t.dataset.fi !== undefined) {
     const f = M.filas[+t.dataset.fi];
@@ -2319,11 +2335,13 @@ $('#manual').addEventListener('click', async ev => {
     M.filas.forEach(f => { if (f.pack) f.totMan = null; });   // un escudo nuevo cambia el precio del pack
     M.q = ''; M.err = ''; pintarManual(); return;
   }
+  if ('mmini' in b.dataset) { M.mini = !M.mini; if (!M.mini) M.series = []; M.err = ''; pintarManual(); return; }
   if (b.dataset.memp !== undefined) { M.emps = M.emps || []; if (+b.dataset.memp > 0 && M.emps.length < 10) M.emps.push({}); else if (+b.dataset.memp < 0) M.emps.pop(); pintarManual(); return; }
   if (b.dataset.mcant !== undefined) { const f = M.filas[+b.dataset.mcant]; f.c = Math.max(1, f.c + Number(b.dataset.d)); f.totMan = null; pintarManual(); return; }
   if (b.dataset.mquitar !== undefined) { M.filas.splice(+b.dataset.mquitar, 1); M.filas.forEach(f => { if (f.pack) f.totMan = null; }); pintarManual(); return; }
   if ('mlibre' in b.dataset) {
     if (!M.libreN.trim()) { M.err = 'Escribe qué es lo que vas a agregar.'; pintarManual(); return; }
+    if (!M.mini && !numM(M.libreP) && esMiniRegaloM(M.libreN)) { M.mini = true; M.libreN = ''; M.libreP = ''; M.err = ''; pintarManual(); return; }
     M.filas.push({ n: M.libreN.trim(), c: 1, lista: numM(M.libreP), pu: numM(M.libreP), det: '', escudo: false, cam: esCamPers(M.libreN), cams: [], totMan: null });
     M.libreN = ''; M.libreP = ''; M.err = ''; pintarManual(); return;
   }
@@ -2332,7 +2350,8 @@ $('#manual').addEventListener('click', async ev => {
 async function guardarManual(btn) {
   const M = MAN, T = calcManual(), tel = String(M.tel).replace(/\D/g, '');
   const falta = [['nom', 'el nombre'], ['com', 'la comuna'], ...(M.mod === 'Domicilio' ? [['calle', 'la calle'], ['num', 'el número (o S/N)']] : [['dir', 'la dirección de referencia']])].filter(([k]) => !String(M[k]).trim()).map(x => x[1]);
-  M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length ? 'Agrega al menos un producto.'
+  M.err = falta.length ? 'Falta ' + falta.join(', ') + '.' : tel.length < 8 ? 'Revisa el teléfono.' : !M.filas.length && !M.mini ? 'Agrega al menos un producto.'
+    : M.mini && seriesListaM().length && !seriesM().length ? 'Elige al menos una serie para la mini de regalo.'
     : !M.quien ? 'Elige quién lo ingresa (Javi o Caro).'
     : M.filas.some(f => f.cam && (ajustarCams(f), f.cams).some(k => !String(k.nom).trim())) ? 'Escribe el nombre y número de cada camiseta.'
     : M.filas.some(f => f.cam && f.cams.some(k => !String(eqCam(k)).trim())) ? 'Escribe el equipo de cada camiseta.'
@@ -2350,7 +2369,7 @@ async function guardarManual(btn) {
     camisetas: cams.length ? { c: cams.reduce((s, f) => s + f.c, 0), total: cams.reduce((s, f) => s + ventaFila(f), 0),
       detalle: cams.flatMap(f => f.cams.slice(0, f.c).map(k => `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`)),
       regalo: cams.filter(camRegaloM).map(f => { const k = f.cams[f.c]; return `${String(k.nom).trim().toUpperCase()} - ${String(eqCam(k)).trim() || 'sin equipo'}`; }).join(', ') } : null,
-    mini: null, regaloMini: false, series: '', empaque: T.emp || 0, dedicatoria: (M.emps || []).map(textoEmpM).filter(Boolean).join(' | ').slice(0, 120),
+    mini: null, regaloMini: !!M.mini, series: M.mini ? seriesM().join(', ') : '', empaque: T.emp || 0, dedicatoria: (M.emps || []).map(textoEmpM).filter(Boolean).join(' | ').slice(0, 120),
     empaques: (M.emps || []).map(e => ({ de: String(e.de || '').trim(), para: String(e.para || '').trim(), ded: String(e.ded || '').trim() })), descEscudos: T.descEsc, descCol: 0,
     descInterno: T.desc, motivoDesc: T.desc ? M.motivo.trim() : '', envio: T.envio, prioridad: 0, total: T.total, esRegalo: (M.emps || []).length > 0,
     pagoDeclarado: M.pago === 'no' ? '' : M.pago, ingresadoPor: M.quien, rapido: true, canal: M.canal, desdeBandeja: true };
