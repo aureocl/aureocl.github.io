@@ -151,7 +151,13 @@
   fieldset label{display:flex;align-items:center;gap:7px;min-height:40px}fieldset input{width:18px;height:18px;accent-color:var(--negro)}
   .ancho{max-width:1440px}.tabs .tec{color:#B5AE9F;font-weight:500}.tabs .tec.on{color:var(--gris);border-color:#B5AE9F}
   .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
-  .tres .it{grid-template-columns:32px minmax(0,1fr);gap:8px 12px;padding:14px}.tres .ac,.tres form.fin{grid-column:2}
+  .tres .it{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px;padding:12px 10px 10px 12px}.tres .it>.num{margin:0}.tres .ac{grid-column:3}.tres .tx{grid-column:2/-1;padding:0}.tres form.fin{grid-column:2/-1;margin-top:4px}
+  main .tt{border:0;background:none;padding:5px 0 0;border-radius:4px;text-align:left;text-transform:uppercase;font-size:13.5px;line-height:1.35;font-weight:700;letter-spacing:.02em}
+  .tt,.tres .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.tres .desc{-webkit-line-clamp:2}.ab .tt,.tres .ab .desc{-webkit-line-clamp:none}
+  .tres .ac{gap:0}.tres .ac button{width:32px;height:32px;background:none}.tres .ac svg{width:18px;height:18px}
+  .tres .it:nth-child(3n+3){background:#F8F4EB}.tres .it:nth-child(3n+4){background:#EFEAE0}
+  main button.num{border:0;padding:0;border-radius:50%}button.num:hover{box-shadow:0 0 0 3px rgba(0,0,0,.1)}
+  .tres .it.va{background:#FFF0C4;box-shadow:inset 4px 0 0 var(--oro)}.va button.num{background:#1F1D1A;color:#fff;box-shadow:0 0 0 2px #FFF0C4,0 0 0 4px var(--oro)}.etq.curso{background:var(--oro);color:#1A1A1A}
   .res{display:flex;gap:16px;opacity:1!important}.res i{display:flex;gap:4px;align-items:center;font-style:normal}.res svg{width:17px;height:17px}.listo .lk{margin:0 18px 6px}
   .cal{--alto:64px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
   .mes,.pd{background:#fff;border:1px solid #E3DCCD;border-radius:10px;overflow:hidden}
@@ -159,14 +165,14 @@
   .ds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:13px;font-weight:600;color:var(--gris);padding-bottom:6px}.ds span{padding-left:10px}
   .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #E9E3D6}
   main .dd{grid-row:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:3px;position:relative;min-width:0;border:0;border-left:1px solid #F1ECE1;border-radius:0;background:#fff;text-align:left;padding:0 5px 6px}.dd:nth-child(1){border-left:0}
-  .dd.sin{background:#F7F4ED}.dd:hover{background:#FCF8EC}.dd.sel{box-shadow:inset 0 0 0 2px var(--oro)}
+  .dd.sin{background:#F1ECE1}.dd.medio{background:#FAF8F2}.dd:hover{background:#FCF8EC}.dd.sel{box-shadow:inset 0 0 0 2px var(--oro)}
   .nd{position:absolute;top:4px;left:5px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
   .fer .nd{color:var(--rojo)}.otro .nd{color:#B5AE9F}.hoy .nd{background:var(--oro);color:#1A1A1A;font-weight:700}
   .nf{color:var(--rojo);font-size:12px;line-height:1.2}.nr{font-size:12px;color:var(--gris)}
   .ch{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;border-radius:5px;padding:1px 6px;background:#F0ECF9;color:#54408C}.ch u{text-decoration:none;font-weight:700}.ch.javi{background:#E3F4EA;color:#1B5E3B}.ch.caro{background:#FFEBDD;color:#8F3F0C}.ch.dos{background:#F3EEE2;color:#4A4231}
   .tp{z-index:1;pointer-events:none;height:20px;padding:0 8px;font-size:12px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--k);color:var(--q)}.tp.ini{border-radius:6px 0 0 6px;margin-left:4px}.tp.ter{border-radius:0 6px 6px 0;margin-right:4px}.tp.ini.ter{border-radius:6px}
   .agua{--k:#BFE6E2;--q:#0D4F4B}.rosa{--k:#FBCFDC;--q:#8A1840}.oro{--k:#F5DFA9;--q:#5E4508}.azul{--k:#CBDDF5;--q:#1D4277}.verde{--k:#CFEAD2;--q:#1D5428}.uva{--k:#DFD5F5;--q:#46307F}
-  .ley{margin:0;padding:9px 18px;border-top:1px solid #E9E3D6;font-size:13px;color:var(--gris)}.ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 0;background:var(--rojo)}.ley .g{margin-left:16px;background:#EAE4D6}
+  .ley{margin:0;padding:9px 18px;border-top:1px solid #E9E3D6;font-size:13px;color:var(--gris)}.ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 0;background:var(--rojo)}.ley .g,.ley .m{margin-left:16px;background:#E6DFCF}.ley .m{background:#FAF8F2;box-shadow:inset 0 0 0 1px #DAD3C4}
   .pd{padding:16px}.pd h3{margin:0 0 8px;font-size:17px}.pd h4{margin:18px 0 6px;font-size:14px}.pd .fe{margin:0 0 8px;color:var(--rojo);font-weight:600}
   .tl{display:block;width:100%;border:0;background:var(--k);color:var(--q);text-align:left;font-weight:600;padding:8px 12px;margin-bottom:6px}.tl small{display:block;font-weight:400;font-size:13px}
   .td{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:8px 0;align-items:start}.td b{font-size:14px}.td small{display:block;color:var(--gris);font-size:13.5px;white-space:pre-line}
@@ -174,7 +180,7 @@
   .pd table{font-size:14px}.pd td{padding:6px 0;border-color:#EFEAE0}.pd td+td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .pd>.pie button{flex:1;padding:0 6px;font-size:14px;white-space:nowrap}
   .cs{gap:6px 10px}.cs label{position:relative;min-height:34px}.cs input{position:absolute;opacity:0}.cs i{width:28px;height:28px;border-radius:50%;background:var(--k)}.cs input:checked+i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--negro)}.cs input:focus-visible+i{outline:2px solid var(--oro);outline-offset:5px}
-  .cou{margin-top:14px;font-size:14px}.cou small{color:var(--gris)}.cr{display:flex;gap:4px;align-items:center;margin:8px 0}.cr b{width:48px}.cr button{width:30px;height:32px;padding:0;border:0;background:#F1ECE1;color:var(--gris);font-size:13px;font-weight:600}.cr button.on{background:#CDEBD9;color:#14532F}
+  .cou{margin-top:14px;font-size:14px}.cou small{color:var(--gris)}.cr{display:flex;gap:4px;align-items:center;margin:8px 0}.cr b{width:48px}.cr button{width:30px;height:32px;padding:0;border:0;background:#F1ECE1;color:var(--gris);font-size:13px;font-weight:600}.cr button.on{background:#CDEBD9;color:#14532F}.cr button.mitad{background:linear-gradient(90deg,#CDEBD9 50%,#F1ECE1 50%);color:#14532F}
   button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
@@ -182,6 +188,7 @@
   @media (max-width:900px){.cal{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:820px){.cab>.b1{margin-left:0;width:100%}.qn{width:100%}.qn button{flex:1;padding:0 4px}.tabs{gap:0;justify-content:space-between}.tabs button{font-size:16px}
     .it{grid-template-columns:34px minmax(0,1fr);padding:14px 12px;gap:8px 10px}.ac,.re,form.fin{grid-column:2}.re{flex-wrap:wrap;padding-top:0}.ac button{width:52px;height:44px}
+    .tres .it{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 8px;padding:12px 6px 12px 12px}.tres .ac{grid-column:3}.tres .ac button{width:36px;height:42px}.tt{-webkit-line-clamp:4}.fin input{font-size:16px}
     .cal{--alto:20px}.ds span{padding-left:0;text-align:center}main .dd{padding-left:2px;padding-right:2px;align-items:center}.nd{left:50%;margin-left:-13px}.nf,.nr{display:none}.ch{width:20px;height:18px;padding:0;text-align:center;font-size:11px;line-height:18px;color:transparent;font-size:0}.ch u{font-size:11px}.ch.javi u{color:#1B5E3B}.ch.caro u{color:#8F3F0C}.ch.claude u{color:#54408C}.ch.dos u{color:#4A4231}
     .tp{font-size:11px;padding:0 5px}.pd input,.fdesc input{font-size:16px}}
   @media (max-width:820px){
@@ -228,12 +235,13 @@ function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
 /* Temporadas de partida (Caro, 29-dic). Se cambian desde el calendario. */
 const TEMP0 = [{ id: 'a', n: 'Recompra de verano', a: '2026-12-25', b: '2027-01-20', c: 'agua' }, { id: 'b', n: '14 de febrero', a: '2027-01-20', b: '2027-02-14', c: 'rosa' }];
-let TEMP = [], COURIER = {};
+/* COURIER: lunes a domingo; 1 = reparte, .5 = hasta mediodía, 0 = no reparte (Caro, 29-dic). Feriados nunca. */
+let TEMP = [], COURIER = {}, HACIENDO = {}, ABRE = '';
 const NOTAS = 'aureo-tareas-prueba';
 let CAMBIOS = []; try { CAMBIOS = JSON.parse(leer(NOTAS)) || []; } catch (e) { }
 async function api(accion, datos) {
   if (accion !== 'listar') {
-    if (!['tarea', 'desc', 'temporada', 'temporadaBorrar', 'courier', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
+    if (!['tarea', 'desc', 'temporada', 'temporadaBorrar', 'reparto', 'haciendo', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
     CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1, hora: new Date().toTimeString().slice(0, 5) }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
   }
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K, quien: YO }) });
@@ -241,14 +249,15 @@ async function api(accion, datos) {
   if (r.status === 401) { pedirClave(true); throw new Error('clave'); }
   if (!j.ok) throw new Error(j.error || 'error');
   P = j.proyectos || []; T = j.tablero || {}; TAREAS = j.tareas || []; HOY = j.hoy || ''; LISTO = true;
-  TEMP = TEMP0.map(t => Object.assign({}, t)); COURIER = { Paket: [1, 2, 3, 4, 5], Blue: [1, 2, 3, 4, 5] };
+  TEMP = TEMP0.map(t => Object.assign({}, t)); COURIER = { Paket: [1, 1, 1, 1, 1, 0, 0], Blue: [1, 1, 1, 1, 1, .5, 0] }; HACIENDO = {};
   numerar(); CAMBIOS.forEach(aplicar);
 }
 /* Repite sobre los datos reales lo que se marcó en esta prueba. */
 function aplicar(c) {
   if (c.accion === 'temporada') { const t = { id: c.id || 'x' + c.n, n: c.nombre, a: c.desde, b: c.hasta, c: c.color }, i = TEMP.findIndex(x => x.id === t.id); if (i < 0) TEMP.push(t); else TEMP[i] = t; }
   if (c.accion === 'temporadaBorrar') TEMP = TEMP.filter(x => x.id !== c.id);
-  if (c.accion === 'courier') COURIER[c.cual] = c.dias;
+  if (c.accion === 'reparto') COURIER[c.cual][c.n - 1] = c.v;
+  if (c.accion === 'haciendo') { if (c.si) HACIENDO[c.k] = c.quien; else delete HACIENDO[c.k]; }
   if (c.accion === 'tarea') TAREAS.push({ id: -c.n, fecha: c.fecha, texto: c.texto, de: c.de, nota: c.nota });
   if (c.accion === 'desc') { const p = porId(c.k); if (p) { p.desc = c.texto; p.fecha = c.fecha; } else { const t = TAREAS.find(x => 't' + x.id === c.k); if (t) { t.nota = c.texto; t.fecha = c.fecha; } } }
   const fin = { hecha: c.dia, hora: c.hora, res: c.res, obs: c.obs, por: c.quien };
@@ -315,10 +324,13 @@ const color = q => ({ Caro: 'caro', Javi: 'javi', Claude: 'claude' }[corto(q)] |
 const bola = (n, q) => `<div class="num ${color(q)}">${n}</div>`;
 function item(x) {
   const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '', ed = EDITA === x.k;
-  return `<div class="it">${bola(x.num, x.de)}<div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.fecha ? `<button class="fch" data-ir="${x.fecha}">${dia(x.fecha)}</button>` : ''}${ed ? '' : `<button class="ed" data-edita="${esc(x.k)}" aria-label="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha" title="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha">${x.desc ? LAPIZ : MAS}</button>`}
+  const va = HACIENDO[x.k], ab = ABRE === x.k;
+  return `<div class="it${va ? ' va' : ''}${ab ? ' ab' : ''}"><button class="num ${color(x.de)}" data-haciendo="${esc(x.k)}" aria-pressed="${!!va}" aria-label="Tarea ${x.num}: ${va ? 'dejar de hacerla' : 'la estoy haciendo'}" title="${va ? 'Dejar de hacerla' : 'La estoy haciendo'}">${x.num}</button>
+  <button class="tt" data-abre="${esc(x.k)}" aria-expanded="${ab}">${esc(x.texto)}</button>
+  <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
+  <div class="tx">${etq(x.de)}${va ? '<span class="etq curso">En curso</span>' : ''}${x.fecha ? `<button class="fch" data-ir="${x.fecha}">${dia(x.fecha)}</button>` : ''}${ed ? '' : `<button class="ed" data-edita="${esc(x.k)}" aria-label="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha" title="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha">${x.desc ? LAPIZ : MAS}</button>`}
     ${x.sub ? `<small>${esc(x.sub)}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}
     ${ed ? `<form class="fdesc" data-k="${esc(x.k)}"><textarea name="desc" rows="3" maxlength="600" aria-label="Descripción" placeholder="Explica en detalle qué hay que hacer">${esc(x.desc)}</textarea><label class="enl">Día <input type="date" name="fecha" min="2026-12-01" value="${esc(x.fecha)}"></label><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-edita="">Volver</button></div></form>` : x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ''}</div>
-  <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 const lista = (l, historia) => l.map(t => { const s = t.res || 'si', nota = sinFoco(t.nota);
@@ -378,8 +390,8 @@ function feriados(y) {
   return FER[y] = f;
 }
 const feriado = iso => feriados(Number(iso.slice(0, 4)))[iso] || '';
-const reparte = (cual, iso) => !feriado(iso) && COURIER[cual].includes(sem(iso));
-const suma = (cual, iso, n) => { for (let k = 0; n > 0 && k < 400; k++) { iso = mas(iso, 1); if (reparte(cual, iso)) n--; } return iso; };
+const reparte = (cual, iso) => feriado(iso) ? 0 : COURIER[cual][sem(iso) - 1];
+const suma = (cual, iso, n) => { for (let k = 0; n > 0 && k < 400; k++) { iso = mas(iso, 1); if (reparte(cual, iso) === 1) n--; } /* el medio día no cuenta como día hábil: así no se promete de más */ return iso; };
 const COL = [['agua', 'Turquesa'], ['rosa', 'Rosado'], ['oro', 'Dorado'], ['azul', 'Azul'], ['verde', 'Verde'], ['uva', 'Morado']];
 const delDia = d => pendientes().filter(x => x.fecha === d && delFiltro(x.de)).sort((a, b) => a.num - b.num);
 function calendario() {
@@ -392,20 +404,20 @@ function calendario() {
     const lineas = []; ts.forEach(t => { const i = lineas.findIndex(b => b < t.a), k = i < 0 ? lineas.length : i; lineas[k] = t.b; t.l = k; });
     const L = lineas.length;
     h += `<div class="sem" style="grid-template-rows:34px repeat(${L},24px) minmax(var(--alto),auto)">` + [0, 1, 2, 3, 4, 5, 6].map(i => { const d = mas(w, i), f = feriado(d), l = delDia(d), pk = reparte('Paket', d), bl = reparte('Blue', d);
-      return `<button class="dd${d.slice(0, 7) !== MES ? ' otro' : ''}${d === HOY ? ' hoy' : ''}${d === DIA ? ' sel' : ''}${f ? ' fer' : ''}${!pk && !bl ? ' sin' : ''}" style="grid-column:${i + 1};padding-top:${36 + L * 24}px" data-dia="${d}" aria-label="${largo(d)}${f ? ', feriado: ' + f : ''}${l.length ? ', ' + l.length + ' tareas' : ''}"><i class="nd">${Number(d.slice(8))}</i>${f ? `<span class="nf">${f}</span>` : ''}${pk !== bl ? `<span class="nr">sin ${pk ? 'Blue' : 'Paket'}</span>` : ''}${l.slice(0, 3).map(x => `<span class="ch ${color(x.de)}"><u>${x.num}</u> ${esc(x.texto)}</span>`).join('')}${l.length > 3 ? `<span class="nr">+${l.length - 3} más</span>` : ''}</button>`; }).join('')
+      return `<button class="dd${d.slice(0, 7) !== MES ? ' otro' : ''}${d === HOY ? ' hoy' : ''}${d === DIA ? ' sel' : ''}${f ? ' fer' : ''}${!pk && !bl ? ' sin' : pk < 1 && bl < 1 ? ' medio' : ''}" style="grid-column:${i + 1};padding-top:${36 + L * 24}px" data-dia="${d}" aria-label="${largo(d)}${f ? ', feriado: ' + f : ''}${l.length ? ', ' + l.length + ' tareas' : ''}"><i class="nd">${Number(d.slice(8))}</i>${f ? `<span class="nf">${f}</span>` : ''}${pk !== bl ? `<span class="nr">${pk && bl ? (pk < 1 ? 'Paket' : 'Blue') + ' medio día' : pk ? 'Solo Paket' + (pk < 1 ? ' medio día' : '') : 'Solo Blue' + (bl < 1 ? ' medio día' : '')}</span>` : ''}${l.slice(0, 3).map(x => `<span class="ch ${color(x.de)}"><u>${x.num}</u> ${esc(x.texto)}</span>`).join('')}${l.length > 3 ? `<span class="nr">+${l.length - 3} más</span>` : ''}</button>`; }).join('')
       + ts.map(t => { const a = t.a < w ? w : t.a, b = t.b > dom ? dom : t.b; return `<div class="tp ${t.c}${t.a >= w ? ' ini' : ''}${t.b <= dom ? ' ter' : ''}" style="grid-column:${sem(a)}/${sem(b) + 1};grid-row:${t.l + 2}">${esc(t.n)}</div>`; }).join('') + '</div>';
   }
   const del = delDia(DIA), f = feriado(DIA), en = TEMP.filter(t => t.a <= DIA && t.b >= DIA), Z = [['Santiago', 'Metropolitana', 'Paket'], ['Valparaíso a Biobío', 'Valparaíso', 'Blue'], ['Otras regiones', 'Antofagasta', 'Blue'], ['Aysén y Magallanes', 'Magallanes', 'Blue']];
   return cabecera() + `<div class="cal"><section class="mes"><div class="mh"><h2>${MESL[m - 1][0].toUpperCase() + MESL[m - 1].slice(1)} <span>${y}</span></h2><button class="b2" data-mes="hoy">Hoy</button><button class="b2 fl" data-mes="-1" aria-label="Mes anterior"${MES <= '2026-12' ? ' disabled' : ''}>‹</button><button class="b2 fl" data-mes="1" aria-label="Mes siguiente">›</button></div>
-  <div class="ds">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<span>${x}</span>`).join('')}</div>${h}<p class="ley"><i class="r"></i>Feriado <i class="g"></i>Sin reparto</p></section>
+  <div class="ds">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<span>${x}</span>`).join('')}</div>${h}<p class="ley"><i class="r"></i>Feriado <i class="m"></i>Medio día <i class="g"></i>Sin reparto</p></section>
   <aside class="pd"><h3>${largo(DIA)}</h3>${f ? `<p class="fe">Feriado: ${f}</p>` : ''}${en.map(t => `<button class="tl ${t.c}" data-temp="${t.id}">${esc(t.n)}<small>${dia(t.a)} al ${dia(t.b)}</small></button>`).join('')}
     ${del.map(x => `<div class="td">${bola(x.num, x.de)}<div><b>${esc(x.texto)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}</div></div>`).join('')}
     <div class="pie"><button class="b1 negro" id="nuevaT2">+ Tarea este día</button><button class="b2" data-temp="nueva">+ Temporada</button></div>
     ${TEMPO ? `<form id="fTemp"><label class="c">Temporada<input name="nombre" maxlength="60" required value="${esc(TEMPO.n)}"></label><div class="dos2"><label class="c">Desde<input type="date" name="desde" required value="${esc(TEMPO.a)}"></label><label class="c">Hasta<input type="date" name="hasta" required value="${esc(TEMPO.b)}"></label></div>
       <fieldset class="cs"><legend>Color</legend>${COL.map(([k, t]) => `<label title="${t}"><input type="radio" name="color" value="${k}" aria-label="${t}"${k === TEMPO.c ? ' checked' : ''}><i class="${k}"></i></label>`).join('')}</fieldset><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-temp="">Volver</button>${TEMPO.id ? `<button type="button" class="b2 peligro" id="tempX">Eliminar</button>` : ''}</div></form>` : ''}
-    <h4>Reparto</h4><p class="rp">${['Paket', 'Blue'].map(c => `<span class="${reparte(c, DIA) ? 'si' : 'no'}">${c} ${reparte(c, DIA) ? 'reparte' : 'no reparte'}</span>`).join('')}</p>
+    <h4>Reparto</h4><p class="rp">${['Paket', 'Blue'].map(c => `<span class="${reparte(c, DIA) ? 'si' : 'no'}">${c} ${{ 1: 'reparte', 0.5: 'hasta mediodía', 0: 'no reparte' }[reparte(c, DIA)]}</span>`).join('')}</p>
     <h4>Si pagan este día, llega</h4><table>${Z.map(([t, reg, c]) => { const [a, b] = envioHabil(reg); return `<tr><td>${t}</td><td>${dia(suma(c, DIA, a))} al ${dia(suma(c, DIA, b))}</td></tr>`; }).join('')}</table>
-    <details class="cou"><summary>Días que reparten (por confirmar)</summary>${['Paket', 'Blue'].map(c => `<div class="cr"><b>${c}</b>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, i) => `<button data-cou="${c}" data-n="${i + 1}" class="${COURIER[c].includes(i + 1) ? 'on' : ''}" aria-pressed="${COURIER[c].includes(i + 1)}" aria-label="${c} ${DSEM[i]}">${x}</button>`).join('')}</div>`).join('')}<small>Los feriados cuentan como sin reparto.</small></details></aside></div>`;
+    <details class="cou"><summary>Días que reparten</summary>${['Paket', 'Blue'].map(c => `<div class="cr"><b>${c}</b>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, i) => `<button data-cou="${c}" data-n="${i + 1}" class="${{ 1: 'on', 0.5: 'mitad', 0: '' }[COURIER[c][i]]}" aria-label="${c} ${DSEM[i]}: ${{ 1: 'reparte', 0.5: 'hasta mediodía', 0: 'no reparte' }[COURIER[c][i]]}">${x}</button>`).join('')}</div>`).join('')}<small>Toca un día para cambiarlo: completo, medio día o sin reparto. En feriados no hay reparto, y el medio día no se cuenta para la llegada.</small></details></aside></div>`;
 }
 const yoSoy = () => YO === 'Caro' ? 'Caro' : 'Javier';
 function plan() {
@@ -569,7 +581,9 @@ document.addEventListener('click', ev => {
   if (b.dataset.mes) { if (b.dataset.mes === 'hoy') { MES = HOY.slice(0, 7); DIA = HOY; } else { const d = new Date(MES + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(b.dataset.mes)); MES = d.toISOString().slice(0, 7); } return pintar(); }
   if (b.dataset.temp !== undefined) { const t = TEMP.find(x => x.id === b.dataset.temp); TEMPO = b.dataset.temp === 'nueva' ? { n: '', a: DIA, b: mas(DIA, 14), c: 'oro' } : t || null; pintar(); if (TEMPO) $('#fTemp input').focus(); return; }
   if (b.id === 'tempX') { const id = TEMPO.id; if (!confirm('¿Eliminar la temporada «' + TEMPO.n + '»?')) return; TEMPO = null; return hacer('temporadaBorrar', { id }); }
-  if (b.dataset.cou) { const n = Number(b.dataset.n), a = COURIER[b.dataset.cou]; return hacer('courier', { cual: b.dataset.cou, dias: a.includes(n) ? a.filter(x => x !== n) : a.concat(n) }).then(() => { $('.cou').open = true; }); }
+  if (b.dataset.cou) { const n = Number(b.dataset.n), v = { 1: .5, 0.5: 0, 0: 1 }[COURIER[b.dataset.cou][n - 1]]; return hacer('reparto', { cual: b.dataset.cou, n, v }).then(() => { $('.cou').open = true; }); }
+  if (b.dataset.haciendo) return hacer('haciendo', { k: b.dataset.haciendo, si: !HACIENDO[b.dataset.haciendo] });
+  if (b.dataset.abre) { ABRE = ABRE === b.dataset.abre ? '' : b.dataset.abre; return pintar(); }
   if (b.id === 'deCero') { CAMBIOS = []; guardar(NOTAS, '[]'); MSG = ''; ELIGE = null; return cargar(); }
   if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a pendientes.');
   if (b.dataset.p) abrir(b.dataset.p);
