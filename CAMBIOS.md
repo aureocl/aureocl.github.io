@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 29-dic-2026 · Mac (Claude) · Común · **Monitos enamorados** en la 14f♥, primero de la lista ($14.000, 978 piezas; aprobado por la cuenta de Aureo): foto, `PIEZAS` y `CATORCE_F`.
 - 29-dic-2026 · Mac (Claude) · Común · **Pepe triste** en Memes ($10.000, 596 piezas; aprobado por la cuenta de Aureo): foto y `PIEZAS`.
 - 29-dic-2026 · Mac (Claude) · W1 · **Menú de la A a la Z, Fútbol en dorado y título «Chile»** (pedido por la cuenta de Aureo). La 14f♥ sigue primera. Se fue «Temáticas»: Arte, Autitos, Instrumentos, Memes y Navidad son títulos propios y lo que no encaja queda en «Variados» (`#c/tematicas` sigue abriendo, para links viejos). Los de «Otros» se repartieron con `TEMA_DE` (base.js): amor y flores → 14f♥, y pasado el 14 de febrero al título «Amor y flores». **Chile** = lo que en la planilla vaya como «Figuras 2D · Chile» (o 3D) + `CHILE_TAMBIEN` (Federación, Completo, Los Vásquez, que siguen en su título). Orden nuevo «De la A a la Z» en las páginas.
 - 29-dic-2026 · Mac (Claude) · W1 · **Franja de arriba de `/inicio/` en turquesa** (`--barra` #0F6B70; ni roja ni dorada, elegido por la cuenta de Aureo). El texto de verano con ☀️ no cambia.
