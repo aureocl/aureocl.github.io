@@ -184,6 +184,9 @@
   .cs{gap:6px 10px}.cs label{position:relative;min-height:34px}.cs input{position:absolute;opacity:0}.cs i{width:28px;height:28px;border-radius:50%;background:var(--k)}.cs input:checked+i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--negro)}.cs input:focus-visible+i{outline:2px solid var(--oro);outline-offset:5px}
   .cou{margin-top:14px;font-size:14px}.cou small{color:var(--gris)}.cr{display:flex;gap:4px;align-items:center;margin:8px 0}.cr b{width:48px}.cr button{width:30px;height:32px;padding:0;border:0;background:#F1ECE1;color:var(--gris);font-size:13px;font-weight:600}.cr button.on{background:#CDEBD9;color:#14532F}.cr button.mitad{background:linear-gradient(90deg,#CDEBD9 50%,#F1ECE1 50%);color:#14532F}
   button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+  .fp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;border-top:1px solid var(--linea)}.fp .fila{border:0}.fp form.fin{grid-column:1/-1;padding:2px 0 12px}
+  .num.pz{font-size:12px}
+  .fp .ac{gap:0}.fp .ac button{width:36px;height:36px;background:none}.fp .ac svg{width:18px;height:18px}
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
   @media (max-width:1000px){.tres{grid-template-columns:minmax(0,1fr);gap:0}}
@@ -194,7 +197,8 @@
     .cal{--alto:20px}.ds span{padding-left:0;text-align:center}main .dd{padding-left:2px;padding-right:2px;align-items:center}.nd{left:50%;margin-left:-13px}.nf,.nr{display:none}.ch{width:20px;height:18px;padding:0;text-align:center;font-size:11px;line-height:18px;color:transparent;font-size:0}.ch u{font-size:11px}.ch.javi u{color:#1B5E3B}.ch.caro u{color:#8F3F0C}.ch.claude u{color:#54408C}.ch.dos u{color:#4A4231}
     .tp{font-size:11px;padding:0 5px}.pd input,.fdesc input{font-size:16px}}
   @media (max-width:820px){
-    .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox{display:block;grid-column:1/-1;grid-row:2}.fila .ult{display:none}}
+    .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox{display:block;grid-column:1/-1;grid-row:2}.fila .ult{display:none}
+    .fp{align-items:start;gap:0 4px}.fp .fila{grid-template-columns:minmax(0,1fr);gap:5px}.fp .fila .prox{grid-row:auto}.fp .ac{padding-top:6px}.fp .ac button{width:34px;height:42px}}
 </style>
 <link rel="stylesheet" href="../negocio/panel.css?v=20261229b">
 </head>
@@ -245,7 +249,7 @@ const NOTAS = 'aureo-tareas-prueba';
 let CAMBIOS = []; try { CAMBIOS = JSON.parse(leer(NOTAS)) || []; } catch (e) { }
 async function api(accion, datos) {
   if (accion !== 'listar') {
-    if (!['tarea', 'desc', 'temporada', 'temporadaBorrar', 'reparto', 'haciendo', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
+    if (!['tarea', 'desc', 'temporada', 'temporadaBorrar', 'reparto', 'haciendo', 'resolverProyecto', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
     CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1, hora: new Date().toTimeString().slice(0, 5) }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
   }
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K, quien: YO }) });
@@ -272,9 +276,15 @@ function aplicar(c) {
     if (p.e === 'decide') p.e = { si: 'avanza', no: 'pausa', fuera: 'cerrar' }[c.res];
     p.prox = '';
   }
+  /* Un proyecto terminado sale de la lista (y su próximo paso, de Tareas) y queda en Terminadas; Deshacer lo devuelve a su lugar. */
+  if (c.accion === 'resolverProyecto') {
+    const i = P.findIndex(p => p.id === c.id); if (i < 0) return;
+    const p = P.splice(i, 1)[0]; TAREAS.push(Object.assign({ id: -c.n, texto: p.n, de: p.pel, nota: 'Proyecto · ' + (areas()[p.a] || areas()[0]), proy: p, lugar: i }, fin));
+  }
   if (c.accion === 'deshacer') {
     const t = TAREAS.find(x => x.id === c.id); if (!t) return;
-    if (t.pid) { const p = porId(t.pid); if (p) { p.prox = t.texto; p.e = t.era; } TAREAS = TAREAS.filter(x => x !== t); }
+    if (t.proy) { P.splice(t.lugar, 0, t.proy); TAREAS = TAREAS.filter(x => x !== t); }
+    else if (t.pid) { const p = porId(t.pid); if (p) { p.prox = t.texto; p.e = t.era; } TAREAS = TAREAS.filter(x => x !== t); }
     else ['hecha', 'res', 'obs', 'por'].forEach(k => { t[k] = null; });
   }
 }
@@ -314,10 +324,10 @@ function numerar() {
 const corto = q => ({ Javier: 'Javi', 'Javier y Caro': 'Los dos' }[q] || (q && q !== '—' ? q : 'Los dos'));
 const delFiltro = q => QUIEN === 'todas' || (QUIEN === 'Claude' ? q === 'Claude' : String(q || '').includes(QUIEN) || corto(q) === 'Los dos');
 /* Botones y etiquetas según el tipo: una tarea se hace o no; una decisión se responde sí o no. */
-const BOT = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminar' }, decide: { si: 'Sí', no: 'No', fuera: 'Cerrar' } };
-const FIN = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminada' }, decide: { si: 'Se aprobó', no: 'Se dijo que no', fuera: 'Se cerró' } };
+const BOT = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminar' }, decide: { si: 'Sí', no: 'No', fuera: 'Cerrar' }, proyecto: { si: 'Ya está listo', no: 'No resultó', fuera: 'Eliminar' } };
+const FIN = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminada' }, decide: { si: 'Se aprobó', no: 'Se dijo que no', fuera: 'Se cerró' }, proyecto: { si: 'Listo', no: 'No resultó', fuera: 'Eliminado' } };
 const etq = q => (corto(q) === 'Los dos' ? ['Caro', 'Javi'] : [corto(q)]).filter(x => QUIEN === 'todas' || corto(q) === 'Los dos').map(x => `<span class="etq ${x.toLowerCase()}">${esc(x)}</span>`).join('');
-const tipoDe = t => t.era === 'decide' ? 'decide' : 'tarea';
+const tipoDe = t => t.proy ? 'proyecto' : t.era === 'decide' ? 'decide' : 'tarea';
 const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: NUMS['t' + t.id], texto: t.texto, desc: sinFoco(t.nota), fecha: t.fecha, de: t.de, tipo: 'tarea', g: t.fecha && t.fecha > finSemana() ? 'luego' : 'semana' }))
   .concat(P.filter(enLista).sort((a, b) => NUMS[a.id] - NUMS[b.id])
     .map(p => ({ k: p.id, pid: p.id, num: NUMS[p.id], texto: p.prox, sub: p.n, desc: p.desc, fecha: p.fecha, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
@@ -326,7 +336,7 @@ const ICO = Object.fromEntries(Object.entries({ si: '<path d="M4 12.5l5.2 5.2L20
   fuera: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/>' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
 const LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/></svg>', MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
 const color = q => ({ Caro: 'caro', Javi: 'javi', Claude: 'claude' }[corto(q)] || 'dos');
-const bola = (n, q) => `<div class="num ${color(q)}">${n}</div>`;
+const bola = (n, q) => `<div class="num ${color(q)}${/^P/.test(n) ? ' pz' : ''}">${n}</div>`;
 function item(x) {
   const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '', ed = EDITA === x.k;
   const va = HACIENDO[x.k], ab = ABRE === x.k;
@@ -339,7 +349,7 @@ function item(x) {
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 const lista = (l, historia) => l.map(t => { const s = t.res || 'si', nota = sinFoco(t.nota);
-  return `<div class="it fin">${bola(NUMS[t.pid || 't' + t.id], t.de)}<div class="tx">${historia ? `<b>${esc(t.texto)}</b>` : `<s>${esc(t.texto)}</s>`}${etq(t.de)}${nota ? `<small>${esc(nota)}</small>` : ''}${t.obs ? `<p class="obs"><i>Observación:</i> ${esc(t.obs)}</p>` : ''}</div>
+  return `<div class="it fin">${bola(t.proy ? 'P' + Number(t.proy.id.slice(3)) : NUMS[t.pid || 't' + t.id], t.de)}<div class="tx">${historia ? `<b>${esc(t.texto)}</b>` : `<s>${esc(t.texto)}</s>`}${etq(t.de)}${nota ? `<small>${esc(nota)}</small>` : ''}${t.obs ? `<p class="obs"><i>Observación:</i> ${esc(t.obs)}</p>` : ''}</div>
   <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? 'por ' + esc(t.por) : ''}${historia ? '' : ' · ' + (t.hecha === HOY ? 'hoy' : dia(t.hecha))}${t.hora ? ' · ' + esc(t.hora) : ''}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
 function pestanas() {
   const en = VISTA === 'plan' ? 'proyectos' : VISTA;
@@ -468,8 +478,11 @@ function restriccion() {
   ${(T.fuera || []).length ? `<div class="caja"><h2>Lo que esto saca del foco</h2><table class="apila">${filas(T.fuera)}</table></div>` : ''}`;
 }
 function fila(p) {
-  return `<button class="fila" data-p="${esc(p.id)}"><div><div class="n">${esc(p.n)}</div><div class="o">${esc(areas()[p.a] || areas()[0])} · fase ${p.f} de 6, ${esc((FASES[p.f - 1] || '').toLowerCase())}</div></div>
-  <div class="prox">${esc(p.prox || 'Sin próximo paso')}</div><div>${quien(p.pel)}</div><div class="ult">${esc(dia(p.u))}</div></button>`;
+  const k = 'pr:' + p.id, sel = ELIGE && ELIGE.k === k ? ELIGE.res : '';
+  return `<div class="fp"><button class="fila" data-p="${esc(p.id)}"><div><div class="n">${esc(p.n)}</div><div class="o">${esc(areas()[p.a] || areas()[0])} · fase ${p.f} de 6, ${esc((FASES[p.f - 1] || '').toLowerCase())}</div></div>
+  <div class="prox">${esc(p.prox || 'Sin próximo paso')}</div><div>${quien(p.pel)}</div><div class="ult">${esc(dia(p.u))}</div></button>
+  <div class="ac">${['si', 'no', 'fuera'].map(x => `<button class="${x}${sel === x ? ' on' : ''}" data-elige="${x}" data-k="${esc(k)}" aria-label="${BOT.proyecto[x]}: ${esc(p.n)}" title="${BOT.proyecto[x]}">${ICO[x]}</button>`).join('')}</div>
+  ${sel ? `<form class="fin" data-k="${esc(k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 function proyectos() {
   const fs = [['todos', 'Todos']].concat(Object.entries(ESTADO)), A = areas();
@@ -484,7 +497,8 @@ function proyectos() {
   let n = 0;
   ORDEN.forEach(k => {
     const l = P.filter(p => p.e === k && (FILTRO === 'todos' || FILTRO === k)); n += l.length;
-    if (l.length) h += `<details class="caja grupo"${FILTRO === k || !['cerrar', 'pausa', 'fuera'].includes(k) ? ' open' : ''}><summary><b>${TIT[k]}</b> · ${l.length}</summary>${l.map(fila).join('')}</details>`;
+    const antes = document.querySelector(`details[data-g="${k}"]`);   // al marcar algo, el grupo sigue abierto o cerrado como estaba
+    if (l.length) h += `<details class="caja grupo" data-g="${k}"${FILTRO === k || (antes ? antes.open : !['pausa', 'fuera'].includes(k)) ? ' open' : ''}><summary><b>${TIT[k]}</b> · ${l.length}</summary>${l.map(fila).join('')}</details>`;
   });
   return h + (n ? '' : '<p class="sinnada">No hay proyectos en este estado.</p>');
 }
@@ -557,8 +571,10 @@ document.addEventListener('submit', ev => {
     hacer('temporada', { id: TEMPO.id, nombre: v('nombre'), desde: v('desde'), hasta: v('hasta'), color: v('color') }).then(ok => { if (ok) { TEMPO = null; pintar(); } });
   } else if (f.classList.contains('fdesc')) { hacer('desc', { k: f.dataset.k, texto: v('desc'), fecha: v('fecha') }).then(ok => { if (ok) { EDITA = ''; pintar(); } });
   } else if (f.classList.contains('fin')) {
-    const x = pendientes().find(y => y.k === f.dataset.k); if (!x || !ELIGE) return;
+    if (!ELIGE) return;
     const d = { res: ELIGE.res, obs: v('obs') }, listo = ok => { if (ok) { ELIGE = null; pintar(); } };
+    if (f.dataset.k.startsWith('pr:')) { const p = porId(f.dataset.k.slice(3)); if (p) hacer('resolverProyecto', Object.assign(d, { id: p.id }), '«' + p.n + '» quedó en Terminadas.').then(listo); return; }
+    const x = pendientes().find(y => y.k === f.dataset.k); if (!x) return;
     (x.pid ? hacer('resolverPaso', Object.assign(d, { id: x.pid, texto: x.texto })) : hacer('resolver', Object.assign(d, { id: x.id }))).then(listo);
   } else if (f.id === 'fNota') { if (v('nota')) hacer('nota', { id: f.dataset.id, nota: v('nota') }, 'Nota agregada.');
   } else if (f.id === 'fNuevo') { hacer('crear', { n: v('n'), o: v('o'), a: Number(v('a')), r: v('r'), pel: v('r') }, 'Proyecto creado como idea.').then(ok => { if (ok) { NUEVO = false; pintar(); } });
@@ -590,7 +606,7 @@ document.addEventListener('click', ev => {
   if (b.dataset.haciendo) return hacer('haciendo', { k: b.dataset.haciendo, si: !HACIENDO[b.dataset.haciendo] });
   if (b.dataset.abre) { ABRE = ABRE === b.dataset.abre ? '' : b.dataset.abre; return pintar(); }
   if (b.id === 'deCero') { CAMBIOS = []; guardar(NOTAS, '[]'); MSG = ''; ELIGE = null; return cargar(); }
-  if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a pendientes.');
+  if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a la lista.');
   if (b.dataset.p) abrir(b.dataset.p);
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ABIERTA) cerrar(); });
