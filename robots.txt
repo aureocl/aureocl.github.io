@@ -15,6 +15,7 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Applebot
 Disallow: /bandeja/
+Disallow: /negocio/
 Disallow: /api/
 Disallow: /_herramientas/
 Disallow: /nueva/

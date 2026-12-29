@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 29-dic-2026 · Mac (Áureo, Claude) · W3 · **La bandeja queda sola y el resto pasa al «Panel del negocio»** (Áureo: «la bandeja de pedidos solo sea la pestaña pedidos… el resto en otra web»). `/bandeja/` = solo Pedidos; `/negocio/` (nueva) = Inicio, Ventas, Métricas, Visitas, Mapa y los links a A pedido, Colaboraciones y Gastos, que siguen en `bandeja/`. Las dos se generan del mismo `Panel.html` del repo Aureo con `publicar_bandeja.py --oficial`: **no editar los `index.html` a mano**. Misma clave. Además, «Áureo» con tilde en todas las páginas internas.
 - 28-dic-2026 · Mac (Claude) · W1 · **Ositos abrazados** (aprobado por la cuenta de Aureo): cuadro 2D, 36 × 50 cm, $26.000, «Nuevo». Edición 763, foto y `PIEZAS` (2.000).
 - 28-dic-2026 · Mac (Claude) · W1 · **Pucca y Garu** (aprobado en el Taller): cuadro 2D, 29 × 21 cm, $11.000, «Nuevo». Edición 762, foto y `PIEZAS` (650).
 - 28-dic-2026 · Mac (Claude) · W1/W2 · **Camisetas de ejemplo del Real Betis** (aprobado: «Sí, publícala»): PAPA 1 e HIJO 10 junto a los 3 escudos (`CAM_PAR`) y «Real Betis» en la lista de equipos (`EQUIPOS_CAM`). Espalda blanca, mangas verdes y franjas abajo, según la camiseta real 2026/27.

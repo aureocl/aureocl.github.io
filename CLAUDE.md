@@ -36,7 +36,7 @@ clásicos (sin módulos) y comparten variables globales: no renombrar una funci�
 
 ## Logística: la web y la bandeja van siempre alineadas (Áureo, 6-dic-2026)
 Todo cambio de logística en el pedido de la web (datos de entrega, región, comuna, dirección, tipo de envío, empresa,
-costos de envío) se hace **también en la bandeja** (`bandeja/index.html`, Editar y + Manual) y en el ingreso rápido
+costos de envío) se hace **también en la bandeja** (Editar y + Manual; se cambia en `Panel.html` del repo Aureo, que genera `bandeja/index.html` y `negocio/index.html`) y en el ingreso rápido
 (`js/interno.js`), en el mismo cambio. Lo que se comparte vive en un solo archivo: regiones con su número y comunas
 (nombres de Blue Express) en `js/comunas.js`. No copiar listas dentro de cada página.
 

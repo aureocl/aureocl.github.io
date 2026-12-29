@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Gastos · Aureo</title>
+<title>Gastos · Áureo</title>
 <!-- Pestaña Gastos de la bandeja (15-dic-2026). Datos en Cloudflare D1 (/api/gastos), con la misma clave de la bandeja.
      Diseño acordado con Áureo en el mockup https://claude.ai/artifact/VNKyPse1JQpEyUTvPsES2m
      El margen y el gasto de Meta se LEEN del maestro (acción «historial», la misma de Métricas): esta página no escribe nada en Google
@@ -159,13 +159,13 @@
 <body>
 <header>
   <div class="ancho">
-    <h1>Aureo <span>· Tienda</span></h1>
+    <h1>Áureo <span>· Tienda</span></h1>
     <nav class="nav" aria-label="Secciones">
-      <a href="./">← Bandeja</a>
+      <a href="../negocio/">← Negocio</a>
       <a href="a-pedido.html">A pedido</a>
       <span class="on" aria-current="page">Gastos<span class="globo oculto" id="globo"></span></span>
       <a href="colaboraciones.html">Colaboraciones</a>
-    </nav>
+    <a href="./">Pedidos</a></nav>
     <button class="yo" id="yo" title="Quién está usando la bandeja"></button>
   </div>
 </header>
@@ -316,7 +316,7 @@ function pintar() {
       <div class="kpis">
         <div class="kpi k1"><div class="t">Esta semana</div><div class="v">${clp(act)}</div><div class="s">${ant ? (act > ant ? '▲ ' : '▼ ') + clp(Math.abs(act - ant)) + ' vs la anterior' : 'la semana pasada: $0'}</div></div>
         <div class="kpi k2"><div class="t">Gastos del mes</div><div class="v">${clp(totalMes)}</div><div class="s">${piezas ? 'de eso piezas ' + clp(piezas) : delMes.length + ' gastos'}</div></div>
-        <a class="kpi k3" href="./"><div class="t">Ganancia del mes</div><div class="v">${ganTxt}</div><div class="s">${ganSub} · Métricas en la bandeja ›</div></a>
+        <a class="kpi k3" href="../negocio/"><div class="t">Ganancia del mes</div><div class="v">${ganTxt}</div><div class="s">${ganSub} · Métricas en el panel ›</div></a>
         <button class="kpi k4" data-acc="verDebe"><div class="t">Por devolver</div><div class="v">Javi ${clp(debe('Javi'))}<br>Caro ${clp(debe('Caro'))}</div><div class="s">ver cuáles ›</div></button>
       </div>
       ${htmlComidas()}

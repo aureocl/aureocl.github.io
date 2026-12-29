@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Pedidos web · Aureo</title>
+<title>Bandeja de pedidos · Áureo</title>
 <style>
   :root{--negro:#1A1A1A;--oro:#B8924A;--crema:#FAF7F0;--linea:#E6E0D4;--gris:#6B6B6B;--verde:#1E7B4A;--rojo:#B3261E;--aviso:#FFF4D6;--info:#EAF1FB;
     --lila:#8B5CC9;--lila-suave:#F3ECFC;--celeste:#2F86C8;--celeste-suave:#E6F2FB}
@@ -414,6 +414,12 @@
   body[data-vista="pedidos"] #panel{display:none}
   body.sin-clave #panel,body.sin-clave #vistas,body.sin-clave .barra,body.sin-clave #resumen{display:none}
   body.sin-clave .layout{display:block}
+  /* Las dos páginas (29-dic-2026): Ajustes y «?» son de los pedidos; en la bandeja no hay barra de secciones abajo */
+  body[data-modo="negocio"] #ajustesBtn,body[data-modo="negocio"] #ayudaBtn{display:none}
+  #irNegocio{color:#bdb8ae;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;padding:8px 12px;margin-left:auto}
+  #irNegocio:hover{color:#fff}
+  #irNegocio .corto{display:none}
+  body.sin-clave #irNegocio{display:none}
 
   .pnl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
   .pnl .ancho{grid-column:1/-1}
@@ -487,6 +493,8 @@
     #vistas .largo{display:none}#vistas .corto{display:inline}
     #panel,.layout{padding-bottom:90px}
     #toast{bottom:82px}
+    body[data-modo="pedidos"] .layout{padding-bottom:40px}body[data-modo="pedidos"] #toast{bottom:20px}
+    #irNegocio{padding:8px 4px}#irNegocio .largo{display:none}#irNegocio .corto{display:inline}
     .barra{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
     .barra .tab{flex:none}
     #buscar{flex:0 0 220px}
@@ -732,9 +740,9 @@
   .mp-x{float:right;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--gris);padding:0 2px}
 </style>
 </head>
-<body data-k="" data-vista="inicio">
+<body data-k="" data-modo="pedidos" data-vista="pedidos">
 <header>
-  <div class="fila-h"><h1>Aureo <span>· Tienda</span></h1><nav id="vistas" aria-label="Secciones"><button data-vista="inicio" class="on">Inicio</button><button data-vista="ventas">Ventas</button><button data-vista="metricas">Métricas</button><button data-vista="visitas">Visitas</button><button data-vista="mapa">Mapa</button><button data-vista="pedidos">Pedidos<span class="globo" id="nVista" hidden></span></button><a class="ir-colab" href="https://aureocl.github.io/bandeja/a-pedido.html">A pedido</a><a class="ir-colab" href="https://aureocl.github.io/bandeja/colaboraciones.html"><span class="largo">Colaboraciones</span><span class="corto">Colabs</span></a><a class="ir-colab" href="https://aureocl.github.io/bandeja/gastos.html">Gastos</a></nav><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
+  <div class="fila-h"><h1>Áureo <span>· Pedidos</span></h1><a id="irNegocio" href="../negocio/"><span class="largo">Panel del negocio</span><span class="corto">Negocio</span> ›</a><div class="der"><button id="ajustesBtn">⚙︎ Ajustes</button><button id="ayudaBtn" aria-label="Cómo funciona la bandeja">?</button></div></div>
   <div class="barra">
     <button class="tab manual" id="manualBtn" title="Venta cerrada por WhatsApp, Instagram o en persona">+ Manual</button>
     <button class="tab paso on" data-f="Pendiente">Por confirmar <b id="nP">·</b></button>
@@ -855,8 +863,10 @@ const telWa = t => { const d = String(t).replace(/\D/g, ''); return d.length ===
 
 let PRECIO_PROD = {};   // nombre normalizado → precio (v23)
 let RECARGA = 0;  // cada lista pedida lleva un número: si llega una vieja después de un cambio, se ignora
+/* «Áureo» siempre con tilde (29-dic-2026), también en los mensajes guardados en Ajustes. No toca links (aureocl va en minúscula). */
+const conTilde = aj => Object.fromEntries(Object.entries(aj).map(([k, v]) => [k, typeof v === 'string' ? v.replace(/\bAureo\b/g, 'Áureo') : v]));
 function usarLista(r) {
-  TODOS = (r.pedidos || []).map(camsAPack); AJ = r.ajustes || AJ; CARGADO = true;
+  TODOS = (r.pedidos || []).map(camsAPack); AJ = conTilde(r.ajustes || AJ); CARGADO = true;
   $('#cat').innerHTML = r.catalogo.map(c => `<option value="${esc(c)}">`).join('');
   PRECIO_PROD = {}; Object.entries(r.precios || {}).forEach(([n, v]) => { PRECIO_PROD[norm(n).trim()] = v; });
   pintar();
@@ -952,7 +962,7 @@ document.addEventListener('click', ev => {
    «Por confirmar». Fuera: «Pedido repetido», «Sin stock», más de 30 días, y el que compró después (otro pedido pagado o
    enviado con el mismo teléfono, o una venta en VENTAS desde ese día: «ultimaCompra», script v25). Uno por teléfono: el más nuevo. */
 const MOTIVOS_RECUPERAR = ['No pagó', 'Se arrepintió', 'Otro'];
-const RECUPERAR_BASE = '¡Hola {nombre}! 😊 Te escribimos de Aureo. Vimos que te quedó pendiente tu pedido: {productos} ({total}).\n\n¿Te ayudamos a terminarlo? Si tuviste alguna duda con el pago o el envío, cuéntanos por aquí.';
+const RECUPERAR_BASE = '¡Hola {nombre}! 😊 Te escribimos de Áureo. Vimos que te quedó pendiente tu pedido: {productos} ({total}).\n\n¿Te ayudamos a terminarlo? Si tuviste alguna duda con el pago o el envío, cuéntanos por aquí.';
 const tel8 = p => String(p.tel || '').replace(/\D/g, '').slice(-8);
 const recupEscritos = p => Array.isArray((p.extra || {}).recuperar) ? p.extra.recuperar : [];
 function candidatoRecuperar(p) {
@@ -1621,7 +1631,7 @@ function linkSeg(p) {
   return base.includes('{n}') ? base.replace('{n}', encodeURIComponent(p.seguimiento)) : base;
 }
 /** Recordatorio por WhatsApp: mismo link del correo, así al abrirlo se marca 👀 Sí. */
-const RECORDATORIO_BASE = '¡Hola {nombre}! 😊 Te escribimos de Aureo: tu pedido ya va en camino.\n\nLo lleva: {empresa}\nN° de seguimiento: {seguimiento}\n{link}\n\nY aquí tienes las instrucciones para armarlo, colgarlo y tu misión Áureo:\n{instrucciones}\n\nCualquier duda, escríbenos por aquí.';
+const RECORDATORIO_BASE = '¡Hola {nombre}! 😊 Te escribimos de Áureo: tu pedido ya va en camino.\n\nLo lleva: {empresa}\nN° de seguimiento: {seguimiento}\n{link}\n\nY aquí tienes las instrucciones para armarlo, colgarlo y tu misión Áureo:\n{instrucciones}\n\nCualquier duda, escríbenos por aquí.';
 function recordatorio(p) {
   const link = linkSeg(p), nombre = String(p.cliente || '').trim().split(/\s+/)[0] || '';
   return String(AJ.recordatorio || RECORDATORIO_BASE).replace(/\{nombre\}/g, nombre)
@@ -2372,7 +2382,10 @@ $('#aGuardar').onclick = async () => {
 /* ---------- Inicio y Ventas (borrador v9, 22-nov-2026) ----------
    Todo sale de listar(): no se guarda nada aparte.
    Venta = pedido Pagado o Enviado, contado el día que se marcó el pago, con el envío cobrado incluido. */
-let VISTA = 'inicio', PERIODO = '7', CARGADO = false, ELEGIDA = {};
+/* 29-dic-2026 (Áureo: «la bandeja sola, el resto en otra web»): de este archivo salen DOS páginas (publicar_bandeja.py).
+   MODO 'pedidos' = /bandeja/, solo Pedidos · MODO 'negocio' = /negocio/, todo lo demás · '' = todo junto (abierta desde Google). */
+const MODO = document.body.dataset.modo;
+let VISTA = MODO === 'pedidos' ? 'pedidos' : 'inicio', PERIODO = '7', CARGADO = false, ELEGIDA = {};
 const HORA = 36e5, DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 const dd = n => String(n).padStart(2, '0');
 /* Las fechas de la planilla son hora de Chile escrita como texto: se comparan como hora de pared. */
@@ -3343,7 +3356,7 @@ function tablaMetricas(M, signo) {
    Dibujo en Mercator con escala de km en Santiago: ahí los anillos de 2,5 y 5 km se dibujan tal cual. */
 let MAPA = null, MAPA_T = 0, MAPA_F = 'todos', MAPA_Z = 'stgo', MAPA_SEL = null, MAPA_REINT = 0, MAPA_VB = null, MAPA_DIB = '';
 let COMUNAS_RM = null, COMUNAS_CL = null;
-const MAPA_BASE = /github\.io|localhost|127\.0\.0\.1/.test(location.hostname) ? '' : 'https:\/\/aureocl.github.io/bandeja/';
+const MAPA_BASE = /github\.io|localhost|127\.0\.0\.1/.test(location.hostname) ? '../bandeja/' : 'https:\/\/aureocl.github.io/bandeja/';
 const MP_LAT0 = -33.45, MP_LON0 = -70.65, MP_R = 6371 * Math.cos(MP_LAT0 * Math.PI / 180), MP_RAD = Math.PI / 180;
 const mpMerc = la => Math.log(Math.tan(Math.PI / 4 + la * MP_RAD / 2));
 const mpX = lo => (lo - MP_LON0) * MP_RAD * MP_R, mpY = la => -(mpMerc(la) - mpMerc(MP_LAT0)) * MP_R;
@@ -3621,7 +3634,7 @@ function pintarPanel() {
   document.querySelectorAll('#vistas button').forEach(b => b.classList.toggle('on', b.dataset.vista === VISTA));
   if (!K) return;
   const n = TODOS.filter(p => p.estado === 'Pendiente').length;
-  $('#nVista').textContent = n; $('#nVista').hidden = !n;
+  if ($('#nVista')) { $('#nVista').textContent = n; $('#nVista').hidden = !n; }
   if (VISTA === 'pedidos') return;
   if (VISTA === 'mapa') { pintarMapa(); return; }
   if (!CARGADO) { $('#panel').innerHTML = '<p class="vacio">Cargando ventas…</p>'; return; }
@@ -3659,6 +3672,10 @@ document.addEventListener('click', ev => {
   if (b.dataset.kgCol) { KG_COL = +b.dataset.kgCol; pintarPanel(); return; }
   if ('recargarKg' in b.dataset) { KG = null; pedirKg(true); pintarPanel(); return; }
   if ('recargarVis' in b.dataset) { VIS = null; pedirVisitas(true); pintarPanel(); return; }
+  if (b.dataset.irPedidos && MODO === 'negocio') {
+    location.href = '../bandeja/#' + new URLSearchParams({ paso: b.dataset.irPedidos, buscar: b.dataset.buscar || '' });
+    return;
+  }
   if (b.dataset.irPedidos) {
     FILTRO = b.dataset.irPedidos; $('#buscar').value = b.dataset.buscar || '';
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.f === FILTRO));
@@ -3692,6 +3709,15 @@ function pedirClave(error) {
     catch (e) { pedirClave(true); }
   };
   $('#entrar').onclick = ir; $('#clave').onkeydown = ev => { if (ev.key === 'Enter') ir(); };
+}
+/* Desde el Panel del negocio se llega con #paso=…&buscar=…: abre en ese paso. Se limpia para que al recargar no quede pegado. */
+if (MODO === 'pedidos' && location.hash.includes('paso=')) {
+  const h = new URLSearchParams(location.hash.slice(1)), t = [...document.querySelectorAll('.tab[data-f]')].find(x => x.dataset.f === h.get('paso'));
+  if (t) {
+    FILTRO = t.dataset.f; $('#buscar').value = h.get('buscar') || '';
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  }
+  history.replaceState(null, '', location.pathname);
 }
 if (K) {
   const guardada = leerLocal('aureo-bandeja-datos');
