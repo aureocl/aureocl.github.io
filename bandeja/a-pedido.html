@@ -8,67 +8,59 @@
 <!-- Pestaña «A pedido» de la bandeja (25-dic-2026): solicitudes de mascota y de escudo/logo que llegan desde la landing.
      Datos en Cloudflare D1 (/api/solicitudes), con la misma clave de la bandeja. Sin datos de clientes en este archivo: el repo es público.
      Aquí nada se manda solo: «Abrir WhatsApp» solo abre el chat con el texto, lo envía una persona. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#F7F3EB;color:#1A1A1A;font:15px/1.45 'Inter',-apple-system,'Segoe UI',Roboto,sans-serif}
+  body{margin:0;background:#FAF7F0;color:#1A1A1A;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
   button,input,select,textarea{font:inherit;color:inherit}
   button{cursor:pointer}
   a{color:inherit}
   .oculto{display:none!important}
-  header{background:#141414;color:#fff;padding:12px 20px}
   .ancho{max-width:1180px;margin:0 auto}
-  .fila-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-  .fila-h h1{margin:0;font-size:17px;font-weight:800}.fila-h h1 span{color:#C9A45C;font-weight:600}
-  .nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-  .nav a{color:#A8A8A8;text-decoration:none;padding:8px 12px}.nav a:hover{color:#fff}
-  .nav .on{background:#262626;color:#fff;border-radius:999px;padding:8px 14px;font-weight:600}
-  .yo{background:transparent;border:1px solid #3A3A3A;border-radius:999px;color:#ddd;padding:6px 14px;min-height:36px}
   main{padding:26px 20px 80px}
   .cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 20px;margin-bottom:14px}
-  .cab h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}.cab p{margin:4px 0 0;color:#5E5A52}
-  .chip{background:#fff;border:1px solid #E4DCCB;border-radius:999px;padding:6px 14px;min-height:36px;color:#3D3A34}
-  .chip.on{background:#141414;color:#fff;border-color:#141414}
-  #aviso{position:sticky;top:10px;z-index:5;background:#141414;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:16px}
+  .cab h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}.cab p{margin:4px 0 0;color:#55524B}
+  .chip{background:#fff;border:1px solid #E6E0D4;border-radius:999px;padding:6px 14px;min-height:36px;color:#3D3A34}
+  .chip.on{background:#1A1A1A;color:#fff;border-color:#1A1A1A}
+  #aviso{position:sticky;top:10px;z-index:5;background:#1A1A1A;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:16px}
   #aviso button{background:transparent;color:#bbb;border:0;padding:4px 8px}
-  .dias{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:22px;box-shadow:0 1px 2px rgba(20,20,20,.05)}
+  .dias{background:#fff;border:1px solid #E6E0D4;border-radius:14px;padding:14px 16px;margin-bottom:22px}
   .dias.falta{box-shadow:inset 0 0 0 2px #E8C766}
-  .dias p{margin:4px 0 10px;font-size:13px;color:#5E5A52}
+  .dias p{margin:4px 0 10px;font-size:14.5px;color:#55524B}
   .dias form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
-  label.c{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#5E5A52}
-  label.c input,label.c select,textarea{border:1px solid #E4DCCB;border-radius:10px;padding:8px 12px;min-height:40px;background:#fff;color:#1A1A1A}
+  label.c{display:flex;flex-direction:column;gap:3px;font-size:14.5px;color:#55524B}
+  label.c input,label.c select,textarea{border:1px solid #E6E0D4;border-radius:10px;padding:8px 12px;min-height:40px;background:#fff;color:#1A1A1A}
   .dias input{width:130px}
-  h3{margin:24px 0 10px;font-size:15px}h3 span{color:#6B665C;font-weight:500}
+  h3{margin:24px 0 10px;font-size:15px}h3 span{color:#55524B;font-weight:500}
   .grilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
-  .tarjeta{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(20,20,20,.05),0 6px 18px rgba(20,20,20,.04)}
+  .tarjeta{background:#fff;border:1px solid #E6E0D4;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
   .tarjeta.tarde{box-shadow:0 1px 2px rgba(20,20,20,.05),inset 0 0 0 2px #F0C9C2}
   .t-cab{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .t-cab b{display:block;font-size:17px;overflow-wrap:anywhere}.t-cab small{color:#6B665C;font-size:13px}
-  .pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F3EEE4;color:#5E5A52}
-  .pill.hoy{background:#141414;color:#fff}.pill.tarde{background:#FBE4E0;color:#8C1D18}.pill.conf{background:#FFE9A8;color:#5B4A00}
-  .cuantas{background:#C9A45C;color:#141414;font-weight:700;border-radius:999px;padding:1px 8px}
+  .t-cab b{display:block;font-size:17px;overflow-wrap:anywhere}.t-cab small{color:#55524B;font-size:14.5px}
+  .pill{flex:none;font-size:13.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F3EEE4;color:#55524B}
+  .pill.hoy{background:#1A1A1A;color:#fff}.pill.tarde{background:#FBE4E0;color:#8C1D18}.pill.conf{background:#FFE9A8;color:#5B4A00}
+  .cuantas{background:#B8924A;color:#1A1A1A;font-weight:700;border-radius:999px;padding:1px 8px}
   dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
-  dt{color:#6B665C}dd{margin:0;overflow-wrap:anywhere}
+  dt{color:#55524B}dd{margin:0;overflow-wrap:anywhere}
   textarea{width:100%;resize:vertical;font-size:14px}
   .fila{display:flex;gap:8px;flex-wrap:wrap}
   .fila>*{flex:1 1 130px}
   .b1,.b2{min-height:42px;border-radius:10px;font-weight:700;padding:0 12px}
-  .b1{border:0;background:#C9A45C;color:#141414}.b1.negro{background:#141414;color:#fff}
-  .b2{background:#fff;border:1px solid #E4DCCB;font-weight:600}
-  details{font-size:13px}summary{cursor:pointer;color:#5E5A52}
+  .b1{border:0;background:#B8924A;color:#1A1A1A}.b1.negro{background:#1A1A1A;color:#fff}
+  .b2{background:#fff;border:1px solid #E6E0D4;font-weight:600}
+  details{font-size:14.5px}summary{cursor:pointer;color:#55524B}
   .hist{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;margin-top:6px;color:#3D3A34}
-  .vacio{padding:40px 20px;border-radius:16px;background:#fff;color:#6B665C;text-align:center}
-  .error{color:#8C1D18;font-size:13px;margin:0}
-  #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+  .vacio{padding:40px 20px;border-radius:14px;background:#fff;color:#55524B;text-align:center}
+  .error{color:#8C1D18;font-size:14.5px;margin:0}
+  #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
   @media(max-width:600px){main{padding:18px 14px 80px}.grilla{grid-template-columns:minmax(0,1fr)}.cab h2{font-size:22px}}
 </style>
+<link rel="stylesheet" href="../negocio/panel.css?v=20261229a">
 </head>
 <body>
-<header><div class="ancho fila-h">
-  <h1>Áureo <span>· Tienda</span></h1>
-  <nav class="nav" aria-label="Secciones"><a href="../negocio/">← Negocio</a><span class="on" aria-current="page">A pedido</span><a href="colaboraciones.html">Colaboraciones</a><a href="gastos.html">Gastos</a><a href="./">Pedidos</a></nav>
-  <button class="yo" id="yo" title="Quién está usando la bandeja"></button>
+<header><div class="fila-h">
+  <h1>Áureo <span>· Negocio</span></h1>
+  <nav id="vistas" aria-label="Secciones" data-aqui="A pedido"></nav><script src="../negocio/menu.js?v=20261229a"></script>
+  <button class="yo" id="yo" title="Quién está usando la página"></button>
 </div></header>
 <main class="ancho" id="principal"></main>
 <div id="entrar" class="oculto">
@@ -156,7 +148,7 @@ function tarjeta(s) {
   </article>`;
 }
 function pintar() {
-  $('#yo').textContent = YO + ' ⇄';
+  $('#yo').textContent = 'Soy ' + YO + ' ⇄';
   const falta = DIAS.filter(([k]) => CFG[k] === null).map(d => d[1].toLowerCase());
   const nCerr = L.filter(s => grupoDe(s) === 'cerrada').length;
   $('#principal').innerHTML = `
@@ -166,7 +158,7 @@ function pintar() {
     <div class="dias${falta.length ? ' falta' : ''}"><b>Cuánto nos demoramos (días hábiles)</b>
       <p>${falta.length ? 'Falta: ' + falta.join(' y ') + '. Mientras tanto no se puede calcular cuándo avisar.' : 'El aviso sale una semana antes del último día para partir: fecha − envío − diseño − armado − margen.'} No descuenta feriados.</p>
       <form id="fDias">${DIAS.map(([k, t]) => `<label class="c">${t}<input name="${k}" type="number" min="0" max="60" step="1" inputmode="numeric" placeholder="Falta" value="${CFG[k] === null ? '' : CFG[k]}"></label>`).join('')}<button class="b1">Guardar días</button></form></div>
-    ${L.length ? '' : '<p class="vacio">Todavía no llega ninguna solicitud.</p>'}
+    ${L.length ? '' : '<p class="vacio">Todavía no llega ninguna solicitud. Cuando alguien pida una mascota, un escudo o un logo desde la web, aparece aquí con su WhatsApp y su fecha.</p>'}
     ${GRUPOS.filter(g => g[0] !== 'cerrada' || CERRADAS).map(([k, t, sub]) => {
       const de = L.filter(s => grupoDe(s) === k).sort((a, b) => ordenDe(a) < ordenDe(b) ? -1 : 1);
       return de.length ? `<section data-grupo="${k}"><h3>${t} · ${de.length} <span>${sub}</span></h3><div class="grilla">${de.map(tarjeta).join('')}</div></section>` : '';
@@ -180,7 +172,7 @@ document.addEventListener('change', ev => { const s = deEl(ev.target); if (s && 
 document.addEventListener('submit', ev => { ev.preventDefault(); if (ev.target.id !== 'fDias') return; const dias = {}; DIAS.forEach(([k]) => { const v = ev.target.elements[k].value.trim(); dias[k] = v === '' ? '' : Number(v); }); hacer('config', { dias }, 'Días guardados.'); });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.id === 'yo') { YO = YO === 'Javi' ? 'Caro' : 'Javi'; guardar('aureo-yo', YO); $('#yo').textContent = YO + ' ⇄'; return; }
+  if (b.id === 'yo') { YO = YO === 'Javi' ? 'Caro' : 'Javi'; guardar('aureo-yo', YO); $('#yo').textContent = 'Soy ' + YO + ' ⇄'; return; }
   if (b.id === 'entrarBtn') return entrar();
   if (b.id === 'avisoX') { MSG = ''; return pintar(); }
   if (b.id === 'recargar') return cargar();
@@ -196,7 +188,7 @@ $('#clave').addEventListener('keydown', ev => { if (ev.key === 'Enter') entrar()
 function pedirClave(error) { $('#principal').classList.add('oculto'); $('#entrar').classList.remove('oculto'); $('#entrarError').classList.toggle('oculto', !error); $('#clave').focus(); }
 async function entrar() { const k = $('#clave').value.trim(); if (!k) return; K = k; guardar('aureo-bandeja', k); $('#entrar').classList.add('oculto'); $('#principal').classList.remove('oculto'); await cargar(); }
 async function cargar() {
-  $('#yo').textContent = YO + ' ⇄';
+  $('#yo').textContent = 'Soy ' + YO + ' ⇄';
   if (!K) return pedirClave(false);
   $('#principal').innerHTML = '<p class="vacio">Cargando…</p>';
   try { await api('listar'); MSG = ''; pintar(); }

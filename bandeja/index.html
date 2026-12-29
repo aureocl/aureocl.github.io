@@ -2472,7 +2472,7 @@ function columnas(id, datos, texto, bajo) {
     <details><summary>Ver en tabla</summary><table class="datos-g">${datos.map(d => `<tr><td>${esc(d.largo)}</td><td>${esc(texto(d))}</td></tr>`).join('')}</table></details>`;
 }
 function filasBarra(L, max) {
-  if (!L.length) return '<div class="sin-datos">Todavía no hay datos en este período.</div>';
+  if (!L.length) return '<div class="sin-datos">No hay datos en estas fechas. Prueba con un período más largo, como «30 días».</div>';
   const tope = max || Math.max(1, ...L.map(x => x.v));
   return L.map(x => `<div class="hb"><div class="r"><span>${esc(x.n)}</span><b>${esc(x.t)}</b></div><div class="pista"><i style="width:${Math.min(100, x.v / tope * 100)}%"></i></div></div>`).join('');
 }
@@ -2484,7 +2484,7 @@ const GRAF = {};
 const clpCorto = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? `${s}$${(a / 1e6).toFixed(1).replace('.', ',')}M` : a >= 1000 ? `${s}$${Math.round(a / 1000)}k` : `${s}$${Math.round(a)}`; };
 function lineas(id, x, series, opc = {}) {
   const fmt = opc.fmt || clp, refs = opc.refs || [], W = innerWidth < 640 ? Math.max(300, innerWidth - 60) : 600, H = innerWidth < 640 ? 200 : 190, L = 42, R = 8, T = 10, B = 22, n = x.length;
-  if (!n) return '<div class="sin-datos">Todavía no hay datos en este período.</div>';
+  if (!n) return '<div class="sin-datos">No hay datos en estas fechas. Prueba con un período más largo, como «30 días».</div>';
   const todos = [...series.flatMap(s => s.v), ...refs.map(r => r.v), 0];
   let min = Math.min(...todos), max = Math.max(...todos);
   if (max === min) max = min + 1;
@@ -2533,6 +2533,38 @@ function chispa(v, color = 'var(--barra-dato)') {
   const mx = Math.max(...v, 0), mn = Math.min(...v, 0), H = 28, W = 100, Y = x => H - 2 - (x - mn) / ((mx - mn) || 1) * (H - 4);
   return `<svg class="chispa" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${v.map((x, i) => `${(i * W / (v.length - 1)).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')}"/></svg>`;
 }
+/* Cada número con su frase simple (Áureo, 29-dic-2026). La clave es el nombre que se ve en la tarjeta: si se cambia, cambiarla aquí. */
+const QUE = {
+  'Ventas': 'Lo que pagaron los clientes, con el envío incluido.',
+  'Pedidos pagados': 'Cuántos pedidos se pagaron en este período.',
+  'Ticket promedio': 'Lo que se vende en cada pedido, en promedio.',
+  'Margen estimado': 'Lo que queda después de pagar piezas y envío. Falta restar anuncios y gastos.',
+  'Ingresos': 'Todo lo que entró por ventas, con el envío cobrado.',
+  'Pedidos': 'Todos los pedidos vendidos: por la web, WhatsApp e Instagram.',
+  'Margen': 'Lo que queda después de pagar productos y envío. Falta restar anuncios y gastos.',
+  'Margen de las ventas': 'Lo que queda después de pagar productos y envío.',
+  'Meta': 'Lo que se pagó por anuncios en Instagram y Facebook.',
+  'Gastos': 'Lo anotado en Gastos, sin la compra de piezas.',
+  'Ganancia real': 'Lo que de verdad quedó: margen menos anuncios y gastos.',
+  'Gasto en Meta': 'Lo que se pagó por anuncios en Instagram y Facebook.',
+  'Ganancia después de Meta': 'Margen menos anuncios. Falta restar los otros gastos.',
+  'Costo de Meta por pedido': 'Cuánto se gastó en anuncios por cada pedido. Mientras más bajo, mejor.',
+  'Retorno de Meta': 'Cuántas veces se vendió lo que se puso en anuncios. Mientras más alto, mejor.',
+  'Personas distintas': 'Cada persona cuenta una vez, aunque entre varias veces.',
+  'Conversión (pedido ÷ visitas)': 'De cada 100 visitas, cuántas terminan en un pedido.',
+  'Pedidos enviados desde la web': 'Pedidos que mandaron desde la página, los hayan pagado o no.',
+  'Carga en celular (mitad de las visitas)': 'Cuánto demora en aparecer la primera foto. Mientras menos, mejor.',
+  'Ventas del mes': 'Todo lo vendido en el mes, con el envío cobrado.',
+  'Ganancia real hasta hoy': 'Lo que va quedando después de productos, envíos, anuncios y gastos.',
+  'Ganancia real del mes': 'Lo que quedó después de productos, envíos, anuncios y gastos.',
+  'Ventas por cada $1 en Meta': 'Cuánto se vende por cada peso puesto en anuncios.',
+  'Tasa de pago (web)': 'De los que piden en la web, cuántos terminan pagando.',
+  'Recompra': 'Qué parte de los pedidos es de clientes que vuelven.',
+  'Días entre pago y envío (web)': 'Cuánto espera el cliente desde que paga hasta que sale su pedido.',
+  'Kilos de piezas usados': 'El peso de las piezas que llevaban los productos vendidos.',
+  'Meses de stock que quedan': 'Para cuánto tiempo alcanzan las piezas que hay en bodega.',
+};
+const que = t => QUE[t] ? `<p class="que">${QUE[t]}</p>` : '';
 const pieza = (titulo, nota, cuerpo, clase = '') => `<section class="pz ${clase}"><h2>${titulo}</h2><p class="nota">${nota}</p>${cuerpo}</section>`;
 
 /* Inicio: primero lo que hay que hacer, después lo que se vendió */
@@ -2562,10 +2594,10 @@ function htmlInicio() {
   const ult = TODOS.slice(0, 5).map(p => `<button class="ultimo" data-ir-pedidos="${esc(etapa(p))}" data-buscar="${esc(p.id)}"><span class="tx"><b>${esc(p.cliente)}${nPed(p)}</b><small>${esc(p.recibido)} · ${esc(NOMBRE[etapa(p)] || etapa(p))}</small></span><span class="der">${clp(p.total)}</span></button>`).join('');
   return `<div class="pnl">
     <section class="pz hero"><div class="et">Vendido hoy · ${etiquetaDia(ya)}</div><div class="grande">${clp(vendido(H))}</div>${variacion(vendido(H), vendido(A), hoy.vs)}
-      <div class="trio"><div><b>${H.length}</b><span>pagados hoy</span></div><div><b>${H.length ? clp(vendido(H) / H.length) : '—'}</b><span>ticket de hoy</span></div><div><b>${clp(vendido(S))}</b><span>últimos 7 días</span></div></div></section>
-    <section class="pz"><h2 style="margin-bottom:6px">Para hacer ahora</h2>${tareas.join('')}</section>
+      <div class="trio"><div><b>${H.length}</b><span>pagados hoy</span></div><div><b>${H.length ? clp(vendido(H) / H.length) : '—'}</b><span>promedio por pedido</span></div><div><b>${clp(vendido(S))}</b><span>últimos 7 días</span></div></div></section>
+    <section class="pz"><h2 style="margin-bottom:6px">Para hacer ahora</h2>${pen.length + arm.length + emp.length ? '' : '<p class="que">Todo al día: no queda nada por confirmar, armar ni despachar.</p>'}${tareas.join('')}</section>
     ${pieza('Últimos 7 días', 'Toca un día para ver cuánto se vendió', columnas('semana', semana, d => `${clp(d.v)} · ${plural(d.n, 'pedido', 'pedidos')}`, true))}
-    <section class="pz"><h2 style="margin-bottom:6px">Últimos pedidos</h2>${ult || '<div class="sin-datos">Todavía no llegan pedidos.</div>'}</section>
+    <section class="pz"><h2 style="margin-bottom:6px">Últimos pedidos</h2>${ult || '<div class="sin-datos">Todavía no llegan pedidos. Cuando alguien compre en la web, aparece aquí.</div>'}</section>
   </div>`;
 }
 
@@ -2580,7 +2612,7 @@ function htmlVentas() {
   const conCosto = L => L.filter(p => p.panel && p.panel.costo !== null && p.panel.costo !== undefined);
   const mg = L => suma(conCosto(L), p => p.total - p.panel.costo), faltan = V.length - conCosto(V).length;
   const notaM = !hayPanel ? '<div class="var">Aparece al actualizar el script</div>' : faltan ? `<div class="var">Falta el costo de ${plural(faltan, 'pedido', 'pedidos')}</div>` : variacion(mg(V), mg(A), R.vs);
-  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div><div class="val">${val}</div>${abajo}</div>`;
+  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div>${que(et)}<div class="val">${val}</div>${abajo}</div>`;
 
   let serie;
   if (PER === 'hoy') {
@@ -2733,7 +2765,7 @@ function htmlTodo() {
   const conC = L => L.filter(p => p.costo !== null), mg = L => suma(conC(L), p => p.ing - p.costo);
   const vs = (a, b) => R.antIni ? variacion(a, b, R.vs) : '<div class="var">Desde el primer registro</div>';
   const faltan = V.length - conC(V).length;
-  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div><div class="val">${val}</div>${abajo}</div>`;
+  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div>${que(et)}<div class="val">${val}</div>${abajo}</div>`;
   const plata = d => `${clp(d.v)} · ${plural(d.n, 'pedido', 'pedidos')}`;
   const signo = n => (n < 0 ? '−' : '') + clp(Math.abs(n));
 
@@ -2982,7 +3014,7 @@ function htmlVisitas() {
   const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0, pctTxt = x => String(x).replace('.', ',') + ' %';
   const conv = L => pct(envio(L), L.length), miles = x => Math.round(x).toLocaleString('es-CL'), seg = x => x === null || x === undefined ? '—' : String(Math.round(x * 10) / 10).replace('.', ',') + ' s';
   const cuenta = (L, f) => { const m = {}; L.forEach(v => [].concat(f(v)).forEach(k => { if (k) m[k] = (m[k] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
-  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div><div class="val">${val}</div>${abajo}</div>`;
+  const kpi = (et, val, abajo) => `<div class="pz kpi"><div class="et">${et}</div>${que(et)}<div class="val">${val}</div>${abajo}</div>`;
   const cuantil = (L, q) => { if (!L.length) return null; const s = [...L].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };
   const sem = s => s === null ? ['', 'Sin datos'] : s < 2.5 ? ['ok', 'Bien'] : s <= 4 ? ['medio', 'Mejorable'] : ['mal', 'Lento'];
 
@@ -3033,14 +3065,14 @@ function htmlVisitas() {
   const mejor = ori.filter(x => x.c >= 10).sort((a, b) => b.conv - a.conv)[0];
   const origenes = pieza('De dónde llegan', `Conversión = pedidos ÷ visitas de ese origen.${mejor && mejor.p ? ` Convierte mejor: <b>${esc(mejor.o)}</b>.` : ''} Para separar mejor, usa links con <b>?o=agente</b>, <b>?o=bio</b>, <b>?o=anuncio</b>.`,
     ori.length ? `<div class="tabla-mov"><table class="vi-t"><tr><th>Origen</th><th class="n">Visitas</th><th class="n">Pedidos</th><th class="n">Conversión</th></tr>${ori.map(x => `<tr><td>${esc(x.o)}<div class="mini"><i style="width:${x.c / ori[0].c * 100}%"></i></div></td><td class="n">${miles(x.c)}</td><td class="n">${x.p}</td><td class="n ${mejor && x === mejor && x.p ? 'vi-mejor' : ''}">${pctTxt(x.conv)}</td></tr>`).join('')}</table></div>`
-      : '<div class="sin-datos">Todavía no hay datos en este período.</div>', 'ancho');
+      : '<div class="sin-datos">No hay datos en estas fechas. Prueba con un período más largo, como «30 días».</div>', 'ancho');
 
   /* Productos: miran vs compran */
   const vistos = cuenta(V, v => v.vio).slice(0, 10), tope = vistos.length ? vistos[0][1] : 1;
   const productos = pieza('Productos: miran vs compran', 'Café = visitas que vieron la ficha · celeste = visitas que lo pidieron. <span class="vi-ojo">ojo</span> = mucho mirar, poco pedir: revisar precio, foto o ficha.',
     vistos.length ? vistos.map(([nom, c]) => { const k = V.filter(v => v.paso >= 5 && v.compro.includes(nom)).length, ojo = c >= 15 && pct(k, c) < 2;
       return `<div class="hb"><div class="r"><span>${esc(nom)}${ojo ? '<span class="vi-ojo">ojo</span>' : ''}</span><b>${miles(c)} · ${k}</b></div><div class="vi-dos"><i style="width:${c / tope * 100}%"></i><i class="b" style="width:${Math.max(k / tope * 100, k ? 1 : 0)}%"></i></div></div>`; }).join('')
-      : '<div class="sin-datos">Todavía no hay datos en este período.</div>');
+      : '<div class="sin-datos">No hay datos en estas fechas. Prueba con un período más largo, como «30 días».</div>');
 
   /* Ofertas del pedido */
   const acepta = { 'Pack de camisetas': 1, 'Completa la colección': 1 };
@@ -3062,7 +3094,7 @@ function htmlVisitas() {
   const cel = disp.find(x => x[0] === 'Celular');
   const dona = pieza('Celular o computador', 'Cómo ven la página', n ? `<div class="vi-dona"><svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="Celular, computador o tablet">${arcos}
     <text x="55" y="54" text-anchor="middle" style="font-size:17px;font-weight:700;fill:var(--negro)">${Math.round(pct(cel ? cel[1] : 0, n))} %</text><text x="55" y="68" text-anchor="middle">celular</text></svg>
-    <ul>${disp.map(([k, c]) => `<li><span><i style="background:${colores[k] || 'var(--gris)'}"></i>${esc(k)}</span><b>${miles(c)}</b></li>`).join('')}</ul></div>` : '<div class="sin-datos">Todavía no hay datos en este período.</div>');
+    <ul>${disp.map(([k, c]) => `<li><span><i style="background:${colores[k] || 'var(--gris)'}"></i>${esc(k)}</span><b>${miles(c)}</b></li>`).join('')}</ul></div>` : '<div class="sin-datos">No hay datos en estas fechas. Prueba con un período más largo, como «30 días».</div>');
 
   /* Velocidad */
   const porDia = PERIODO === 'hoy' ? [] : serie.filter(d => d.cargas.length);
@@ -3077,7 +3109,7 @@ function htmlVisitas() {
   /* Búsquedas sin resultado */
   const busq = cuenta(V, v => v.busq).slice(0, 20);
   const buscan = pieza('Buscan y no encuentran', 'Lo que escribieron en el buscador sin resultados: ideas de productos nuevos',
-    busq.length ? `<div class="vi-chips">${busq.map(([t, c]) => `<span>${esc(t)}<b>${c}</b></span>`).join('')}</div>` : '<div class="sin-datos">Nadie buscó algo que no estuviera.</div>');
+    busq.length ? `<div class="vi-chips">${busq.map(([t, c]) => `<span>${esc(t)}<b>${c}</b></span>`).join('')}</div>` : '<div class="sin-datos">Buena señal: nadie buscó algo que no tengamos.</div>');
 
   /* Salud */
   const cortados = V.filter(v => v.paso === 4), fotos = cuenta(V, v => v.fotos), errores = suma(V, v => v.err);
@@ -3221,7 +3253,7 @@ function htmlMetricas() {
     return `<div class="var ${cls}">${dif > 0 ? '▲' : dif < 0 ? '▼' : '='} ${fmt ? fmt(Math.abs(dif)) : Math.round(Math.abs(rel) * 100) + ' %'} vs ${esc(vsTxt)}</div>`;
   }
   const tarjeta = ({ t, v, s, sem, f, serie, fuente, falta }) => `<div class="pz kpi mt-k${falta ? ' mt-falta' : ''}">
-    <div class="mt-t"><span class="et">${t}</span>${sem ? `<span class="vi-sem ${sem[0]}">${sem[1]}</span>` : ''}</div>
+    <div class="mt-t"><span class="et">${t}</span>${sem ? `<span class="vi-sem ${sem[0]}">${sem[1]}</span>` : ''}</div>${que(t)}
     <div class="val">${v}</div>${s ? `<div class="mt-s">${s}</div>` : ''}${f || ''}${serie ? chispa(serie.map(n => n || 0)) : ''}
     <details class="mt-de"><summary>De dónde sale</summary><p>${fuente}</p></details></div>`;
   const ser = f => hasta.map(f);
@@ -3720,6 +3752,13 @@ if (MODO === 'pedidos' && location.hash.includes('paso=')) {
   }
   history.replaceState(null, '', location.pathname);
 }
+/* Desde Gastos, Colaboraciones y A pedido se llega a una sección con #ver=ventas… */
+const verHash = () => {
+  const v = MODO === 'negocio' && new URLSearchParams(location.hash.slice(1)).get('ver');
+  if (v && document.querySelector(`#vistas button[data-vista="${v}"]`)) { VISTA = v; history.replaceState(null, '', location.pathname); return true; }
+};
+verHash();
+window.addEventListener('hashchange', () => { if (verHash()) pintarPanel(); });
 if (K) {
   const guardada = leerLocal('aureo-bandeja-datos');
   if (guardada) { usarLista(guardada.r); toast('Actualizando…', 4000); }

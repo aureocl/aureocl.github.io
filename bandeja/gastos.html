@@ -11,70 +11,60 @@
      ni toca pedidos. Sin datos personales en este archivo: el repo es público. -->
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:#ECE8E1;color:#1A1A1A;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+  body{margin:0;background:#FAF7F0;color:#1A1A1A;font:15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
   button,input,select{font:inherit;color:inherit}
   button{cursor:pointer}
   a{color:#7A5A22}
   :focus-visible{outline:3px solid #257de0;outline-offset:2px}
   .oculto{display:none!important}
   .ancho{max-width:1200px;margin:0 auto}
-  header{background:#2B2A28;color:#fff}
-  header .ancho{padding:12px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
-  header h1{margin:0;font-size:18px;font-weight:800}
-  header h1 span{color:#B5AE9F;font-weight:400}
-  .nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
-  .nav a,.nav span{padding:8px 12px;border-radius:8px;color:#CFC8BB;text-decoration:none}
-  .nav a:hover{color:#fff}
-  .nav .on{background:#F4C9C2;color:#3A1712;font-weight:700}
-  .globo{margin-left:6px;background:#B3261E;color:#fff;border-radius:999px;padding:0 7px;font-size:12px}
-  .yo{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#3D3B38;color:#E8E2D6}
   main{padding:20px 20px 80px;display:flex;flex-direction:column;gap:18px}
   .mesbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
   .mes{display:flex;align-items:center;gap:8px}
   .mes h2{margin:0;font-size:24px;min-width:190px;text-align:center}
-  .flecha{width:44px;height:44px;border:0;background:#DAD4C9;border-radius:10px;font-size:18px}
+  .flecha{width:44px;height:44px;border:0;background:#E6E0D4;border-radius:10px;font-size:18px}
   .flecha:disabled{opacity:.4;cursor:default}
-  .fuente{margin:0;font-size:13px;color:#5E584E}
+  .fuente{margin:0;font-size:14.5px;color:#55524B}
   .fila{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
   /* Formulario */
   .form{flex:1 1 340px;max-width:410px;background:#fff;border-radius:14px;overflow:hidden}
-  .form-cab{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#F4C9C2;color:#3A1712}
+  .form-cab{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#1A1A1A;color:#fff}
   .form-cab.edit{background:#FFE7A8;color:#4A3505}
   .form-cab h3{margin:0;font-size:17px}
   .form-cuerpo{padding:16px 20px 20px;display:flex;flex-direction:column;gap:14px}
   .solofoto{min-height:50px;border:2px dashed #BDB4A4;background:#F7F5F1;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;text-align:left}
-  .solofoto small{color:#5E584E;font-size:13px}
+  .solofoto small{color:#55524B;font-size:14.5px}
   .boleta-arriba{display:flex;gap:12px;align-items:center;background:#F7F5F1;border:2px solid #BDB4A4;border-radius:10px;padding:8px}
   .boleta-arriba .mini{border:0;padding:0;background:none;flex:none}
   .boleta-arriba img{width:64px;height:84px;object-fit:cover;border-radius:6px;display:block}
-  .boleta-arriba p{margin:0;font-size:13px;color:#4A443A}
+  .boleta-arriba p{margin:0;font-size:14.5px;color:#4A443A}
   .solo{width:100%;min-height:44px;border:2px dashed #BDB4A4;background:#fff;border-radius:10px;color:#4A443A;font-weight:600}
-  .solo small{display:block;font-weight:400;color:#5E584E;font-size:12px}
-  .et{font-size:13px;color:#5E584E}
-  .et-b{font-size:12px;color:#5E584E;font-weight:600}
-  label.c{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5E584E}
-  label.c input,label.c select{height:44px;padding:0 12px;border:1px solid #D3CCBF;background:#F7F5F1;border-radius:10px;color:#1A1A1A;font-size:15px;width:100%;min-width:0}
+  .solo small{display:block;font-weight:400;color:#55524B;font-size:13.5px}
+  .et{font-size:14.5px;color:#55524B}
+  .et-b{font-size:13.5px;color:#55524B;font-weight:600}
+  label.c{display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:#55524B}
+  label.c input,label.c select{height:44px;padding:0 12px;border:1px solid #E6E0D4;background:#F7F5F1;border-radius:10px;color:#1A1A1A;font-size:15px;width:100%;min-width:0}
   label.c input.grande{height:52px;font-size:22px;font-weight:700}
   label.c input.malo{border:2px solid #C9564B}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .frec{min-height:36px;padding:0 10px;border:1px solid #DAD4C9;background:#F7F5F1;border-radius:8px;font-size:13px}
-  .frec span{color:#5E584E}
+  .frec{min-height:36px;padding:0 10px;border:1px solid #E6E0D4;background:#F7F5F1;border-radius:8px;font-size:14.5px}
+  .frec span{color:#55524B}
   .tipo,.per{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;font-size:14px;background:#F7F5F1;border:2px solid transparent}
   .tipo[aria-pressed="true"],.per[aria-pressed="true"]{font-weight:600}
-  .per[aria-pressed="true"]{border-color:#2B2A28}
+  .per[aria-pressed="true"]{border-color:#1A1A1A}
   .punto{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-  .pista{margin:0;font-size:13px;background:#FFF4D6;padding:8px 10px;border-radius:8px;color:#5C4410}
+  .pista{margin:0;font-size:14.5px;background:#FFF4D6;padding:8px 10px;border-radius:8px;color:#5C4410}
   .bolsillo{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;background:#FBEDEA;border-radius:10px;padding:0 12px;cursor:pointer}
   .bolsillo input{width:20px;height:20px;accent-color:#B3261E}
-  details summary{cursor:pointer;color:#5E584E;min-height:32px;font-size:14px}
+  details summary{cursor:pointer;color:#55524B;min-height:32px;font-size:14px}
   .mas{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-  .fotobtn{min-height:44px;border:1px dashed #BDB4A4;background:#F7F5F1;border-radius:10px;color:#5E584E}
+  .fotobtn{min-height:44px;border:1px dashed #BDB4A4;background:#F7F5F1;border-radius:10px;color:#55524B}
   .foto-lista{display:flex;align-items:center;gap:10px;font-size:14px;background:#F7F5F1;border-radius:10px;padding:8px 10px}
   .foto-lista img{width:48px;height:48px;object-fit:cover;border-radius:6px}
-  .link{background:none;border:0;padding:4px 0;text-decoration:underline;color:#5E584E;font-size:13px}
-  .error{margin:0;font-size:13px;color:#8E1F17;background:#F7D9D4;padding:8px 10px;border-radius:8px}
+  .link{background:none;border:0;padding:4px 0;text-decoration:underline;color:#55524B;font-size:14.5px}
+  .error{margin:0;font-size:14.5px;color:#8E1F17;background:#F7D9D4;padding:8px 10px;border-radius:8px}
   .acciones{display:flex;gap:8px}
-  .guardar{flex:1;height:48px;border:0;border-radius:10px;background:#2B2A28;color:#fff;font-weight:600;font-size:16px}
+  .guardar{flex:1;height:48px;border:0;border-radius:10px;background:#1A1A1A;color:#fff;font-weight:600;font-size:16px}
   .guardar:disabled{opacity:.6;cursor:wait}
   .borrar{height:48px;padding:0 16px;border:2px solid #C9564B;background:#fff;color:#8E1F17;border-radius:10px;font-weight:600}
   .aviso{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;background:#D5EEDC;color:#0F3D21;padding:8px 12px;border-radius:10px}
@@ -84,91 +74,83 @@
   .resumen{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .kpi{border-radius:14px;padding:14px 16px;border:0;text-align:left;text-decoration:none;color:inherit;display:block}
-  .kpi .t{font-size:13px;font-weight:600}
+  .kpi .t{font-size:14.5px;font-weight:600}
   .kpi .v{font-size:24px;font-weight:800;line-height:1.25}
-  .kpi .s{font-size:12px}
-  .k1{background:#DCE9F7;color:#0F2A47}.k1 .t,.k1 .s{color:#24466B}
-  .k2{background:#DAD4C9}.k2 .t,.k2 .s{color:#4A443A}
-  .k3{background:#D5EEDC;color:#0F3D21}.k3 .t,.k3 .s{color:#1C5A33}
-  .k4{background:#F7D9D4;color:#4A160F}.k4 .t,.k4 .s{color:#7A2A20}
+  .kpi .s{font-size:13.5px}
+  .kpi{background:#fff;border:1px solid #E6E0D4}.kpi .t,.kpi .s{color:#55524B}button.kpi:hover,a.kpi:hover{border-color:#B8924A}
+  .pz,.form,.tabla-caja{border:1px solid #E6E0D4}
   .comidas{display:flex;flex-direction:column;gap:10px;border-left:6px solid #6a4ce2}
   .comidas .barra-t{position:relative;height:16px;background:#F0ECE5;border-radius:4px;overflow:hidden}
   .comidas .barra-t i{display:block;height:100%;border-radius:4px}
-  .estado{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px}
+  .estado{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:600;border-radius:999px;padding:3px 10px}
   .tope-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .tope-form input{height:40px;width:150px;padding:0 10px;border:1px solid #D3CCBF;background:#F7F5F1;border-radius:8px;font-size:15px}
-  .tope-form button{height:40px;padding:0 14px;border-radius:8px;border:0;background:#2B2A28;color:#fff;font-weight:600}
+  .tope-form input{height:40px;width:150px;padding:0 10px;border:1px solid #E6E0D4;background:#F7F5F1;border-radius:8px;font-size:15px}
+  .tope-form button{height:40px;padding:0 14px;border-radius:8px;border:0;background:#1A1A1A;color:#fff;font-weight:600}
   .k4 .v{font-size:15px;font-weight:700;margin-top:2px;line-height:1.35}
   .pz{background:#fff;border-radius:14px;padding:16px 20px}
   .pz-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
   .pz h3{margin:0;font-size:16px}
-  .pz .nota{margin:0;font-size:13px;color:#5E584E}
-  .barras{display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:14px;border-bottom:1px solid #DAD4C9}
+  .pz .nota{margin:0;font-size:14.5px;color:#55524B}
+  .barras{display:flex;gap:8px;align-items:flex-end;height:170px;margin-top:14px;border-bottom:1px solid #E6E0D4}
   .col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;border:0;padding:0 5px;border-radius:6px 6px 0 0;background:transparent}
   .col.on{background:#F0ECE5}
   .col i{display:block}
   .col i:first-child{border-radius:4px 4px 0 0}
   .etis{display:flex;gap:8px;padding-top:6px}
-  .etis div{flex:1;text-align:center;font-size:12px;color:#5E584E}
+  .etis div{flex:1;text-align:center;font-size:13.5px;color:#55524B}
   .leyenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px}
-  .leyenda span{display:flex;align-items:center;gap:6px;font-size:12px;color:#4A443A}
+  .leyenda span{display:flex;align-items:center;gap:6px;font-size:13.5px;color:#4A443A}
   .tipobar{border:0;background:transparent;text-align:left;padding:6px 0;display:flex;flex-direction:column;gap:4px;width:100%}
   .tipobar .l{display:flex;justify-content:space-between;width:100%;font-size:14px}
-  .tipobar .l span span{color:#5E584E}
+  .tipobar .l span span{color:#55524B}
   .pista-b{display:block;width:100%;height:10px;background:#F0ECE5;border-radius:4px}
   .pista-b i{display:block;height:10px;border-radius:4px}
   .margen{display:flex;gap:2px;height:34px;margin:12px 0}
   .margen div{min-width:0;border-radius:4px}
-  .ley-m{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:#4A443A}
+  .ley-m{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14.5px;color:#4A443A}
   .ley-m span{display:flex;align-items:center;gap:6px}
   .ley-m i{width:10px;height:10px;border-radius:3px;display:inline-block}
   /* Lista */
   .lista-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
   .lista-cab h3{margin:0;font-size:18px}
-  .lista-cab h3 span{font-weight:400;color:#5E584E;font-size:15px}
+  .lista-cab h3 span{font-weight:400;color:#55524B;font-size:15px}
   .filtros{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
   .fchip{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;background:#fff;border:2px solid transparent;color:#4A443A}
   .fchip.debe[aria-pressed="true"]{background:#F7D9D4;border-color:#C9564B;color:#4A160F;font-weight:600}
   .fchip.pend[aria-pressed="true"]{background:#FFE7A8;border-color:#C9A03A;color:#4A3505;font-weight:600}
-  .seg{display:flex;gap:4px;background:#DAD4C9;padding:4px;border-radius:10px}
+  .seg{display:flex;gap:4px;background:#E6E0D4;padding:4px;border-radius:10px}
   .seg button{min-height:36px;padding:0 14px;border:0;border-radius:8px;font-size:14px;background:transparent;color:#4A443A}
   .seg button[aria-pressed="true"]{background:#fff;color:#1A1A1A;font-weight:600}
   .tabla-caja{background:#fff;border-radius:14px;overflow-x:auto}
   table{border-collapse:separate;border-spacing:0;width:100%;min-width:700px;font-size:14px}
-  th,td{border-bottom:1px solid #ECE8E1;padding:10px 12px;text-align:left;vertical-align:middle}
-  th{background:#F5F2EC;color:#5E584E;font-weight:600;font-size:12px}
+  th,td{border-bottom:1px solid #FAF7F0;padding:10px 12px;text-align:left;vertical-align:middle}
+  th{background:#F5F2EC;color:#55524B;font-weight:600;font-size:13.5px}
   tbody tr:last-child td{border-bottom:0}
   tr.editando td{background:#FFF4D6}
   .der{text-align:right}
   .cpt{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .tchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;white-space:nowrap}
-  .qchip{border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;white-space:nowrap}
-  .pendchip{font-size:12px;background:#FFE7A8;color:#4A3505;border-radius:999px;padding:2px 8px;font-weight:600}
+  .tchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:14.5px;white-space:nowrap}
+  .qchip{border-radius:999px;padding:3px 10px;font-size:14.5px;font-weight:600;white-space:nowrap}
+  .pendchip{font-size:13.5px;background:#FFE7A8;color:#4A3505;border-radius:999px;padding:2px 8px;font-weight:600}
   .boleta{border:0;background:none;padding:2px;display:inline-flex}
-  .devolver{margin-top:3px;border:0;background:#F7D9D4;color:#7A2A20;border-radius:6px;font-size:12px;padding:3px 8px;min-height:26px}
+  .devolver{margin-top:3px;border:0;background:#F7D9D4;color:#7A2A20;border-radius:6px;font-size:13.5px;padding:3px 8px;min-height:26px}
   .editar{width:40px;height:40px;border:0;background:#F5F2EC;border-radius:8px}
-  .vacio{padding:24px;text-align:center;color:#5E584E}
-  .fchip.limpiar{border:1px solid #DAD4C9}
+  .vacio{padding:24px;text-align:center;color:#55524B}
+  .fchip.limpiar{border:1px solid #E6E0D4}
   /* Entrada y visor */
-  #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
+  #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px}
   #visor{position:fixed;inset:0;background:rgba(20,20,20,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:30;border:0}
   #visor img{max-width:100%;max-height:90vh;border-radius:8px;background:#fff}
-  @media (max-width:760px){ header .ancho{padding:10px 12px;gap:8px} header .ancho{flex-wrap:nowrap} header h1{display:none} .nav{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .nav a,.nav span{padding:8px 9px;white-space:nowrap} .yo{padding:0 10px;flex:none;white-space:nowrap} .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .form{max-width:none} main{padding:14px 12px 80px} .mes h2{font-size:20px;min-width:150px} }
+  @media (max-width:760px){ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .form{max-width:none} main{padding:14px 12px 80px} .mes h2{font-size:20px;min-width:150px} }
 </style>
+<link rel="stylesheet" href="../negocio/panel.css?v=20261229a">
 </head>
 <body>
-<header>
-  <div class="ancho">
-    <h1>Áureo <span>· Tienda</span></h1>
-    <nav class="nav" aria-label="Secciones">
-      <a href="../negocio/">← Negocio</a>
-      <a href="a-pedido.html">A pedido</a>
-      <span class="on" aria-current="page">Gastos<span class="globo oculto" id="globo"></span></span>
-      <a href="colaboraciones.html">Colaboraciones</a>
-    <a href="./">Pedidos</a></nav>
-    <button class="yo" id="yo" title="Quién está usando la bandeja"></button>
-  </div>
-</header>
+<header><div class="fila-h">
+  <h1>Áureo <span>· Negocio</span></h1>
+  <nav id="vistas" aria-label="Secciones" data-aqui="Gastos"></nav><script src="../negocio/menu.js?v=20261229a"></script>
+  <button class="yo" id="yo" title="Quién está usando la página"></button>
+</div></header>
 <main class="ancho" id="principal"></main>
 <div id="entrar" class="oculto">
   <b style="font-size:17px">Escribe la clave de la bandeja</b>
@@ -314,10 +296,10 @@ function pintar() {
     ${htmlForm()}
     <div class="resumen">
       <div class="kpis">
-        <div class="kpi k1"><div class="t">Esta semana</div><div class="v">${clp(act)}</div><div class="s">${ant ? (act > ant ? '▲ ' : '▼ ') + clp(Math.abs(act - ant)) + ' vs la anterior' : 'la semana pasada: $0'}</div></div>
-        <div class="kpi k2"><div class="t">Gastos del mes</div><div class="v">${clp(totalMes)}</div><div class="s">${piezas ? 'de eso piezas ' + clp(piezas) : delMes.length + ' gastos'}</div></div>
-        <a class="kpi k3" href="../negocio/"><div class="t">Ganancia del mes</div><div class="v">${ganTxt}</div><div class="s">${ganSub} · Métricas en el panel ›</div></a>
-        <button class="kpi k4" data-acc="verDebe"><div class="t">Por devolver</div><div class="v">Javi ${clp(debe('Javi'))}<br>Caro ${clp(debe('Caro'))}</div><div class="s">ver cuáles ›</div></button>
+        <div class="kpi k1"><div class="t">Esta semana</div><p class="que">Lo que hemos gastado desde el lunes.</p><div class="v">${clp(act)}</div><div class="s">${ant ? (act > ant ? '▲ ' : '▼ ') + clp(Math.abs(act - ant)) + ' vs la anterior' : 'la semana pasada: $0'}</div></div>
+        <div class="kpi k2"><div class="t">Gastos del mes</div><p class="que">Todo lo anotado en el mes, incluidas las piezas.</p><div class="v">${clp(totalMes)}</div><div class="s">${piezas ? 'de eso piezas ' + clp(piezas) : delMes.length + ' gastos'}</div></div>
+        <a class="kpi k3" href="../negocio/#ver=metricas"><div class="t">Ganancia del mes</div><p class="que">Qué parte del margen queda después de anuncios y gastos.</p><div class="v">${ganTxt}</div><div class="s">${ganSub} · ver Métricas ›</div></a>
+        <button class="kpi k4" data-acc="verDebe"><div class="t">Por devolver</div><p class="que">Lo que cada uno pagó de su bolsillo y falta devolverle.</p><div class="v">Javi ${clp(debe('Javi'))}<br>Caro ${clp(debe('Caro'))}</div><div class="s">ver cuáles ›</div></button>
       </div>
       ${htmlComidas()}
       <section class="pz" aria-label="Plata que salió por semana">
@@ -349,7 +331,7 @@ function pintar() {
         <thead><tr><th scope="col" style="width:10%">Fecha</th><th scope="col" style="width:33%">Qué fue</th><th scope="col" style="width:19%">Tipo</th><th scope="col" style="width:12%">Pagó</th><th scope="col" class="der" style="width:18%">Monto</th><th scope="col" style="width:8%"><span class="oculto">Editar</span></th></tr></thead>
         <tbody>${L.map(filaHtml).join('')}</tbody>
       </table>
-      ${L.length ? '' : `<div class="vacio">${filtrado ? 'No hay gastos con estos filtros. <button class="fchip limpiar" data-acc="limpiar">Ver todos</button>' : 'Todavía no hay gastos este mes. Anota el primero arriba.'}</div>`}
+      ${L.length ? '' : `<div class="vacio">${filtrado ? 'No hay gastos con estos filtros. <button class="fchip limpiar" data-acc="limpiar">Ver todos</button>' : 'Todavía no hay gastos este mes. Anota el primero en el formulario de arriba: con el monto y qué fue basta para partir.'}</div>`}
     </div>
   </section>`;
 }
@@ -357,8 +339,8 @@ function pintar() {
 function filaHtml(g) {
   const ed = FORM.editId === g.id;
   return `<tr class="${ed ? 'editando' : ''}">
-    <td style="color:#5E584E">${fechaCorta(g.fecha)}</td>
-    <td><span class="cpt">${esc(g.concepto)}${g.pendiente ? '<span class="pendchip">Por completar · Claude</span>' : ''}${g.foto ? `<button class="boleta" data-acc="verFoto" data-id="${g.id}" aria-label="Ver la boleta" title="Ver la boleta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5E584E" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></button>` : ''}${g.nota ? `<span title="${esc(g.nota)}" style="font-size:12px;color:#5E584E">· ${esc(g.nota.slice(0, 40))}</span>` : ''}</span></td>
+    <td style="color:#55524B">${fechaCorta(g.fecha)}</td>
+    <td><span class="cpt">${esc(g.concepto)}${g.pendiente ? '<span class="pendchip">Por completar · Claude</span>' : ''}${g.foto ? `<button class="boleta" data-acc="verFoto" data-id="${g.id}" aria-label="Ver la boleta" title="Ver la boleta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#55524B" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></button>` : ''}${g.nota ? `<span title="${esc(g.nota)}" style="font-size:12px;color:#55524B">· ${esc(g.nota.slice(0, 40))}</span>` : ''}</span></td>
     <td><span class="tchip" style="background:${TINTE[g.tipo]}">${punto(COLOR[g.tipo])}${g.tipo}</span></td>
     <td><span class="qchip" style="background:${PERSONA[g.quien] || '#ECEAE6'}">${esc(g.quien)}</span></td>
     <td class="der"><span style="display:flex;flex-direction:column;align-items:flex-end"><b>${g.pendiente && !g.monto ? '—' : clp(g.monto)}</b>${g.debe ? `<button class="devolver" data-acc="devolver" data-id="${g.id}">Por devolver · ya se devolvió</button>` : ''}</span></td>
@@ -428,7 +410,7 @@ function htmlComidas() {
   const c = comidasSemana(), t = CONFIG.tope_comidas_semana;
   const sugerido = c.promedio ? `En las últimas 8 semanas, cuando hubo comidas, fueron unos ${clp(c.promedio)} por semana.` : '';
   const formTope = `<div class="tope-form"><label for="fTope" class="et">Tope semanal</label><input id="fTope" inputmode="numeric" value="${t ? fmtMonto(t) : ''}" placeholder="$ 0">
-      <button data-acc="guardarTope">Guardar tope</button>${t ? '<button class="link" data-acc="quitarTope" style="background:none;color:#5E584E">Sin tope</button>' : ''}${EDIT_TOPE ? '<button class="link" data-acc="cancelarTope" style="background:none;color:#5E584E">Cancelar</button>' : ''}</div>`;
+      <button data-acc="guardarTope">Guardar tope</button>${t ? '<button class="link" data-acc="quitarTope" style="background:none;color:#55524B">Sin tope</button>' : ''}${EDIT_TOPE ? '<button class="link" data-acc="cancelarTope" style="background:none;color:#55524B">Cancelar</button>' : ''}</div>`;
   if (!t || EDIT_TOPE) {
     return `<section class="pz comidas" aria-label="Comidas de la semana"><div class="pz-cab"><h3>Comidas de la semana</h3><span class="nota">van ${clp(c.esta)}</span></div>
       <p class="nota">${t ? 'Cambien el tope cuando quieran: lo ven los dos.' : 'Pongan un tope semanal para las comidas: lo ven los dos y avisa cuando se acercan.'} ${sugerido}</p>${formTope}</section>`;
@@ -439,7 +421,7 @@ function htmlComidas() {
     : { txt: '✓ Vamos bien', bg: '#D5EEDC', fg: '#0F3D21', barra: '#6a4ce2' };
   return `<section class="pz comidas" aria-label="Comidas de la semana">
     <div class="pz-cab"><h3>Comidas de la semana</h3><span class="estado" style="background:${est.bg};color:${est.fg}">${est.txt}</span></div>
-    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><span style="font-size:22px;font-weight:800">${clp(c.esta)} <span style="font-size:15px;font-weight:400;color:#5E584E">de ${clp(t)}</span></span>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><span style="font-size:22px;font-weight:800">${clp(c.esta)} <span style="font-size:15px;font-weight:400;color:#55524B">de ${clp(t)}</span></span>
       <span class="nota">${queda >= 0 ? `quedan ${clp(queda)} · ${c.dias === 1 ? 'último día' : c.dias + ' días'} hasta el domingo` : 'el lunes parte de cero'}</span></div>
     <div class="barra-t" role="img" aria-label="${Math.round(pct * 100)} % del tope"><i style="width:${Math.min(100, pct * 100)}%;background:${est.barra}"></i></div>
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><span class="nota">La semana pasada: ${clp(c.pasada)}${c.pasada > t ? ' (pasados)' : ''}</span><button class="link" data-acc="editarTope">Cambiar tope</button></div>

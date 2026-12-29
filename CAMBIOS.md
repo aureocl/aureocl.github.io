@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 29-dic-2026 · Mac (Áureo, Claude) · W3 · **Panel del negocio, Gastos, Colaboraciones y A pedido con el mismo diseño** (`negocio/panel.css` y `negocio/menu.js`, comunes a las 4): menú de 3 líneas en celular, una frase simple en cada número, pantallas vacías que orientan y letra más grande. La bandeja no cambia.
 - 29-dic-2026 · Mac (Áureo, Claude) · W3 · **La bandeja queda sola y el resto pasa al «Panel del negocio»** (Áureo: «la bandeja de pedidos solo sea la pestaña pedidos… el resto en otra web»). `/bandeja/` = solo Pedidos; `/negocio/` (nueva) = Inicio, Ventas, Métricas, Visitas, Mapa y los links a A pedido, Colaboraciones y Gastos, que siguen en `bandeja/`. Las dos se generan del mismo `Panel.html` del repo Aureo con `publicar_bandeja.py --oficial`: **no editar los `index.html` a mano**. Misma clave. Además, «Áureo» con tilde en todas las páginas internas.
 - 28-dic-2026 · Mac (Claude) · W1 · **Ositos abrazados** (aprobado por la cuenta de Aureo): cuadro 2D, 36 × 50 cm, $26.000, «Nuevo». Edición 763, foto y `PIEZAS` (2.000).
 - 28-dic-2026 · Mac (Claude) · W1 · **Pucca y Garu** (aprobado en el Taller): cuadro 2D, 29 × 21 cm, $11.000, «Nuevo». Edición 762, foto y `PIEZAS` (650).

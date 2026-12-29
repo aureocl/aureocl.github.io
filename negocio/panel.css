@@ -1,0 +1,49 @@
+/* Marco común del Panel del negocio (29-dic-2026): cabecera, menú y colores de /negocio/, Gastos, Colaboraciones y A pedido.
+   Se edita AQUÍ y sirve para las 4. La bandeja (/bandeja/) no lo usa. Al cambiarlo, subir el ?v= (V en publicar_bandeja.py y las 3 páginas). */
+:root{--negro:#1A1A1A;--oro:#B8924A;--crema:#FAF7F0;--linea:#E6E0D4;--gris:#55524B;--pista:#EFEAE0;--verde:#1E7B4A;--rojo:#B3261E}
+body{background:var(--crema);color:var(--negro);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:15;background:var(--negro);color:#fff;padding:10px 16px}
+header .fila-h{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:10px;margin:0;min-height:40px}
+header h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+header h1 span{color:#D0AA62;font-weight:700}
+#vistas{display:flex;gap:2px}
+#vistas button,#vistas a,#vistas a.ir-colab{display:flex;align-items:center;justify-content:center;border:0;background:none;color:#D6D0C4;font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;padding:9px 11px;border-radius:8px;text-decoration:none;white-space:nowrap;cursor:pointer}
+#vistas button:hover,#vistas a:hover{color:#fff}
+#vistas button.on,#vistas a.on{color:#E0BB74;background:#2a2824}
+#vistas .corto{display:none}#vistas .largo{display:inline}
+#vistas .globo{position:static;transform:none;display:inline-block;min-width:20px;margin:0 0 0 6px;padding:1px 6px;border-radius:999px;background:var(--rojo);color:#fff;font-size:12px;line-height:18px;text-align:center}
+#vistas .globo[hidden],#vistas .globo.oculto{display:none!important}
+.yo{flex:none;min-height:40px;padding:0 14px;border:1px solid #55514A;border-radius:999px;background:transparent;color:#EDE7DB;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+#menuBtn{display:none}
+header button:focus-visible,header a:focus-visible{outline:2px solid #E0BB74;outline-offset:2px}
+
+/* Hasta 1080 px no caben las 9 secciones: quedan en el botón de 3 líneas */
+@media (max-width:1080px){
+  header .fila-h{justify-content:flex-start}
+  header h1{margin-right:auto}
+  #menuBtn{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid #55514A;border-radius:10px;background:#2a2824;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+  #menuBtn i{display:block;width:18px;height:12px;border-top:2px solid #E0BB74;border-bottom:2px solid #E0BB74;position:relative}
+  #menuBtn i::after{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:#E0BB74}
+  #menuBtn.pend::after{content:"";position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#E5534A;border:2px solid var(--negro)}
+  header .yo{order:2}#menuBtn{order:3}
+  #vistas{display:none;position:absolute;left:auto;right:12px;top:calc(100% + 6px);bottom:auto;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow-y:auto;flex-direction:column;gap:2px;padding:8px;background:var(--negro);border:1px solid #45413a;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  header.abierto #vistas{display:flex}
+  #vistas button,#vistas a,#vistas a.ir-colab{position:static;justify-content:flex-start;width:100%;min-height:48px;padding:10px 14px;font-size:16px;text-align:left}
+  #vistas .globo{margin-left:auto}
+  #panel{padding-bottom:40px}#toast{bottom:20px}
+}
+body.sin-clave #menuBtn,body.sin-clave #vistas{display:none!important}
+@media (max-width:480px){header h1 span{display:none}}
+
+/* El nombre del número manda; la frase lo explica */
+.kpi .et,.kpi .t{color:var(--negro)!important;font-size:14.5px!important;font-weight:700}
+button.kpi{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.pasos.ancho{max-width:1140px}
+/* Frase simple bajo el nombre de cada número */
+.que{margin:2px 0 4px;color:var(--gris);font-size:13.5px;line-height:1.35}
+.vacio{color:var(--gris);font-size:15px}
+.sin-datos{color:var(--gris);font-size:14.5px}
+.pz .nota{color:var(--gris)}
+.eje span{font-size:11px!important}
+.mp-zoom button.txt{width:auto;min-width:40px;padding:0 8px;font-size:12px;align-self:flex-end}
+@media (max-width:400px){.kpi .val{font-size:21px!important}}
