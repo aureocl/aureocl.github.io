@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Tareas (prueba) · Áureo</title>
+<title>Dashboard (prueba) · Áureo</title>
 <!-- PRUEBA (Caro, 29-dic-2026): propuesta para reemplazar bandeja/proyectos.html, a la espera del visto bueno de Javier.
      Lee los datos reales con la clave de la bandeja, pero lo que se marca aquí queda SOLO en este navegador (localStorage): no cambia
      el tablero real. Si se aprueba, falta sumar al Worker las acciones resolver, resolverPaso y deshacer. Aquí no hay datos: el repo es público. -->
@@ -118,46 +118,73 @@
   @media (max-width:820px){main{padding:12px 14px 90px}.sub{padding:12px 14px 0}.nums,.cuenta{grid-template-columns:repeat(2,minmax(0,1fr))}.foco,.cols,.ritos,.dos{grid-template-columns:minmax(0,1fr)}
     .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox,.fila .ult{display:none}.objetivo .frase{font-size:19px}.dec{grid-template-columns:minmax(0,1fr) auto}.dec>.nro{display:none}
     table.apila td{display:block;padding:2px 0;border:0}table.apila tr{display:block;padding:8px 0;border-top:1px solid var(--linea)}table.apila tr:first-child{border-top:0}}
-  *,*::before,*::after{border-radius:0!important}
-  .prueba{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid #C9A227;background:#FFF4D6;padding:8px 14px;margin-bottom:16px;font-size:14.5px}
-  .cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0 18px}
-  .cab h1{margin:0;font-size:26px}.cab>.b1{margin-left:auto}
-  .qn{display:flex;border:1px solid var(--negro)}
-  .qn button{border:0;border-left:1px solid var(--negro);background:#fff;padding:0 14px;min-height:42px;font-weight:600}
-  .qn button:first-child{border-left:0}.qn button.on{background:var(--negro);color:#fff}
+  main button,main input:not([type=radio]),main textarea,main select,main .caja,main .p,#entrar,#entrar button,#entrar input{border-radius:8px}
+  .prueba{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;color:var(--gris);font-size:13.5px;margin-bottom:6px}.prueba b{background:#FFE9A8;color:#5C4300;border-radius:5px;padding:1px 7px;margin-right:4px}.prueba button{border:0;background:none;padding:6px 0;text-decoration:underline;color:var(--gris)}
+  .tabs{display:flex;gap:26px;border-bottom:1px solid #DAD3C4;margin-bottom:18px}
+  .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 0 9px;margin-bottom:-1px;font-size:20px;font-weight:700;color:#8A8477}.tabs button.on{color:var(--negro);border-color:var(--oro)}
+  .cab{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 18px}.cab h1{margin:0;font-size:26px}.cab>.b1{margin-left:auto}
+  .qn{display:flex;gap:4px}.qn button{border:0;background:none;padding:0 13px;min-height:40px;font-weight:600;color:var(--gris)}.qn button:hover{background:#EFEAE0}.qn button.on{background:var(--negro);color:#fff}
   .qn span{font-weight:400;font-variant-numeric:tabular-nums}
-  .bl{background:#fff;border:1px solid var(--t);margin-bottom:26px}
-  .bl h2{display:flex;justify-content:space-between;margin:0;padding:11px 16px;font-size:18px;background:var(--t);color:#fff}
-  .bl h2 span{font-variant-numeric:tabular-nums}
-  .semana,.nueva{--t:#1A1A1A}.decide{--t:#8A651F}.luego{--t:#2F5573}.listo{--t:#1E6B43}
-  .bl .fr{margin:0;padding:10px 16px;color:var(--gris);font-size:14.5px}.bl .na{margin:0;padding:12px 16px 16px;border-top:1px solid var(--linea)}
-  .it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:12px 16px;border-top:1px solid var(--linea)}
-  .tx b,.tx s{margin-right:8px}.etq{display:inline-block;margin-right:4px;padding:1px 10px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#55524B;background:#EDEAE3}.etq.javi{background:#E0F1E7;color:#1B5E3B}.etq.caro{background:#FDE9DB;color:#8F3F0C}
-  .it .tx b{font-weight:600}.it small{display:block;color:var(--gris);font-size:13.5px}
-  .it .num{padding-top:7px}.it .tx{padding-top:9px}.it .re{padding-top:8px}
-  .num{font-size:17px;font-weight:700;color:var(--t);font-variant-numeric:tabular-nums}
-  .it .tx b,.it .tx s{text-transform:uppercase;font-size:14.5px;font-weight:700;letter-spacing:.02em}
-  .desc{margin:4px 0 0;font-size:15px;white-space:pre-line;max-width:70ch}.ed{border:0;background:none;padding:4px 0;min-height:30px;font-size:13.5px;color:var(--gris);text-decoration:underline}
-  .fdesc textarea{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #9A9488;background:#fff}.fdesc .pie{margin-top:8px}
+  .bl{background:#fff;border:1px solid #E3DCCD;border-radius:10px;overflow:hidden;margin-bottom:24px}
+  .bl h2{display:flex;justify-content:space-between;margin:0;padding:11px 18px;font-size:17px;background:var(--t);color:#fff}.bl h2 span{font-variant-numeric:tabular-nums;opacity:.85}
+  .semana,.nueva{--t:#1F1D1A}.decide{--t:#A87A26}.luego{--t:#3F6C8C}.listo{--t:#2C7A50}
+  .bl .na{margin:0;padding:16px 18px}
+  .it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 14px;align-items:start;padding:12px 18px;border-top:1px solid #EFEAE0}.bl h2+.it{border-top:0}
+  .num{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:3px;background:#E9E3F6;color:#54408C}
+  .num.javi{background:#CDEBD9;color:#14532F}.num.caro{background:#FFD9BF;color:#7E3407}.num.dos{grid-template-columns:none;background:linear-gradient(120deg,#FFD9BF 50%,#CDEBD9 50%);color:#3A3226}
+  .tx{padding-top:8px}.tx b,.tx s{margin-right:8px;text-transform:uppercase;font-size:14px;font-weight:700;letter-spacing:.02em}.it s{color:var(--gris)}.it small{display:block;color:var(--gris);font-size:13.5px;white-space:pre-line}
+  .etq{display:inline-block;margin-right:4px;padding:1px 10px;border-radius:999px;font-size:12.5px;font-weight:600;background:#F0ECF9;color:#54408C}.etq.javi{background:#E3F4EA;color:#1B5E3B}.etq.caro{background:#FFEBDD;color:#8F3F0C}
+  .desc{margin:4px 0 0;font-size:15px;white-space:pre-line;max-width:70ch}.obs{margin:4px 0 0;font-size:14.5px}
+  main .ed{display:inline-grid;place-items:center;width:28px;height:28px;margin:-4px 0;border:0;background:none;padding:0;color:#A39C8E;vertical-align:middle;border-radius:50%}.ed:hover{background:#EFEAE0;color:var(--negro)}.ed svg{width:17px;height:17px;stroke-width:2}
+  .fch{border:0;background:#EFEAE0;padding:1px 9px;font-size:12.5px;font-weight:600;margin-right:4px}
+  .fdesc textarea{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #BDB6A7;background:#fff}.fdesc .pie{margin-top:8px}
+  .enl{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:var(--gris)}.enl input{min-height:40px;border:1px solid #BDB6A7;padding:0 10px;background:#fff;color:var(--negro)}
   .it em{font-style:normal;color:var(--rojo);font-weight:600}
-  svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;flex:none}
-  .ac{display:flex;gap:6px}.ac button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--linea);background:#fff}
-  .ac .si{color:var(--verde)}.ac .no{color:var(--rojo)}.ac .fuera{color:#6B665C}.ac button:hover{border-color:currentColor}
+  svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .ac{display:flex;gap:4px}.ac button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:#F6F3EC}
+  .ac .si{color:var(--verde)}.ac .no{color:var(--rojo)}.ac .fuera{color:#7A7467}.ac .si:hover{background:#DDF1E5}.ac .no:hover{background:#FBE3E0}.ac .fuera:hover{background:#E8E2D5}
   .ac .si.on{background:var(--verde);color:#fff}.ac .no.on{background:var(--rojo);color:#fff}.ac .fuera.on{background:#55524B;color:#fff}
-  .it.fin small{white-space:pre-line}form.fin{grid-column:1/-1;display:flex;gap:8px}form.fin input{flex:1;min-width:0;min-height:42px;border:1px solid #9A9488;padding:0 12px;background:#fff}form.fin .b1{white-space:nowrap}
-  .it.fin{background:#FAF8F3}.it s{color:var(--gris)}.obs{margin:4px 0 0;font-size:14.5px}
-  .re{display:flex;gap:4px 14px;align-items:center}.re small{white-space:nowrap}.re span{display:flex;gap:5px;align-items:center;font-weight:600;font-size:14.5px}.re svg{width:17px;height:17px}
-  details.listo{margin-top:0}.listo summary{display:flex;justify-content:space-between;padding:11px 16px;font-size:18px;font-weight:700;background:var(--t);color:#fff;list-style:none}.listo summary::-webkit-details-marker{display:none}
-  .res{display:flex;gap:16px}.res i{display:flex;gap:4px;align-items:center;font-style:normal;font-size:16px;font-variant-numeric:tabular-nums}.res svg{width:17px;height:17px}.re .si{color:var(--verde)}.re .no{color:var(--rojo)}.re .fuera{color:var(--gris)}
+  form.fin{grid-column:2/-1;display:flex;gap:8px}form.fin input{flex:1;min-width:0;min-height:42px;border:1px solid #BDB6A7;padding:0 12px;background:#fff}form.fin .b1{white-space:nowrap}
+  .re{display:flex;gap:4px 14px;align-items:center;padding-top:7px}.re small{white-space:nowrap}.re span{display:flex;gap:5px;align-items:center;font-weight:600;font-size:14.5px}.re svg{width:17px;height:17px}.re .si{color:var(--verde)}.re .no{color:var(--rojo)}.re .fuera{color:var(--gris)}
   .re button,.lk{border:0;background:none;padding:4px 0;font-size:13.5px;color:var(--gris);text-decoration:underline}.lk{font-size:15px;min-height:44px}
-  .nueva .in{padding:6px 16px 16px}fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}legend{font-size:14px;color:var(--gris);padding:0}
+  .nueva .in{padding:6px 18px 18px}fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}legend{font-size:14px;color:var(--gris);padding:0}
   fieldset label{display:flex;align-items:center;gap:7px;min-height:40px}fieldset input{width:18px;height:18px;accent-color:var(--negro)}
+  .ancho{max-width:1440px}.tabs .tec{color:#B5AE9F;font-weight:500}.tabs .tec.on{color:var(--gris);border-color:#B5AE9F}
+  .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+  .tres .it{grid-template-columns:32px minmax(0,1fr);gap:8px 12px;padding:14px}.tres .ac,.tres form.fin{grid-column:2}
+  .res{display:flex;gap:16px;opacity:1!important}.res i{display:flex;gap:4px;align-items:center;font-style:normal}.res svg{width:17px;height:17px}.listo .lk{margin:0 18px 6px}
+  .cal{--alto:64px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  .mes,.pd{background:#fff;border:1px solid #E3DCCD;border-radius:10px;overflow:hidden}
+  .mh{display:flex;gap:6px;align-items:center;padding:12px 14px 12px 18px}.mh h2{margin:0 auto 0 0;font-size:22px}.mh h2 span{font-weight:400;color:var(--gris)}.fl{font-size:22px;line-height:1;width:42px;padding:0}
+  .ds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:13px;font-weight:600;color:var(--gris);padding-bottom:6px}.ds span{padding-left:10px}
+  .sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #E9E3D6}
+  main .dd{grid-row:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:3px;position:relative;min-width:0;border:0;border-left:1px solid #F1ECE1;border-radius:0;background:#fff;text-align:left;padding:0 5px 6px}.dd:nth-child(1){border-left:0}
+  .dd.sin{background:#F7F4ED}.dd:hover{background:#FCF8EC}.dd.sel{box-shadow:inset 0 0 0 2px var(--oro)}
+  .nd{position:absolute;top:4px;left:5px;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;font-style:normal;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+  .fer .nd{color:var(--rojo)}.otro .nd{color:#B5AE9F}.hoy .nd{background:var(--oro);color:#1A1A1A;font-weight:700}
+  .nf{color:var(--rojo);font-size:12px;line-height:1.2}.nr{font-size:12px;color:var(--gris)}
+  .ch{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;border-radius:5px;padding:1px 6px;background:#F0ECF9;color:#54408C}.ch u{text-decoration:none;font-weight:700}.ch.javi{background:#E3F4EA;color:#1B5E3B}.ch.caro{background:#FFEBDD;color:#8F3F0C}.ch.dos{background:#F3EEE2;color:#4A4231}
+  .tp{z-index:1;pointer-events:none;height:20px;padding:0 8px;font-size:12px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--k);color:var(--q)}.tp.ini{border-radius:6px 0 0 6px;margin-left:4px}.tp.ter{border-radius:0 6px 6px 0;margin-right:4px}.tp.ini.ter{border-radius:6px}
+  .agua{--k:#BFE6E2;--q:#0D4F4B}.rosa{--k:#FBCFDC;--q:#8A1840}.oro{--k:#F5DFA9;--q:#5E4508}.azul{--k:#CBDDF5;--q:#1D4277}.verde{--k:#CFEAD2;--q:#1D5428}.uva{--k:#DFD5F5;--q:#46307F}
+  .ley{margin:0;padding:9px 18px;border-top:1px solid #E9E3D6;font-size:13px;color:var(--gris)}.ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 0;background:var(--rojo)}.ley .g{margin-left:16px;background:#EAE4D6}
+  .pd{padding:16px}.pd h3{margin:0 0 8px;font-size:17px}.pd h4{margin:18px 0 6px;font-size:14px}.pd .fe{margin:0 0 8px;color:var(--rojo);font-weight:600}
+  .tl{display:block;width:100%;border:0;background:var(--k);color:var(--q);text-align:left;font-weight:600;padding:8px 12px;margin-bottom:6px}.tl small{display:block;font-weight:400;font-size:13px}
+  .td{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;padding:8px 0;align-items:start}.td b{font-size:14px}.td small{display:block;color:var(--gris);font-size:13.5px;white-space:pre-line}
+  .rp{display:flex;gap:16px;margin:0;font-size:14.5px}.rp .si{color:var(--verde);font-weight:600}.rp .no{color:var(--rojo);font-weight:600}
+  .pd table{font-size:14px}.pd td{padding:6px 0;border-color:#EFEAE0}.pd td+td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pd>.pie button{flex:1;padding:0 6px;font-size:14px;white-space:nowrap}
+  .cs{gap:6px 10px}.cs label{position:relative;min-height:34px}.cs input{position:absolute;opacity:0}.cs i{width:28px;height:28px;border-radius:50%;background:var(--k)}.cs input:checked+i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--negro)}.cs input:focus-visible+i{outline:2px solid var(--oro);outline-offset:5px}
+  .cou{margin-top:14px;font-size:14px}.cou small{color:var(--gris)}.cr{display:flex;gap:4px;align-items:center;margin:8px 0}.cr b{width:48px}.cr button{width:30px;height:32px;padding:0;border:0;background:#F1ECE1;color:var(--gris);font-size:13px;font-weight:600}.cr button.on{background:#CDEBD9;color:#14532F}
   button:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
-  @media (max-width:820px){.cab>.b1{margin-left:0}.qn,.cab>.b1{width:100%}.qn button{flex:1;padding:0 4px}
-    .it,.it.fin{grid-template-columns:34px minmax(0,1fr);padding:14px 12px;gap:8px 4px}.it .num,.it .tx,.it .re{padding-top:0}.it .num{line-height:21px}
-    .ac,.re,form.fin{grid-column:2}.re{flex-wrap:wrap}.ac button{width:52px;height:44px}
+  @media (max-width:1000px){.tres{grid-template-columns:minmax(0,1fr);gap:0}}
+  @media (max-width:900px){.cal{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:820px){.cab>.b1{margin-left:0;width:100%}.qn{width:100%}.qn button{flex:1;padding:0 4px}.tabs{gap:0;justify-content:space-between}.tabs button{font-size:16px}
+    .it{grid-template-columns:34px minmax(0,1fr);padding:14px 12px;gap:8px 10px}.ac,.re,form.fin{grid-column:2}.re{flex-wrap:wrap;padding-top:0}.ac button{width:52px;height:44px}
+    .cal{--alto:20px}.ds span{padding-left:0;text-align:center}main .dd{padding-left:2px;padding-right:2px;align-items:center}.nd{left:50%;margin-left:-13px}.nf,.nr{display:none}.ch{width:20px;height:18px;padding:0;text-align:center;font-size:11px;line-height:18px;color:transparent;font-size:0}.ch u{font-size:11px}.ch.javi u{color:#1B5E3B}.ch.caro u{color:#8F3F0C}.ch.claude u{color:#54408C}.ch.dos u{color:#4A4231}
+    .tp{font-size:11px;padding:0 5px}.pd input,.fdesc input{font-size:16px}}
+  @media (max-width:820px){
     .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox{display:block;grid-column:1/-1;grid-row:2}.fila .ult{display:none}}
 </style>
 <link rel="stylesheet" href="../negocio/panel.css?v=20261229b">
@@ -177,6 +204,7 @@
 </div>
 <div id="velo" class="oculto"></div>
 <aside id="ficha" class="oculto" aria-label="Ficha del proyecto"></aside>
+<script src="../js/plazos.js"></script>
 <script>
 const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/proyectos';
 const FASES = ['Idea', 'Plan', 'Construcción', 'Primer resultado', 'Medir y ajustar', 'Cerrado'];
@@ -194,29 +222,36 @@ const esISO = t => /^\d{4}-\d{2}-\d{2}/.test(t || '');
 const dia = t => esISO(t) ? Number(t.slice(8, 10)) + '-' + MESES[Number(t.slice(5, 7)) - 1] : (t || '');
 const diasDesde = iso => esISO(iso) && esISO(HOY) ? Math.max(0, Math.round((Date.parse(HOY + 'T12:00:00Z') - Date.parse(iso.slice(0, 10) + 'T12:00:00Z')) / 864e5)) : 0;
 let K = leer('aureo-bandeja'), YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
-let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, EDITA = '', CREANDO = false, VERFIN = false, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
+let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, EDITA = '', CREANDO = false, MES = '', DIA = '', TEMPO = null, NUMS = {}, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
 function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
+/* Temporadas de partida (Caro, 29-dic). Se cambian desde el calendario. */
+const TEMP0 = [{ id: 'a', n: 'Recompra de verano', a: '2026-12-25', b: '2027-01-20', c: 'agua' }, { id: 'b', n: '14 de febrero', a: '2027-01-20', b: '2027-02-14', c: 'rosa' }];
+let TEMP = [], COURIER = {};
 const NOTAS = 'aureo-tareas-prueba';
 let CAMBIOS = []; try { CAMBIOS = JSON.parse(leer(NOTAS)) || []; } catch (e) { }
 async function api(accion, datos) {
   if (accion !== 'listar') {
-    if (!['tarea', 'desc', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
-    CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1, num: Math.max(0, ...TAREAS.map(t => t.num || t.id)) + 1 }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
+    if (!['tarea', 'desc', 'temporada', 'temporadaBorrar', 'courier', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
+    CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1, hora: new Date().toTimeString().slice(0, 5) }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
   }
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K, quien: YO }) });
   const j = await r.json().catch(() => ({ ok: false, error: 'respuesta' }));
   if (r.status === 401) { pedirClave(true); throw new Error('clave'); }
   if (!j.ok) throw new Error(j.error || 'error');
   P = j.proyectos || []; T = j.tablero || {}; TAREAS = j.tareas || []; HOY = j.hoy || ''; LISTO = true;
-  CAMBIOS.forEach(aplicar);
+  TEMP = TEMP0.map(t => Object.assign({}, t)); COURIER = { Paket: [1, 2, 3, 4, 5], Blue: [1, 2, 3, 4, 5] };
+  numerar(); CAMBIOS.forEach(aplicar);
 }
 /* Repite sobre los datos reales lo que se marcó en esta prueba. */
 function aplicar(c) {
-  if (c.accion === 'tarea') TAREAS.push({ id: -c.n, num: c.num, texto: c.texto, de: c.de, nota: c.nota });
-  if (c.accion === 'desc') { const p = porId(c.k); if (p) p.desc = c.texto; else { const t = TAREAS.find(x => 't' + x.id === c.k); if (t) t.nota = c.texto; } }
-  const fin = { hecha: c.dia, res: c.res, obs: c.obs, por: c.quien };
+  if (c.accion === 'temporada') { const t = { id: c.id || 'x' + c.n, n: c.nombre, a: c.desde, b: c.hasta, c: c.color }, i = TEMP.findIndex(x => x.id === t.id); if (i < 0) TEMP.push(t); else TEMP[i] = t; }
+  if (c.accion === 'temporadaBorrar') TEMP = TEMP.filter(x => x.id !== c.id);
+  if (c.accion === 'courier') COURIER[c.cual] = c.dias;
+  if (c.accion === 'tarea') TAREAS.push({ id: -c.n, fecha: c.fecha, texto: c.texto, de: c.de, nota: c.nota });
+  if (c.accion === 'desc') { const p = porId(c.k); if (p) { p.desc = c.texto; p.fecha = c.fecha; } else { const t = TAREAS.find(x => 't' + x.id === c.k); if (t) { t.nota = c.texto; t.fecha = c.fecha; } } }
+  const fin = { hecha: c.dia, hora: c.hora, res: c.res, obs: c.obs, por: c.quien };
   if (c.accion === 'resolver') { const t = TAREAS.find(x => x.id === c.id); if (t && !t.hecha) Object.assign(t, fin); }
   if (c.accion === 'resolverPaso') {
     const p = porId(c.id); if (!p || p.prox !== c.texto) return;
@@ -252,9 +287,16 @@ const filas = l => (l || []).map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>$
 
 /* ---------- Vistas ---------- */
 const sinFoco = t => /Foco \d/.test(t || '') ? '' : (t || '');   // los detalles de la carga inicial hablan de focos: aquí no se muestran
-/* Número fijo de cada tarea, para nombrarla («la tarea 7»): las tareas usan su id; el próximo paso de un proyecto, 100 + su código
-   (PR-07 → 107). No cambia aunque se terminen otras, y es el mismo que muestra cargar_proyectos.py --detalle. */
-const numP = id => 100 + Number(String(id).slice(3));
+/* Número fijo y de corrido, para nombrar cada tarea («la tarea 7»). No cambia aunque se terminen otras. El mismo mapa está en
+   estrategia-ia/numeros_tareas.json del repo privado (lo usa cargar_proyectos.py --detalle). Lo que no está en el mapa sigue la cuenta. */
+const MAPA = { t1: 1, t2: 2, t3: 3, t4: 4, t5: 5, t6: 6, t7: 7, t8: 8, t9: 9, 'PR-01': 10, 'PR-07': 11, 'PR-08': 12, 'PR-10': 13, 'PR-12': 14, 'PR-13': 15, 'PR-14': 16, 'PR-15': 17,
+  'PR-16': 18, 'PR-22': 19, 'PR-23': 20, 'PR-25': 21, 'PR-05': 22, 'PR-17': 23, 'PR-19': 24, 'PR-34': 25 };
+const enLista = p => p.prox && (p.e === 'decide' || (p.e === 'avanza' && p.pel !== 'Claude'));
+function numerar() {
+  NUMS = Object.assign({}, MAPA); let n = Math.max(...Object.values(MAPA));
+  TAREAS.map(t => 't' + t.id).concat(P.filter(enLista).map(p => p.id).sort()).forEach(k => { if (!NUMS[k]) NUMS[k] = ++n; });
+  CAMBIOS.filter(c => c.accion === 'tarea').forEach(c => { NUMS['t' + -c.n] = ++n; });
+}
 const corto = q => ({ Javier: 'Javi', 'Javier y Caro': 'Los dos' }[q] || (q && q !== '—' ? q : 'Los dos'));
 const delFiltro = q => QUIEN === 'todas' || (QUIEN === 'Claude' ? q === 'Claude' : String(q || '').includes(QUIEN) || corto(q) === 'Los dos');
 /* Botones y etiquetas según el tipo: una tarea se hace o no; una decisión se responde sí o no. */
@@ -262,43 +304,113 @@ const BOT = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminar' }, dec
 const FIN = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminada' }, decide: { si: 'Se aprobó', no: 'Se dijo que no', fuera: 'Se cerró' } };
 const etq = q => (corto(q) === 'Los dos' ? ['Caro', 'Javi'] : [corto(q)]).filter(x => QUIEN === 'todas' || corto(q) === 'Los dos').map(x => `<span class="etq ${x.toLowerCase()}">${esc(x)}</span>`).join('');
 const tipoDe = t => t.era === 'decide' ? 'decide' : 'tarea';
-const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: t.num || t.id, texto: t.texto, desc: sinFoco(t.nota), de: t.de, tipo: 'tarea', g: 'semana' }))
-  .concat(P.filter(p => p.prox && (p.e === 'decide' || (p.e === 'avanza' && p.pel !== 'Claude'))).sort((a, b) => numP(a.id) - numP(b.id))
-    .map(p => ({ k: p.id, pid: p.id, num: numP(p.id), texto: p.prox, sub: p.n, desc: p.desc, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
-const grupoDe = t => !t.pid ? 'semana' : t.era === 'decide' ? 'decide' : 'luego';
+const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: NUMS['t' + t.id], texto: t.texto, desc: sinFoco(t.nota), fecha: t.fecha, de: t.de, tipo: 'tarea', g: t.fecha && t.fecha > finSemana() ? 'luego' : 'semana' }))
+  .concat(P.filter(enLista).sort((a, b) => NUMS[a.id] - NUMS[b.id])
+    .map(p => ({ k: p.id, pid: p.id, num: NUMS[p.id], texto: p.prox, sub: p.n, desc: p.desc, fecha: p.fecha, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
+const finSemana = () => mas(HOY, (7 - sem(HOY)) % 7);
 const ICO = Object.fromEntries(Object.entries({ si: '<path d="M4 12.5l5.2 5.2L20 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>',
   fuera: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/>' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
+const LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/></svg>', MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+const color = q => ({ Caro: 'caro', Javi: 'javi', Claude: 'claude' }[corto(q)] || 'dos');
+const bola = (n, q) => `<div class="num ${color(q)}">${n}</div>`;
 function item(x) {
-  const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '';
-  return `<div class="it"><div class="num">${x.num}</div><div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.sub ? `<small>${esc(x.sub || '')}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}
-    ${EDITA === x.k ? `<form class="fdesc" data-k="${esc(x.k)}"><textarea name="desc" rows="3" maxlength="600" aria-label="Descripción" placeholder="Explica en detalle qué hay que hacer">${esc(x.desc)}</textarea><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-edita="">Volver</button></div></form>`
-      : (x.desc ? `<p class="desc">${esc(x.desc)}</p>` : '') + `<button class="ed" data-edita="${esc(x.k)}">${x.desc ? 'Editar' : '+ Descripción'}</button>`}</div>
+  const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '', ed = EDITA === x.k;
+  return `<div class="it">${bola(x.num, x.de)}<div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.fecha ? `<button class="fch" data-ir="${x.fecha}">${dia(x.fecha)}</button>` : ''}${ed ? '' : `<button class="ed" data-edita="${esc(x.k)}" aria-label="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha" title="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha">${x.desc ? LAPIZ : MAS}</button>`}
+    ${x.sub ? `<small>${esc(x.sub)}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}
+    ${ed ? `<form class="fdesc" data-k="${esc(x.k)}"><textarea name="desc" rows="3" maxlength="600" aria-label="Descripción" placeholder="Explica en detalle qué hay que hacer">${esc(x.desc)}</textarea><label class="enl">Día <input type="date" name="fecha" min="2026-12-01" value="${esc(x.fecha)}"></label><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-edita="">Volver</button></div></form>` : x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ''}</div>
   <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
-const lista = l => l.map(t => { const s = t.res || 'si';
-  return `<div class="it fin"><div class="num">${t.pid ? numP(t.pid) : t.num || t.id}</div><div class="tx"><s>${esc(t.texto)}</s>${etq(t.de)}${sinFoco(t.nota) ? `<small>${esc(sinFoco(t.nota))}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
-  <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? esc(t.por) + ' · ' : ''}${esc(dia(t.hecha))}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
-function tareas() {
-  const todos = pendientes(), pen = todos.filter(x => delFiltro(x.de)), fin = TAREAS.filter(t => t.hecha && delFiltro(t.de)).reverse();
-  const n = k => fin.filter(t => (t.res || 'si') === k).length;
-  const bloque = (g, titulo, vacio) => { const l = pen.filter(x => x.g === g), h = fin.filter(t => t.hecha === HOY && grupoDe(t) === g);
-    return l.length || h.length || vacio ? `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2>${l.map(item).join('')}${lista(h)}${l.length || h.length ? '' : `<p class="na">${vacio}</p>`}</section>` : ''; };
-  const F = [['todas', 'Todas'], ['Caro', 'Caro'], ['Javier', 'Javi'], ['Claude', 'Claude']], cuantas = k => todos.filter(x => { const q = QUIEN; QUIEN = k; const s = delFiltro(x.de); QUIEN = q; return s; }).length;
-  return `<div class="prueba"><span><b>Prueba.</b> Lo que marques se ve solo en este equipo.</span>${CAMBIOS.length ? '<button class="b2 chico" id="deCero">Empezar de nuevo</button>' : ''}</div><div class="cab"><h1>Tareas</h1><div class="qn" role="group" aria-label="De quién">${F.map(([k, t]) => `<button class="${QUIEN === k ? 'on' : ''}" aria-pressed="${QUIEN === k}" data-quien="${k}">${t} <span>${cuantas(k)}</span></button>`).join('')}</div><button class="b1" id="nuevaT">+ Nueva tarea</button></div>
-  ${CREANDO ? `<form class="bl nueva" id="fTarea"><h2>Nueva tarea</h2><div class="in"><label class="c">Título<input name="texto" maxlength="200" required placeholder="Qué hay que hacer, en pocas palabras"></label>
+const lista = (l, historia) => l.map(t => { const s = t.res || 'si', nota = sinFoco(t.nota);
+  return `<div class="it fin">${bola(NUMS[t.pid || 't' + t.id], t.de)}<div class="tx">${historia ? `<b>${esc(t.texto)}</b>` : `<s>${esc(t.texto)}</s>`}${etq(t.de)}${nota ? `<small>${esc(nota)}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
+  <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? 'por ' + esc(t.por) : ''}${historia ? '' : ' · ' + (t.hecha === HOY ? 'hoy' : dia(t.hecha))}${t.hora ? ' · ' + esc(t.hora) : ''}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
+function pestanas() {
+  const en = VISTA === 'plan' ? 'proyectos' : VISTA;
+  return `<div class="prueba"><span><b>Prueba.</b> Lo que marques se ve solo en este equipo.</span>${CAMBIOS.length ? '<button id="deCero">Empezar de nuevo</button>' : ''}</div>
+  <div class="tabs">${[['proyectos', 'Proyectos'], ['tareas', 'Tareas'], ['terminadas', 'Terminadas'], ['calendario', 'Calendario']].map(([k, t]) => `<button${en === k ? ' aria-current="page"' : ''} class="${k === 'proyectos' ? 'tec' : ''}${en === k ? ' on' : ''}" data-v="${k}">${t}</button>`).join('')}</div>`;
+}
+function cabecera() {
+  const hechas = TAREAS.filter(t => t.hecha), base = VISTA === 'terminadas' ? hechas : pendientes();
+  const F = [['todas', 'Todas'], ['Caro', 'Caro'], ['Javier', 'Javi'], ['Claude', 'Claude']], cuantas = k => { const q = QUIEN; QUIEN = k; const n = base.filter(x => delFiltro(x.de)).length; QUIEN = q; return n; };
+  return `  <div class="cab"><div class="qn" role="group" aria-label="De quién">${F.map(([k, t]) => `<button class="${QUIEN === k ? 'on' : ''}" aria-pressed="${QUIEN === k}" data-quien="${k}">${t} <span>${cuantas(k)}</span></button>`).join('')}</div>${VISTA === 'terminadas' ? '' : '<button class="b1" id="nuevaT">+ Nueva tarea</button>'}</div>
+  ${CREANDO && VISTA !== 'terminadas' ? `<form class="bl nueva" id="fTarea"><h2>Nueva tarea</h2><div class="in"><label class="c">Título<input name="texto" maxlength="200" required placeholder="Qué hay que hacer, en pocas palabras"></label>
     <fieldset><legend>¿Quién la hace?</legend>${DE_TAREA.map(q => `<label><input type="radio" name="de" value="${q}"${q === (QUIEN === 'todas' ? yoSoy() : QUIEN) ? ' checked' : ''}>${corto(q)}</label>`).join('')}</fieldset>
-    <label class="c">Descripción<textarea name="nota" rows="3" maxlength="600" placeholder="Explica en detalle qué hay que hacer"></textarea></label><div class="pie"><button class="b1 negro">Crear tarea</button><button type="button" class="b2" id="nuevaNo">Volver</button></div></div></form>` : ''}
-  ${bloque('semana', 'Esta semana', 'Nada pendiente.')}
-  ${bloque('decide', 'Falta decidir', '')}
-  ${bloque('luego', 'Para después', '')}
-  <details class="bl listo"${VERFIN ? ' open' : ''}><summary>Terminado <span class="res">${['si', 'no', 'fuera'].map(k => `<i title="${{ si: 'Con sí', no: 'Con no', fuera: 'Eliminadas o cerradas' }[k]}">${ICO[k]}${n(k)}</i>`).join('')}</span></summary>${lista(fin) || '<p class="na">Todavía nada.</p>'}</details>
-  <button class="lk" data-v="proyectos">Ver proyectos</button>`;
+    <label class="c">Descripción<textarea name="nota" rows="3" maxlength="600" placeholder="Explica en detalle qué hay que hacer"></textarea></label><label class="enl">Día (opcional) <input type="date" name="fecha" min="2026-12-01" value="${VISTA === 'calendario' ? DIA : ''}"></label><div class="pie"><button class="b1 negro">Crear tarea</button><button type="button" class="b2" id="nuevaNo">Volver</button></div></div></form>` : ''}`;
+}
+function tareas() {
+  const pen = pendientes().filter(x => delFiltro(x.de)), fin = terminadasDe(), n = k => fin.filter(t => (t.res || 'si') === k).length;
+  const col = (g, titulo) => { const l = pen.filter(x => x.g === g).sort((a, b) => a.num - b.num);
+    return `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2>${l.map(item).join('') || '<p class="na">Nada pendiente.</p>'}</section>`; };
+  return cabecera() + `<div class="tres">${col('semana', 'Esta semana')}${col('decide', 'Falta decidir')}${col('luego', 'Para después')}</div>
+  <section class="bl listo"><h2>Terminado<span class="res">${['si', 'no', 'fuera'].map(k => `<i title="${{ si: 'Con sí', no: 'Con no', fuera: 'Eliminadas o cerradas' }[k]}">${ICO[k]}${n(k)}</i>`).join('')}</span></h2>${lista(fin.slice(0, 6)) || '<p class="na">Todavía nada.</p>'}${fin.length > 6 ? `<button class="lk" data-v="terminadas">Ver las ${fin.length}</button>` : ''}</section>`;
+}
+const terminadasDe = () => TAREAS.filter(t => t.hecha && delFiltro(t.de)).sort((a, b) => (b.hecha + (b.hora || '')).localeCompare(a.hecha + (a.hora || '')));
+/* Todo lo terminado, por día y con la hora: para revisar y deshacer si hubo un error. */
+function terminadas() {
+  const l = terminadasDe(), dias = [...new Set(l.map(t => t.hecha))];
+  return cabecera() + (dias.map(d => `<section class="bl listo"><h2>${largo(d)}<span>${l.filter(t => t.hecha === d).length}</span></h2>${lista(l.filter(t => t.hecha === d), true)}</section>`).join('') || '<p class="sinnada">Todavía no hay nada terminado.</p>');
+}
+
+/* ---------- Calendario ---------- */
+const MESL = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], DSEM = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+const mas = (iso, n) => masDiasISO(iso, n);
+const sem = iso => new Date(iso + 'T12:00:00Z').getUTCDay() || 7;   // 1 = lunes … 7 = domingo
+const largo = iso => { const t = `${DSEM[sem(iso) - 1]} ${Number(iso.slice(8))} de ${MESL[Number(iso.slice(5, 7)) - 1]}`; return (iso === HOY ? 'Hoy, ' : '') + (iso === HOY ? t : t[0].toUpperCase() + t.slice(1)); };
+/* Feriados nacionales de Chile, calculados para cualquier año (sin elecciones ni feriados regionales). */
+const FER = {};
+function feriados(y) {
+  if (FER[y]) return FER[y];
+  const f = {}, iso = (m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, pon = (k, n) => { f[k] = n; };
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25), i = (19 * a + b - d - g + 15) % 30, k = Math.floor(c / 4), l = (32 + 2 * e + 2 * k - i - c % 4) % 7, m = Math.floor((a + 11 * i + 22 * l) / 451);
+  const pascua = iso(Math.floor((i + l - 7 * m + 114) / 31), (i + l - 7 * m + 114) % 31 + 1);
+  /* San Pedro y Encuentro de Dos Mundos: martes a jueves → lunes de esa semana; viernes → lunes siguiente (ley 19.668). */
+  const lunes = k => { const s = sem(k); return s >= 2 && s <= 4 ? mas(k, 1 - s) : s === 5 ? mas(k, 3) : k; };
+  pon(iso(1, 1), 'Año Nuevo'); if (sem(iso(1, 1)) === 7) pon(iso(1, 2), 'Feriado de Año Nuevo');
+  pon(mas(pascua, -2), 'Viernes Santo'); pon(mas(pascua, -1), 'Sábado Santo');
+  pon(iso(5, 1), 'Día del Trabajo'); pon(iso(5, 21), 'Glorias Navales');
+  const Y = (y - 2000) / 1000, jd = 2451716.56767 + 365241.62603 * Y + 0.00325 * Y * Y + 0.00888 * Y ** 3 - 0.0003 * Y ** 4;   // solsticio de invierno, hora de Chile
+  pon(new Date((jd - 2440587.5) * 864e5 - 4 * 36e5).toISOString().slice(0, 10), 'Pueblos Indígenas');
+  pon(lunes(iso(6, 29)), 'San Pedro y San Pablo'); pon(iso(7, 16), 'Virgen del Carmen'); pon(iso(8, 15), 'Asunción de la Virgen');
+  if ([2, 6].includes(sem(iso(9, 18)))) pon(iso(9, 17), 'Fiestas Patrias'); pon(iso(9, 18), 'Independencia'); pon(iso(9, 19), 'Glorias del Ejército'); if (sem(iso(9, 19)) === 4) pon(iso(9, 20), 'Fiestas Patrias');
+  pon(lunes(iso(10, 12)), 'Encuentro de Dos Mundos');
+  const ev = sem(iso(10, 31)); pon(ev === 2 ? iso(10, 27) : ev === 3 ? iso(11, 2) : iso(10, 31), 'Iglesias Evangélicas');
+  pon(iso(11, 1), 'Todos los Santos'); pon(iso(12, 8), 'Inmaculada Concepción'); pon(iso(12, 25), 'Navidad');
+  return FER[y] = f;
+}
+const feriado = iso => feriados(Number(iso.slice(0, 4)))[iso] || '';
+const reparte = (cual, iso) => !feriado(iso) && COURIER[cual].includes(sem(iso));
+const suma = (cual, iso, n) => { for (let k = 0; n > 0 && k < 400; k++) { iso = mas(iso, 1); if (reparte(cual, iso)) n--; } return iso; };
+const COL = [['agua', 'Turquesa'], ['rosa', 'Rosado'], ['oro', 'Dorado'], ['azul', 'Azul'], ['verde', 'Verde'], ['uva', 'Morado']];
+const delDia = d => pendientes().filter(x => x.fecha === d && delFiltro(x.de)).sort((a, b) => a.num - b.num);
+function calendario() {
+  if (!MES) MES = HOY.slice(0, 7); if (!DIA) DIA = HOY;
+  const uno = MES + '-01', ini = mas(uno, 1 - sem(uno)), y = Number(MES.slice(0, 4)), m = Number(MES.slice(5)), fin = mas(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`, -1);
+  let h = '';
+  for (let w = ini; w <= fin; w = mas(w, 7)) {
+    const dom = mas(w, 6), ts = TEMP.filter(t => t.a <= dom && t.b >= w).sort((a, b) => a.a.localeCompare(b.a));
+    /* Una temporada que parte el mismo día en que otra termina va en la línea de abajo. */
+    const lineas = []; ts.forEach(t => { const i = lineas.findIndex(b => b < t.a), k = i < 0 ? lineas.length : i; lineas[k] = t.b; t.l = k; });
+    const L = lineas.length;
+    h += `<div class="sem" style="grid-template-rows:34px repeat(${L},24px) minmax(var(--alto),auto)">` + [0, 1, 2, 3, 4, 5, 6].map(i => { const d = mas(w, i), f = feriado(d), l = delDia(d), pk = reparte('Paket', d), bl = reparte('Blue', d);
+      return `<button class="dd${d.slice(0, 7) !== MES ? ' otro' : ''}${d === HOY ? ' hoy' : ''}${d === DIA ? ' sel' : ''}${f ? ' fer' : ''}${!pk && !bl ? ' sin' : ''}" style="grid-column:${i + 1};padding-top:${36 + L * 24}px" data-dia="${d}" aria-label="${largo(d)}${f ? ', feriado: ' + f : ''}${l.length ? ', ' + l.length + ' tareas' : ''}"><i class="nd">${Number(d.slice(8))}</i>${f ? `<span class="nf">${f}</span>` : ''}${pk !== bl ? `<span class="nr">sin ${pk ? 'Blue' : 'Paket'}</span>` : ''}${l.slice(0, 3).map(x => `<span class="ch ${color(x.de)}"><u>${x.num}</u> ${esc(x.texto)}</span>`).join('')}${l.length > 3 ? `<span class="nr">+${l.length - 3} más</span>` : ''}</button>`; }).join('')
+      + ts.map(t => { const a = t.a < w ? w : t.a, b = t.b > dom ? dom : t.b; return `<div class="tp ${t.c}${t.a >= w ? ' ini' : ''}${t.b <= dom ? ' ter' : ''}" style="grid-column:${sem(a)}/${sem(b) + 1};grid-row:${t.l + 2}">${esc(t.n)}</div>`; }).join('') + '</div>';
+  }
+  const del = delDia(DIA), f = feriado(DIA), en = TEMP.filter(t => t.a <= DIA && t.b >= DIA), Z = [['Santiago', 'Metropolitana', 'Paket'], ['Valparaíso a Biobío', 'Valparaíso', 'Blue'], ['Otras regiones', 'Antofagasta', 'Blue'], ['Aysén y Magallanes', 'Magallanes', 'Blue']];
+  return cabecera() + `<div class="cal"><section class="mes"><div class="mh"><h2>${MESL[m - 1][0].toUpperCase() + MESL[m - 1].slice(1)} <span>${y}</span></h2><button class="b2" data-mes="hoy">Hoy</button><button class="b2 fl" data-mes="-1" aria-label="Mes anterior"${MES <= '2026-12' ? ' disabled' : ''}>‹</button><button class="b2 fl" data-mes="1" aria-label="Mes siguiente">›</button></div>
+  <div class="ds">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<span>${x}</span>`).join('')}</div>${h}<p class="ley"><i class="r"></i>Feriado <i class="g"></i>Sin reparto</p></section>
+  <aside class="pd"><h3>${largo(DIA)}</h3>${f ? `<p class="fe">Feriado: ${f}</p>` : ''}${en.map(t => `<button class="tl ${t.c}" data-temp="${t.id}">${esc(t.n)}<small>${dia(t.a)} al ${dia(t.b)}</small></button>`).join('')}
+    ${del.map(x => `<div class="td">${bola(x.num, x.de)}<div><b>${esc(x.texto)}</b>${x.desc ? `<small>${esc(x.desc)}</small>` : ''}</div></div>`).join('')}
+    <div class="pie"><button class="b1 negro" id="nuevaT2">+ Tarea este día</button><button class="b2" data-temp="nueva">+ Temporada</button></div>
+    ${TEMPO ? `<form id="fTemp"><label class="c">Temporada<input name="nombre" maxlength="60" required value="${esc(TEMPO.n)}"></label><div class="dos2"><label class="c">Desde<input type="date" name="desde" required value="${esc(TEMPO.a)}"></label><label class="c">Hasta<input type="date" name="hasta" required value="${esc(TEMPO.b)}"></label></div>
+      <fieldset class="cs"><legend>Color</legend>${COL.map(([k, t]) => `<label title="${t}"><input type="radio" name="color" value="${k}" aria-label="${t}"${k === TEMPO.c ? ' checked' : ''}><i class="${k}"></i></label>`).join('')}</fieldset><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-temp="">Volver</button>${TEMPO.id ? `<button type="button" class="b2 peligro" id="tempX">Eliminar</button>` : ''}</div></form>` : ''}
+    <h4>Reparto</h4><p class="rp">${['Paket', 'Blue'].map(c => `<span class="${reparte(c, DIA) ? 'si' : 'no'}">${c} ${reparte(c, DIA) ? 'reparte' : 'no reparte'}</span>`).join('')}</p>
+    <h4>Si pagan este día, llega</h4><table>${Z.map(([t, reg, c]) => { const [a, b] = envioHabil(reg); return `<tr><td>${t}</td><td>${dia(suma(c, DIA, a))} al ${dia(suma(c, DIA, b))}</td></tr>`; }).join('')}</table>
+    <details class="cou"><summary>Días que reparten (por confirmar)</summary>${['Paket', 'Blue'].map(c => `<div class="cr"><b>${c}</b>${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((x, i) => `<button data-cou="${c}" data-n="${i + 1}" class="${COURIER[c].includes(i + 1) ? 'on' : ''}" aria-pressed="${COURIER[c].includes(i + 1)}" aria-label="${c} ${DSEM[i]}">${x}</button>`).join('')}</div>`).join('')}<small>Los feriados cuentan como sin reparto.</small></details></aside></div>`;
 }
 const yoSoy = () => YO === 'Caro' ? 'Caro' : 'Javier';
 function plan() {
   const V = [['resumen', 'Objetivo y focos'], ['restriccion', 'El eslabón débil'], ['medir', 'Cómo se mide']];
-  return `<div class="cab"><h1>El plan</h1><button class="b2" data-v="tareas">← Volver a tareas</button><button class="b2" data-v="proyectos">Ver proyectos</button></div><div class="filtros">${V.map(([k, t]) => `<button class="${k === PLAN ? 'on' : ''}" data-plan="${k}">${t}</button>`).join('')}</div>` + { resumen, restriccion, medir }[PLAN]();
+  return `<div class="filtros"><button data-v="proyectos">← Proyectos</button>${V.map(([k, t]) => `<button class="${k === PLAN ? 'on' : ''}" data-plan="${k}">${t}</button>`).join('')}</div>` + { resumen, restriccion, medir }[PLAN]();
 }
 
 function resumen() {
@@ -344,7 +456,7 @@ function fila(p) {
 }
 function proyectos() {
   const fs = [['todos', 'Todos']].concat(Object.entries(ESTADO)), A = areas();
-  let h = '<div class="cab"><h1>Proyectos</h1><button class="b2" data-v="tareas">← Volver a tareas</button><button class="b2" data-v="plan">Ver el plan</button></div><div class="filtros">' + fs.map(([k, t]) => `<button class="${k === FILTRO ? 'on' : ''}" data-f="${k}">${t}${k === 'todos' ? '' : ' · ' + cuenta(k)}</button>`).join('') + '<button class="b1" id="nuevoBtn" style="margin-left:auto;border-radius:999px">+ Proyecto nuevo</button></div>';
+  let h = '<div class="filtros"><button data-v="plan">Ver el plan</button>' + fs.map(([k, t]) => `<button class="${k === FILTRO ? 'on' : ''}" data-f="${k}">${t}${k === 'todos' ? '' : ' · ' + cuenta(k)}</button>`).join('') + '<button class="b1" id="nuevoBtn" style="margin-left:auto;border-radius:999px">+ Proyecto nuevo</button></div>';
   if (NUEVO) h += `<form class="caja" id="fNuevo"><h2>Proyecto nuevo</h2><p class="nota">Entra como «Idea» y queda esperando la decisión del lunes. Sin objetivo y número, no parte.</p>
     <label class="c">Nombre<input name="n" maxlength="120" required></label>
     <label class="c">Objetivo en una frase<textarea name="o" rows="2" maxlength="300"></textarea></label>
@@ -404,13 +516,13 @@ function pintar() {
   $('#yo').textContent = YO + ' ⇄';
   if (!LISTO) return;
   $('#principal').innerHTML = (MSG ? `<div id="aviso" role="status"><span>${esc(MSG)}</span><button id="avisoX" aria-label="Cerrar aviso">✕</button></div>` : '')
-    + { tareas, proyectos, plan }[VISTA]();
+    + pestanas() + { tareas, terminadas, calendario, proyectos, plan }[VISTA]();
   const f = ABIERTA ? ficha() : '';
   $('#ficha').innerHTML = f; $('#ficha').classList.toggle('oculto', !f); $('#velo').classList.toggle('oculto', !f);
 }
 const abrir = id => { ABIERTA = id; pintar(); $('#ficha').scrollTop = 0; };
 const cerrar = () => { ABIERTA = ''; pintar(); };
-const escribiendo = () => { const a = document.activeElement; return !!ABIERTA || NUEVO || CREANDO || !!EDITA || !!ELIGE || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+const escribiendo = () => { const a = document.activeElement; return !!ABIERTA || NUEVO || CREANDO || !!EDITA || !!TEMPO || !!ELIGE || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
 
 /* ---------- Eventos ---------- */
 document.addEventListener('submit', ev => {
@@ -423,14 +535,17 @@ document.addEventListener('submit', ev => {
     ['f', 'a'].forEach(k => { if (Number(v(k)) !== p[k]) c[k] = Number(v(k)); });
     if (!Object.keys(c).length) { MSG = 'No cambiaste nada.'; return pintar(); }
     hacer('guardar', { id: p.id, cambios: c }, '«' + (c.n || p.n) + '» guardado.');
-  } else if (f.classList.contains('fdesc')) { hacer('desc', { k: f.dataset.k, texto: v('desc') }).then(ok => { if (ok) { EDITA = ''; pintar(); } });
+  } else if (f.id === 'fTemp') {
+    if (v('hasta') < v('desde')) { f.elements.hasta.setCustomValidity('Tiene que terminar después de empezar.'); f.reportValidity(); f.elements.hasta.setCustomValidity(''); return; }
+    hacer('temporada', { id: TEMPO.id, nombre: v('nombre'), desde: v('desde'), hasta: v('hasta'), color: v('color') }).then(ok => { if (ok) { TEMPO = null; pintar(); } });
+  } else if (f.classList.contains('fdesc')) { hacer('desc', { k: f.dataset.k, texto: v('desc'), fecha: v('fecha') }).then(ok => { if (ok) { EDITA = ''; pintar(); } });
   } else if (f.classList.contains('fin')) {
     const x = pendientes().find(y => y.k === f.dataset.k); if (!x || !ELIGE) return;
     const d = { res: ELIGE.res, obs: v('obs') }, listo = ok => { if (ok) { ELIGE = null; pintar(); } };
     (x.pid ? hacer('resolverPaso', Object.assign(d, { id: x.pid, texto: x.texto })) : hacer('resolver', Object.assign(d, { id: x.id }))).then(listo);
   } else if (f.id === 'fNota') { if (v('nota')) hacer('nota', { id: f.dataset.id, nota: v('nota') }, 'Nota agregada.');
   } else if (f.id === 'fNuevo') { hacer('crear', { n: v('n'), o: v('o'), a: Number(v('a')), r: v('r'), pel: v('r') }, 'Proyecto creado como idea.').then(ok => { if (ok) { NUEVO = false; pintar(); } });
-  } else if (f.id === 'fTarea') hacer('tarea', { texto: v('texto'), de: v('de'), nota: v('nota') }, 'Tarea creada para ' + corto(v('de')) + '.').then(ok => { if (ok) { CREANDO = false; pintar(); } });
+  } else if (f.id === 'fTarea') hacer('tarea', { texto: v('texto'), de: v('de'), nota: v('nota'), fecha: v('fecha') }, 'Tarea creada para ' + corto(v('de')) + '.').then(ok => { if (ok) { CREANDO = false; pintar(); } });
 });
 document.addEventListener('click', ev => {
   if (ev.target.id === 'velo') return cerrar();
@@ -442,18 +557,23 @@ document.addEventListener('click', ev => {
   if (b.id === 'cerrarF') return cerrar();
   if (b.id === 'nuevoBtn' || b.id === 'nuevoNo') { NUEVO = b.id === 'nuevoBtn'; pintar(); if (NUEVO) $('#fNuevo input').focus(); return; }
   if (b.id === 'quitarP') { const p = porId(b.dataset.id); if (p && confirm('¿Quitar «' + p.n + '» del tablero? Para un proyecto terminado es mejor dejarlo en fase «Cerrado».')) { ABIERTA = ''; hacer('borrar', { id: p.id }, '«' + p.n + '» salió del tablero.'); } return; }
-  if (b.dataset.v) { VISTA = b.dataset.v; NUEVO = false; pintar(); scrollTo(0, 0); return; }
+  if (b.dataset.v) { VISTA = b.dataset.v; NUEVO = false; CREANDO = false; ELIGE = null; EDITA = ''; TEMPO = null; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.f) { FILTRO = b.dataset.f; VISTA = 'proyectos'; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.plan) { PLAN = b.dataset.plan; return pintar(); }
   if (b.dataset.elige !== undefined) { EDITA = ''; ELIGE = b.dataset.elige && !(ELIGE && ELIGE.k === b.dataset.k && ELIGE.res === b.dataset.elige) ? { k: b.dataset.k, res: b.dataset.elige } : null; const o = $('form.fin input'), t = o && o.closest('form').dataset.k === b.dataset.k ? o.value : ''; pintar(); if (ELIGE) { $('form.fin input').value = t; $('form.fin input').focus(); } return; }
   if (b.dataset.edita !== undefined) { EDITA = b.dataset.edita; ELIGE = null; pintar(); if (EDITA) $('.fdesc textarea').focus(); return; }
   if (b.dataset.quien) { QUIEN = b.dataset.quien; ELIGE = null; return pintar(); }
-  if (b.id === 'nuevaT' || b.id === 'nuevaNo') { CREANDO = b.id === 'nuevaT'; pintar(); if (CREANDO) $('#fTarea input').focus(); return; }
+  if (['nuevaT', 'nuevaT2', 'nuevaNo'].includes(b.id)) { CREANDO = b.id !== 'nuevaNo'; pintar(); if (CREANDO) { $('#fTarea').scrollIntoView({ block: 'center' }); $('#fTarea input').focus({ preventScroll: true }); } return; }
+  if (b.dataset.dia) { DIA = b.dataset.dia; MES = DIA.slice(0, 7) < '2026-12' ? '2026-12' : DIA.slice(0, 7); TEMPO = null; const c = CREANDO; CREANDO = false; pintar(); if (c) scrollTo(0, scrollY); return; }
+  if (b.dataset.ir) { VISTA = 'calendario'; DIA = b.dataset.ir; MES = DIA.slice(0, 7); pintar(); return scrollTo(0, 0); }
+  if (b.dataset.mes) { if (b.dataset.mes === 'hoy') { MES = HOY.slice(0, 7); DIA = HOY; } else { const d = new Date(MES + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + Number(b.dataset.mes)); MES = d.toISOString().slice(0, 7); } return pintar(); }
+  if (b.dataset.temp !== undefined) { const t = TEMP.find(x => x.id === b.dataset.temp); TEMPO = b.dataset.temp === 'nueva' ? { n: '', a: DIA, b: mas(DIA, 14), c: 'oro' } : t || null; pintar(); if (TEMPO) $('#fTemp input').focus(); return; }
+  if (b.id === 'tempX') { const id = TEMPO.id; if (!confirm('¿Eliminar la temporada «' + TEMPO.n + '»?')) return; TEMPO = null; return hacer('temporadaBorrar', { id }); }
+  if (b.dataset.cou) { const n = Number(b.dataset.n), a = COURIER[b.dataset.cou]; return hacer('courier', { cual: b.dataset.cou, dias: a.includes(n) ? a.filter(x => x !== n) : a.concat(n) }).then(() => { $('.cou').open = true; }); }
   if (b.id === 'deCero') { CAMBIOS = []; guardar(NOTAS, '[]'); MSG = ''; ELIGE = null; return cargar(); }
   if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a pendientes.');
   if (b.dataset.p) abrir(b.dataset.p);
 });
-document.addEventListener('toggle', ev => { if (ev.target.classList.contains('listo')) VERFIN = ev.target.open; }, true);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ABIERTA) cerrar(); });
 $('#clave').addEventListener('keydown', ev => { if (ev.key === 'Enter') entrar(); });
 /* Lo que cambió el otro: se trae al volver a la pestaña, si no hay nada a medio escribir. */
