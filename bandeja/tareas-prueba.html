@@ -131,15 +131,20 @@
   .bl h2 span{font-variant-numeric:tabular-nums}
   .semana,.nueva{--t:#1A1A1A}.decide{--t:#8A651F}.luego{--t:#2F5573}.listo{--t:#1E6B43}
   .bl .fr{margin:0;padding:10px 16px;color:var(--gris);font-size:14.5px}.bl .na{margin:0;padding:12px 16px 16px;border-top:1px solid var(--linea)}
-  .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)}
+  .it{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:6px 10px;align-items:start;padding:12px 16px;border-top:1px solid var(--linea)}
   .tx b,.tx s{margin-right:8px}.etq{display:inline-block;margin-right:4px;padding:1px 10px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#55524B;background:#EDEAE3}.etq.javi{background:#E0F1E7;color:#1B5E3B}.etq.caro{background:#FDE9DB;color:#8F3F0C}
   .it .tx b{font-weight:600}.it small{display:block;color:var(--gris);font-size:13.5px}
+  .it .num{padding-top:7px}.it .tx{padding-top:9px}.it .re{padding-top:8px}
+  .num{font-size:17px;font-weight:700;color:var(--t);font-variant-numeric:tabular-nums}
+  .it .tx b,.it .tx s{text-transform:uppercase;font-size:14.5px;font-weight:700;letter-spacing:.02em}
+  .desc{margin:4px 0 0;font-size:15px;white-space:pre-line;max-width:70ch}.ed{border:0;background:none;padding:4px 0;min-height:30px;font-size:13.5px;color:var(--gris);text-decoration:underline}
+  .fdesc textarea{width:100%;margin-top:8px;padding:9px 12px;border:1px solid #9A9488;background:#fff}.fdesc .pie{margin-top:8px}
   .it em{font-style:normal;color:var(--rojo);font-weight:600}
   svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;flex:none}
   .ac{display:flex;gap:6px}.ac button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--linea);background:#fff}
   .ac .si{color:var(--verde)}.ac .no{color:var(--rojo)}.ac .fuera{color:#6B665C}.ac button:hover{border-color:currentColor}
   .ac .si.on{background:var(--verde);color:#fff}.ac .no.on{background:var(--rojo);color:#fff}.ac .fuera.on{background:#55524B;color:#fff}
-  form.fin{grid-column:1/-1;display:flex;gap:8px}form.fin input{flex:1;min-width:0;min-height:42px;border:1px solid #9A9488;padding:0 12px;background:#fff}form.fin .b1{white-space:nowrap}
+  .it.fin small{white-space:pre-line}form.fin{grid-column:1/-1;display:flex;gap:8px}form.fin input{flex:1;min-width:0;min-height:42px;border:1px solid #9A9488;padding:0 12px;background:#fff}form.fin .b1{white-space:nowrap}
   .it.fin{background:#FAF8F3}.it s{color:var(--gris)}.obs{margin:4px 0 0;font-size:14.5px}
   .re{display:flex;gap:4px 14px;align-items:center}.re small{white-space:nowrap}.re span{display:flex;gap:5px;align-items:center;font-weight:600;font-size:14.5px}.re svg{width:17px;height:17px}
   details.listo{margin-top:0}.listo summary{display:flex;justify-content:space-between;padding:11px 16px;font-size:18px;font-weight:700;background:var(--t);color:#fff;list-style:none}.listo summary::-webkit-details-marker{display:none}
@@ -151,7 +156,8 @@
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
   @media (max-width:820px){.cab>.b1{margin-left:0}.qn,.cab>.b1{width:100%}.qn button{flex:1;padding:0 4px}
-    .it{grid-template-columns:minmax(0,1fr) auto}.it.fin{grid-template-columns:minmax(0,1fr)}.re{flex-wrap:wrap}.it{padding:12px 12px;gap:8px 10px}.ac{gap:4px}
+    .it,.it.fin{grid-template-columns:34px minmax(0,1fr);padding:14px 12px;gap:8px 4px}.it .num,.it .tx,.it .re{padding-top:0}.it .num{line-height:21px}
+    .ac,.re,form.fin{grid-column:2}.re{flex-wrap:wrap}.ac button{width:52px;height:44px}
     .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox{display:block;grid-column:1/-1;grid-row:2}.fila .ult{display:none}}
 </style>
 <link rel="stylesheet" href="../negocio/panel.css?v=20261229b">
@@ -188,7 +194,7 @@ const esISO = t => /^\d{4}-\d{2}-\d{2}/.test(t || '');
 const dia = t => esISO(t) ? Number(t.slice(8, 10)) + '-' + MESES[Number(t.slice(5, 7)) - 1] : (t || '');
 const diasDesde = iso => esISO(iso) && esISO(HOY) ? Math.max(0, Math.round((Date.parse(HOY + 'T12:00:00Z') - Date.parse(iso.slice(0, 10) + 'T12:00:00Z')) / 864e5)) : 0;
 let K = leer('aureo-bandeja'), YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
-let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, CREANDO = false, VERFIN = false, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
+let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, EDITA = '', CREANDO = false, VERFIN = false, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
 function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
@@ -196,8 +202,8 @@ const NOTAS = 'aureo-tareas-prueba';
 let CAMBIOS = []; try { CAMBIOS = JSON.parse(leer(NOTAS)) || []; } catch (e) { }
 async function api(accion, datos) {
   if (accion !== 'listar') {
-    if (!['tarea', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
-    CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1 }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
+    if (!['tarea', 'desc', 'resolver', 'resolverPaso', 'deshacer'].includes(accion)) throw new Error('en la prueba no se editan los proyectos');
+    CAMBIOS.push(Object.assign({ accion, quien: YO, dia: HOY, n: CAMBIOS.length + 1, num: Math.max(0, ...TAREAS.map(t => t.num || t.id)) + 1 }, datos)); guardar(NOTAS, JSON.stringify(CAMBIOS));
   }
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'listar', clave: K, quien: YO }) });
   const j = await r.json().catch(() => ({ ok: false, error: 'respuesta' }));
@@ -208,12 +214,13 @@ async function api(accion, datos) {
 }
 /* Repite sobre los datos reales lo que se marcó en esta prueba. */
 function aplicar(c) {
-  if (c.accion === 'tarea') TAREAS.push({ id: -c.n, texto: c.texto, de: c.de, nota: c.nota });
+  if (c.accion === 'tarea') TAREAS.push({ id: -c.n, num: c.num, texto: c.texto, de: c.de, nota: c.nota });
+  if (c.accion === 'desc') { const p = porId(c.k); if (p) p.desc = c.texto; else { const t = TAREAS.find(x => 't' + x.id === c.k); if (t) t.nota = c.texto; } }
   const fin = { hecha: c.dia, res: c.res, obs: c.obs, por: c.quien };
   if (c.accion === 'resolver') { const t = TAREAS.find(x => x.id === c.id); if (t && !t.hecha) Object.assign(t, fin); }
   if (c.accion === 'resolverPaso') {
     const p = porId(c.id); if (!p || p.prox !== c.texto) return;
-    TAREAS.push(Object.assign({ id: -c.n, texto: p.prox, de: p.pel, nota: p.n, pid: p.id, era: p.e }, fin));
+    TAREAS.push(Object.assign({ id: -c.n, texto: p.prox, de: p.pel, nota: p.n + (p.desc ? '\n' + p.desc : ''), pid: p.id, era: p.e }, fin));
     if (p.e === 'decide') p.e = { si: 'avanza', no: 'pausa', fuera: 'cerrar' }[c.res];
     p.prox = '';
   }
@@ -245,6 +252,9 @@ const filas = l => (l || []).map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>$
 
 /* ---------- Vistas ---------- */
 const sinFoco = t => /Foco \d/.test(t || '') ? '' : (t || '');   // los detalles de la carga inicial hablan de focos: aquí no se muestran
+/* Número fijo de cada tarea, para nombrarla («la tarea 7»): las tareas usan su id; el próximo paso de un proyecto, 100 + su código
+   (PR-07 → 107). No cambia aunque se terminen otras, y es el mismo que muestra cargar_proyectos.py --detalle. */
+const numP = id => 100 + Number(String(id).slice(3));
 const corto = q => ({ Javier: 'Javi', 'Javier y Caro': 'Los dos' }[q] || (q && q !== '—' ? q : 'Los dos'));
 const delFiltro = q => QUIEN === 'todas' || (QUIEN === 'Claude' ? q === 'Claude' : String(q || '').includes(QUIEN) || corto(q) === 'Los dos');
 /* Botones y etiquetas según el tipo: una tarea se hace o no; una decisión se responde sí o no. */
@@ -252,20 +262,22 @@ const BOT = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminar' }, dec
 const FIN = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminada' }, decide: { si: 'Se aprobó', no: 'Se dijo que no', fuera: 'Se cerró' } };
 const etq = q => (corto(q) === 'Los dos' ? ['Caro', 'Javi'] : [corto(q)]).filter(x => QUIEN === 'todas' || corto(q) === 'Los dos').map(x => `<span class="etq ${x.toLowerCase()}">${esc(x)}</span>`).join('');
 const tipoDe = t => t.era === 'decide' ? 'decide' : 'tarea';
-const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, texto: t.texto, sub: sinFoco(t.nota), de: t.de, tipo: 'tarea', g: 'semana' }))
-  .concat(P.filter(p => p.prox && (p.e === 'decide' || (p.e === 'avanza' && p.pel !== 'Claude'))).sort((a, b) => diasDesde(b.dd) - diasDesde(a.dd))
-    .map(p => ({ k: p.id, pid: p.id, texto: p.prox, sub: p.n, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
+const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: t.num || t.id, texto: t.texto, desc: sinFoco(t.nota), de: t.de, tipo: 'tarea', g: 'semana' }))
+  .concat(P.filter(p => p.prox && (p.e === 'decide' || (p.e === 'avanza' && p.pel !== 'Claude'))).sort((a, b) => numP(a.id) - numP(b.id))
+    .map(p => ({ k: p.id, pid: p.id, num: numP(p.id), texto: p.prox, sub: p.n, desc: p.desc, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
 const grupoDe = t => !t.pid ? 'semana' : t.era === 'decide' ? 'decide' : 'luego';
 const ICO = Object.fromEntries(Object.entries({ si: '<path d="M4 12.5l5.2 5.2L20 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>',
   fuera: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/>' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
 function item(x) {
   const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '';
-  return `<div class="it"><div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.sub ? `<small>${esc(x.sub || '')}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}</div>
+  return `<div class="it"><div class="num">${x.num}</div><div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.sub ? `<small>${esc(x.sub || '')}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}
+    ${EDITA === x.k ? `<form class="fdesc" data-k="${esc(x.k)}"><textarea name="desc" rows="3" maxlength="600" aria-label="Descripción" placeholder="Explica en detalle qué hay que hacer">${esc(x.desc)}</textarea><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-edita="">Volver</button></div></form>`
+      : (x.desc ? `<p class="desc">${esc(x.desc)}</p>` : '') + `<button class="ed" data-edita="${esc(x.k)}">${x.desc ? 'Editar' : '+ Descripción'}</button>`}</div>
   <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 const lista = l => l.map(t => { const s = t.res || 'si';
-  return `<div class="it fin"><div class="tx"><s>${esc(t.texto)}</s>${etq(t.de)}${sinFoco(t.nota) ? `<small>${esc(sinFoco(t.nota))}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
+  return `<div class="it fin"><div class="num">${t.pid ? numP(t.pid) : t.num || t.id}</div><div class="tx"><s>${esc(t.texto)}</s>${etq(t.de)}${sinFoco(t.nota) ? `<small>${esc(sinFoco(t.nota))}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
   <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? esc(t.por) + ' · ' : ''}${esc(dia(t.hecha))}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
 function tareas() {
   const todos = pendientes(), pen = todos.filter(x => delFiltro(x.de)), fin = TAREAS.filter(t => t.hecha && delFiltro(t.de)).reverse();
@@ -274,9 +286,9 @@ function tareas() {
     return l.length || h.length || vacio ? `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2>${l.map(item).join('')}${lista(h)}${l.length || h.length ? '' : `<p class="na">${vacio}</p>`}</section>` : ''; };
   const F = [['todas', 'Todas'], ['Caro', 'Caro'], ['Javier', 'Javi'], ['Claude', 'Claude']], cuantas = k => todos.filter(x => { const q = QUIEN; QUIEN = k; const s = delFiltro(x.de); QUIEN = q; return s; }).length;
   return `<div class="prueba"><span><b>Prueba.</b> Lo que marques se ve solo en este equipo.</span>${CAMBIOS.length ? '<button class="b2 chico" id="deCero">Empezar de nuevo</button>' : ''}</div><div class="cab"><h1>Tareas</h1><div class="qn" role="group" aria-label="De quién">${F.map(([k, t]) => `<button class="${QUIEN === k ? 'on' : ''}" aria-pressed="${QUIEN === k}" data-quien="${k}">${t} <span>${cuantas(k)}</span></button>`).join('')}</div><button class="b1" id="nuevaT">+ Nueva tarea</button></div>
-  ${CREANDO ? `<form class="bl nueva" id="fTarea"><h2>Nueva tarea</h2><div class="in"><label class="c">¿Qué hay que hacer?<input name="texto" maxlength="200" required></label>
+  ${CREANDO ? `<form class="bl nueva" id="fTarea"><h2>Nueva tarea</h2><div class="in"><label class="c">Título<input name="texto" maxlength="200" required placeholder="Qué hay que hacer, en pocas palabras"></label>
     <fieldset><legend>¿Quién la hace?</legend>${DE_TAREA.map(q => `<label><input type="radio" name="de" value="${q}"${q === (QUIEN === 'todas' ? yoSoy() : QUIEN) ? ' checked' : ''}>${corto(q)}</label>`).join('')}</fieldset>
-    <label class="c">Detalle (opcional)<input name="nota" maxlength="120"></label><div class="pie"><button class="b1 negro">Crear tarea</button><button type="button" class="b2" id="nuevaNo">Volver</button></div></div></form>` : ''}
+    <label class="c">Descripción<textarea name="nota" rows="3" maxlength="600" placeholder="Explica en detalle qué hay que hacer"></textarea></label><div class="pie"><button class="b1 negro">Crear tarea</button><button type="button" class="b2" id="nuevaNo">Volver</button></div></div></form>` : ''}
   ${bloque('semana', 'Esta semana', 'Nada pendiente.')}
   ${bloque('decide', 'Falta decidir', '')}
   ${bloque('luego', 'Para después', '')}
@@ -398,7 +410,7 @@ function pintar() {
 }
 const abrir = id => { ABIERTA = id; pintar(); $('#ficha').scrollTop = 0; };
 const cerrar = () => { ABIERTA = ''; pintar(); };
-const escribiendo = () => { const a = document.activeElement; return !!ABIERTA || NUEVO || CREANDO || !!ELIGE || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+const escribiendo = () => { const a = document.activeElement; return !!ABIERTA || NUEVO || CREANDO || !!EDITA || !!ELIGE || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
 
 /* ---------- Eventos ---------- */
 document.addEventListener('submit', ev => {
@@ -411,6 +423,7 @@ document.addEventListener('submit', ev => {
     ['f', 'a'].forEach(k => { if (Number(v(k)) !== p[k]) c[k] = Number(v(k)); });
     if (!Object.keys(c).length) { MSG = 'No cambiaste nada.'; return pintar(); }
     hacer('guardar', { id: p.id, cambios: c }, '«' + (c.n || p.n) + '» guardado.');
+  } else if (f.classList.contains('fdesc')) { hacer('desc', { k: f.dataset.k, texto: v('desc') }).then(ok => { if (ok) { EDITA = ''; pintar(); } });
   } else if (f.classList.contains('fin')) {
     const x = pendientes().find(y => y.k === f.dataset.k); if (!x || !ELIGE) return;
     const d = { res: ELIGE.res, obs: v('obs') }, listo = ok => { if (ok) { ELIGE = null; pintar(); } };
@@ -432,7 +445,8 @@ document.addEventListener('click', ev => {
   if (b.dataset.v) { VISTA = b.dataset.v; NUEVO = false; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.f) { FILTRO = b.dataset.f; VISTA = 'proyectos'; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.plan) { PLAN = b.dataset.plan; return pintar(); }
-  if (b.dataset.elige !== undefined) { ELIGE = b.dataset.elige && !(ELIGE && ELIGE.k === b.dataset.k && ELIGE.res === b.dataset.elige) ? { k: b.dataset.k, res: b.dataset.elige } : null; const o = $('form.fin input'), t = o && o.closest('form').dataset.k === b.dataset.k ? o.value : ''; pintar(); if (ELIGE) { $('form.fin input').value = t; $('form.fin input').focus(); } return; }
+  if (b.dataset.elige !== undefined) { EDITA = ''; ELIGE = b.dataset.elige && !(ELIGE && ELIGE.k === b.dataset.k && ELIGE.res === b.dataset.elige) ? { k: b.dataset.k, res: b.dataset.elige } : null; const o = $('form.fin input'), t = o && o.closest('form').dataset.k === b.dataset.k ? o.value : ''; pintar(); if (ELIGE) { $('form.fin input').value = t; $('form.fin input').focus(); } return; }
+  if (b.dataset.edita !== undefined) { EDITA = b.dataset.edita; ELIGE = null; pintar(); if (EDITA) $('.fdesc textarea').focus(); return; }
   if (b.dataset.quien) { QUIEN = b.dataset.quien; ELIGE = null; return pintar(); }
   if (b.id === 'nuevaT' || b.id === 'nuevaNo') { CREANDO = b.id === 'nuevaT'; pintar(); if (CREANDO) $('#fTarea input').focus(); return; }
   if (b.id === 'deCero') { CAMBIOS = []; guardar(NOTAS, '[]'); MSG = ''; ELIGE = null; return cargar(); }
