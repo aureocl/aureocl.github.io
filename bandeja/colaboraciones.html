@@ -105,6 +105,17 @@
   .avanzar{min-height:48px;border-radius:12px;border:0;font-weight:800;font-size:16px;background:#C9A45C;color:#141414}
   .avanzar:disabled{background:#ECE6DA;color:#6B665C;cursor:not-allowed}
   .pie .links{display:flex;justify-content:center;gap:18px}
+  /* Prospectos del radar */
+  .chip.oro{background:#C9A45C;border-color:#C9A45C;color:#141414;font-weight:700}
+  .dos-l{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tarjeta .link{align-self:flex-start;padding:0}
+  textarea.msg{width:100%;border:1px solid #E4DCCB;font:inherit;font-size:14px;color:inherit;resize:vertical;field-sizing:content;min-height:80px}
+  .f-links{display:flex;flex-direction:column;gap:6px;font-size:14px}
+  .f-links a{overflow-wrap:anywhere}
+  details summary{cursor:pointer;font-size:13px;color:#5E5A52;text-decoration:underline;padding:6px 0}
+  details .grupo{margin-top:8px}
+  .datos{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:13px}
+  .datos dt{color:#6B665C}.datos dd{margin:0;overflow-wrap:anywhere}
   /* Entrada con clave */
   #entrar{max-width:360px;margin:80px auto;background:#fff;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(20,20,20,.06)}
   @media (max-width:600px){ main{padding:18px 14px 80px} header{padding:10px 14px 14px} .paso{flex-basis:46%} .cab h2{font-size:22px} }
@@ -131,7 +142,12 @@
 <div id="capaFicha" class="oculto"><button id="fondo" aria-label="Cerrar ficha"></button><aside id="ficha" aria-label="Ficha del creador"></aside></div>
 
 <script>
-const API = 'https://aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/colabs';
+// Para probar sin tocar los datos reales: con la página abierta en localhost, ?api=http://localhost:… (cualquier otra cosa se ignora).
+const API = (() => {
+  const local = h => h === 'localhost' || h === '127.0.0.1';
+  try { const u = new URL(new URLSearchParams(location.search).get('api')); if (local(location.hostname) && local(u.hostname) && u.protocol === 'http:') return u.href; } catch (e) { }
+  return 'https://aureocl-github-io-catalogoweb.aureo-clventas.workers.dev/api/colabs';
+})();
 const PASOS = [
   ['mira', 'En la mira', 'Cuentas que nos gustaron. Escríbeles por DM para invitarlas.'],
   ['conversando', 'Conversando', 'Ya les escribimos. Esperando que digan que sí.'],
@@ -140,7 +156,7 @@ const PASOS = [
   ['publicado', 'Publicado', 'Entregaron el material. A los 7 días se anotan vistas y pedidos.'],
   ['resultado', 'Resultado', 'Colaboraciones cerradas: cuánto trajo cada una y si repetimos.']
 ];
-const IDX = {}, NOMBRE = { descartado: 'Descartados' };
+const IDX = {}, NOMBRE = { descartado: 'Descartados', prospecto: 'Prospectos' };
 PASOS.forEach((p, i) => { IDX[p[0]] = i; NOMBRE[p[0]] = p[1]; });
 const SIG = {
   mira: ['Mandarle el DM de invitación', 2], conversando: ['Insistir si no responde', 3], porenviar: ['Pedirle sus datos y mandarle el escudo', 1],
@@ -163,6 +179,7 @@ const pillDe = iso => { if (!iso) return 'pill'; const d = dif(iso); return d < 
 
 let K = leer('aureo-bandeja'), YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
 let C = [], PASO = 'porenviar', FICHA = null, HIST = false, NUMEROS = false, NUEVO = false, MSG = '', NV_ERR = '';
+let NOVA = null, DET = false;   // NOVA = «No va» abierto: { id, en: 'tarjeta' | 'ficha', texto, error }
 function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
@@ -174,8 +191,25 @@ async function api(accion, datos) {
   if (j.colabs) C = j.colabs;
   return j;
 }
+/* Mensajes propios (los trae el radar): mensaje = el primero, mensaje_2 = el de seguimiento. Se editan en la ficha. */
+const campoMsg = x => x.etapa === 'conversando' ? 'mensaje_2' : 'mensaje';
+const editores = () => [...document.querySelectorAll('#ficha textarea[data-msg]')];
+async function guardarMsg(el) {
+  const x = porId(el.dataset.id), k = el.dataset.msg; if (!x || el.value === (x[k] || '')) return;
+  x[k] = el.value;
+  try { await api('actualizar', { id: x.id, campos: { [k]: el.value }, sinLista: true }); }
+  catch (e) { if (e.message !== 'clave') avisar('No se pudo guardar el mensaje (' + e.message + ').'); }
+}
+/* Al repintar mientras alguien escribe: guarda lo escrito y deja el cursor donde estaba. */
+function foco() {
+  const a = document.activeElement; if (!a || !['msgTxt', 'msg2Txt', 'noVaTxt'].includes(a.id)) return () => { };
+  if (a.dataset.msg) guardarMsg(a);
+  const { id, selectionStart: i, selectionEnd: f } = a, de = a.dataset.id;
+  return () => { const n = document.getElementById(id); if (n && n !== a && n.dataset.id === de) { n.focus({ preventScroll: true }); n.setSelectionRange(i, f); } };
+}
 function avisar(t) { MSG = t; pintarMain(); }
 async function guardarCambio(x, campos, nota, tipo, despues) {
+  editores().forEach(t => { if (t.dataset.id === x.id) campos = Object.assign({ [t.dataset.msg]: t.value }, campos); });   // el mensaje recién editado viaja en el mismo guardado
   Object.assign(x, campos);  // se ve al tiro; después llega la lista desde Cloudflare
   if (despues) despues();
   pintar();
@@ -184,7 +218,7 @@ async function guardarCambio(x, campos, nota, tipo, despues) {
 }
 
 /* ---------- Acciones ---------- */
-const canalDe = x => ['mira', 'conversando', 'descartado'].includes(x.etapa) ? 'DM' : 'WhatsApp';
+const canalDe = x => ['prospecto', 'mira', 'conversando', 'descartado'].includes(x.etapa) ? 'DM' : 'WhatsApp';
 const faltanDe = x => [!x.whatsapp && 'WhatsApp', !x.gmail && 'Gmail', !x.direccion && 'dirección'].filter(Boolean);
 function avanzar(x) {
   const sig = PASOS[IDX[x.etapa] + 1][0];
@@ -193,6 +227,16 @@ function avanzar(x) {
   if (sig === 'publicado') { c.carpeta = 1; c.recibio = x.recibio || f2(hoyChile()); c.proxima_accion = 'Revisar sus clips y armar el anuncio'; }
   if (sig === 'resultado') c.reel = 1;
   guardarCambio(x, c, 'Pasó a «' + NOMBRE[sig] + '»', 'etapa', () => { PASO = sig; MSG = x.cuenta + ' pasó a «' + NOMBRE[sig] + '».'; });
+}
+function meGusta(x) {   // se queda en Prospectos para seguir revisando
+  guardarCambio(x, { etapa: 'mira', proxima_accion: SIG.mira[0], proxima_fecha: masDias(hoyChile(), SIG.mira[1]) }, 'Me gusta: pasó a «En la mira»', 'etapa',
+    () => { NOVA = null; MSG = x.cuenta + ' pasó a «En la mira», con su mensaje listo.'; });
+}
+function noVa(x) {
+  const motivo = NOVA.texto.trim();
+  if (!motivo) { NOVA.error = true; pintar(); return $('#noVaTxt').focus(); }
+  guardarCambio(x, { etapa: 'descartado', etapa_previa: 'prospecto', motivo, proxima_accion: '', proxima_fecha: '' }, 'No va: ' + motivo, 'etapa',
+    () => { NOVA = null; FICHA = null; MSG = x.cuenta + ' pasó a Descartados.'; });
 }
 function volver(x) {
   const ant = PASOS[IDX[x.etapa] - 1][0];
@@ -207,13 +251,14 @@ function descartar(x) {
   guardarCambio(x, { etapa: 'descartado', etapa_previa: x.etapa, motivo: 'Lo descartó ' + YO + ' el ' + f2(hoyChile()), proxima_fecha: '' }, 'Descartado', 'etapa', () => { FICHA = null; MSG = x.cuenta + ' pasó a Descartados.'; });
 }
 function recuperar(x) {
-  const e = x.etapa_previa || 'mira';
-  guardarCambio(x, { etapa: e, proxima_accion: SIG[e][0], proxima_fecha: masDias(hoyChile(), 1) }, 'Recuperado', 'etapa', () => { PASO = e; MSG = x.cuenta + ' volvió a «' + NOMBRE[e] + '».'; });
+  const e = x.etapa_previa || 'mira', pros = e === 'prospecto';
+  guardarCambio(x, { etapa: e, proxima_accion: pros ? '' : SIG[e][0], proxima_fecha: pros ? '' : masDias(hoyChile(), 1) }, 'Recuperado', 'etapa', () => { PASO = e; MSG = x.cuenta + ' volvió a «' + NOMBRE[e] + '».'; });
 }
 function mensaje(x) {
   const n = x.cuenta, eq = x.equipo || 'tu equipo';
+  if (['prospecto', 'mira', 'conversando'].includes(x.etapa) && x[campoMsg(x)]) return x[campoMsg(x)];
   switch (x.etapa) {
-    case 'mira': return 'Hola ' + n + ', ¿cómo estás? Somos Áureo, hacemos escudos armables pieza por pieza. Nos encanta lo que subes de ' + eq + ' y queríamos invitarte a una colaboración: te regalamos el escudo de tu equipo y lo armas en un Reel con nosotros. ¿Te tinca?';
+    case 'prospecto': case 'mira': return 'Hola ' + n + ', ¿cómo estás? Somos Áureo, hacemos escudos armables pieza por pieza. Nos encanta lo que subes de ' + eq + ' y queríamos invitarte a una colaboración: te regalamos el escudo de tu equipo y lo armas en un Reel con nosotros. ¿Te tinca?';
     case 'conversando': return 'Hola ' + n + ', te escribimos hace unos días por la colaboración con el escudo de ' + eq + '. ¿Lo alcanzaste a ver? Sin apuro, cuéntanos si te tinca.';
     case 'porenviar': return 'Hola ' + n + ', soy ' + YO + ' de Áureo. ¡Qué bueno que te sumas! Para mandarte el escudo, ¿me pasas tu dirección y tu Gmail? Con el Gmail te compartimos tu carpeta de Drive para subir el material.';
     case 'grabando': return x.recibio ? 'Hola ' + n + ', ¿cómo va el armado? Si tienes dudas con las tomas o con la frase del precio, aquí estamos.' : 'Hola ' + n + ', tu escudo ya va en camino' + (x.seguimiento ? '. El seguimiento es ' + x.seguimiento : '') + '. ¿Nos avisas cuando te llegue?';
@@ -222,17 +267,34 @@ function mensaje(x) {
     default: return '';
   }
 }
+const linkOk = u => /^https:\/\//i.test(u || '') ? u : '';
+function perfilDe(x) {
+  if (x.ficha && linkOk(x.ficha.url)) return x.ficha.url;
+  const u = (x.cuenta || '').replace(/^@/, '');
+  return /tiktok/i.test(x.red || '') ? 'https://www.tiktok.com/@' + u : /youtube/i.test(x.red || '') ? 'https://www.youtube.com/@' + u : 'https://www.instagram.com/' + u + '/';
+}
+async function alPortapapeles(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) { }
+  const t = document.createElement('textarea'); t.value = texto; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();   // si el navegador no da permiso
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) { }
+  t.remove(); return ok;
+}
+async function copiar(b) {
+  const t = $('#msgTxt'), ok = await alPortapapeles(t.value);
+  if (!ok) { t.focus(); t.select(); }   // queda seleccionado para copiarlo a mano
+  b.textContent = ok ? 'Copiado ✓' : 'No se pudo: cópialo a mano';
+  setTimeout(() => { b.textContent = 'Copiar mensaje'; }, 2500);
+}
 async function escribir(x) {
+  editores().forEach(t => { if (t.dataset.id === x.id) x[t.dataset.msg] = t.value; });
   const texto = mensaje(x), canal = canalDe(x);
   if (canal === 'WhatsApp' && x.whatsapp) {
     let d = String(x.whatsapp).replace(/\D/g, '');
     if (d.length === 9) d = '56' + d;
     window.open('https://wa.me/' + d + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
   } else {
-    try { await navigator.clipboard.writeText(texto); } catch (e) { }
-    const u = (x.cuenta || '').replace(/^@/, '');
-    const perfil = /tiktok/i.test(x.red || '') ? 'https://www.tiktok.com/@' + u : /youtube/i.test(x.red || '') ? 'https://www.youtube.com/@' + u : 'https://www.instagram.com/' + u + '/';
-    window.open(perfil, '_blank', 'noopener');
+    await alPortapapeles(texto);
+    window.open(perfilDe(x), '_blank', 'noopener');
   }
   hable(x, 'Le escribió por ' + canal);
   if (canal !== 'WhatsApp' || !x.whatsapp) MSG = 'Copié el mensaje: pégalo en el ' + (canal === 'DM' ? 'DM' : 'chat') + '. Te vuelvo a avisar en unos días.';
@@ -259,16 +321,61 @@ function checksDe(x) {
 }
 const statsDe = x => `<div class="stats"><div><b>${x.pedidos || 0}</b><span>pedidos</span></div><div><b>${clp(x.monto)}</b><span>en ventas</span></div><div><b>${esc(x.vistas || '—')}</b><span>vistas</span></div></div>`;
 function infoDe(x) {
-  if (x.etapa === 'mira') return [x.red, x.seguidores && x.seguidores + ' seguidores', x.notas].filter(Boolean).join(' · ');
+  if (x.etapa === 'mira') return [x.red, x.seguidores && x.seguidores + ' seguidores', x.notas || porQue(x)].filter(Boolean).join(' · ');
   if (x.etapa === 'conversando') return 'DM enviado el ' + (x.dm_el || '—');
   if (x.etapa === 'descartado') return x.motivo || '';
   return '';
 }
+/* ---------- Prospectos (radar de influencers) ---------- */
+const arr = v => Array.isArray(v) ? v : [];
+const fichaDe = x => x.ficha || {};
+const porQue = x => (fichaDe(x).producto || {}).por_que || '';
+const FILTRO = { publica_y_activa: 'que la cuenta esté activa', de_chile: 'que sea de Chile', persona_no_tienda: 'que no sea una tienda', mayor_de_edad: 'que sea mayor de edad', sin_riesgo_grave: 'que no tenga riesgos graves' };
+function avisosDe(x) {
+  const f = fichaDe(x), det = f.puntaje_detalle || {};
+  return [...new Set(arr(det.avisos).concat(arr(f.avisos)).map(String))].filter(a => a !== 'sin confirmar: no_esta_en_bandeja')   // si está aquí, ya se revisó
+    .map(a => { const m = a.match(/^sin confirmar: (\w+)$/); return m ? 'Falta confirmar ' + (FILTRO[m[1]] || m[1]) : a; });
+}
+function indicadoresDe(x) {
+  const f = fichaDe(x), i = f.indicadores || {}, d = f.puntaje_detalle || {}, hay = v => v !== null && v !== undefined && v !== '';
+  const dato = (v, t) => hay(v) ? t(v) : 'Sin dato';
+  const CARA = { habla: 'Aparece y habla', video_sin_cara: 'Hace video sin mostrarse', solo_fotos: 'Solo fotos' };
+  const COL = { alguna: 'Ya hizo alguna', ninguna: 'Ninguna', mayoria_publicidad: 'Casi todo es publicidad' };
+  const filas = [
+    ['Habla del tema', dato(i.afinidad_publicaciones_de_12, v => v + ' de sus últimas 12')],
+    ['Interacción', dato(i.interaccion_pct, v => String(v).replace('.', ',') + ' %')],
+    ['Video', dato(i.cara_y_video, v => CARA[v] || v)],
+    ['Colaboraciones', dato(i.colaboraciones, v => COL[v] || v)],
+    ['Señal de Chile', dato((f.filtros || {}).senal_chile, v => v)]
+  ];
+  if (hay(d.puntos) && hay(d.posibles)) filas.unshift(['Puntaje', d.puntos + ' de ' + d.posibles + ' puntos medidos']);
+  if (f.encontrado_por) filas.push(['Se encontró por', f.encontrado_por]);
+  if (/^\d{4}-\d{2}-\d{2}/.test(f.leido_el || '')) filas.push(['Leído el', f2(f.leido_el)]);
+  return `<dl class="datos">${filas.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`;
+}
+const linksDe = x => `<div class="f-links"><a href="${esc(perfilDe(x))}" target="_blank" rel="noopener noreferrer">Ver su perfil ↗</a>${arr(fichaDe(x).prueba).filter(p => p && linkOk(p.url)).map(p => `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Prueba: ${esc(p.que || 'ver publicación')} ↗</a>`).join('')}</div>`;
+const editorMsg = (x, k, id, t) => `<textarea class="msg" id="${id}" data-msg="${k}" data-id="${esc(x.id)}" maxlength="1500" aria-label="${t}">${esc(x[k] || '')}</textarea>`;
+function formNoVa(x, en) {
+  if (!NOVA || NOVA.id !== x.id || NOVA.en !== en) return '';
+  return `<div class="grupo"><label class="c">¿Por qué no va?<input id="noVaTxt" data-id="${esc(x.id)}" maxlength="200" value="${esc(NOVA.texto)}" placeholder="Muy pocos videos, no calza con la marca…" autocomplete="off"></label>
+    ${NOVA.error ? '<p class="error">Escribe el motivo: con eso el radar aprende.</p>' : ''}
+    <div class="botones"><button class="b2" id="noVaX">Cancelar</button><button class="b1 negro" id="noVaOk">Guardar</button></div></div>`;
+}
+const botonesPros = (x, en) => formNoVa(x, en) || `<div class="botones"><button class="b2" data-nova="${esc(x.id)}" data-en="${en}">No va</button><button class="b1" data-megusta="${esc(x.id)}">Me gusta →</button></div>`;
+function tarjetaPros(x) {
+  return `<article class="tarjeta">
+    <button class="quien" data-abrir="${esc(x.id)}"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><span class="tx"><b>${esc(x.cuenta)}</b><small>${esc([x.red, x.seguidores && x.seguidores + ' seguidores'].filter(Boolean).join(' · '))}</small></span>${x.puntaje == null ? '' : `<span class="pill">${esc(x.puntaje)} puntos</span>`}</button>
+    <div><p class="prox">${esc(x.producto || 'Sin producto propuesto')}</p><p class="info dos-l">${esc(porQue(x))}</p></div>
+    <button class="link" data-abrir="${esc(x.id)}">Ver mensaje y prueba</button>
+    ${botonesPros(x, 'tarjeta')}
+  </article>`;
+}
 function tarjeta(x) {
+  if (x.etapa === 'prospecto') return tarjetaPros(x);
   const esDesc = x.etapa === 'descartado', bloq = x.etapa === 'porenviar' && faltanDe(x).length > 0;
   const tarde = x.proxima_fecha && dif(x.proxima_fecha) < 0, checks = checksDe(x), info = infoDe(x);
   return `<article class="tarjeta${tarde ? ' tarde' : ''}">
-    <button class="quien" data-abrir="${x.id}"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><span class="tx"><b>${esc(x.cuenta)}</b><small>${esc(x.equipo || 'Sin equipo')}</small></span><span class="${esDesc ? 'pill' : pillDe(x.proxima_fecha)}">${esDesc ? 'Descartado' : esc(cuandoDe(x.proxima_fecha))}</span></button>
+    <button class="quien" data-abrir="${x.id}"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><span class="tx"><b>${esc(x.cuenta)}</b><small>${esc(x.equipo || fichaDe(x).fandom || 'Sin equipo')}</small></span><span class="${esDesc ? 'pill' : pillDe(x.proxima_fecha)}">${esDesc ? 'Descartado' : esc(cuandoDe(x.proxima_fecha))}</span></button>
     ${esDesc ? '' : `<p class="prox">${esc(x.proxima_accion || '')}</p>`}
     ${checks.length ? `<div class="checks">${checks.join('')}</div>` : ''}
     ${info ? `<p class="info">${esc(info)}</p>` : ''}
@@ -278,10 +385,11 @@ function tarjeta(x) {
   </article>`;
 }
 function pintarMain() {
-  const esDesc = PASO === 'descartado';
-  const lista = C.filter(x => x.etapa === PASO).sort((a, b) => (a.proxima_fecha || '9') < (b.proxima_fecha || '9') ? -1 : 1);
-  const activos = C.filter(x => x.etapa !== 'descartado');
-  const nDesc = C.length - activos.length;
+  const reenfocar = foco();
+  const esDesc = PASO === 'descartado', esPros = PASO === 'prospecto';
+  const lista = C.filter(x => x.etapa === PASO).sort((a, b) => esPros ? (b.puntaje || 0) - (a.puntaje || 0) : (a.proxima_fecha || '9') < (b.proxima_fecha || '9') ? -1 : 1);
+  const activos = C.filter(x => x.etapa in IDX);
+  const nDesc = C.filter(x => x.etapa === 'descartado').length, nPros = C.filter(x => x.etapa === 'prospecto').length;
   const numeros = [
     [activos.filter(x => x.proxima_fecha && dif(x.proxima_fecha) <= 0).length, 'para hoy en todos los pasos'],
     [activos.filter(x => IDX[x.etapa] >= 1 && IDX[x.etapa] <= 4).length, 'colaboraciones en curso'],
@@ -302,36 +410,51 @@ function pintarMain() {
     </div>` : `<button class="agregar" id="nvAbrir"><span class="mas">+</span><b>Agregar creador</b><small>Lo viste en redes y te gustó</small></button>`) + tarjetas;
   }
   $('#principal').innerHTML = `
-    <div class="cab"><div><h2>${esDesc ? 'Descartados' : NOMBRE[PASO]}</h2><p>${esDesc ? 'Los que no resultaron. Se pueden recuperar.' : PASOS[IDX[PASO]][2]}</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip${NUMEROS ? ' on' : ''}" id="numerosBtn" aria-expanded="${NUMEROS}">Números</button><button class="chip${esDesc ? ' on' : ''}" id="descBtn">Descartados · ${nDesc}</button></div></div>
+    <div class="cab"><div><h2>${NOMBRE[PASO]}</h2><p>${esDesc ? 'Los que no resultaron. Se pueden recuperar.' : esPros ? 'Los que encontró el radar, de mejor a peor puntaje. Elige quién pasa a «En la mira».' : PASOS[IDX[PASO]][2]}</p></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip${esPros ? ' on' : nPros ? ' oro' : ''}" id="prosBtn">Prospectos · ${nPros}</button><button class="chip${NUMEROS ? ' on' : ''}" id="numerosBtn" aria-expanded="${NUMEROS}">Números</button><button class="chip${esDesc ? ' on' : ''}" id="descBtn">Descartados · ${nDesc}</button></div></div>
     ${NUMEROS ? `<div class="numeros">${numeros.map(n => `<div><b>${esc(n[0])}</b><span>${n[1]}</span></div>`).join('')}</div>` : ''}
     ${MSG ? `<div id="aviso" role="status"><span>${esc(MSG)}</span><button id="avisoX" aria-label="Cerrar aviso">✕</button></div>` : ''}
-    <section class="grilla" aria-label="${esDesc ? 'Descartados' : NOMBRE[PASO]}">${tarjetas || '<p class="vacio">Nadie en este paso por ahora.</p>'}</section>`;
+    <section class="grilla" aria-label="${NOMBRE[PASO]}">${tarjetas || `<p class="vacio">${esPros ? 'No hay prospectos por revisar.' : 'Nadie en este paso por ahora.'}</p>`}</section>`;
+  reenfocar();
 }
 function pintarFicha() {
-  const x = FICHA && C.find(c => c.id === FICHA);
+  const x = FICHA && C.find(c => c.id === FICHA), reenfocar = foco();
   $('#capaFicha').classList.toggle('oculto', !x);
-  if (!x) return;
+  if (!x) { $('#ficha').innerHTML = ''; return; }
+  const esPros = x.etapa === 'prospecto', delRadar = !!x.ficha, propio = !!x[campoMsg(x)];
   const esDesc = x.etapa === 'descartado', i = IDX[x.etapa], faltan = faltanDe(x), bloq = x.etapa === 'porenviar' && faltan.length > 0;
   const campo = (k, t, ph, extra) => `<label class="c">${t}<input data-campo="${k}" value="${esc(x[k] || '')}" placeholder="${ph}" ${extra || ''}></label>`;
   const marca = (k, t) => `<label class="marca"><input type="checkbox" data-marca="${k}" ${x[k] ? 'checked' : ''}>${t}</label>`;
   const hist = (x.hist || []).map(h => `<span>${esc(f2(h[0]))}</span><span>${esc(h[1])}</span><span>${esc(h[2])}</span>`).join('');
   $('#ficha').innerHTML = `
     <div class="f-cab"><span class="ini" aria-hidden="true">${esc(iniciales(x.cuenta))}</span><div style="flex:1;min-width:0"><b>${esc(x.cuenta)}</b><small>${esc([x.equipo, x.red, x.seguidores && x.seguidores + ' seguidores'].filter(Boolean).join(' · '))}</small></div><button class="cerrar" id="fichaX" aria-label="Cerrar">✕</button></div>
-    <div class="prog" role="img" aria-label="${esDesc ? 'Descartado' : 'Paso ' + (i + 1) + ' de 6: ' + NOMBRE[x.etapa]}">${PASOS.map((p, k) => `<div class="${esDesc ? '' : k < i ? 'hecho' : k === i ? 'aqui' : ''}"><i></i><span>${p[1]}</span></div>`).join('')}</div>
-    ${esDesc ? `<p class="msg">${esc(x.motivo || 'Descartado')}</p>` : `<div class="grupo">
+    ${esPros ? `<div class="grupo">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.producto || 'Sin producto propuesto')}</b>${x.puntaje == null ? '' : `<span class="pill">${esc(x.puntaje)} puntos</span>`}</div>
+      ${porQue(x) ? `<p class="info">${esc(porQue(x))}</p>` : ''}
+      ${linksDe(x)}
+      ${avisosDe(x).map(a => `<p class="error">${esc(a)}</p>`).join('')}
+    </div>
+    <div class="grupo"><div class="titulo">PRIMER MENSAJE</div>${editorMsg(x, 'mensaje', 'msgTxt', 'Primer mensaje')}
+      <button class="b1 negro" id="copiarBtn" style="flex:none">Copiar mensaje</button></div>
+    ` : `<div class="prog" role="img" aria-label="${esDesc ? 'Descartado' : 'Paso ' + (i + 1) + ' de 6: ' + NOMBRE[x.etapa]}">${PASOS.map((p, k) => `<div class="${esDesc ? '' : k < i ? 'hecho' : k === i ? 'aqui' : ''}"><i></i><span>${p[1]}</span></div>`).join('')}</div>`}
+    ${esPros ? '' : esDesc ? `<p class="msg">${esc(x.motivo || 'Descartado')}</p>` : `<div class="grupo">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${esc(x.proxima_accion || '')}</b><span class="${pillDe(x.proxima_fecha)}">${esc(cuandoDe(x.proxima_fecha))}</span></div>
-      <p class="msg">${esc(mensaje(x))}</p>
+      ${propio && ['mira', 'conversando'].includes(x.etapa) ? editorMsg(x, campoMsg(x), 'msgTxt', 'Mensaje') : `<p class="msg">${esc(mensaje(x))}</p>`}
       ${canalDe(x) === 'WhatsApp' && !x.whatsapp ? '<p class="error">Falta su WhatsApp: por ahora el mensaje se copia para mandarlo por DM.</p>' : ''}
       <div style="display:flex;gap:8px"><button class="b1 negro" id="escribirBtn" style="flex:1">${canalDe(x) === 'WhatsApp' && x.whatsapp ? 'Abrir WhatsApp' : 'Copiar y abrir su perfil'}</button><button class="b2" id="hableBtn">Le hablé hoy</button></div>
     </div>`}
-    <div class="grupo"><div class="titulo">SUS DATOS</div>
+    ${delRadar ? `<details id="detRadar" ${DET ? 'open' : ''}><summary>${esPros ? 'Indicadores y mensaje de seguimiento' : 'Lo que encontró el radar'}</summary><div class="grupo">
+      ${esPros ? '' : linksDe(x) + avisosDe(x).map(a => `<p class="error">${esc(a)}</p>`).join('')}
+      ${indicadoresDe(x)}
+      ${esPros ? `<div class="titulo">SI NO RESPONDE</div>${editorMsg(x, 'mensaje_2', 'msg2Txt', 'Mensaje de seguimiento')}` : ''}
+    </div></details>` : ''}
+    ${esPros ? '' : `<div class="grupo"><div class="titulo">SUS DATOS</div>
       ${campo('whatsapp', 'WhatsApp', '9 1234 5678', 'inputmode="tel"')}
       ${campo('gmail', 'Gmail (para su carpeta de Drive)', 'nombre@gmail.com', 'inputmode="email"')}
       ${campo('direccion', 'Dirección', 'Calle 123, comuna, región')}
       <div class="dos">${campo('equipo', 'Equipo', 'Everton')}${campo('seguidores', 'Seguidores', '12.000')}</div>
       ${campo('notas', 'Notas', 'Lo que haya que recordar')}
-    </div>
+    </div>`}
     ${i >= 2 && !esDesc ? `<div class="grupo"><div class="titulo">EL ENVÍO</div>
       ${campo('producto', 'Qué le mandamos', 'Escudo de su equipo')}
       ${campo('seguimiento', 'Seguimiento (Blue o Paket)', 'Blue · 99 1234 5678')}
@@ -344,25 +467,33 @@ function pintarFicha() {
     </div>` : ''}
     <div><button class="link" id="histBtn" aria-expanded="${HIST}">Historial · ${(x.hist || []).length}</button>${HIST ? `<div class="hist">${hist}</div>` : ''}</div>
     <div class="pie">
+      ${esPros ? botonesPros(x, 'ficha') : ''}
       ${!esDesc && ACCION[x.etapa] ? `<button class="avanzar" id="avanzarBtn" ${bloq ? 'disabled' : ''}>${ACCION[x.etapa]}</button>${bloq ? `<p class="error" style="text-align:center">Falta: ${faltan.join(', ')}</p>` : ''}` : ''}
       ${esDesc ? `<button class="avanzar" id="recuperarBtn">Recuperar</button>` : ''}
-      <div class="links">${!esDesc && i > 0 ? `<button class="link" id="volverBtn">← Volver a «${NOMBRE[PASOS[i - 1][0]]}»</button>` : ''}${esDesc ? '' : '<button class="link rojo" id="descartarBtn">Descartar</button>'}</div>
+      <div class="links">${!esDesc && i > 0 ? `<button class="link" id="volverBtn">← Volver a «${NOMBRE[PASOS[i - 1][0]]}»</button>` : ''}${esDesc || esPros ? '' : '<button class="link rojo" id="descartarBtn">Descartar</button>'}</div>
     </div>`;
+  reenfocar();
 }
 
 /* ---------- Eventos ---------- */
 const porId = id => C.find(x => x.id === id);
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
-  if (b.dataset.paso) { PASO = b.dataset.paso; MSG = ''; NUEVO = false; return pintar(); }
-  if (b.dataset.abrir) { FICHA = b.dataset.abrir; HIST = false; return pintarFicha(); }
+  if (b.dataset.paso) { PASO = b.dataset.paso; MSG = ''; NUEVO = false; NOVA = null; return pintar(); }
+  if (b.dataset.abrir) { FICHA = b.dataset.abrir; HIST = DET = false; NOVA = null; return pintar(); }
+  if (b.dataset.megusta) return meGusta(porId(b.dataset.megusta));
+  if (b.dataset.nova) { NOVA = { id: b.dataset.nova, en: b.dataset.en, texto: '' }; pintar(); $('#noVaTxt').focus(); return $('#noVaOk').scrollIntoView({ block: 'nearest' }); }
   if (b.dataset.avanzar) return avanzar(porId(b.dataset.avanzar));
   if (b.dataset.recuperar) return recuperar(porId(b.dataset.recuperar));
   const x = FICHA && porId(FICHA);
   switch (b.id) {
     case 'yo': YO = YO === 'Javi' ? 'Caro' : 'Javi'; guardar('aureo-yo', YO); return pintar();
     case 'numerosBtn': NUMEROS = !NUMEROS; return pintarMain();
-    case 'descBtn': PASO = PASO === 'descartado' ? 'mira' : 'descartado'; return pintar();
+    case 'descBtn': PASO = PASO === 'descartado' ? 'mira' : 'descartado'; NOVA = null; return pintar();
+    case 'prosBtn': PASO = PASO === 'prospecto' ? 'mira' : 'prospecto'; NOVA = null; MSG = ''; return pintar();
+    case 'noVaX': NOVA = null; return pintar();
+    case 'noVaOk': return noVa(porId(NOVA.id));
+    case 'copiarBtn': return copiar(b);
     case 'avisoX': MSG = ''; return pintarMain();
     case 'nvAbrir': NUEVO = true; NV_ERR = ''; pintarMain(); return $('#nvCta').focus();
     case 'nvCancelar': NUEVO = false; return pintarMain();
@@ -378,6 +509,9 @@ document.addEventListener('click', ev => {
     case 'entrarBtn': return entrar();
   }
 });
+document.addEventListener('input', ev => { if (ev.target.id === 'noVaTxt' && NOVA) NOVA.texto = ev.target.value; });
+document.addEventListener('focusout', ev => { if (ev.target.dataset.msg) guardarMsg(ev.target); });
+document.addEventListener('toggle', ev => { if (ev.target.id === 'detRadar' && ev.target.isConnected) DET = ev.target.open; }, true);
 // Datos de la ficha: se guardan al salir del campo (sin repintar la ficha, para no perder dónde estás escribiendo).
 document.addEventListener('change', async ev => {
   const x = FICHA && porId(FICHA); if (!x) return;
@@ -391,7 +525,7 @@ document.addEventListener('change', async ev => {
   try { await api('actualizar', { id: x.id, campos: { [k]: v }, sinLista: true }); }
   catch (e) { if (e.message !== 'clave') avisar('No se pudo guardar ' + k + '. Revisa la conexión.'); }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FICHA) { FICHA = null; pintarFicha(); } if (ev.key === 'Enter' && ev.target.id === 'clave') entrar(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FICHA) { FICHA = null; pintarFicha(); } if (ev.key === 'Enter' && ev.target.id === 'clave') entrar(); if (ev.key === 'Enter' && ev.target.id === 'noVaTxt') noVa(porId(NOVA.id)); });
 
 async function crear() {
   const cuenta = $('#nvCta').value.trim();

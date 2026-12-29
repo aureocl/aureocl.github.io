@@ -50,12 +50,17 @@ CREATE TABLE IF NOT EXISTS creadores (
 CREATE TABLE IF NOT EXISTS colaboraciones (
   id TEXT PRIMARY KEY,                 -- CO-001… (un creador puede tener varias)
   creador_id TEXT NOT NULL REFERENCES creadores(id),
-  etapa TEXT NOT NULL DEFAULT 'mira',  -- mira | conversando | porenviar | grabando | publicado | resultado | descartado
+  etapa TEXT NOT NULL DEFAULT 'mira',  -- prospecto | mira | conversando | porenviar | grabando | publicado | resultado | descartado
   etapa_previa TEXT, proxima_accion TEXT, proxima_fecha TEXT,   -- 'AAAA-MM-DD': con esto sale lo atrasado
   responsable TEXT, producto TEXT, valor INTEGER DEFAULT 0,
   dm_el TEXT, seguimiento TEXT, pedido_id TEXT, recibio TEXT, carpeta INTEGER DEFAULT 0, reel INTEGER DEFAULT 0,
   vistas TEXT, pedidos INTEGER, monto INTEGER, repetir TEXT, motivo TEXT,
-  creado TEXT NOT NULL, actualizado TEXT NOT NULL
+  creado TEXT NOT NULL, actualizado TEXT NOT NULL,
+  -- Radar de influencers (29-dic-2026). En la base que ya existía, el Worker agrega estas columnas solo la primera vez (agregarColumnasColab).
+  mensaje TEXT, mensaje_2 TEXT,        -- primer mensaje y el de seguimiento («seguimiento», arriba, es el N° de envío)
+  puntaje INTEGER,                     -- 0 a 100
+  ficha TEXT,                          -- JSON: indicadores, prueba y avisos
+  origen TEXT, semana TEXT             -- radar | a mano (NULL = anterior al radar) · 'AAAA-MM-DD'
 );
 CREATE INDEX IF NOT EXISTS colaboraciones_etapa ON colaboraciones(etapa);
 CREATE TABLE IF NOT EXISTS colab_cambios (

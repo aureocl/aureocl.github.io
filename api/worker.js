@@ -13,6 +13,7 @@
      POST /api/visitas  → lo que muestra la pestaña Visitas de la bandeja. Pide la clave de la bandeja: se compara su huella SHA-256,
                           guardada en la tabla config de D1 (la clave nunca está en el código).
      POST /api/colabs   → pestaña Colaboraciones de la bandeja (listar · crear · actualizar). Pide la clave de la bandeja.
+                          Desde el 29-dic-2026 también los prospectos del radar de influencers (los carga cargar_prospectos.py, repo Aureo).
      POST /api/gastos   → pestaña Gastos de la bandeja (15-dic-2026): anotar, editar, fotos de boletas. Pide la clave de la bandeja.
      POST /api/recetario → espejo de los recetarios (21-dic-2026): leer · guardarEspejo. Pide la clave de la bandeja. Lo carga
                           grillas-equipos/_planilla/espejo/espejo.py (repo Aureo). Las planillas siguen mandando.
@@ -461,12 +462,49 @@ async function espejo(req, env, cors) {
 
 /* ---------- Colaboraciones con creadores (1-dic-2026): bandeja/colaboraciones.html ----------
    Una sola ruta con «accion»: listar · crear · actualizar. Todo pide la clave de la bandeja.
-   Solo se pueden escribir las columnas de estas listas (nada más llega a la base). */
-const ETAPAS_C = ['mira', 'conversando', 'porenviar', 'grabando', 'publicado', 'resultado', 'descartado'];
+   Solo se pueden escribir las columnas de estas listas (nada más llega a la base).
+   Prospectos (29-dic-2026): etapa «prospecto», antes de «En la mira». El radar deja candidatos con puntaje, mensaje propio y su ficha. */
+const ETAPAS_C = ['prospecto', 'mira', 'conversando', 'porenviar', 'grabando', 'publicado', 'resultado', 'descartado'];
 const CAMPOS_CR = { cuenta: 60, red: 20, seguidores: 20, equipo: 60, whatsapp: 30, gmail: 120, direccion: 200, notas: 500 };
 const CAMPOS_CO = { etapa: 20, etapa_previa: 20, proxima_accion: 120, proxima_fecha: 10, responsable: 20, producto: 120, valor: 'n',
   dm_el: 20, seguimiento: 120, pedido_id: 30, recibio: 20, carpeta: 'b', reel: 'b', vistas: 20, pedidos: 'n', monto: 'n', repetir: 60, motivo: 200 };
+/* Campos del radar. mensaje_2 = el de seguimiento («seguimiento» ya es el N° de envío). Lo que no calza se rechaza, no se recorta:
+   un mensaje cortado se enviaría a medias y una ficha cortada no se puede leer. */
+const CAMPOS_RADAR = ['mensaje', 'mensaje_2', 'puntaje', 'ficha', 'origen', 'semana'];
+const COLUMNAS_RADAR = { mensaje: 'TEXT', mensaje_2: 'TEXT', puntaje: 'INTEGER', ficha: 'TEXT', origen: 'TEXT', semana: 'TEXT' };
+const MAX_MENSAJE = 1500, MAX_FICHA = 12000;
 const FECHA_C = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Limpia un campo del radar. Devuelve [valor, error]; vacío = null. */
+function campoRadar(k, v) {
+  if (v == null || v === '') return [null, null];
+  if (k === 'mensaje' || k === 'mensaje_2') {   // conserva los saltos de línea (txt() los quita)
+    const t = String(v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim();
+    return t.length > MAX_MENSAJE ? [null, k + ' muy largo (máximo ' + MAX_MENSAJE + ')'] : [t || null, null];
+  }
+  if (k === 'puntaje') return Number.isInteger(v) && v >= 0 && v <= 100 ? [v, null] : [null, 'puntaje'];
+  if (k === 'ficha') {
+    if (typeof v !== 'object' || Array.isArray(v)) return [null, 'ficha'];
+    const t = JSON.stringify(v);
+    return t.length > MAX_FICHA ? [null, 'ficha muy larga (máximo ' + MAX_FICHA + ')'] : [t, null];
+  }
+  if (k === 'origen') return ['radar', 'a mano'].includes(v) ? [v, null] : [null, 'origen'];
+  return FECHA_C.test(String(v)) ? [String(v), null] : [null, 'semana'];
+}
+
+/* La tabla ya existe en producción: la primera vez se le agregan las columnas que falten. Las filas de antes quedan en NULL. */
+let columnasColab = false;
+async function agregarColumnasColab(env) {
+  if (columnasColab) return;
+  const { results } = await env.DB.prepare('PRAGMA table_info(colaboraciones)').all();
+  const hay = new Set(results.map(c => c.name));
+  for (const [c, tipo] of Object.entries(COLUMNAS_RADAR)) {
+    if (hay.has(c)) continue;
+    try { await env.DB.prepare(`ALTER TABLE colaboraciones ADD COLUMN ${c} ${tipo}`).run(); }
+    catch (e) { if (!/duplicate column/i.test(String(e && e.message))) throw e; }   // otra visita la agregó justo antes
+  }
+  columnasColab = true;
+}
 
 async function colabs(req, env, cors) {
   const cuerpo = await req.text();
@@ -476,6 +514,7 @@ async function colabs(req, env, cors) {
   const quien = ['Javi', 'Caro'].includes(p.quien) ? p.quien : 'equipo';
   const ahora = ahoraChile();
   const mal = e => json({ ok: false, error: e }, 400, cors);
+  await agregarColumnasColab(env);
 
   if (p.accion === 'listar') return json({ ok: true, colabs: await listarColabs(env) }, 200, cors);
 
@@ -483,20 +522,33 @@ async function colabs(req, env, cors) {
     const cuenta = '@' + txt(p.cuenta, 60).replace(/^@+/, '').replace(/\s+/g, '');
     if (cuenta.length < 2) return mal('falta la cuenta');
     const fecha = FECHA_C.test(String(p.proxima_fecha)) ? p.proxima_fecha : null;
+    const pros = p.etapa === 'prospecto', radar = {};
+    for (const k of CAMPOS_RADAR) { const [v, e] = campoRadar(k, p[k]); if (e) return mal(e); radar[k] = v; }
+    if (!radar.origen) radar.origen = pros ? 'radar' : 'a mano';
+    if (!radar.mensaje_2 && p.ficha && p.ficha.seguimiento) {   // el radar trae el de seguimiento dentro de la ficha
+      const [v, e] = campoRadar('mensaje_2', p.ficha.seguimiento); if (e) return mal(e); radar.mensaje_2 = v;
+    }
     const sig = async (tabla, pre) => {
       const f = await env.DB.prepare(`SELECT id FROM ${tabla} ORDER BY id DESC LIMIT 1`).first();
       return pre + String((f ? parseInt(f.id.slice(3), 10) : 0) + 1).padStart(3, '0');
     };
     const st = [];
     const ya = await env.DB.prepare('SELECT id FROM creadores WHERE lower(cuenta) = lower(?)').bind(cuenta).first();
+    if (ya && pros) {   // un prospecto nunca se repite: ni si está en el embudo ni si ya se descartó
+      const co = await env.DB.prepare('SELECT id, etapa FROM colaboraciones WHERE creador_id = ? ORDER BY id DESC LIMIT 1').bind(ya.id).first();
+      return json({ ok: false, ya_estaba: true, id: co ? co.id : null, etapa: co ? co.etapa : null,
+        error: cuenta + ' ya está en la bandeja' + (co ? ' (' + co.etapa + ')' : '') }, 409, cors);
+    }
     const crId = ya ? ya.id : await sig('creadores', 'CR-');
     if (!ya) st.push(env.DB.prepare('INSERT INTO creadores (id, cuenta, red, seguidores, equipo, notas, creado, creado_por) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(crId, cuenta, txt(p.red, 20) || null, txt(p.seguidores, 20) || null, txt(p.equipo, 60) || null, txt(p.notas, 500) || null, ahora, quien));
     const coId = await sig('colaboraciones', 'CO-');
-    st.push(env.DB.prepare(`INSERT INTO colaboraciones (id, creador_id, etapa, proxima_accion, proxima_fecha, responsable, creado, actualizado)
-        VALUES (?, ?, 'mira', ?, ?, ?, ?, ?)`).bind(coId, crId, txt(p.proxima_accion, 120) || null, fecha, quien, ahora, ahora));
+    st.push(env.DB.prepare(`INSERT INTO colaboraciones (id, creador_id, etapa, proxima_accion, proxima_fecha, responsable, creado, actualizado, producto, ${CAMPOS_RADAR.join(', ')})
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ${CAMPOS_RADAR.map(() => '?').join(', ')})`)
+      .bind(coId, crId, pros ? 'prospecto' : 'mira', txt(p.proxima_accion, 120) || null, fecha, quien, ahora, ahora,
+        txt(p.producto, CAMPOS_CO.producto) || null, ...CAMPOS_RADAR.map(k => radar[k])));
     st.push(env.DB.prepare('INSERT INTO colab_cambios (colab_id, cuando, quien, accion, detalle) VALUES (?, ?, ?, ?, ?)')
-      .bind(coId, ahora, quien, 'creado', ya ? 'Nueva colaboración (ya estaba como creador)' : 'Lo agregó a «En la mira»'));
+      .bind(coId, ahora, quien, 'creado', pros ? 'Quedó en «Prospectos»' : ya ? 'Nueva colaboración (ya estaba como creador)' : 'Lo agregó a «En la mira»'));
     await env.DB.batch(st);
     return json({ ok: true, id: coId, colabs: await listarColabs(env) }, 200, cors);
   }
@@ -511,6 +563,9 @@ async function colabs(req, env, cors) {
         let val = t === 'n' ? (v === null || v === '' ? null : num(v)) : t === 'b' ? (v ? 1 : 0) : (txt(v, t) || null);
         if ((k === 'etapa' || k === 'etapa_previa') && val && !ETAPAS_C.includes(val)) return mal('etapa');
         if (k === 'proxima_fecha' && val && !FECHA_C.test(val)) return mal('fecha');
+        setCo.push(k + ' = ?'); valCo.push(val);
+      } else if (CAMPOS_RADAR.includes(k)) {
+        const [val, e] = campoRadar(k, v); if (e) return mal(e);
         setCo.push(k + ' = ?'); valCo.push(val);
       } else if (Object.prototype.hasOwnProperty.call(CAMPOS_CR, k)) {
         setCr.push(k + ' = ?'); valCr.push(txt(v, CAMPOS_CR[k]) || null);
@@ -533,7 +588,8 @@ async function listarColabs(env) {
   const { results: ca } = await env.DB.prepare('SELECT colab_id, cuando, quien, detalle FROM colab_cambios ORDER BY id DESC LIMIT 10000').all();
   const h = {};
   ca.forEach(x => { (h[x.colab_id] = h[x.colab_id] || []).push([x.cuando, x.quien || '', x.detalle || '']); });
-  return results.map(r => Object.assign(r, { hist: h[r.id] || [] }));
+  const abrir = t => { try { return t ? JSON.parse(t) : null; } catch (e) { return null; } };
+  return results.map(r => Object.assign(r, { ficha: abrir(r.ficha), hist: h[r.id] || [] }));
 }
 
 /* ---------- Gastos (15-dic-2026): bandeja/gastos.html ----------
