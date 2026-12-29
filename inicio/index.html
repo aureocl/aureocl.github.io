@@ -376,7 +376,7 @@ body.cel header .menu-btn .t{display:none}
 .res .nada{padding:16px;font-size:16px}
 .res a.todos{justify-content:center;background:var(--foto)}
 .res .nada a{display:inline;padding:0;border:0;font-weight:800;text-decoration:underline}
-.menu-cat details{border-bottom:1px solid var(--linea)}
+.menu-cat details{padding:0;border-bottom:1px solid var(--linea)}
 .menu-cat summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;font-size:18px;font-weight:800;cursor:pointer}
 .menu-cat summary::-webkit-details-marker{display:none}
 .menu-cat summary::after{content:"+";font-size:22px;color:var(--suave)}
@@ -1213,7 +1213,7 @@ function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]),F=T0.filter(esFigM),
   /* Accesos bajo las categorías: los mismos títulos del menú */
   $("secs").innerHTML=T0.length?SECCIONES.filter(s=>s.temas.some(t=>T.includes(t))).map(s=>`<a href="${c(s.temas.length>1?s.id:idTemaM(s.temas[0]))}"><i>${s.ico}</i>${s.nom}</a>`).join("")+`<a href="${c("tematicas")}"><i>🧩</i>Temáticas</a>`:"";
   MENU=[["Categorías",[...(typeof CATORCE_F!=="undefined"&&catorceVigente()?[["14 de febrero · San Valentín","14f"]]:[]),["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],...SECCIONES.filter(s=>s.temas.length>1).map(s=>[s.nom,s.id]),["Temáticas","tematicas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros").map(t=>[TEMA_CORTO[t]||t,idTemaM(t)])]]];
-  $("menuCat").innerHTML=`${typeof CATORCE_F!=="undefined"&&catorceVigente()?`<a class="solo m14" href="${c("14f")}">❤️ ${CATORCE_F.titulo.replace("<","&lt;")}</a>`:""}<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas</a><a href="${c(idTemaM("Fútbol"))}">Figuras de fútbol</a></details>
+  $("menuCat").innerHTML=`${typeof CATORCE_F!=="undefined"&&catorceVigente()?`<a class="solo m14" href="${c("14f")}">${CATORCE_F.titulo}</a>`:""}<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas</a><a href="${c(idTemaM("Fútbol"))}">Figuras de fútbol</a></details>
   <a class="solo" href="${c("basquetbol")}">🏀 Básquetbol</a><a class="solo" href="${c("musica")}">🎵 Música</a>
   ${SECCIONES.map(s=>{const L=s.temas.filter(t=>T.includes(t));return !L.length?"":s.temas.length===1?`<a class="solo" href="${c(idTemaM(L[0]))}">${s.ico} ${s.nom}</a>`:lista(s.ico,s.nom,s.id,L)}).join("")}
   ${lista("🧩","Temáticas","tematicas",T.filter(t=>t!=="Fútbol"&&!seccionDe(t)))}

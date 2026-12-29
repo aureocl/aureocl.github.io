@@ -104,8 +104,8 @@ const GRUPOS=[
   {id:"elegir",nom:"¿No sabes qué elegir?",ico:"💡",frase:"Ideas para regalar y todo lo que hacemos.",subs:[...PERSONAS.map(x=>x[0]),...TRAMOS.map(x=>x[0]),"figuras-3d","figuras-2d"],ayuda:1},
   {id:"personalizados",nom:"Personalizados",ico:"✨",frase:"Tu mascota o el diseño que quieras.",subs:["mascotas","a-pedido"]}];
 /* «14f<3» (14 de febrero): lista y fecha en CATORCE_F (config.js) */
-if(catorceVigente()){PAGS["14f"]={nom:CATORCE_F.titulo,ico:"❤️",frase:CATORCE_F.frase,f:p=>CATORCE_F.productos.includes(p.slug),rep:"pucca-y-garu",orden:CATORCE_F.productos,regalo:1,literal:1};
-  GRUPOS.unshift({id:"14f",nom:CATORCE_F.titulo,ico:"❤️",subs:["14f"],cls:"m14"})}
+if(catorceVigente()){PAGS["14f"]={nom:CATORCE_F.titulo,ico:"",frase:CATORCE_F.frase,f:p=>CATORCE_F.productos.includes(p.slug),rep:"pucca-y-garu",orden:CATORCE_F.productos,regalo:1,literal:1};
+  GRUPOS.unshift({id:"14f",nom:CATORCE_F.titulo,ico:"",subs:["14f"],cls:"m14"})}
 let TEMA_ID={};
 let paginasListas=false;
 function armarPaginas(){
