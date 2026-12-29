@@ -132,13 +132,18 @@
   .semana,.nueva{--t:#1A1A1A}.decide{--t:#8A651F}.luego{--t:#2F5573}.listo{--t:#1E6B43}
   .bl .fr{margin:0;padding:10px 16px;color:var(--gris);font-size:14.5px}.bl .na{margin:0;padding:12px 16px 16px;border-top:1px solid var(--linea)}
   .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 16px;border-top:1px solid var(--linea)}
-  .tx b,.tx s{margin-right:8px}.etq{display:inline-block;margin-right:4px;padding:1px 8px;font-size:13px;font-weight:700;color:#fff;background:#6B665C}.etq.javi{background:#1E7B4A}.etq.caro{background:#C2500A}
+  .tx b,.tx s{margin-right:8px}.etq{display:inline-block;margin-right:4px;padding:1px 10px;border-radius:999px!important;font-size:12.5px;font-weight:600;color:#55524B;background:#EDEAE3}.etq.javi{background:#E0F1E7;color:#1B5E3B}.etq.caro{background:#FDE9DB;color:#8F3F0C}
   .it .tx b{font-weight:600}.it small{display:block;color:var(--gris);font-size:13.5px}
-  .ac{display:flex;gap:6px}.ac button{border:1px solid #9A9488;background:#fff;min-height:40px;padding:0 12px;font-size:14.5px;font-weight:600}
-  .ac button:hover{border-color:var(--negro)}.ac .si.on{background:var(--verde);border-color:var(--verde);color:#fff}.ac .no.on{background:var(--rojo);border-color:var(--rojo);color:#fff}.ac .fuera.on{background:var(--gris);border-color:var(--gris);color:#fff}
-  form.fin{grid-column:1/-1}form.fin label.c{margin-top:4px}
+  .it em{font-style:normal;color:var(--rojo);font-weight:600}
+  svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;flex:none}
+  .ac{display:flex;gap:6px}.ac button{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--linea);background:#fff}
+  .ac .si{color:var(--verde)}.ac .no{color:var(--rojo)}.ac .fuera{color:#6B665C}.ac button:hover{border-color:currentColor}
+  .ac .si.on{background:var(--verde);color:#fff}.ac .no.on{background:var(--rojo);color:#fff}.ac .fuera.on{background:#55524B;color:#fff}
+  form.fin{grid-column:1/-1;display:flex;gap:8px}form.fin input{flex:1;min-width:0;min-height:42px;border:1px solid #9A9488;padding:0 12px;background:#fff}form.fin .b1{white-space:nowrap}
   .it.fin{background:#FAF8F3}.it s{color:var(--gris)}.obs{margin:4px 0 0;font-size:14.5px}
-  .re{text-align:right}.re span{font-weight:700}.re .si{color:var(--verde)}.re .no{color:var(--rojo)}.re .fuera{color:var(--gris)}
+  .re{display:flex;gap:4px 14px;align-items:center}.re small{white-space:nowrap}.re span{display:flex;gap:5px;align-items:center;font-weight:600;font-size:14.5px}.re svg{width:17px;height:17px}
+  details.listo{margin-top:0}.listo summary{display:flex;justify-content:space-between;padding:11px 16px;font-size:18px;font-weight:700;background:var(--t);color:#fff;list-style:none}.listo summary::-webkit-details-marker{display:none}
+  .res{display:flex;gap:16px}.res i{display:flex;gap:4px;align-items:center;font-style:normal;font-size:16px;font-variant-numeric:tabular-nums}.res svg{width:17px;height:17px}.re .si{color:var(--verde)}.re .no{color:var(--rojo)}.re .fuera{color:var(--gris)}
   .re button,.lk{border:0;background:none;padding:4px 0;font-size:13.5px;color:var(--gris);text-decoration:underline}.lk{font-size:15px;min-height:44px}
   .nueva .in{padding:6px 16px 16px}fieldset{border:0;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 20px}legend{font-size:14px;color:var(--gris);padding:0}
   fieldset label{display:flex;align-items:center;gap:7px;min-height:40px}fieldset input{width:18px;height:18px;accent-color:var(--negro)}
@@ -146,7 +151,7 @@
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
   @media (max-width:820px){.cab>.b1{margin-left:0}.qn,.cab>.b1{width:100%}.qn button{flex:1;padding:0 4px}
-    .it{grid-template-columns:minmax(0,1fr) auto}.it .tx{grid-column:1/-1}.ac{grid-column:1/-1}.ac button{flex:1;min-height:44px}form.fin{grid-column:1/-1}.re{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;text-align:left}
+    .it{grid-template-columns:minmax(0,1fr) auto}.it.fin{grid-template-columns:minmax(0,1fr)}.re{flex-wrap:wrap}.it{padding:12px 12px;gap:8px 10px}.ac{gap:4px}
     .fila{grid-template-columns:minmax(0,1fr) auto}.fila .prox{display:block;grid-column:1/-1;grid-row:2}.fila .ult{display:none}}
 </style>
 <link rel="stylesheet" href="../negocio/panel.css?v=20261229b">
@@ -183,7 +188,7 @@ const esISO = t => /^\d{4}-\d{2}-\d{2}/.test(t || '');
 const dia = t => esISO(t) ? Number(t.slice(8, 10)) + '-' + MESES[Number(t.slice(5, 7)) - 1] : (t || '');
 const diasDesde = iso => esISO(iso) && esISO(HOY) ? Math.max(0, Math.round((Date.parse(HOY + 'T12:00:00Z') - Date.parse(iso.slice(0, 10) + 'T12:00:00Z')) / 864e5)) : 0;
 let K = leer('aureo-bandeja'), YO = new URLSearchParams(location.search).get('equipo') === 'caro' ? 'Caro' : (leer('aureo-yo') || 'Javi');
-let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, CREANDO = false, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
+let P = [], T = {}, TAREAS = [], HOY = '', MSG = '', VISTA = 'tareas', PLAN = 'resumen', QUIEN = 'todas', ELIGE = null, CREANDO = false, VERFIN = false, FILTRO = 'todos', ABIERTA = '', NUEVO = false, OCUPADO = false, LISTO = false;
 function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
@@ -239,7 +244,7 @@ const opciones = (lista, v) => (lista.includes(v) || !v ? lista : lista.concat([
 const filas = l => (l || []).map(([a, b]) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('');
 
 /* ---------- Vistas ---------- */
-const sinFoco = t => String(t || '').replace(/(Prueba para el |\s*·\s*)?Foco \d/g, '').trim();   // «Foco 1» solo se entiende en el plan
+const sinFoco = t => /Foco \d/.test(t || '') ? '' : (t || '');   // los detalles de la carga inicial hablan de focos: aquí no se muestran
 const corto = q => ({ Javier: 'Javi', 'Javier y Caro': 'Los dos' }[q] || (q && q !== '—' ? q : 'Los dos'));
 const delFiltro = q => QUIEN === 'todas' || (QUIEN === 'Claude' ? q === 'Claude' : String(q || '').includes(QUIEN) || corto(q) === 'Los dos');
 /* Botones y etiquetas según el tipo: una tarea se hace o no; una decisión se responde sí o no. */
@@ -251,30 +256,32 @@ const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id,
   .concat(P.filter(p => p.prox && (p.e === 'decide' || (p.e === 'avanza' && p.pel !== 'Claude'))).sort((a, b) => diasDesde(b.dd) - diasDesde(a.dd))
     .map(p => ({ k: p.id, pid: p.id, texto: p.prox, sub: p.n, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
 const grupoDe = t => !t.pid ? 'semana' : t.era === 'decide' ? 'decide' : 'luego';
+const ICO = Object.fromEntries(Object.entries({ si: '<path d="M4 12.5l5.2 5.2L20 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>',
+  fuera: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/>' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
 function item(x) {
   const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '';
-  return `<div class="it"><div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.sub || x.dias ? `<small>${esc(x.sub || '')}${x.dias ? `${x.sub ? ' · ' : ''}espera hace ${x.dias} día${x.dias > 1 ? 's' : ''}` : ''}</small>` : ''}</div>
-  <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}">${b[k]}</button>`).join('')}</div>
-  ${sel ? `<form class="fin" data-k="${esc(x.k)}"><label class="c">Observación (opcional)<textarea name="obs" rows="2" maxlength="400" placeholder="Qué pasó, por qué sí o por qué no"></textarea></label><div class="pie"><button class="b1 negro">Guardar: ${b[sel]}</button><button type="button" class="b2" data-elige="">Volver</button></div></form>` : ''}</div>`;
+  return `<div class="it"><div class="tx"><b>${esc(x.texto)}</b>${etq(x.de)}${x.sub ? `<small>${esc(x.sub || '')}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}</div>
+  <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
+  ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
 }
 const lista = l => l.map(t => { const s = t.res || 'si';
   return `<div class="it fin"><div class="tx"><s>${esc(t.texto)}</s>${etq(t.de)}${sinFoco(t.nota) ? `<small>${esc(sinFoco(t.nota))}</small>` : ''}${t.obs ? `<p class="obs">${esc(t.obs)}</p>` : ''}</div>
-  <div class="re"><span class="${s}">${FIN[tipoDe(t)][s]}</span><small>${t.por ? esc(t.por) + ' · ' : ''}${esc(dia(t.hecha))}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
+  <div class="re"><span class="${s}">${ICO[s]}${FIN[tipoDe(t)][s]}</span><small>${t.por ? esc(t.por) + ' · ' : ''}${esc(dia(t.hecha))}</small><button data-deshacer="${t.id}">Deshacer</button></div></div>`; }).join('');
 function tareas() {
   const todos = pendientes(), pen = todos.filter(x => delFiltro(x.de)), fin = TAREAS.filter(t => t.hecha && delFiltro(t.de)).reverse();
   const n = k => fin.filter(t => (t.res || 'si') === k).length;
-  const bloque = (g, titulo, frase, vacio) => { const l = pen.filter(x => x.g === g), h = fin.filter(t => t.hecha === HOY && grupoDe(t) === g);
-    return l.length || h.length || vacio ? `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2><p class="fr">${frase}</p>${l.map(item).join('')}${lista(h)}${l.length || h.length ? '' : `<p class="na">${vacio}</p>`}</section>` : ''; };
+  const bloque = (g, titulo, vacio) => { const l = pen.filter(x => x.g === g), h = fin.filter(t => t.hecha === HOY && grupoDe(t) === g);
+    return l.length || h.length || vacio ? `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2>${l.map(item).join('')}${lista(h)}${l.length || h.length ? '' : `<p class="na">${vacio}</p>`}</section>` : ''; };
   const F = [['todas', 'Todas'], ['Caro', 'Caro'], ['Javier', 'Javi'], ['Claude', 'Claude']], cuantas = k => todos.filter(x => { const q = QUIEN; QUIEN = k; const s = delFiltro(x.de); QUIEN = q; return s; }).length;
-  return `<div class="prueba"><span><b>Versión de prueba.</b> Lo que marques aquí se ve solo en este equipo y no cambia los proyectos reales.</span>${CAMBIOS.length ? '<button class="b2 chico" id="deCero">Empezar de nuevo</button>' : ''}</div><div class="cab"><h1>Tareas</h1><div class="qn" role="group" aria-label="De quién">${F.map(([k, t]) => `<button class="${QUIEN === k ? 'on' : ''}" aria-pressed="${QUIEN === k}" data-quien="${k}">${t} <span>${cuantas(k)}</span></button>`).join('')}</div><button class="b1" id="nuevaT">+ Nueva tarea</button></div>
+  return `<div class="prueba"><span><b>Prueba.</b> Lo que marques se ve solo en este equipo.</span>${CAMBIOS.length ? '<button class="b2 chico" id="deCero">Empezar de nuevo</button>' : ''}</div><div class="cab"><h1>Tareas</h1><div class="qn" role="group" aria-label="De quién">${F.map(([k, t]) => `<button class="${QUIEN === k ? 'on' : ''}" aria-pressed="${QUIEN === k}" data-quien="${k}">${t} <span>${cuantas(k)}</span></button>`).join('')}</div><button class="b1" id="nuevaT">+ Nueva tarea</button></div>
   ${CREANDO ? `<form class="bl nueva" id="fTarea"><h2>Nueva tarea</h2><div class="in"><label class="c">¿Qué hay que hacer?<input name="texto" maxlength="200" required></label>
     <fieldset><legend>¿Quién la hace?</legend>${DE_TAREA.map(q => `<label><input type="radio" name="de" value="${q}"${q === (QUIEN === 'todas' ? yoSoy() : QUIEN) ? ' checked' : ''}>${corto(q)}</label>`).join('')}</fieldset>
     <label class="c">Detalle (opcional)<input name="nota" maxlength="120"></label><div class="pie"><button class="b1 negro">Crear tarea</button><button type="button" class="b2" id="nuevaNo">Volver</button></div></div></form>` : ''}
-  ${bloque('semana', 'Tareas de esta semana', 'Lo que hay que hacer primero.', 'No queda nada para esta semana.')}
-  ${bloque('decide', 'Falta decidir', 'Responde sí o no para que se pueda seguir.', '')}
-  ${bloque('luego', 'Para después', 'Hay que hacerlo, pero no apura.', '')}
-  <section class="bl listo"><h2>Resumen de lo terminado<span>${fin.length}</span></h2><p class="fr">Últimos 14 días: ${n('si')} con sí · ${n('no')} con no · ${n('fuera')} eliminadas o cerradas.</p>${lista(fin) || '<p class="na">Todavía no hay nada terminado.</p>'}</section>
-  <button class="lk" data-v="proyectos">Ver el detalle de los proyectos</button>`;
+  ${bloque('semana', 'Esta semana', 'Nada pendiente.')}
+  ${bloque('decide', 'Falta decidir', '')}
+  ${bloque('luego', 'Para después', '')}
+  <details class="bl listo"${VERFIN ? ' open' : ''}><summary>Terminado <span class="res">${['si', 'no', 'fuera'].map(k => `<i title="${{ si: 'Con sí', no: 'Con no', fuera: 'Eliminadas o cerradas' }[k]}">${ICO[k]}${n(k)}</i>`).join('')}</span></summary>${lista(fin) || '<p class="na">Todavía nada.</p>'}</details>
+  <button class="lk" data-v="proyectos">Ver proyectos</button>`;
 }
 const yoSoy = () => YO === 'Caro' ? 'Caro' : 'Javier';
 function plan() {
@@ -425,13 +432,14 @@ document.addEventListener('click', ev => {
   if (b.dataset.v) { VISTA = b.dataset.v; NUEVO = false; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.f) { FILTRO = b.dataset.f; VISTA = 'proyectos'; pintar(); scrollTo(0, 0); return; }
   if (b.dataset.plan) { PLAN = b.dataset.plan; return pintar(); }
-  if (b.dataset.elige !== undefined) { ELIGE = b.dataset.elige ? { k: b.dataset.k, res: b.dataset.elige } : null; const o = $('form.fin textarea'), t = o && o.closest('form').dataset.k === b.dataset.k ? o.value : ''; pintar(); if (ELIGE) { $('form.fin textarea').value = t; $('form.fin textarea').focus(); } return; }
+  if (b.dataset.elige !== undefined) { ELIGE = b.dataset.elige && !(ELIGE && ELIGE.k === b.dataset.k && ELIGE.res === b.dataset.elige) ? { k: b.dataset.k, res: b.dataset.elige } : null; const o = $('form.fin input'), t = o && o.closest('form').dataset.k === b.dataset.k ? o.value : ''; pintar(); if (ELIGE) { $('form.fin input').value = t; $('form.fin input').focus(); } return; }
   if (b.dataset.quien) { QUIEN = b.dataset.quien; ELIGE = null; return pintar(); }
   if (b.id === 'nuevaT' || b.id === 'nuevaNo') { CREANDO = b.id === 'nuevaT'; pintar(); if (CREANDO) $('#fTarea input').focus(); return; }
   if (b.id === 'deCero') { CAMBIOS = []; guardar(NOTAS, '[]'); MSG = ''; ELIGE = null; return cargar(); }
   if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a pendientes.');
   if (b.dataset.p) abrir(b.dataset.p);
 });
+document.addEventListener('toggle', ev => { if (ev.target.classList.contains('listo')) VERFIN = ev.target.open; }, true);
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ABIERTA) cerrar(); });
 $('#clave').addEventListener('keydown', ev => { if (ev.key === 'Enter') entrar(); });
 /* Lo que cambió el otro: se trae al volver a la pestaña, si no hay nada a medio escribir. */
