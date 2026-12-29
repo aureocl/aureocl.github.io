@@ -122,3 +122,18 @@ CREATE TABLE IF NOT EXISTS solicitudes (
 CREATE INDEX IF NOT EXISTS solicitudes_creado ON solicitudes(creado);
 CREATE TABLE IF NOT EXISTS solicitud_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, solicitud_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, accion TEXT NOT NULL, detalle TEXT);
 CREATE INDEX IF NOT EXISTS solicitud_cambios_sol ON solicitud_cambios(solicitud_id);
+
+-- Tablero de proyectos del negocio (29-dic-2026), bandeja/proyectos.html → /api/proyectos. Las crea el Worker la primera vez que se usa.
+-- El «tablero» (objetivo, focos, cadena de la restricción, números) va como JSON en config, k = 'proyectos_tablero'.
+CREATE TABLE IF NOT EXISTS proyectos (
+  id TEXT PRIMARY KEY,                 -- PR-01, PR-02…
+  orden INTEGER NOT NULL DEFAULT 0, area INTEGER NOT NULL DEFAULT 0,   -- área = posición en tablero.areas
+  fase INTEGER NOT NULL DEFAULT 1,     -- 1 Idea · 2 Plan · 3 Construcción · 4 Primer resultado · 5 Medir y ajustar · 6 Cerrado
+  estado TEXT NOT NULL DEFAULT 'decide', -- foco | decide | avanza | pausa | cerrar | fuera
+  datos TEXT NOT NULL DEFAULT '{}',    -- JSON: n nombre, o objetivo, pr primer resultado, m cómo se mide, eq quiénes, r responsable, pel quién tiene la pelota, prox próximo paso
+  movido TEXT, espera_desde TEXT,      -- último movimiento · desde cuándo espera una decisión ('AAAA-MM-DD')
+  borrado INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, actualizado TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS proyecto_cambios (id INTEGER PRIMARY KEY AUTOINCREMENT, proyecto_id TEXT NOT NULL, cuando TEXT NOT NULL, quien TEXT, detalle TEXT);
+CREATE INDEX IF NOT EXISTS proyecto_cambios_pr ON proyecto_cambios(proyecto_id);
+CREATE TABLE IF NOT EXISTS proyecto_tareas (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, de TEXT NOT NULL, nota TEXT, hecha TEXT, borrada INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT);

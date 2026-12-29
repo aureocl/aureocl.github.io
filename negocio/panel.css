@@ -1,5 +1,5 @@
 /* Marco común del Panel del negocio (29-dic-2026): cabecera, menú y colores de /negocio/, Gastos, Colaboraciones y A pedido.
-   Se edita AQUÍ y sirve para las 4. La bandeja (/bandeja/) no lo usa. Al cambiarlo, subir el ?v= (V en publicar_bandeja.py y las 3 páginas). */
+   Se edita AQUÍ y sirve para las 4. La bandeja (/bandeja/) no lo usa. Al cambiarlo, subir el ?v= (V en publicar_bandeja.py y las 4 páginas: gastos, colaboraciones, a-pedido y proyectos). */
 :root{--negro:#1A1A1A;--oro:#B8924A;--crema:#FAF7F0;--linea:#E6E0D4;--gris:#55524B;--pista:#EFEAE0;--verde:#1E7B4A;--rojo:#B3261E}
 body{background:var(--crema);color:var(--negro);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;z-index:15;background:var(--negro);color:#fff;padding:10px 16px}
@@ -17,8 +17,8 @@ header h1 span{color:#D0AA62;font-weight:700}
 #menuBtn{display:none}
 header button:focus-visible,header a:focus-visible{outline:2px solid #E0BB74;outline-offset:2px}
 
-/* Hasta 1080 px no caben las 9 secciones: quedan en el botón de 3 líneas */
-@media (max-width:1080px){
+/* Hasta 1200 px no caben las 10 secciones (con Proyectos): quedan en el botón de 3 líneas */
+@media (max-width:1200px){
   header .fila-h{justify-content:flex-start}
   header h1{margin-right:auto}
   #menuBtn{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border:1px solid #55514A;border-radius:10px;background:#2a2824;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}

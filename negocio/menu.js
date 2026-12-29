@@ -1,10 +1,10 @@
-/* Menú del Panel del negocio (29-dic-2026), el mismo en las 4 páginas. Va justo después de <nav id="vistas">.
-   En /negocio/ las secciones ya vienen en el HTML; en Gastos, Colaboraciones y A pedido se arman aquí con data-aqui. */
+/* Menú del Panel del negocio (29-dic-2026), el mismo en las 5 páginas (con Proyectos). Va justo después de <nav id="vistas">.
+   En /negocio/ las secciones ya vienen en el HTML; en Gastos, Colaboraciones, A pedido y Proyectos se arman aquí con data-aqui. */
 (() => {
   const nav = document.getElementById('vistas'), cab = nav.closest('header'), aqui = nav.dataset.aqui;
   if (aqui) {
     const IR = [['Inicio', '../negocio/'], ['Ventas', '../negocio/#ver=ventas'], ['Métricas', '../negocio/#ver=metricas'], ['Visitas', '../negocio/#ver=visitas'], ['Mapa', '../negocio/#ver=mapa'],
-      ['Pedidos', '../bandeja/'], ['A pedido', 'a-pedido.html'], ['Colaboraciones', 'colaboraciones.html'], ['Gastos', 'gastos.html']];
+      ['Pedidos', '../bandeja/'], ['A pedido', 'a-pedido.html'], ['Colaboraciones', 'colaboraciones.html'], ['Gastos', 'gastos.html'], ['Proyectos', 'proyectos.html']];
     nav.innerHTML = IR.map(([n, u]) => `<a href="${u}"${n === aqui ? ' class="on" aria-current="page"' : ''}>${n}${n === 'Gastos' && n === aqui ? '<span class="globo oculto" id="globo"></span>' : ''}</a>`).join('');
   }
   const b = document.createElement('button');
