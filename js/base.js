@@ -32,20 +32,43 @@ const img=(p,cls="")=>`<img class="${cls}" src="${esc(fotoDe(p))}" alt="${esc(p.
 const TEMA_DE={};
 Object.entries({
   "Arte":"noche-estrellada mona-lisa la-joven-de-la-perla la-gran-ola lirios van-gogh-con-sombrero cipreses el-beso el-grito los-girasoles terraza-de-cafe fuji-rojo gotico-americano el-sol la-luna",
-  "Comidas":"hamburguesa completo pizza taco sandwich ramen huevo-frito panqueques waffle torta-de-frutilla torta-de-chocolate flan mermelada queso sandia platanos",
+  "Comidas":"hamburguesa completo pizza taco sandwich ramen huevo-frito panqueques waffle torta-de-frutilla torta-de-chocolate comida-rapida-grande flan mermelada queso sandia platanos",
+  "Amor y flores":"corazon-arcoiris corazon-mama palta-enamorada huellita-con-amor girasol tacita-de-cafe ramo-de-rosas ramo-de-lirios ramo-de-calas ramo-de-girasoles ramo-de-tulipanes ramo-de-peonias ramo-de-margaritas ramo-de-flores pucca-y-garu ositos-abrazados flork-corazon",
+  "Chile":"metro-de-santiago metro-de-santiago-con-texto",
+  "Más animalitos":"patito-de-goma pulpato huesitos-mini",
+  "Paw Patrol":"rocky-mini","Música":"los-vasquez",
+  "Game of Thrones":"daenerys-mini jon-snow-y-lobo-mini baby-black-dragon-mini","Studio Ghibli":"totoro-mediano","Transformers":"optimus-prime-mediano",
   "Memes":"67-six-seven-azul 67-six-seven-rosado this-is-fine",
   "Fútbol":"cancha-de-futbol","Los Simpson":"lisa-simpson","Disney":"mike-wazowski"
 }).forEach(([t,s])=>s.split(" ").forEach(x=>TEMA_DE[x]=t));
-/* Títulos principales del menú (cuenta de Aureo, 29-dic-2026: «separemos en más opciones… en Temáticas solo lo que no tiene dónde encajar»).
-   Cada serie de la planilla va en un título; la que no esté en ninguno cae sola en «Temáticas». Lo usan la portada (/inicio/) y el catálogo. */
+/* Títulos principales del menú (cuenta de Aureo, 29-dic-2026), de la A a la Z. Cada serie de la planilla va en un título; la que no esté en
+   ninguno cae sola en «Variados». Lo usan la portada (/inicio/) y el catálogo. «Amor y flores» sale solo cuando se apaga la 14f♥. */
 const SECCIONES=[
-  {id:"g-peliculas",nom:"Películas",ico:"🎬",frase:"Los personajes de tus películas favoritas.",temas:["Disney","Marvel","DC","Star Wars","Harry Potter","KPop Demon Hunters","Cómo entrenar a tu dragón"]},
-  {id:"g-series",nom:"Series y anime",ico:"📺",frase:"Tus series y animes favoritos, para armar.",temas:["Pokémon","Dragon Ball","One Piece","Demon Slayer","Naruto","Jujutsu Kaisen","Attack on Titan","Avatar","Doraemon","Anime"]},
-  {id:"g-dibujos",nom:"Dibujos animados",ico:"🖍️",frase:"Los monitos de siempre y los de ahora.",temas:["Los Simpson","Bob Esponja","South Park","Hora de Aventura","Hello Kitty y Kuromi","Coraje el perro cobarde","Dibujos animados"]},
-  {id:"g-clasicos",nom:"Clásicos",ico:"⭐",frase:"Los que nunca pasan de moda.",temas:["Chavo del 8","Snoopy","Peanuts","Looney Tunes","Scooby Doo"]},
-  {id:"g-videojuegos",nom:"Videojuegos",ico:"🎮",frase:"De la consola a tu repisa.",temas:["Mario Bros","Minecraft","Street Fighter","League of Legends","Videojuegos"]},
+  {id:"g-amor",nom:"Amor y flores",ico:"💐",temas:["Amor y flores"],oculto:catorceVigente()},
   {id:"g-animalitos",nom:"Animalitos",ico:"🐾",temas:["Animalitos"]},
-  {id:"g-comidas",nom:"Comidas",ico:"🍔",frase:"Tus antojos en mini bloques.",temas:["Comidas","Donas","Frutas y verduras"]}];
+  {id:"g-arte",nom:"Arte",ico:"🎨",temas:["Arte"]},
+  {id:"g-autitos",nom:"Autitos",ico:"🚗",temas:["Autitos"]},
+  {id:"g-chile",nom:"Chile",ico:"🇨🇱",temas:["Chile"]},
+  {id:"g-clasicos",nom:"Clásicos",ico:"⭐",frase:"Los que nunca pasan de moda.",temas:["Chavo del 8","Snoopy","Peanuts","Looney Tunes","Scooby Doo"]},
+  {id:"g-comidas",nom:"Comidas",ico:"🍔",frase:"Tus antojos en mini bloques.",temas:["Comidas","Donas","Frutas y verduras"]},
+  {id:"g-dibujos",nom:"Dibujos animados",ico:"🖍️",frase:"Los monitos de siempre y los de ahora.",temas:["Los Simpson","Bob Esponja","South Park","Hora de Aventura","Hello Kitty y Kuromi","Coraje el perro cobarde","Paw Patrol","Dibujos animados"]},
+  {id:"g-instrumentos",nom:"Instrumentos",ico:"🎸",temas:["Instrumentos"]},
+  {id:"g-memes",nom:"Memes",ico:"😂",temas:["Memes"]},
+  {id:"g-navidad",nom:"Navidad",ico:"🎄",temas:["Navidad"]},
+  {id:"g-peliculas",nom:"Películas",ico:"🎬",frase:"Los personajes de tus películas favoritas.",temas:["Disney","Marvel","DC","Star Wars","Harry Potter","KPop Demon Hunters","Cómo entrenar a tu dragón"]},
+  {id:"g-series",nom:"Series y anime",ico:"📺",frase:"Tus series y animes favoritos, para armar.",temas:["Pokémon","Dragon Ball","One Piece","Demon Slayer","Naruto","Jujutsu Kaisen","Attack on Titan","Avatar","Doraemon","Game of Thrones","Studio Ghibli","Transformers","Anime"]},
+  {id:"g-videojuegos",nom:"Videojuegos",ico:"🎮",frase:"De la consola a tu repisa.",temas:["Mario Bros","Minecraft","Street Fighter","League of Legends","Videojuegos"]}];
+const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩","Chile":"🇨🇱","Música":"🎵","Game of Thrones":"⚔️","Studio Ghibli":"🌳","Transformers":"🤖","Paw Patrol":"🐾","Amor y flores":"💐","Peanuts":"🐾","Star Wars":"🌌","Coraje el perro cobarde":"🐕"};
+/* Título «Chile» (cuenta de Aureo, 29-dic-2026). Un diseño nuevo entra solo si en la planilla va como «Figuras 2D · Chile» (o 3D).
+   CHILE_TAMBIEN = productos que viven en otro título (escudos, comidas, música) y además se muestran aquí. */
+const CHILE_TAMBIEN=["federacion-de-chile","federacion-de-chile-grande","completo","los-vasquez"];
+/* Serie con que se agrupa una figura. «Más animalitos» = va en la página Animalitos pero no entra en sus packs (esAni). */
+const temaDe=p=>p.tema==="Más animalitos"?"Animalitos":p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
+/* De la A a la Z; «Otros …» al final */
+const nomTema=t=>t==="Otros"?"Variados":TEMA_CORTO[t]||t;
+const porNombre=(a,b)=>/^Otros/.test(a)-/^Otros/.test(b)||a.localeCompare(b,"es");
+/* La 14f♥: primero la lista de config.js y después todo lo que sea «Amor y flores» */
+const catorceOrden=()=>[...new Set([...CATORCE_F.productos,...P.filter(p=>p.tema==="Amor y flores").map(p=>p.slug)])];
 /* Nombre corto dentro de su título cuando se llaman igual (Videojuegos › Otros videojuegos) */
 const TEMA_CORTO={"Videojuegos":"Otros videojuegos","Dibujos animados":"Otros dibujos","Anime":"Otros animes","Comidas":"Comidas y postres","Fútbol":"Figuras de fútbol","Peanuts":"Snoopy en cuadro"};
 const seccionDe=t=>(SECCIONES.find(s=>s.temas.includes(t))||{}).id||"";
@@ -68,7 +91,7 @@ async function cargar(){
     /* «Figuras 3D mini · Pokémon» en la planilla = categoría «Figuras 3D mini» + temática «Pokémon» (carpeta dentro de Temáticas). */
     .map(p=>{const m=p.cat.match(/^(.+?)\s+·\s+(.+)$/);return m?{...p,cat:m[1].trim(),tema:m[2].trim()}:p})
     /* Figuras sin serie en la planilla: su grupo sale de TEMA_DE (si la planilla la trae, manda la planilla). */
-    .map(p=>!p.tema&&/^Figuras/.test(p.cat)&&TEMA_DE[p.slug]?{...p,tema:TEMA_DE[p.slug]}:p);
+    .map(p=>(!p.tema||p.tema==="Otros")&&/^Figuras/.test(p.cat)&&TEMA_DE[p.slug]?{...p,tema:TEMA_DE[p.slug]}:p);
   /* Ofertas de camisetas personalizables (Áureo, 18-dic-2026: «no hagas publicaciones aparte»): las filas «Pack 2|3 camisetas
      personalizadas <talla>» de la planilla NO salen como producto; solo dan el precio de la oferta 2 y 3 en la ficha y el carro. */
   PRECIO_PACK_CAM={};P=P.filter(p=>{const m=p.slug.match(/^pack-([23])-camisetas-personalizadas-(mediana|grande|gigante)$/);if(!m)return true;if(p.precio)PRECIO_PACK_CAM[m[2]+m[1]]=p.precio;return false});

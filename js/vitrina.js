@@ -66,15 +66,13 @@ const esMascota=p=>/mascota/i.test(p.nombre);
 const esFigura=p=>/^Figuras/.test(p.cat);
 /* Camisetas de jugador (Messi, Ronaldo y su pack): en la planilla van en «Figuras 2D · Fútbol», pero se muestran con las camisetas (6-dic-2026). */
 const esCamJug=p=>/^(camiseta-(messi|ronaldo)-|pack-messi-ronaldo-)/.test(p.slug);
-const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
+const TEMAS_ORDEN=["Fútbol","Chile","Arte","Comidas","Pokémon","Dragon Ball","Naruto","Demon Slayer","One Piece","Marvel","Disney","Videojuegos","Mario Bros","Minecraft","DC","Anime","Jujutsu Kaisen","Dibujos animados","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
 const TEMAS_FRASE={"Arte":"Las grandes obras, para armar y colgar en tu pared.","Comidas":"Tus antojos en mini bloques, para armar y colgar.","Memes":"Los memes que todos conocen, para armar y colgar.","Otros":"Más figuras para armar."};
-const TEMAS_ICO={"Arte":"🎨","Comidas":"🍔","Memes":"😂","Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","Demon Slayer":"⚔️","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Mario Bros":"🍄","DC":"🦇","Anime":"🌸","Jujutsu Kaisen":"👹","Dibujos animados":"📺","Street Fighter":"🥊","League of Legends":"🛡️","Looney Tunes":"🥕","Doraemon":"🔔","Avatar":"🌀","Hora de Aventura":"🗡️","Scooby Doo":"🐶","Snoopy":"🐾","Instrumentos":"🎸","Navidad":"🎄","Chavo del 8":"🛢️","Attack on Titan":"🧱","Cómo entrenar a tu dragón":"🐲","Otros":"🧩"};
 /* Animalitos (Caro, 24-dic-2026: «con los animalitos a elección»): los 20 salen en UNA tarjeta; se eligen en su ficha (vistaAnimalitos). */
 const tarjAni=()=>{const L=P.filter(p=>esAni(p)&&p.precio&&!p.oculto);return L.length?[{ani:1,slug:"animalitos",nombre:"Animalitos: arma tu pack",cat:"Figuras 3D mini",tema:"Animalitos",precio:Math.min(...L.map(p=>p.precio)),antes:0,etq:"Nuevo",
   tam:`${L.length} para elegir · ≈ 5 a 7 cm`,foto:"fotos/animalitos.jpg",det:"",busca:L.map(p=>p.nombre).join(" ")}]:[]};
 const visibles=()=>[...P.filter(p=>!esAni(p)&&!eligeDe(p)&&!esVarSec(p)),...tarjAni(),...ELIGE.map(eligeTarj).filter(Boolean)];
 /* Serie de una figura (planilla: «Figuras 3D mini · Pokémon»). La Pelota de fútbol va en Fútbol aunque la planilla no lo diga. */
-const temaDe=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
 /* 2D o 3D para filtrar y agrupar figuras (mismo criterio que el sello) */
 const esFig3=p=>esFigura(p)&&dimension(p)==="3D",esFig2=p=>esFigura(p)&&dimension(p)==="2D";
 const PAGS={
@@ -82,7 +80,7 @@ const PAGS={
   "escudos-internacionales":{nom:"Escudos internacionales",ico:"🌎",frase:"Los grandes del mundo, en tu pared.",f:p=>esEsc(p)&&esIntl(p),rep:"boca-juniors"},
   "camisetas":{nom:"Camisetas",ico:"👕",frase:"Con el nombre y el número que quieras: el tuyo, o el de Messi, Ronaldo o Mbappé. En 4 tamaños: Mini, Mediana, Grande y Gigante.",f:p=>/^Camisetas/.test(p.cat),img:()=>parCam(porSlug("colo-colo"))[0]},
   "basquetbol":{nom:"Básquetbol",ico:"🏀",frase:"Tu equipo de la NBA, en tu pared.",f:p=>p.cat==="Básquetbol"},
-  "musica":{nom:"Cuadros de música",ico:"🎵",frase:"Tu disco favorito, en tu pared.",f:p=>p.cat==="Música"},
+  "musica":{nom:"Cuadros de música",ico:"🎵",frase:"Tu disco favorito, en tu pared.",f:p=>p.cat==="Música"||p.tema==="Música"},
   "figuras-3d":{nom:"Figuras 3D",ico:"🧸",corto:"Figuras 3D (de pie)",frase:"Figuras de pie, para la repisa o el escritorio.",f:esFig3,porTema:1},
   "figuras-3d-mini":{nom:"Figuras 3D mini",ico:"🧸",frase:"Tus personajes, chiquititos y para la repisa.",f:p=>p.cat==="Figuras 3D mini",porTema:1},
   "figuras-3d-grandes":{nom:"Figuras 3D grandes",ico:"🎮",frase:"Para el escritorio o la repisa.",f:p=>p.cat==="Figuras 3D grandes",porTema:1},
@@ -97,14 +95,14 @@ const GRUPOS=[
   {id:"futbol",nom:"Fútbol",ico:"⚽",frase:"Escudos de tu club y camisetas con tu nombre.",subs:["escudos-chilenos","escudos-internacionales","camisetas"]},
   {id:"basquetbol",nom:"Básquetbol",ico:"🏀",subs:["basquetbol"]},
   {id:"musica",nom:"Música",ico:"🎵",frase:"Tus artistas favoritos, en tu pared.",subs:[]},
-  /* Películas, Series, Dibujos animados… (SECCIONES, base.js); Temáticas queda para lo que no encaja en ninguno */
-  ...SECCIONES.map(s=>({id:s.id,nom:s.nom,ico:s.ico,frase:s.frase,subs:[],carpeta:s.temas.length>1?1:0})),
-  {id:"tematicas",nom:"Temáticas",ico:"🧩",frase:"Arte, autitos, instrumentos y todo lo demás.",subs:[],carpeta:1},
+  /* Películas, Series, Dibujos animados… (SECCIONES, base.js); Variados queda para lo que no encaja en ninguno */
+  ...SECCIONES.map(s=>({id:s.id,nom:s.nom,ico:s.ico,frase:s.frase,subs:[],carpeta:s.temas.length>1?1:0,oculto:s.oculto})),
+  {id:"g-variados",nom:"Variados",ico:"🧩",subs:[]},
   /* Áureo, 2-dic-2026: para el que no viene a buscar algo puntual (el 80 % compra para regalar). Reemplaza a «Regalos». */
   {id:"elegir",nom:"¿No sabes qué elegir?",ico:"💡",frase:"Ideas para regalar y todo lo que hacemos.",subs:[...PERSONAS.map(x=>x[0]),...TRAMOS.map(x=>x[0]),"figuras-3d","figuras-2d"],ayuda:1},
   {id:"personalizados",nom:"Personalizados",ico:"✨",frase:"Tu mascota o el diseño que quieras.",subs:["mascotas","a-pedido"]}];
 /* «14f<3» (14 de febrero): lista y fecha en CATORCE_F (config.js) */
-if(catorceVigente()){PAGS["14f"]={nom:CATORCE_F.titulo,ico:"",frase:CATORCE_F.frase,f:p=>CATORCE_F.productos.includes(p.slug),rep:"pucca-y-garu",orden:CATORCE_F.productos,regalo:1,literal:1};
+if(catorceVigente()){PAGS["14f"]={nom:CATORCE_F.titulo,ico:"",frase:CATORCE_F.frase,f:p=>CATORCE_F.productos.includes(p.slug)||p.tema==="Amor y flores",rep:"pucca-y-garu",get orden(){return catorceOrden()},regalo:1,literal:1};
   GRUPOS.unshift({id:"14f",nom:CATORCE_F.titulo,ico:"",subs:["14f"],cls:"m14"})}
 let TEMA_ID={};
 let paginasListas=false;
@@ -112,26 +110,30 @@ function armarPaginas(){
   if(paginasListas)return;paginasListas=true;
   /* Temáticas (antes «Figuras»): una carpeta por serie o personaje. La serie va en la planilla después de « · » en la
      categoría (ej. «Figuras 3D mini · Pokémon»); las figuras sin serie quedan en «Otros». */
-  const pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
-  const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
+  const temas=[...new Set(visibles().filter(esFigura).map(temaDe))].filter(t=>t!=="Música").sort((a,b)=>porNombre(nomTema(a),nomTema(b)));
+  TEMA_ID["Música"]="musica";
   temas.forEach(t=>{const id=PAGS[slug(t)]||GRUPOS.some(g=>g.id===slug(t))?"tema-"+slug(t):slug(t);TEMA_ID[t]=id;const fig=p=>esFigura(p)&&!esCamJug(p)&&temaDe(p)===t;
-    PAGS[id]={nom:t==="Fútbol"?"Figuras de fútbol":t,corto:TEMA_CORTO[t],ico:TEMAS_ICO[t]||"🎬",frase:TEMAS_FRASE[t]||`Figuras de ${t} para armar.`,f:fig,tema:1};
+    PAGS[id]={nom:t==="Fútbol"?"Figuras de fútbol":t==="Otros"?"Variados":t,corto:TEMA_CORTO[t],ico:TEMAS_ICO[t]||"🎬",frase:TEMAS_FRASE[t]||`Figuras de ${t} para armar.`,f:fig,tema:1};
   });
+  if(PAGS.chile){const f=PAGS.chile.f;Object.assign(PAGS.chile,{f:p=>f(p)||CHILE_TAMBIEN.includes(p.slug),rep:"metro-de-santiago",frase:"Lo más nuestro, para armar y colgar."})}
   /* Cada serie a su título; las figuras de fútbol, dentro de Fútbol */
-  GRUPOS.forEach(g=>{const s=SECCIONES.find(x=>x.id===g.id);if(s)g.subs=s.temas.map(t=>TEMA_ID[t]).filter(Boolean)});
+  GRUPOS.forEach(g=>{const s=SECCIONES.find(x=>x.id===g.id);if(s)g.subs=temas.filter(t=>s.temas.includes(t)).map(t=>TEMA_ID[t])});
   if(TEMA_ID["Fútbol"])GRUPOS.find(g=>g.id==="futbol").subs.push(TEMA_ID["Fútbol"]);
-  GRUPOS.find(g=>g.id==="tematicas").subs=temas.filter(t=>t!=="Fútbol"&&!seccionDe(t)).map(t=>TEMA_ID[t]);
+  const vs=GRUPOS.find(g=>g.id==="g-variados");vs.subs=temas.filter(t=>t!=="Fútbol"&&!seccionDe(t)).map(t=>TEMA_ID[t]);if(vs.subs.length>1){vs.carpeta=1;vs.frase="Lo que no cabe en ningún otro título."}
   /* Música por artista (Áureo, 2-dic-2026): el artista es lo que va antes de « · » en el nombre («Bad Bunny · X 100pre»);
-     sin « · », el nombre entero (Michael Jackson). Primero los que tienen más discos. */
+     sin « · », el nombre entero (Michael Jackson). De la A a la Z. */
   const artistaDe=p=>p.nombre.split(" · ")[0].trim(),esMus=PAGS.musica.f;
-  const arts=[...new Set(visibles().filter(esMus).map(artistaDe))],nArt=a=>visibles().filter(p=>esMus(p)&&artistaDe(p)===a).length;
-  arts.sort((a,b)=>nArt(b)-nArt(a)||a.localeCompare(b,"es"));
+  const arts=[...new Set(visibles().filter(esMus).map(artistaDe))];
+  arts.sort((a,b)=>a.localeCompare(b,"es"));
   const idsMus=arts.map(a=>{const id="musica-"+slug(a);PAGS[id]={nom:a,ico:"🎤",frase:`Los discos de ${a}, para armar y colgar.`,f:p=>esMus(p)&&artistaDe(p)===a};return id});
   GRUPOS.find(g=>g.id==="musica").subs=idsMus.length?idsMus:["musica"];
   if(idsMus.length>1)PAGS.musica.secciones=idsMus.map(id=>["🎤 "+PAGS[id].nom,id,PAGS[id].f]);
   const base=Object.keys(PAGS).filter(k=>!PAGS[k].regalo&&!PAGS[k].porTema);
   [...new Set(visibles().filter(p=>!base.some(k=>PAGS[k].f(p))).map(p=>p.cat))].forEach(c=>{const id=slug(c);
-    PAGS[id]={nom:c,ico:"🧩",frase:"Lo nuevo de Áureo.",f:p=>p.cat===c,nueva:1};GRUPOS.splice(GRUPOS.length-1,0,{id,nom:c,ico:"🧩",subs:[id]})});
+    const ico=c==="Deportes"?"🏐":"🧩";PAGS[id]={nom:c,ico,frase:"Lo nuevo de Áureo.",f:p=>p.cat===c,nueva:1};GRUPOS.splice(GRUPOS.length-1,0,{id,nom:c,ico,subs:[id]})});
+  /* Menú de la A a la Z: la 14f♥ primero y la ayuda al final. #c/tematicas (links viejos) sigue mostrando todas las colecciones, fuera del menú. */
+  const lugarG=g=>g.id==="14f"?0:g.ayuda?2:1;GRUPOS.sort((a,b)=>lugarG(a)-lugarG(b)||a.nom.localeCompare(b.nom,"es"));
+  GRUPOS.push({id:"tematicas",nom:"Todas las colecciones",ico:"🧩",frase:"Todas nuestras figuras, por serie y personaje.",subs:temas.map(t=>TEMA_ID[t]),carpeta:1,oculto:1});
   GRUPOS.forEach(g=>{if((g.subs.length>1||g.carpeta)&&!PAGS[g.id])PAGS[g.id]={nom:g.nom,ico:g.ico,frase:g.frase,f:p=>g.subs.some(s=>PAGS[s].f(p)),grupo:1}});
   if(PAGS.elegir)PAGS.elegir.f=()=>true;
   PAGS.todo={nom:"Todo el catálogo",ico:"🧩",frase:"Todo lo que puedes armar con Áureo.",f:()=>true};
@@ -146,7 +148,7 @@ const subsCon=g=>g.subs.filter(s=>PAGS[s]&&prods(s).length);
 let menuListo=false;
 function armarMenu(){
   if(menuListo)return;menuListo=true;armarPaginas();
-  const top=document.getElementById("top"),gs=GRUPOS.filter(g=>subsCon(g).length);
+  const top=document.getElementById("top"),gs=GRUPOS.filter(g=>!g.oculto&&subsCon(g).length);
   top.insertAdjacentHTML("afterbegin",`<button type="button" class="mg-hamb" id="mgHamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="mgCajon">☰</button><a class="mg-logo" href="#" aria-label="Áureo, ir al inicio"><img src="logo.svg" alt="Áureo"></a>`);
   top.insertAdjacentHTML("beforeend",`<nav class="mg-menu" aria-label="Categorías"><div class="mg-fila">`+
     gs.map((g,i)=>{const ss=subsCon(g),todo=i===(gs[0].cls?1:0)?`<div class="mg-grupo"><a href="#c/todo">Todo</a></div>`:"";
@@ -158,7 +160,7 @@ function armarMenu(){
   document.body.insertAdjacentHTML("beforeend",`<div class="mg-fondo" id="mgFondo" hidden></div><aside class="mg-cajon" id="mgCajon" aria-label="Menú" hidden><div class="mg-cajon-top"><b>Categorías</b><button type="button" id="mgX" aria-label="Cerrar menú">✕</button></div>
     `+gs.map((g,i)=>{const ss=subsCon(g),ini=i===(gs[0].cls?1:0)?`<a class="mg-solo" href="#">🏠 Inicio</a><a class="mg-solo" href="#c/todo">🧩 Todo el catálogo</a>`:"";
     if(ss.length===1&&!g.frase)return ini+`<a class="mg-solo${g.cls?" "+g.cls:""}" href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a>`;
-    return ini+`<details><summary>${g.ico} ${esc(g.nom)}</summary><div class="mg-sub">${ss.map(s=>`<a href="#c/${s}">${esc(PAGS[s].corto||PAGS[s].nom)}<small>${prods(s).length}</small></a>`).join("")}${PAGS[g.id]?`<a class="mg-sub-ver" href="#c/${g.id}">${g.ayuda?"Ver todas las ideas":"Ver todo "+esc(g.nom)}</a>`:""}</div></details>`}).join("")+`</aside>`);
+    return ini+`<details data-g="${g.id}"><summary>${g.ico} ${esc(g.nom)}</summary><div class="mg-sub">${ss.map(s=>`<a href="#c/${s}">${esc(PAGS[s].corto||PAGS[s].nom)}<small>${prods(s).length}</small></a>`).join("")}${PAGS[g.id]?`<a class="mg-sub-ver" href="#c/${g.id}">${g.ayuda?"Ver todas las ideas":"Ver todo "+esc(g.nom)}</a>`:""}</div></details>`}).join("")+`</aside>`);
   top.querySelectorAll(".mg-grupo").forEach(gr=>{const b=gr.querySelector("button");if(!b)return;
     const abrir=v=>{if(v)gr.querySelector(".mg-panel").style.top=(gr.offsetTop+gr.offsetHeight)+"px";if(v)top.querySelectorAll(".mg-grupo.abierto").forEach(x=>{if(x!==gr){x.classList.remove("abierto");x.querySelector("button").setAttribute("aria-expanded",false)}});gr.classList.toggle("abierto",v);b.setAttribute("aria-expanded",v)};
     let t;gr.addEventListener("mouseenter",()=>{clearTimeout(t);abrir(true)});gr.addEventListener("mouseleave",()=>{t=setTimeout(()=>abrir(false),150)});
@@ -200,7 +202,7 @@ function vistaInicio(){
   const mv=masVendidos(),rep=c=>visibles().find(p=>p.cat===c&&p.precio),cc=porSlug("colo-colo");
   const nuevosT=visibles().filter(p=>p.precio&&/nuevo|lanzamiento/i.test(p.etq||"")&&!esEsc(p)),nuevos=[],vistas=new Set();
   nuevosT.forEach(p=>{if(!vistas.has(p.cat)){vistas.add(p.cat);nuevos.push(p)}});nuevosT.forEach(p=>{if(nuevos.length<8&&!nuevos.includes(p))nuevos.push(p)});
-  const tiles=["escudos-chilenos","escudos-internacionales","camisetas","musica","basquetbol",...SECCIONES.map(s=>s.temas.length>1?s.id:TEMA_ID[s.temas[0]]),"tematicas","mascotas",...Object.keys(PAGS).filter(k=>PAGS[k].nueva)].filter(id=>PAGS[id]&&prods(id).length)
+  const tiles=[...new Set(GRUPOS.filter(g=>!g.oculto&&!g.ayuda&&g.id!=="14f"&&subsCon(g).length).flatMap(g=>g.id==="futbol"?["escudos-chilenos","escudos-internacionales","camisetas"]:PAGS[g.id]?[g.id]:[subsCon(g)[0]]))].filter(id=>PAGS[id]&&prods(id).length)
     .map(id=>{const d=desdeDe(id);return `<a class="h-cat" href="#c/${id}"><div class="h-cat-ft"><img src="${esc(fotoPag(id))}" alt="" loading="lazy"></div><div class="h-cat-tx"><b>${PAGS[id].ico} ${esc(PAGS[id].nom)}</b><small>${esc(PAGS[id].frase)}</small>${d?`<span>Desde ${clp(d)}</span>`:""}</div></a>`}).join("");
   const ce=comboFila(),so=solaFila(),cams=cc?parCam(cc):[];
   const collage=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(rep).filter(Boolean);
@@ -328,6 +330,7 @@ function conCamisetas(L){const s=solaFila(),E=L.filter(esEscudo);if(!s||!E.lengt
 function ordenar(L){const nuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"")?0:1,mv=typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS:[];
   if(ordenCat==="menor")return[...L].sort((a,b)=>(a.precio||1e9)-(b.precio||1e9));
   if(ordenCat==="mayor")return[...L].sort((a,b)=>(b.precio||0)-(a.precio||0));
+  if(ordenCat==="az")return[...L].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
   if(ordenCat==="nuevo")return[...L].reverse().sort((a,b)=>nuevo(a)-nuevo(b));
   const fijo=PAGS[cat]&&PAGS[cat].orden;if(fijo)return[...L].sort((a,b)=>fijo.indexOf(a.slug)-fijo.indexOf(b.slug));
   const cp=p=>(typeof CAM_PRIMERO!=="undefined"?CAM_PRIMERO.indexOf(p.slug)+1:0)||99;
@@ -344,7 +347,7 @@ function vistaCategoria(id){
   modo("en-catalogo");document.getElementById("cab").style.display="none";marcarMenu(id==="buscar"||id==="todo"?null:id);
   const g=id==="buscar"||id==="todo"?null:grupoDePag(id),herm=g?subsCon(g).filter(s=>!of||/^escudos-/.test(s)):[],esGrupo=!!g&&g.id===id&&(g.subs.length>1||g.carpeta);
   const migas=`<a href="#">Inicio</a> › `+(!g||(g.subs.length===1&&!g.carpeta)?esc(pg.nom):g.id===id?esc(g.nom):`${PAGS[g.id]?`<a href="#c/${g.id}">${esc(g.nom)}</a>`:esc(g.nom)} › ${esc(pg.nom)}`);
-  const chips=id==="todo"?GRUPOS.filter(x=>subsCon(x).length&&!x.ayuda).map(x=>`<a class="h-chip" href="#c/${PAGS[x.id]&&(x.subs.length>1||x.carpeta)?x.id:subsCon(x)[0]}">${x.ico} ${esc(x.nom)}</a>`).join("")
+  const chips=id==="todo"?GRUPOS.filter(x=>subsCon(x).length&&!x.ayuda&&!x.oculto).map(x=>`<a class="h-chip" href="#c/${PAGS[x.id]&&(x.subs.length>1||x.carpeta)?x.id:subsCon(x)[0]}">${x.ico} ${esc(x.nom)}</a>`).join("")
     :(herm.length>1||(g&&g.carpeta))?(PAGS[g.id]&&!g.ayuda&&!of?`<a class="h-chip" href="#c/${g.id}" aria-current="${esGrupo}">Todo ${esc(g.nom)}</a>`:"")+herm.map(s=>`<a class="h-chip" href="#c/${s}" aria-current="${s===id}">${esc(PAGS[s].corto||PAGS[s].nom)}</a>`).join(""):"";
   /* Sello 2D/3D explicado + filtro 3D/2D en cada serie que tenga de los dos (Áureo, 2-dic-2026) */
   const figs=L.filter(esFigura),n3=figs.filter(esFig3).length,n2=figs.length-n3,conFiltro=!!pg.tema&&n3>0&&n2>0;
@@ -364,7 +367,7 @@ function vistaCategoria(id){
     ${id==="buscar"?"":`<img src="${esc(fotoPag(id))}" alt="">`}</div></div>
   <section class="h-bloque h-pt0"><div class="h-wrap">
     <div class="pc-barra"><div class="h-chips">${chips}</div>
-      <label class="pc-orden"${esGrupo&&g.carpeta?` style="display:none"`:""}>Ordenar <select id="pcOrden"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="nuevo">Lo nuevo</option></select></label></div>
+      <label class="pc-orden"${esGrupo&&g.carpeta?` style="display:none"`:""}>Ordenar <select id="pcOrden"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="nuevo">Lo nuevo</option><option value="az">De la A a la Z</option></select></label></div>
     ${esGrupo&&g.carpeta?`<div class="pc-temas">${herm.map(s=>{const d=desdeDe(s);return `<a class="h-cat" href="#c/${s}"><div class="h-cat-ft"><img src="${esc(fotoPag(s))}" alt="" loading="lazy"></div><div class="h-cat-tx"><b>${PAGS[s].ico} ${esc(PAGS[s].nom)}</b><small>${prods(s).length} ${prods(s).length===1?"producto":"productos"}</small>${d?`<span>Desde ${clp(d)}</span>`:""}</div></a>`}).join("")}</div>`:lista.length?f3Aviso(id)+filtro+leyenda+cuerpo:`<div class="a-pedido"><p class="serif" style="font-size:26px;margin:0">¿No está «${esc(q)}»?</p><p>Lo diseñamos a pedido: nos mandas la imagen, te decimos si se puede y te damos el precio.</p><a class="btn-grande wa" style="display:flex;align-items:center;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="${waLink("Hola Áureo! Quiero un diseño a pedido de: "+q)}">Pedir el mío por WhatsApp</a><p class="sin-res">${id==="buscar"?`Revisa cómo lo escribiste o prueba con otra palabra (equipo, personaje, «camiseta», «escudo»). `:""}<a href="#c/todo">Ver todo el catálogo</a> · <a href="/inicio/">Volver al inicio</a></p></div>`}
     ${lista.length?`<div class="h-pedido pc-pedido"><div><h2 class="h-t">¿No está el tuyo?</h2><p>Lo diseñamos para ti. Nos mandas la imagen, te decimos si se puede y te damos el precio.</p></div>
       <a class="h-btn wa" target="_blank" rel="noopener" href="${waLink("Hola Áureo! Quiero un diseño a pedido de: ")}">Pedir el mío por WhatsApp</a></div>`:""}

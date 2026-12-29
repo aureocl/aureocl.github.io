@@ -443,6 +443,9 @@ body.final .quienes:has(>.placeholder){display:block}
 .mg-grupo.m14>a{background:#c8312b;color:#fff;font-weight:700;border-bottom-color:#f4a9b4}.mg-grupo.m14>a:hover,.mg-grupo.m14.activo>a{background:#a3231e;color:#fff;border-bottom-color:#fff}
 .mg-cajon .mg-solo.m14{background:#c8312b;color:#fff;border-bottom:4px solid #f4a9b4}
 .pc-top.m14{background:linear-gradient(120deg,#8f1d18,#d9574f);border-bottom-color:#f4a9b4}.pc-top.m14 p,.pc-top.m14 .pc-cuenta,.pc-top.m14 .pc-migas{color:#ffe9ec}
+/* Fútbol en dorado: es lo que más se vende */
+.mg-grupo[data-g=futbol]>button{background:var(--oro2);color:#1c1406;font-weight:700}.mg-grupo[data-g=futbol]>button:hover,.mg-grupo[data-g=futbol].abierto>button,.mg-grupo[data-g=futbol].activo>button{background:#e8c987;color:#1c1406;border-bottom-color:#fff}
+.mg-cajon details[data-g=futbol]>summary{background:var(--oro2);color:#1c1406;font-weight:800}.mg-cajon details[data-g=futbol]>summary::after{color:#1c1406}
 .mg-panel{display:none;position:absolute;left:0;right:0;top:100%;background:#fbf5ea;color:var(--texto);border-top:3px solid var(--oro);border-bottom:1px solid var(--linea);box-shadow:0 18px 30px rgba(0,0,0,.18);z-index:30}
 .mg-grupo.abierto .mg-panel{display:block}
 .mg-panel-in{max-width:1240px;margin:0 auto;padding:24px 16px 28px;display:grid;grid-template-columns:1fr 1fr 280px;gap:8px 40px;align-items:start}

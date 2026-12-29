@@ -21,9 +21,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <!-- Textos: NICHOS y TIT_HERO (portada), EPOCAS (calendario), RESENAS, FAQ y VAR (títulos por sección), en el script. -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://aureocl.github.io/#web", "url": "https://aureocl.github.io/inicio/", "name": "Áureo", "alternateName": "Aureo", "inLanguage": "es-CL", "publisher": {"@id": "https://aureocl.github.io/#tienda"}}, {"@type": "OnlineStore", "@id": "https://aureocl.github.io/#tienda", "name": "Áureo", "alternateName": ["Aureo", "aureo.cl"], "url": "https://aureocl.github.io/inicio/", "logo": "https://aureocl.github.io/isotipo.svg", "image": "https://aureocl.github.io/img/vista-previa.jpg", "description": "Tienda chilena de escudos de fútbol, camisetas con nombre, cuadros de música y figuras en mini bloques para armar. Envío a todo Chile.", "telephone": "+56991412645", "sameAs": ["https://www.instagram.com/aureo.cl/"], "areaServed": {"@type": "Country", "name": "Chile"}, "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+56991412645", "url": "https://wa.me/56991412645", "availableLanguage": "es", "areaServed": "CL"}}]}</script>
-<script src="../js/config.js?v=20261229b"></script>
+<script src="../js/config.js?v=20261229c"></script>
 <script src="../js/medicion.js"></script>
-<script src="../js/base.js?v=20261229b"></script>
+<script src="../js/base.js?v=20261229c"></script>
 <style>
 :root{--oro:#B8924A;--oro2:#d9b36a;--rojo:#c8312b;--wa:#1f9d50;
   --serif:"Fraunces",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--t-peso:600;--t-esp:-.02em;--t-var:normal;--t-may:none;--esc:1;
@@ -601,14 +601,17 @@ body.r3 .osc h2 em{background:linear-gradient(transparent 13%,#F0B429 13%,#F0B42
 /* Sello 3D/2D: letra blanca (la regla de las tarjetas lo dejaba gris sobre naranjo) */
 .cat .dm{color:#fff;font-size:13px;line-height:1}
 /* Los títulos no quedan debajo del encabezado fijo al llegar por un link */
-.secs{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-top:14px}
+.secs{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
 .secs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:12px 6px;text-align:center;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none;color:#f3dfb4;background:#3a2417;border-bottom:4px solid var(--oro)}
 .secs a:hover{background:#5a3a24}.secs i{font-style:normal;font-size:26px;line-height:1}
-body.cel .secs{grid-template-columns:repeat(2,1fr)}body.cel .secs a{flex-direction:row;justify-content:flex-start;min-height:56px;padding:10px 12px;font-size:15px;text-align:left}body.cel .secs i{font-size:22px}
+body.cel .secs{grid-template-columns:repeat(3,1fr);gap:8px}body.cel .secs a{min-height:78px;padding:10px 4px;font-size:13px}body.cel .secs i{font-size:22px}
 .secs:empty{display:none}
 .catorce{background:#fbe3e6}.catorce h2{text-transform:none;font-size:calc(clamp(52px,7vw,84px)*var(--esc));line-height:1.1;color:#c8312b}
 .catorce .cat-ad{font-weight:800;font-size:clamp(19px,2.2vw,26px);line-height:1.25;margin:0 0 6px;color:#8f1d18}.catorce h2{margin-bottom:6px}
 body.cel .catorce .fila>:nth-child(n+5){display:none}
+.menu-cat details.oro>summary{background:#e3bf78;color:#1c1406}.menu-cat details.oro>summary::after{color:#1c1406}
+.secs a.oro{background:#e3bf78;color:#1c1406;border-bottom-color:#3a2417}.secs a.oro:hover{background:#efd296}
+.secs a.rojo{background:#b8322a;color:#fff;border-bottom-color:#f0a3a8}.secs a.rojo:hover{background:#cb3d34}
 .menu-cat a.solo.m14{background:#c8312b;color:#fff;border-bottom:4px solid #f4a9b4}
 .catorce .btn{background:#c8312b;color:#fff}.catorce .btn:hover{background:#a3231e}.catorce .cat-ver{margin-top:22px}
 #mas-vendidos,#catorce,#regalo{scroll-margin-top:84px}
@@ -1178,7 +1181,7 @@ function conDatos(ok){
   const top=(typeof MAS_VENDIDOS!=="undefined"?MAS_VENDIDOS.map(porSlug).filter(Boolean):vis).slice(0,4);
   $("vendidos").innerHTML=top.map(tarj).join("");
   /* 14 de febrero: los 8 primeros de CATORCE_F que estén a la venta */
-  if(typeof CATORCE_F!=="undefined"&&catorceVigente()){const L=CATORCE_F.productos.map(porSlugX).filter(p=>p&&p.precio&&!p.oculto);
+  if(typeof CATORCE_F!=="undefined"&&catorceVigente()){const L=catorceOrden().map(porSlugX).filter(p=>p&&p.precio&&!p.oculto);
     if(L.length){$("catT").textContent=CATORCE_F.titulo;$("catA").textContent=CATORCE_F.aviso;$("catS").textContent=CATORCE_F.frase;$("catF").innerHTML=L.slice(0,8).map(tarj).join("");
       $("catVer").textContent=`Ver los ${L.length} regalos →`;$("catVer").href=BASE+"#c/14f";$("catorce").hidden=false}}
   /* Lo nuevo: los últimos de la planilla, uno por grupo (recientes, base.js). Los animalitos van con la foto y el link de su ficha común. */
@@ -1197,33 +1200,32 @@ function conDatos(ok){
 /* ---------- Menú desplegable de categorías (toggle list) y buscador ---------- */
 /* Menú (Áureo, 2-dic-2026): Fútbol · Básquetbol · Música · Temáticas (por serie) · ¿No sabes qué elegir? · Personalizados.
    Las series salen de la planilla («Figuras 3D mini · Pokémon»); el orden y los íconos son los mismos de js/vitrina.js. */
-const TEMAS_ORDEN=["Fútbol","Arte","Comidas","Pokémon","Dragon Ball","Naruto","One Piece","Marvel","Disney","Videojuegos","Minecraft","Los Simpson","Bob Esponja","South Park","Hello Kitty y Kuromi","Harry Potter","KPop Demon Hunters"];
-const TEMAS_ICO={"Animalitos":"🐾","Donas":"🍩","Autitos":"🚗","Frutas y verduras":"🍎","Arte":"🎨","Comidas":"🍔","Memes":"😂","Fútbol":"⚽","Pokémon":"⚡","Dragon Ball":"🐉","Naruto":"🍥","One Piece":"🏴‍☠️","Marvel":"🦸","Disney":"🏰","Videojuegos":"🎮","Minecraft":"⛏️","Los Simpson":"🍩","Bob Esponja":"🍍","South Park":"❄️","Hello Kitty y Kuromi":"🎀","Harry Potter":"🪄","KPop Demon Hunters":"🎤","Otros":"🧩"};
 const esFigM=p=>/^Figuras/.test(p.cat),dimM=p=>/3d/i.test(p.cat+" "+p.nombre)?"3D":"2D";
-const temaM=p=>p.tema||(/pelota de f[uú]tbol/i.test(p.nombre)?"Fútbol":"Otros");
 /* id de la página de una serie en el catálogo (igual que js/vitrina.js: si choca con una categoría, va «tema-…») */
 const idTemaM=t=>["futbol","basquetbol","musica","tematicas","elegir","personalizados","camisetas","mascotas","a-pedido","todo"].includes(slug(t))?"tema-"+slug(t):slug(t);
 let MENU=[];
-function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]),F=T0.filter(esFigM),pos=t=>{const i=TEMAS_ORDEN.indexOf(t);return t==="Otros"?999:i<0?500:i};
-  const T=[...new Set(F.map(temaM))].sort((a,b)=>pos(a)-pos(b)||a.localeCompare(b,"es"));
+function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]).filter(p=>!p.oculto),F=T0.filter(esFigM),hay14=typeof CATORCE_F!=="undefined"&&catorceVigente();
+  const T=[...new Set(F.map(temaDe))].filter(t=>t!=="Música").sort((a,b)=>porNombre(nomTema(a),nomTema(b)));
   const sec=p=>typeof VARIANTES!=="undefined"&&VARIANTES.some(g=>g.some(([x])=>x===p.slug)&&g[0][0]!==p.slug);
-  const n=t=>F.filter(p=>temaM(p)===t&&!sec(p)).length;
+  const n=t=>F.filter(p=>temaDe(p)===t&&!sec(p)).length;
   const n3=F.filter(p=>dimM(p)==="3D"&&!sec(p)).length,n2=F.filter(p=>dimM(p)==="2D"&&!sec(p)).length,c=s=>BASE+"#c/"+s;
   const lista=(ico,nom,id,L)=>L.length?`<details><summary>${ico} ${nom}</summary><div class="tm">${L.map(t=>`<a href="${c(idTemaM(t))}">${TEMAS_ICO[t]||"🎬"} ${TEMA_CORTO[t]||t}<span>${n(t)||""}</span></a>`).join("")}</div><a href="${c(id)}"><b>Ver todo ${nom} →</b></a></details>`:"";
-  /* Accesos bajo las categorías: los mismos títulos del menú */
-  $("secs").innerHTML=T0.length?SECCIONES.filter(s=>s.temas.some(t=>T.includes(t))).map(s=>`<a href="${c(s.temas.length>1?s.id:idTemaM(s.temas[0]))}"><i>${s.ico}</i>${s.nom}</a>`).join("")+`<a href="${c("tematicas")}"><i>🧩</i>Temáticas</a>`:"";
-  MENU=[["Categorías",[...(typeof CATORCE_F!=="undefined"&&catorceVigente()?[["14 de febrero · San Valentín","14f"]]:[]),["Fútbol","futbol"],["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["Básquetbol","basquetbol"],["Música","musica"],...SECCIONES.filter(s=>s.temas.length>1).map(s=>[s.nom,s.id]),["Temáticas","tematicas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros").map(t=>[TEMA_CORTO[t]||t,idTemaM(t)])]]];
-  $("menuCat").innerHTML=`${typeof CATORCE_F!=="undefined"&&catorceVigente()?`<a class="solo m14" href="${c("14f")}">${CATORCE_F.titulo}</a>`:""}<details><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas</a><a href="${c(idTemaM("Fútbol"))}">Figuras de fútbol</a></details>
-  <a class="solo" href="${c("basquetbol")}">🏀 Básquetbol</a><a class="solo" href="${c("musica")}">🎵 Música</a>
-  ${SECCIONES.map(s=>{const L=s.temas.filter(t=>T.includes(t));return !L.length?"":s.temas.length===1?`<a class="solo" href="${c(idTemaM(L[0]))}">${s.ico} ${s.nom}</a>`:lista(s.ico,s.nom,s.id,L)}).join("")}
-  ${lista("🧩","Temáticas","tematicas",T.filter(t=>t!=="Fútbol"&&!seccionDe(t)))}
+  /* Títulos de la A a la Z (SECCIONES, base.js + los fijos): los mismos en el menú y en los botones bajo las categorías. Fútbol va en dorado */
+  const solo=(ico,nom,id)=>({ico,nom,id,h:`<a class="solo" href="${c(id)}">${ico} ${nom}</a>`}),resto=T.filter(t=>t!=="Fútbol"&&!seccionDe(t));
+  const TIT=!T0.length?[]:[...SECCIONES.filter(s=>!s.oculto).map(s=>{const L=T.filter(t=>s.temas.includes(t));return !L.length?null:s.temas.length===1?solo(s.ico,s.nom,idTemaM(L[0])):{ico:s.ico,nom:s.nom,id:s.id,h:lista(s.ico,s.nom,s.id,L)}}),
+    {ico:"⚽",nom:"Fútbol",id:"futbol",cls:"oro",h:`<details class="oro"><summary>⚽ Fútbol</summary><a href="${c("escudos-chilenos")}">Escudos chilenos</a><a href="${c("escudos-internacionales")}">Escudos internacionales</a><a href="${c("camisetas")}">Camisetas</a><a href="${c(idTemaM("Fútbol"))}">Figuras de fútbol</a><a href="${c("futbol")}"><b>Ver todo Fútbol →</b></a></details>`},
+    solo("🏀","Básquetbol","basquetbol"),solo("🎵","Música","musica"),T0.some(p=>p.cat==="Deportes")?solo("🏐","Deportes","deportes"):null,
+    resto.length>1?{ico:"🧩",nom:"Variados",id:"g-variados",h:lista("🧩","Variados","g-variados",resto)}:resto.length?solo("🧩","Variados",idTemaM(resto[0])):null,
+    {ico:"✨",nom:"Personalizados",id:"personalizados",h:`<details><summary>✨ Personalizados</summary><a href="${c("mascotas")}">🐶 Tu mascota en píxel</a><a href="${c("a-pedido")}">✏️ Diseño a pedido</a></details>`}].filter(Boolean).sort((a,b)=>a.nom.localeCompare(b.nom,"es"));
+  $("secs").innerHTML=!TIT.length?"":[...(hay14?[{ico:"♥︎",nom:"14 de febrero",id:"14f",cls:"rojo"}]:[]),...TIT,{ico:"💡",nom:"¿Qué elegir?",id:"elegir"}].map(x=>`<a${x.cls?` class="${x.cls}"`:""} href="${c(x.id)}"><i>${x.ico}</i>${x.nom}</a>`).join("");
+  MENU=[["Categorías",[...(hay14?[["14 de febrero · San Valentín","14f"]]:[]),...TIT.map(x=>[x.nom,x.id]),["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros"&&!TIT.some(x=>x.id===idTemaM(t))).map(t=>[nomTema(t),idTemaM(t)])]]];
+  $("menuCat").innerHTML=`${hay14?`<a class="solo m14" href="${c("14f")}">${CATORCE_F.titulo}</a>`:""}${TIT.map(x=>x.h).join("")}
   <details class="ayuda"><summary><span>💡 ¿No sabes qué elegir?<small>Ideas para regalar y todo lo que hacemos</small></span></summary>
     <div class="gt">Para regalar</div><a href="#regalo"><span>🎁 Ideas por persona<small>Papá, pareja, niños, amigo fan…</small></span></a><a href="${c("elegir")}"><span>💸 Por presupuesto<small>Desde $4.000</small></span></a>
     <div class="gt">Mira todo</div><a href="#mas-vendidos">⭐ Los más vendidos</a>
     <a href="${c("figuras-3d")}"><span class="l"><span class="dm d3">3D</span><span>Figuras 3D<small>De pie, para la repisa o el escritorio</small></span></span><span>${n3||""}</span></a>
     <a href="${c("figuras-2d")}"><span class="l"><span class="dm d2">2D</span><span>Figuras 2D<small>Planas, como cuadro para colgar</small></span></span><span>${n2||""}</span></a>
-    <a href="${c("elegir")}">💡 Todas las ideas para elegir</a><a href="${c("todo")}">🧩 Todo el catálogo</a></details>
-  <details><summary>✨ Personalizados</summary><a href="${c("mascotas")}">🐶 Tu mascota en píxel</a><a href="${c("a-pedido")}">✏️ Diseño a pedido</a></details>`}
+    <a href="${c("elegir")}">💡 Todas las ideas para elegir</a><a href="${c("todo")}">🧩 Todo el catálogo</a></details>`}
 pintaMenu();
 const abreMenu=(on)=>{const m=$("menuCat"),bt=$("menuBtn");if(on==null)on=m.hidden;m.hidden=!on;bt.setAttribute("aria-expanded",String(on));if(on){$("buscaRes").hidden=true;m.scrollTop=0}};
 $("menuBtn").onclick=()=>abreMenu();
