@@ -1,5 +1,5 @@
 /* Estilos del catálogo (todas las vistas). */
-:root{--negro:#0b0b0b;--blanco:#fff;--oro:#B8924A;--oro2:#d9b36a;--crema:#f6f4f0;--tarjeta:#fff;--texto:#111;--suave:#6b6660;--linea:#e4dfd6;--verde:#1f9d55;--wa:#25D366}
+:root{--negro:#0b0b0b;--blanco:#fff;--oro:#B8924A;--oro2:#d9b36a;--crema:#f6eddf;--cafe:#3a2417;--cafe2:#2a190f;--tarjeta:#fff;--texto:#111;--suave:#6b6660;--linea:#e2d3bb;--verde:#1f9d55;--wa:#25D366}
 /* ---------- Letra de toda la tienda (28-dic-2026, Áureo: «pasemos todas las landings a las fuentes del home») ----------
    La misma de inicio/index.html: Anton en mayúsculas para títulos y cifras, Manrope para todo lo demás. Una landing nueva hereda la letra
    sola: h1.serif, .bloque h3 y .oferta h2 ya la traen. Para otro título, clase .tit y un tamaño de la escala; nada de tamaños a mano.
@@ -427,7 +427,7 @@ body.final .quienes:has(>.placeholder){display:block}
 .h-wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .h-reloj{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
 .h-reloj span{background:rgba(0,0,0,.28);border-radius:5px;padding:1px 6px;font-variant-numeric:tabular-nums}
-.h-envio{background:#151515;color:#e9e3d7;font-size:12px;text-align:center;padding:7px 12px}
+.h-envio{background:var(--cafe2);color:#e9e3d7;font-size:12px;text-align:center;padding:7px 12px}
 .h-envio b{color:var(--oro2)}
 /* Barra de arriba: ☰, logo y menú */
 .top{flex-wrap:wrap}
@@ -436,16 +436,19 @@ body.final .quienes:has(>.placeholder){display:block}
 .mg-logo img{height:30px;width:auto}
 .top.en-ficha .mg-hamb,.top.en-ficha .mg-logo,.top.en-ficha .mg-menu{display:none}
 .mg-menu{flex-basis:100%;margin:6px -16px -10px;border-top:1px solid #1f1f1f;position:relative}
-.mg-fila{max-width:1240px;margin:0 auto;padding:0 max(8px,calc(16px - 14px));display:flex;gap:2px}
+.mg-fila{max-width:1240px;margin:0 auto;padding:0 max(8px,calc(16px - 14px));display:flex;flex-wrap:wrap;gap:0 2px}
 .mg-grupo>a,.mg-grupo>button{display:flex;align-items:center;gap:6px;background:none;border:0;color:#e6e0d4;font:500 14px var(--letra);padding:11px 14px;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
 .mg-grupo>button::after{content:"▾";font-size:11px;opacity:.7}
 .mg-grupo>a:hover,.mg-grupo>button:hover,.mg-grupo.abierto>button,.mg-grupo.activo>a,.mg-grupo.activo>button{color:var(--oro2);border-bottom-color:var(--oro)}
-.mg-panel{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;color:var(--texto);border-bottom:1px solid var(--linea);box-shadow:0 18px 30px rgba(0,0,0,.18);z-index:30}
+.mg-grupo.m14>a{background:#c8312b;color:#fff;font-weight:700;border-bottom-color:#f4a9b4}.mg-grupo.m14>a:hover,.mg-grupo.m14.activo>a{background:#a3231e;color:#fff;border-bottom-color:#fff}
+.mg-cajon .mg-solo.m14{background:#c8312b;color:#fff;border-bottom:4px solid #f4a9b4}
+.pc-top.m14{background:linear-gradient(120deg,#8f1d18,#d9574f);border-bottom-color:#f4a9b4}.pc-top.m14 p,.pc-top.m14 .pc-cuenta,.pc-top.m14 .pc-migas{color:#ffe9ec}
+.mg-panel{display:none;position:absolute;left:0;right:0;top:100%;background:#fbf5ea;color:var(--texto);border-top:3px solid var(--oro);border-bottom:1px solid var(--linea);box-shadow:0 18px 30px rgba(0,0,0,.18);z-index:30}
 .mg-grupo.abierto .mg-panel{display:block}
 .mg-panel-in{max-width:1240px;margin:0 auto;padding:24px 16px 28px;display:grid;grid-template-columns:1fr 1fr 280px;gap:8px 40px;align-items:start}
 .mg-lista{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;align-content:start}
 .mg-lista a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;text-decoration:none}
-.mg-lista a:hover{background:#f6f1e6}
+.mg-lista a:hover{background:#efe0c6}
 .mg-lista b{font-weight:600}
 .mg-lista small{color:var(--suave)}
 .mg-ver{grid-column:span 2;padding:6px 12px;color:#9c6b06;font-weight:700;text-decoration:none}
@@ -454,8 +457,8 @@ body.final .quienes:has(>.placeholder){display:block}
 .mg-foto span{display:block;margin-top:8px;font-size:13px;color:var(--suave)}
 /* Menú lateral (celular) */
 .mg-fondo{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40}
-.mg-cajon{position:fixed;top:0;bottom:0;left:0;width:min(86vw,360px);background:#fff;z-index:41;overflow-y:auto;box-shadow:8px 0 30px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
-.mg-cajon-top{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 14px;background:var(--negro);color:#fff}
+.mg-cajon{position:fixed;top:0;bottom:0;left:0;width:min(86vw,360px);background:#fbf5ea;z-index:41;overflow-y:auto;box-shadow:8px 0 30px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
+.mg-cajon-top{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 14px;background:var(--cafe);color:#fff}
 .mg-cajon-top button{background:none;border:0;color:#fff;font-size:20px}
 .mg-cajon details{border-bottom:1px solid var(--linea)}
 .mg-cajon summary,.mg-solo{display:flex;align-items:center;gap:10px;padding:15px 18px;font-weight:600;cursor:pointer;list-style:none;text-decoration:none;color:var(--texto)}
@@ -470,8 +473,8 @@ body.final .quienes:has(>.placeholder){display:block}
 /* Bloques del inicio */
 .h-bloque{padding:64px 0}
 .h-pt0{padding-top:0}
-.h-osc{background:var(--negro);color:#fff}
-.h-suave{background:#efebe4}
+.h-osc{background:var(--cafe);color:#fff}
+.h-suave{background:#ecdcc3}
 .h-t{font-size:var(--t-seccion);margin:0 0 6px}
 .h-sub{color:var(--suave);margin:0 0 18px;max-width:60ch}
 .h-osc .h-sub{color:#b9b2a6}
@@ -566,12 +569,13 @@ body.final .quienes:has(>.placeholder){display:block}
 .h-faq summary{font-weight:600;cursor:pointer}
 .h-faq details p{margin:8px 0 0;color:var(--suave)}
 /* Página de cada categoría */
-.pc-top{background:var(--negro);color:#fff}
+.pc-top{border-bottom:4px solid var(--oro);background:linear-gradient(120deg,var(--cafe2),#5a3a24);color:#fff}
 .pc-top-in{display:grid;grid-template-columns:1fr 340px;gap:32px;align-items:center;padding-block:32px}
 .pc-migas{font-size:13px;color:#b9b2a6;margin-bottom:10px}
 .pc-migas a{color:#e6e0d4;text-decoration:none}
 .pc-migas a:hover{color:var(--oro2)}
 .pc-top h1{font-size:var(--t-pagina);margin:0 0 8px}
+.pc-top h1.literal{text-transform:none}
 .pc-top p{color:#d8d1c4;margin:0 0 6px;font-size:16px}
 .pc-cuenta{color:var(--oro2);font-weight:600;font-size:14px}
 .pc-top img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#1a1712}

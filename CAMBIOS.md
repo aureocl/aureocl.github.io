@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 29-dic-2026 · Mac (Claude) · W1 + Comunes · **Sección «14f<3», más títulos en el menú y colores café y dorado** (cuenta de Aureo). 14f<3: primera del menú en rojo, bloque rosado bajo la portada de `/inicio/` y página `#c/14f`; lista, textos y fecha de término (14-feb) en `CATORCE_F` (config.js). Menú: Películas, Series y anime, Dibujos animados, Clásicos, Videojuegos, Animalitos y Comidas en `SECCIONES` (base.js, lo usan portada y catálogo); una serie que no esté ahí cae en Temáticas. Las figuras de fútbol pasan a Fútbol (`#c/tema-futbol`, ahora solo figuras).
 - 29-dic-2026 · Mac (Claude) · W1 · **Flork Corazón** (aprobado en el Taller): cuadro 2D, 9 × 11 cm, $5.000, «Nuevo». Edición 764, foto y `PIEZAS` (150).
 - 29-dic-2026 · Mac (Claude) · W3 · **Bandeja: mini sorpresa de regalo con sus series en «+ Manual»**. Se agrega con un botón y se eligen hasta 4 series (la misma lista `SERIES` de `js/base.js`). El script de Google no cambia.
 - 29-dic-2026 · Mac (Áureo, Claude) · W3 · **Panel del negocio, Gastos, Colaboraciones y A pedido con el mismo diseño** (`negocio/panel.css` y `negocio/menu.js`, comunes a las 4): menú de 3 líneas en celular, una frase simple en cada número, pantallas vacías que orientan y letra más grande. La bandeja no cambia.

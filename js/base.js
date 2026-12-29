@@ -36,6 +36,19 @@ Object.entries({
   "Memes":"67-six-seven-azul 67-six-seven-rosado this-is-fine",
   "Fútbol":"cancha-de-futbol","Los Simpson":"lisa-simpson","Disney":"mike-wazowski"
 }).forEach(([t,s])=>s.split(" ").forEach(x=>TEMA_DE[x]=t));
+/* Títulos principales del menú (cuenta de Aureo, 29-dic-2026: «separemos en más opciones… en Temáticas solo lo que no tiene dónde encajar»).
+   Cada serie de la planilla va en un título; la que no esté en ninguno cae sola en «Temáticas». Lo usan la portada (/inicio/) y el catálogo. */
+const SECCIONES=[
+  {id:"g-peliculas",nom:"Películas",ico:"🎬",frase:"Los personajes de tus películas favoritas.",temas:["Disney","Marvel","DC","Star Wars","Harry Potter","KPop Demon Hunters","Cómo entrenar a tu dragón"]},
+  {id:"g-series",nom:"Series y anime",ico:"📺",frase:"Tus series y animes favoritos, para armar.",temas:["Pokémon","Dragon Ball","One Piece","Demon Slayer","Naruto","Jujutsu Kaisen","Attack on Titan","Avatar","Doraemon","Anime"]},
+  {id:"g-dibujos",nom:"Dibujos animados",ico:"🖍️",frase:"Los monitos de siempre y los de ahora.",temas:["Los Simpson","Bob Esponja","South Park","Hora de Aventura","Hello Kitty y Kuromi","Coraje el perro cobarde","Dibujos animados"]},
+  {id:"g-clasicos",nom:"Clásicos",ico:"⭐",frase:"Los que nunca pasan de moda.",temas:["Chavo del 8","Snoopy","Peanuts","Looney Tunes","Scooby Doo"]},
+  {id:"g-videojuegos",nom:"Videojuegos",ico:"🎮",frase:"De la consola a tu repisa.",temas:["Mario Bros","Minecraft","Street Fighter","League of Legends","Videojuegos"]},
+  {id:"g-animalitos",nom:"Animalitos",ico:"🐾",temas:["Animalitos"]},
+  {id:"g-comidas",nom:"Comidas",ico:"🍔",frase:"Tus antojos en mini bloques.",temas:["Comidas","Donas","Frutas y verduras"]}];
+/* Nombre corto dentro de su título cuando se llaman igual (Videojuegos › Otros videojuegos) */
+const TEMA_CORTO={"Videojuegos":"Otros videojuegos","Dibujos animados":"Otros dibujos","Anime":"Otros animes","Comidas":"Comidas y postres","Fútbol":"Figuras de fútbol","Peanuts":"Snoopy en cuadro"};
+const seccionDe=t=>(SECCIONES.find(s=>s.temas.includes(t))||{}).id||"";
 /* «Lo nuevo»: los agregados al final de la planilla van primero, y uno por grupo (Arte, Comidas, Animalitos…) para que se vea variedad. */
 const esNuevo=p=>/nuevo|lanzamiento/i.test(p.etq||"");
 function recientes(L,n){const ya=new Set(),uno=[],resto=[];

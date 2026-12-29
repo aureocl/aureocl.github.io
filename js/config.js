@@ -148,6 +148,12 @@ const PROXIMOS = {}; /* ej. {"colo-colo":[["Copa del Cacique","Próximamente"]]}
 /* «Los más vendidos» (Áureo, 20-nov-2026): sale arriba en la portada (Todo, sin búsqueda), en este orden.
    Slug = nombre del producto en la planilla, en minúsculas, sin tildes y con guiones. Vacío = no sale la sección. */
 const MAS_VENDIDOS = ["colo-colo","u-de-chile","uc","santiago-wanderers"];
+/* Sección «14f<3» (14 de febrero, 29-dic-2026): sale en la portada (/inicio/), en el menú y en su página #c/14f, en este orden (los 8 primeros
+   van en la portada; en celular, 4). Se apaga sola al pasar la fecha «hasta». Los precios salen de la planilla; un producto oculto o sin precio no aparece. */
+const CATORCE_F = {hasta:"2027-02-14",titulo:"14f<3",aviso:"Adelanta tus compras para este 14 de febrero",frase:"Flores que no se marchitan, abrazos y corazones para armar de a dos.",
+  productos:["ositos-abrazados","pucca-y-garu","snoopy-abrazado","ramo-de-rosas","flork-corazon","palta-enamorada","corazon-arcoiris","mickey-y-minnie-mini",
+    "el-beso","ramo-de-tulipanes","ramo-de-peonias","ramo-de-girasoles","ramo-de-lirios","ramo-de-margaritas","ramo-de-calas","ramo-de-flores","girasol","huellita-con-amor"]};
+const catorceVigente = () => new Date()<=new Date(CATORCE_F.hasta+"T23:59:59-03:00");
 const INSTAGRAM = "https://www.instagram.com/aureo.cl/";
 /* Tamaños o versiones de un mismo producto (Áureo, 19-nov-2026). Si las etiquetas son Chico/Mediano/Grande dice
    «Elige el tamaño»; si no, «Elige la versión». Cada grupo: [slug, etiqueta, piezas redondeadas hacia abajo (opcional;
