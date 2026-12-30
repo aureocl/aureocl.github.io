@@ -994,12 +994,14 @@ const piezasListas = p => { const H = hechasDe(p); return faseDe(p) >= 1 && (!H.
 /* Enviados en tabla, el último enviado arriba. 👀 = el cliente apretó «Ver instrucciones» en el correo (columna «Abrió»):
    le llegó y no hay que insistirle. */
 const claveFecha = v => { const m = /(\d{2})-(\d{2})-(\d{4})(?:\s+(\d{2}:\d{2}))?/.exec(String(v || '')); return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4] || '00:00'}` : ''; };
+/* Entregado por fuera: el correo no dice «va en camino», da las gracias y lleva las instrucciones (30-dic-2026). */
+const graciasOk = p => /Correo de gracias enviado/.test(p.aviso || '');
 function tablaEnviados(L) {
   L = L.slice().sort((a, b) => claveFecha(b.enviadoEl).localeCompare(claveFecha(a.enviadoEl)));
   const fila = p => {
     const tel = String(p.tel).replace(/\D/g, ''), wa = tel ? WA + telWa(tel) : '';
     const visto = p.abrio ? `<span class="vio" title="Apretó «Ver instrucciones» en el correo">👀 Sí<span class="chico">${esc(p.abrio)}</span></span>`
-      : p.porFuera ? '<span class="novio" title="Entregado en mano: no lleva correo">🤝 En mano</span>'
+      : p.porFuera ? `<span class="novio" title="Entregado en mano">🤝 En mano<span class="chico">${graciasOk(p) ? 'Correo enviado' : p.mail ? 'Sin mandar el correo' : 'Sin correo'}</span></span>`
       : !p.mail ? '<span class="novio" title="No dejó correo">— Sin correo</span>'
       : conLinkArmar(p) ? '<span class="novio">Aún no</span>' : '<span class="novio" title="Enviado antes del 25-nov: el correo no traía el link">— Sin dato</span>';
     const hR = waHecho(p.id + ':rec'), hM = waHecho(p.id + ':msg');
@@ -1017,7 +1019,7 @@ function tablaEnviados(L) {
       <td>${esc(p.comuna)}${p.comuna && !buscarComuna(p.comuna) ? ' ⚠️' : ''}<span class="chico">${esc(p.region)}</span></td>
       <td style="white-space:nowrap">${emp}</td>
       <td>${seg}</td>
-      <td><div class="acc">${rec}${!p.porFuera && wa ? `<a class="wsp ${hM ? 'hecho' : ''}" data-wa="${esc(p.id)}:msg" target="_blank" href="${waTexto(wa, mensaje(p))}" title="${hM ? 'Ya lo mandaste (' + hM + '). Puedes apretarlo otra vez.' : 'Avisar por WhatsApp'}">💬</a>` : ''}${!p.porFuera && p.mail ? '<button data-reenviar title="Reenviar correo">✉️</button>' : ''}${p.foto ? `<a href="${esc(p.foto)}" target="_blank" title="Ver foto del paquete">📷</a>` : ''}<button data-editar title="Editar datos, productos o total">✏️</button></div></td>
+      <td><div class="acc">${rec}${!p.porFuera && wa ? `<a class="wsp ${hM ? 'hecho' : ''}" data-wa="${esc(p.id)}:msg" target="_blank" href="${waTexto(wa, mensaje(p))}" title="${hM ? 'Ya lo mandaste (' + hM + '). Puedes apretarlo otra vez.' : 'Avisar por WhatsApp'}">💬</a>` : ''}${p.mail ? (p.porFuera ? `<button data-gracias title="${graciasOk(p) ? 'Mandar otra vez' : 'Mandar'} el correo de gracias con las instrucciones">✉️</button>` : '<button data-reenviar title="Reenviar correo">✉️</button>') : ''}${p.foto ? `<a href="${esc(p.foto)}" target="_blank" title="Ver foto del paquete">📷</a>` : ''}<button data-editar title="Editar datos, productos o total">✏️</button></div></td>
     </tr>`;
   };
   const vistos = L.filter(p => p.abrio).length;
@@ -1847,10 +1849,11 @@ function tarjeta(p) {
         <label class="subir">📷 ${p.foto ? 'Cambiar foto' : 'Subir foto'}<input type="file" accept="image/*" data-foto></label>
         ${p.foto ? `<a href="${esc(p.foto)}" target="_blank">✓ Ver foto</a>` : '<span style="color:var(--gris);font-size:13px">Opcional: va en el correo al cliente</span>'}</div></div>
     </div>
-    <div class="acciones"><button class="enviar" data-enviado ${p.seguimiento ? '' : 'disabled title="Primero guarda el N° de seguimiento"'}>✓ Marcar como enviado</button><button class="suave" data-por-fuera title="Lo llevamos nosotros, un conocido o lo retiró: sin seguimiento ni correo">🤝 Entregado por fuera</button>${p.empacadoEl ? '<button class="suave" data-desempacar>Volver a por pesar</button>' : '<button class="empacar" data-empacar>📦 Listo, empacado</button><button class="suave" data-volver>Volver a pendiente</button>'}</div>`;
+    <div class="acciones"><button class="enviar" data-enviado ${p.seguimiento ? '' : 'disabled title="Primero guarda el N° de seguimiento"'}>✓ Marcar como enviado</button><button class="suave" data-por-fuera title="Lo llevamos nosotros, un conocido o lo retiró: sin seguimiento; le llega un correo de gracias con las instrucciones">🤝 Entregado por fuera</button>${p.empacadoEl ? '<button class="suave" data-desempacar>Volver a por pesar</button>' : '<button class="empacar" data-empacar>📦 Listo, empacado</button><button class="suave" data-volver>Volver a pendiente</button>'}</div>`;
   } else if (p.estado === 'Enviado' && p.porFuera) {
     h += `<div class="estado">🤝 Entregado ${esc(p.enviadoEl.replace(/^'/, ''))} · pedido ${esc(p.numero)} en el maestro · pagó a ${esc(p.cuenta)}</div>
-      <div class="datos" style="margin-top:6px">${esc(p.aviso)}</div>`;
+      <div class="datos" style="margin-top:6px">${esc(p.aviso)}</div>
+      ${p.mail ? `<div class="acciones"><button class="suave" data-gracias>✉️ ${graciasOk(p) ? 'Mandar otra vez' : 'Mandar'} el correo de gracias</button></div>` : ''}`;
   } else if (p.estado === 'Enviado') {
     h += `<div class="estado">✓ Enviado ${esc(p.enviadoEl.replace(/^'/, ''))} · pedido ${esc(p.numero)} en el maestro · pagó a ${esc(p.cuenta)}</div>
       <div class="datos" style="margin-top:6px">N° de seguimiento: <b>${esc(p.seguimiento)}</b>${p.foto ? ` · <a href="${esc(p.foto)}" target="_blank">ver foto</a>` : ''}<br>${esc(p.aviso)}${p.abrio ? `<br><b style="color:var(--verde)">👀 Abrió las instrucciones ${esc(p.abrio)}</b>` : (p.mail && conLinkArmar(p) ? '<br><span style="color:var(--gris)">Aún no abre las instrucciones del correo</span>' : '')}</div>
@@ -2099,7 +2102,7 @@ document.addEventListener('click', async ev => {
       <label class="campo">¿Cuánto pagamos de envío? (0 si no pagamos nada)<input id="fCosto" type="number" min="0" step="100" inputmode="numeric" value="0"></label>
       <label class="campo" id="fPagoL" style="display:none">¿Quién lo pagó?<select id="fPago" style="display:block;width:100%;margin-top:4px;border:1px solid var(--linea);border-radius:8px;padding:8px;font:inherit">
         <option value="Caro">Caro</option><option value="Javi">Javi</option></select></label>
-      <p style="font-size:13px;color:var(--gris)">No se le manda correo ni seguimiento al cliente.</p>`;
+      <p style="font-size:13px;color:var(--gris)">${p.mail ? `Al aceptar se le manda un correo a <b>${esc(p.mail)}</b>: gracias por su compra, que ya tiene su pedido y el botón con las instrucciones. No dice que va en camino.` : 'No dejó correo: no se le manda nada.'}</p>`;
     const pedir = preguntar(`¿${p.cliente} ya tiene su pedido en la mano?\n\nSe anota en el maestro (VENTAS) como «Entregado», con el siguiente N° de pedido y lo que pagamos de envío.`, extra);
     const ver = () => { $('#fPagoL').style.display = Number($('#fCosto').value) > 0 ? 'block' : 'none'; };
     $('#fCosto').oninput = ver;
@@ -2110,7 +2113,14 @@ document.addEventListener('click', async ev => {
     if (!(costo >= 0)) { toast('El costo del envío tiene que ser un número'); return; }
     if (quien === 'Conocido' && !costo && !await preguntar('¿El conocido lo llevó gratis? Quedará con envío $0.')) return;
     const x = await accion(card, 'marcarPorFuera', id, quien, costo, pago);
-    if (x) toast(`✓ Entregado: pedido ${x.numero} en el maestro`, 6000);
+    if (!x) return;
+    let correo = 'no dejó correo';
+    if (p.mail) {
+      try { await llamar('correoGracias', id); correo = 'correo de gracias enviado'; }
+      catch (e) { correo = 'NO salió el correo (' + e.message + '): mándalo con ✉️ en Enviados'; }
+      cargar();
+    }
+    toast(`✓ Entregado: pedido ${x.numero} en el maestro · ${correo}`, 8000);
     return;
   }
   if ('desempacar' in b.dataset) {
@@ -2132,6 +2142,11 @@ document.addEventListener('click', async ev => {
     if (!await preguntar(`¿Mandar otra vez el correo a ${p.mail}?`, `<div class="vista-msj">${esc(mensaje(p))}</div>`)) return;
     const x = await accion(card, 'reenviarCorreo', id);
     if (x) toast('✓ ' + x.aviso);
+    return;
+  }
+  if ('gracias' in b.dataset) {
+    if (!await preguntar(`¿Mandar${graciasOk(p) ? ' otra vez' : ''} el correo de gracias a ${p.mail}?\n\nDice gracias por su compra, que ya tiene su pedido, y lleva el botón con las instrucciones.`)) return;
+    if (await accion(card, 'correoGracias', id)) toast('✓ Correo de gracias enviado');
     return;
   }
   if ('reabrir' in b.dataset) await accion(card, 'reabrir', id);
