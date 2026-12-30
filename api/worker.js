@@ -21,7 +21,7 @@
      POST /api/espejo   → copia de VENTAS y de la bandeja (25-dic-2026, fase 3): cargar · control. Pide la clave de la bandeja. Tablas aparte que
                           ni la web ni la bandeja leen todavía. Lo usa clientes-pedidos/respaldos/espejo_d1.py (repo Aureo).
      POST /api/solicitud → «a pedido» (25-dic-2026): la landing guarda la solicitud y recibe su N° (AP-0001). Público: solo agrega (o corrige la suya, con su llave).
-     POST /api/proyectos → tablero de proyectos del negocio (29-dic-2026), bandeja/proyectos.html: listar · guardar · crear · nota · borrar ·
+     POST /api/proyectos → tablero de proyectos del negocio (29-dic-2026), bandeja/proyectos.html («Dashboard»): listar · guardar · crear · nota · borrar ·
                           tarea · tareaHecha · tareaBorrar · cargar · sinc. Pide la clave de la bandeja. Los datos viven solo en D1 (no en el repo).
      POST /api/solicitudes → pestaña «A pedido» de la bandeja: listar · estado · nota · avisado · config. Pide la clave de la bandeja.
    Desde el 27-nov-2026 las visitas viven aquí y no en el maestro (la hoja VISITAS quedó solo con lo antiguo).
@@ -839,7 +839,12 @@ const EST_P = { foco: 'Foco', decide: 'Espera una decisión', avanza: 'Avanza', 
 const FASES_P = ['Idea', 'Plan', 'Construcción', 'Primer resultado', 'Medir y ajustar', 'Cerrado'];
 const CAMPOS_P = { n: ['Nombre', 120], o: ['Objetivo', 300], pr: ['Primer resultado', 300], m: ['Cómo se mide', 300], eq: ['Quiénes trabajan', 200],
   r: ['Responsable', 30], pel: ['Tiene la pelota', 30], prox: ['Próximo paso', 400] };
-const QUIENES_P = ['Javi', 'Caro', 'Claude'], DE_TAREA_P = ['Javier', 'Caro', 'Claude'];
+const QUIENES_P = ['Javi', 'Caro', 'Claude'], DE_TAREA_P = ['Javier', 'Caro', 'Javier y Caro', 'Claude'], RES_P = { si: 'Sí', no: 'No', fuera: 'Cerrado o eliminado' };
+const COLORES_P = ['agua', 'rosa', 'oro', 'azul', 'verde', 'uva'];
+/* Días en que reparte cada courier, de lunes a domingo: 1 = todo el día, .5 = hasta mediodía, 0 = no reparte. Se cambia en el calendario. */
+const REPARTO_P = { Paket: [1, 1, 1, 1, 1, 0, 0], Blue: [1, 1, 1, 1, 1, 0.5, 0] };
+const parrafo = (v, n) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, n);
+const enListaP = (e, d) => !!d.prox && (e === 'decide' || (e === 'avanza' && d.pel !== 'Claude'));   // próximos pasos que se ven como tarea
 const tiene = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const entero = (v, min, max) => { const x = Number(v); return Number.isInteger(x) && x >= min && x <= max ? x : null; };
 let tablasProyectos = false;
@@ -853,6 +858,11 @@ async function crearTablasProyectos(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS proyecto_cambios_pr ON proyecto_cambios(proyecto_id)'),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS proyecto_tareas (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, de TEXT NOT NULL, nota TEXT, hecha TEXT,
       borrada INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT)`),
+    /* Cómo terminó cada tarea, próximo paso o proyecto: res (si · no · fuera), observación y quién. «antes» = cómo estaba, para deshacer. */
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS proyecto_resultados (tarea_id INTEGER PRIMARY KEY, res TEXT NOT NULL, obs TEXT, quien TEXT, cuando TEXT NOT NULL, proyecto_id TEXT, tipo TEXT, antes TEXT)'),
+    /* k = 't5' (tarea) o 'PR-07' (próximo paso): su número fijo, la fecha, quién la está haciendo y la descripción del paso. */
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS proyecto_fichas (k TEXT PRIMARY KEY, n INTEGER UNIQUE, fecha TEXT, haciendo TEXT, descripcion TEXT)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS proyecto_temporadas (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, desde TEXT NOT NULL, hasta TEXT NOT NULL, color TEXT NOT NULL, borrada INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS proyecto_sinc (llave TEXT PRIMARY KEY, cuando TEXT NOT NULL, proyecto_id TEXT)'),
   ]);
   tablasProyectos = true;
@@ -983,7 +993,9 @@ async function proyectos(req, env, cors) {
   if (p.accion === 'tarea') {
     const texto = txt(p.texto, 200);
     if (!texto || !DE_TAREA_P.includes(p.de)) return mal('falta la tarea o de quién es');
-    await env.DB.prepare('INSERT INTO proyecto_tareas (texto, de, nota, creado, creado_por) VALUES (?, ?, ?, ?, ?)').bind(texto, p.de, txt(p.nota, 120) || null, ahora, quien).run();
+    if (p.fecha && !fechaReal(p.fecha)) return mal('fecha');
+    await env.DB.batch([env.DB.prepare('INSERT INTO proyecto_tareas (texto, de, nota, creado, creado_por) VALUES (?, ?, ?, ?, ?)').bind(texto, p.de, parrafo(p.nota, 600) || null, ahora, quien),
+      env.DB.prepare("INSERT INTO proyecto_fichas (k, fecha) SELECT 't' || MAX(id), ? FROM proyecto_tareas").bind(p.fecha || null)]);
     return lista();
   }
   if (p.accion === 'tareaHecha' || p.accion === 'tareaBorrar') {
@@ -994,8 +1006,110 @@ async function proyectos(req, env, cors) {
     return lista();
   }
 
-  const f = await env.DB.prepare('SELECT id, area, fase, estado, datos FROM proyectos WHERE id = ? AND borrado = 0').bind(String(p.id || '')).first();
+  /* Descripción y fecha, o «la estoy haciendo», de una tarea ('t5') o del próximo paso de un proyecto ('PR-07'). */
+  if (p.accion === 'desc' || p.accion === 'haciendo') {
+    const k = String(p.k || ''), t = /^t[1-9]\d{0,8}$/.test(k) ? Number(k.slice(1)) : 0;
+    if (!t && !/^PR-\d{2,4}$/.test(k)) return mal('tarea');
+    if (!(await (t ? env.DB.prepare('SELECT id FROM proyecto_tareas WHERE id = ? AND borrada = 0 AND hecha IS NULL').bind(t) : env.DB.prepare('SELECT id FROM proyectos WHERE id = ? AND borrado = 0').bind(k)).first())) return mal('esa tarea ya no está pendiente');
+    if (p.accion === 'haciendo') {
+      await env.DB.prepare('INSERT INTO proyecto_fichas (k, haciendo) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET haciendo = excluded.haciendo').bind(k, p.si ? quien : null).run();
+      return lista();
+    }
+    if (p.fecha && !fechaReal(p.fecha)) return mal('fecha');
+    const d = parrafo(p.texto, 600) || null;
+    const st = [env.DB.prepare('INSERT INTO proyecto_fichas (k, fecha, descripcion) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET fecha = excluded.fecha, descripcion = excluded.descripcion').bind(k, p.fecha || null, t ? null : d)];
+    if (t) st.push(env.DB.prepare('UPDATE proyecto_tareas SET nota = ? WHERE id = ?').bind(d, t));
+    await env.DB.batch(st);
+    return lista();
+  }
+  if (p.accion === 'temporada') {
+    const n = txt(p.nombre, 60), id = p.id ? entero(p.id, 1, 1e9) : 0;
+    if (!n || id === null || !fechaReal(p.desde) || !fechaReal(p.hasta) || p.hasta < p.desde || !COLORES_P.includes(p.color)) return mal('temporada');
+    await (id ? env.DB.prepare('UPDATE proyecto_temporadas SET nombre = ?, desde = ?, hasta = ?, color = ? WHERE id = ? AND borrada = 0').bind(n, p.desde, p.hasta, p.color, id)
+      : env.DB.prepare('INSERT INTO proyecto_temporadas (nombre, desde, hasta, color) VALUES (?, ?, ?, ?)').bind(n, p.desde, p.hasta, p.color)).run();
+    return lista();
+  }
+  if (p.accion === 'temporadaBorrar') {
+    const id = entero(p.id, 1, 1e9);
+    if (!id) return mal('temporada');
+    await env.DB.prepare('UPDATE proyecto_temporadas SET borrada = 1 WHERE id = ?').bind(id).run();
+    return lista();
+  }
+  if (p.accion === 'reparto') {
+    const n = entero(p.n, 1, 7);
+    if (!tiene(REPARTO_P, p.cual) || !n || ![0, 0.5, 1].includes(p.v)) return mal('reparto');
+    const c = repartoP(((await env.DB.prepare("SELECT v FROM config WHERE k = 'proyectos_reparto'").first()) || {}).v);
+    c[p.cual][n - 1] = p.v;
+    await env.DB.prepare("INSERT INTO config (k, v) VALUES ('proyectos_reparto', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(c)).run();
+    return lista();
+  }
+
+  /* Terminar una tarea: se hizo, no se hizo o se elimina, con observación. Queda en Terminadas y se puede deshacer. */
+  if (p.accion === 'resolver') {
+    const id = entero(p.id, 1, 1e9);
+    if (!id || !tiene(RES_P, p.res)) return mal('resultado');
+    const t = await env.DB.prepare('SELECT hecha FROM proyecto_tareas WHERE id = ? AND borrada = 0').bind(id).first();
+    if (!t) return mal('esa tarea ya no está');
+    if (t.hecha) return mal('esa tarea ya estaba terminada');
+    await env.DB.batch([env.DB.prepare('UPDATE proyecto_tareas SET hecha = ? WHERE id = ?').bind(hoy, id),
+      env.DB.prepare('UPDATE proyecto_fichas SET haciendo = NULL WHERE k = ?').bind('t' + id),
+      env.DB.prepare("INSERT OR REPLACE INTO proyecto_resultados (tarea_id, res, obs, quien, cuando, tipo) VALUES (?, ?, ?, ?, ?, 'tarea')").bind(id, p.res, parrafo(p.obs, 400) || null, quien, ahora)]);
+    return lista();
+  }
+  if (p.accion === 'deshacer') {
+    const id = entero(p.id, 1, 1e9);
+    if (!id) return mal('tarea');
+    if (!(await env.DB.prepare('SELECT id FROM proyecto_tareas WHERE id = ? AND borrada = 0 AND hecha IS NOT NULL').bind(id).first())) return mal('esa tarea ya no está terminada');
+    const x = await env.DB.prepare('SELECT proyecto_id, tipo, antes FROM proyecto_resultados WHERE tarea_id = ?').bind(id).first();
+    const st = [env.DB.prepare('DELETE FROM proyecto_resultados WHERE tarea_id = ?').bind(id)];
+    let a = {}; try { a = JSON.parse((x || {}).antes) || {}; } catch (e) { }
+    if (x && x.proyecto_id) st.push(env.DB.prepare('UPDATE proyecto_tareas SET borrada = 1 WHERE id = ?').bind(id));
+    else st.push(env.DB.prepare('UPDATE proyecto_tareas SET hecha = NULL WHERE id = ?').bind(id));
+    if (x && x.tipo === 'proyecto') {
+      st.push(env.DB.prepare('UPDATE proyectos SET borrado = 0, fase = ?, movido = ?, actualizado = ? WHERE id = ?').bind(entero(a.f, 1, 6) || 1, hoy, ahora, x.proyecto_id), cambio(x.proyecto_id, 'Deshecho · volvió a la lista'));
+    } else if (x && x.proyecto_id) {
+      const pr = await env.DB.prepare('SELECT id, area, fase, estado, datos FROM proyectos WHERE id = ? AND borrado = 0').bind(x.proyecto_id).first();
+      if (!pr) return mal('el proyecto ya no está en la lista');
+      if (JSON.parse(pr.datos).prox) return mal('el proyecto ya tiene otro próximo paso');
+      const g = stGuardar(pr, { prox: a.prox, e: a.e }, 'Deshecho · ');
+      if (g.error) return mal(g.error);
+      st.push(...g.st, env.DB.prepare('UPDATE proyectos SET espera_desde = ? WHERE id = ?').bind(a.dd || null, pr.id),
+        env.DB.prepare('DELETE FROM proyecto_fichas WHERE k = ?').bind(pr.id), env.DB.prepare('UPDATE proyecto_fichas SET k = ? WHERE k = ?').bind(pr.id, 't' + id));
+    }
+    await env.DB.batch(st);
+    return lista();
+  }
+
+  const f = await env.DB.prepare('SELECT id, area, fase, estado, datos, espera_desde FROM proyectos WHERE id = ? AND borrado = 0').bind(String(p.id || '')).first();
   if (!f) return json({ ok: false, error: 'no existe' }, 404, cors);
+  /* Un próximo paso o un proyecto entero terminado queda como tarea hecha. (SELECT MAX(id)…) = la recién creada: el batch es una transacción. */
+  const stHecha = (d, texto, nota, tipo, obs, antes) => [
+    env.DB.prepare('INSERT INTO proyecto_tareas (texto, de, nota, hecha, creado, creado_por) VALUES (?, ?, ?, ?, ?, ?)').bind(texto, DE_TAREA_P.includes(d.pel) ? d.pel : 'Javier y Caro', nota || null, hoy, ahora, quien),
+    env.DB.prepare('INSERT INTO proyecto_resultados (tarea_id, res, obs, quien, cuando, proyecto_id, tipo, antes) SELECT MAX(id), ?, ?, ?, ?, ?, ?, ? FROM proyecto_tareas')
+      .bind(p.res, obs || null, quien, ahora, f.id, tipo, JSON.stringify(antes)),
+  ];
+  if (p.accion === 'resolverPaso' || p.accion === 'resolverProyecto') {
+    let d = {}; try { d = JSON.parse(f.datos) || {}; } catch (e) { }
+    if (!tiene(RES_P, p.res)) return mal('resultado');
+    const obs = parrafo(p.obs, 400);
+    /* El proyecto sale de la lista (con su próximo paso) y queda en Terminadas; «Deshacer» lo devuelve igual. */
+    if (p.accion === 'resolverProyecto') {
+      await env.DB.batch(stHecha(d, d.n, '', 'proyecto', obs, { f: f.fase }).concat([
+        env.DB.prepare('UPDATE proyectos SET borrado = 1, fase = ?, movido = ?, actualizado = ? WHERE id = ?').bind(p.res === 'si' ? 6 : f.fase, hoy, ahora, f.id),
+        env.DB.prepare('UPDATE proyecto_fichas SET haciendo = NULL WHERE k = ?').bind(f.id),
+        cambio(f.id, 'Proyecto terminado: ' + { si: 'listo', no: 'no resultó', fuera: 'eliminado' }[p.res] + (obs ? ' · Nota: ' + obs : ''))]));
+      return lista();
+    }
+    /* Si esperaba una decisión: sí → avanza · no → en pausa · cerrar → listo para cerrar. El proyecto queda sin próximo paso hasta anotar otro. */
+    if (!d.prox || d.prox !== txt(p.texto, 400)) return mal('el proyecto cambió: recarga la página');
+    const c = { prox: '' }, ficha = await env.DB.prepare('SELECT descripcion FROM proyecto_fichas WHERE k = ?').bind(f.id).first();
+    if (f.estado === 'decide') c.e = { si: 'avanza', no: 'pausa', fuera: 'cerrar' }[p.res];
+    const g = stGuardar(f, c, `${RES_P[p.res]}: «${d.prox}» · `, obs);
+    if (g.error) return mal(g.error);
+    await env.DB.batch(stHecha(d, d.prox, d.n + (ficha && ficha.descripcion ? '\n' + ficha.descripcion : ''), 'paso', obs, { e: f.estado, prox: d.prox, dd: f.espera_desde || '' }).concat([
+      env.DB.prepare("UPDATE proyecto_fichas SET haciendo = NULL, k = (SELECT 't' || MAX(id) FROM proyecto_tareas) WHERE k = ?").bind(f.id)], g.st));   // el número se queda con lo terminado
+    return lista();
+  }
   if (p.accion === 'nota') {
     const nota = txt(p.nota, 600);
     if (!nota) return mal('nota vacía');
@@ -1014,19 +1128,37 @@ async function proyectos(req, env, cors) {
   return lista();
 }
 
+const repartoP = v => { let c = null; try { c = JSON.parse(v); } catch (e) { } return Object.fromEntries(Object.entries(REPARTO_P).map(([k, d]) => [k, c && Array.isArray(c[k]) && c[k].length === 7 ? c[k] : d.slice()])); };
+
 async function listarProyectos(env) {
-  const hoy = ahoraChile().slice(0, 10), desde = ahoraChileDe(new Date(Date.now() - 14 * 864e5)).slice(0, 10);
-  const [pr, ca, ta, cf] = await env.DB.batch([
+  const hoy = ahoraChile().slice(0, 10);
+  const [pr, ca, ta, cf, te, fi] = await env.DB.batch([
     env.DB.prepare('SELECT id, area, fase, estado, datos, movido, espera_desde FROM proyectos WHERE borrado = 0 ORDER BY orden, id LIMIT 500'),
     env.DB.prepare('SELECT proyecto_id, cuando, quien, detalle FROM proyecto_cambios ORDER BY id DESC LIMIT 4000'),
-    env.DB.prepare('SELECT id, texto, de, nota, hecha FROM proyecto_tareas WHERE borrada = 0 AND (hecha IS NULL OR hecha >= ?) ORDER BY id LIMIT 300').bind(desde),
-    env.DB.prepare("SELECT v FROM config WHERE k = 'proyectos_tablero'"),
+    env.DB.prepare(`SELECT t.id, t.texto, t.de, t.nota, t.hecha, SUBSTR(r.cuando, 12, 5) AS hora, r.res, r.obs, r.quien AS por, r.proyecto_id AS pid, r.tipo, json_extract(r.antes, '$.e') AS era, p.area
+      FROM proyecto_tareas t LEFT JOIN proyecto_resultados r ON r.tarea_id = t.id LEFT JOIN proyectos p ON p.id = r.proyecto_id WHERE t.borrada = 0 ORDER BY t.hecha IS NOT NULL, t.id DESC LIMIT 2000`),
+    env.DB.prepare("SELECT k, v FROM config WHERE k IN ('proyectos_tablero', 'proyectos_reparto')"),
+    env.DB.prepare('SELECT id, nombre AS n, desde AS a, hasta AS b, color AS c FROM proyecto_temporadas WHERE borrada = 0 ORDER BY desde, id'),
+    env.DB.prepare('SELECT k, n, fecha, haciendo, descripcion FROM proyecto_fichas'),
   ]);
-  const h = {};
+  const h = {}, conf = {}, tareas = ta.results.reverse();
   ca.results.forEach(x => { (h[x.proyecto_id] = h[x.proyecto_id] || []).push([x.cuando, x.quien || '', x.detalle || '']); });
-  let tablero = {}; try { tablero = JSON.parse((cf.results[0] || {}).v || '{}') || {}; } catch (e) { }
-  return { hoy, tablero, tareas: ta.results, proyectos: pr.results.map(x => {
+  cf.results.forEach(x => { conf[x.k] = x.v; });
+  let tablero = {}; try { tablero = JSON.parse(conf.proyectos_tablero || '{}') || {}; } catch (e) { }
+  const lista = pr.results.map(x => {
     let d = {}; try { d = JSON.parse(x.datos) || {}; } catch (e) { }
     return Object.assign(d, { id: x.id, a: x.area, f: x.fase, e: x.estado, u: x.movido || '', dd: x.espera_desde || '', hist: (h[x.id] || []).slice(0, 40) });
-  }) };
+  });
+  /* Número fijo y de corrido («la tarea 7»): lo que aparece por primera vez toma el siguiente. No cambia ni se repite aunque otras terminen. */
+  let fichas = fi.results;
+  const con = new Set(fichas.filter(x => x.n).map(x => x.k)), pasos = lista.filter(p => enListaP(p.e, p)), orden = e => pasos.filter(p => p.e === e).map(p => p.id).sort();
+  const faltan = tareas.filter(t => t.tipo !== 'proyecto').map(t => 't' + t.id).sort((a, b) => a.slice(1) - b.slice(1)).concat(orden('decide'), orden('avanza')).filter(k => !con.has(k));
+  if (faltan.length) {
+    const r = await env.DB.batch(faltan.slice(0, 80).map(k => env.DB.prepare(`INSERT INTO proyecto_fichas (k, n) VALUES (?, (SELECT COALESCE(MAX(n), 0) + 1 FROM proyecto_fichas))
+      ON CONFLICT(k) DO UPDATE SET n = excluded.n WHERE proyecto_fichas.n IS NULL`).bind(k)).concat([env.DB.prepare('SELECT k, n, fecha, haciendo, descripcion FROM proyecto_fichas')]));
+    fichas = r[r.length - 1].results;
+  }
+  const F = Object.fromEntries(fichas.map(x => [x.k, x])), extra = k => { const x = F[k] || {}; return { num: x.n || null, fecha: x.fecha || '', haciendo: x.haciendo || '' }; };
+  return { hoy, tablero, temporadas: te.results, reparto: repartoP(conf.proyectos_reparto), tareas: tareas.map(t => Object.assign(t, extra('t' + t.id))),
+    proyectos: lista.map(p => Object.assign(p, extra(p.id), { desc: (F[p.id] || {}).descripcion || '' })) };
 }

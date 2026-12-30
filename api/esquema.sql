@@ -139,3 +139,8 @@ CREATE INDEX IF NOT EXISTS proyecto_cambios_pr ON proyecto_cambios(proyecto_id);
 CREATE TABLE IF NOT EXISTS proyecto_tareas (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, de TEXT NOT NULL, nota TEXT, hecha TEXT, borrada INTEGER NOT NULL DEFAULT 0, creado TEXT NOT NULL, creado_por TEXT);
 -- Líneas «Tablero:» de PROGRESS ya aplicadas (acción sinc): la huella de cada una, para no repetirlas.
 CREATE TABLE IF NOT EXISTS proyecto_sinc (llave TEXT PRIMARY KEY, cuando TEXT NOT NULL, proyecto_id TEXT);
+-- Dashboard (30-dic-2026): cómo terminó cada tarea, paso o proyecto («antes» = cómo estaba, para deshacer); número fijo, fecha y «en curso» de cada tarea
+-- (k = 't5' tarea · 'PR-07' próximo paso); y temporadas del calendario. Los días de reparto van en config, k = 'proyectos_reparto'.
+CREATE TABLE IF NOT EXISTS proyecto_resultados (tarea_id INTEGER PRIMARY KEY, res TEXT NOT NULL, obs TEXT, quien TEXT, cuando TEXT NOT NULL, proyecto_id TEXT, tipo TEXT, antes TEXT);
+CREATE TABLE IF NOT EXISTS proyecto_fichas (k TEXT PRIMARY KEY, n INTEGER UNIQUE, fecha TEXT, haciendo TEXT, descripcion TEXT);
+CREATE TABLE IF NOT EXISTS proyecto_temporadas (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, desde TEXT NOT NULL, hasta TEXT NOT NULL, color TEXT NOT NULL, borrada INTEGER NOT NULL DEFAULT 0);
