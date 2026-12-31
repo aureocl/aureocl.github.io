@@ -1,30 +1,10 @@
 /* Verano (31-dic-2026): solo actúa con <html class="verano"> (js/verano.js la pone y la quita según la fecha) */
 @font-face{font-family:Yellowtail;font-display:swap;src:url(../inicio/verano/yellowtail.woff2) format("woff2")}
-/* ---- colores de la portada ---- */
-.verano body.p3{--fondo:#fff;--texto:#0B2B45;--suave:#3D5A70;--tarjeta:#fff;--foto:#EAF6FB;--linea:#C4E3EF;--banda:#E4F5FB;--barra:#FFC629;--barra-txt:#0B2B45;--oferta:#D2341F;--acento-txt:#0A6690;
-  --osc:#0C5F92;--osc-texto:#fff;--osc-suave:#D3ECF7;--osc-foto:#084A73;--osc-linea:#3B86B2;--oro2:#FFD766}
-.verano body.c2{--cta:#D2341F;--cta-h:#B92A17}
-.verano body.r3 h2 em{background:linear-gradient(transparent 56%,#FFD24A 56%,#FFD24A 92%,transparent 92%)}
-.verano body.r3 .osc h2 em{background:linear-gradient(transparent 13%,#FFC629 13%,#FFC629 86%,transparent 86%);color:#0B2B45}
-.verano .marco header{background:#fff;color:#0B2B45;border-bottom:0;box-shadow:0 1px 0 #C4E3EF}
-.verano .marco header .busca input{background:#EAF6FB;border-color:#A9D5E6;color:#0B2B45}
-.verano .marco header .busca input::placeholder,.verano .marco header .busca::before{color:#3D5A70}
-.verano .marco header .menu-btn,.verano .marco header .carro-top{color:#0B2B45;border-color:#A9D5E6}
-.verano .marco header .menu-btn[aria-expanded=true]{background:#0B2B45;color:#fff}
-.verano .marco .cat{border:2px solid #C4E3EF}
-.verano .marco .secs a{background:#E4F5FB;color:#0B2B45;border-bottom-color:#FFC629}.verano .marco .secs a:hover{background:#D3ECF7}
-.verano .marco .secs a.oro,.verano .marco .secs a.sol{background:#FFC629;border-bottom-color:#1186BB}
-.verano .marco .secs a.rojo{background:#c8312b;color:#fff;border-bottom-color:#f4a9b4}
-.verano .marco .menu-cat a.solo.sol{background:#FFC629;color:#0B2B45;border-bottom:4px solid #1186BB}
-.verano .marco .menu-cat details.oro>summary{background:#E4F5FB;color:#0B2B45}.verano .marco .menu-cat details.ayuda summary{background:#FFF3C9}
-.verano .marco footer{background:#0B2B45;color:#D3ECF7}
-.verano .marco .paso.final{border-color:#FFC629;background:#FFFBEA}
-/* franjas cortadas en escalones, como bloques */
-.verano .marco section.osc,.verano .marco .numeros{position:relative}
-.verano .marco section.osc::before,.verano .marco .numeros::before{content:"";position:absolute;left:0;right:0;top:-19px;height:20px;z-index:2;pointer-events:none;background:linear-gradient(var(--dv),var(--dv)) 0 10px/100% 10px no-repeat,repeating-linear-gradient(90deg,var(--dv) 0 40px,transparent 40px 70px,var(--dv) 70px 80px,transparent 80px 120px)}
-.verano .marco section.osc::before{--dv:#0C5F92}.verano .marco .numeros::before{--dv:#1186BB}
-.verano .marco .numeros{background:#0F78A8;margin-top:20px}.verano .marco .numeros::before{--dv:#0F78A8}.verano .num-i b{color:#FFE07A}.verano .num-i>span{color:#fff}
-.verano .marco section.osc{background-image:radial-gradient(circle at 50% 46%,rgba(255,255,255,.07) 0 5px,transparent 5.6px);background-size:20px 20px}
+/* Los colores de la tienda NO cambian en verano: negro y dorado (cuenta de Aureo, 31-dic-2026: «eso tiene que ir en negro»). Lo de verano son
+   las escenas de la portada, la página #c/verano, la franja amarilla y su botón del menú. */
+.verano body.p3{--barra:#FFC629;--barra-txt:#141210}
+.verano .marco .secs a.sol{background:#FFC629;color:#141210;border-bottom-color:#0b0b0b}
+.verano .marco .menu-cat a.solo.sol{background:#FFC629;color:#141210;border-bottom:4px solid #0b0b0b}
 
 /* ---- portada: 5 escenas ---- */
 .verano .hero{padding:0!important;position:relative}
@@ -123,18 +103,7 @@ body.cel .vs-tag-v{left:16px;bottom:-14px}body.cel .vs-tag-s{right:-10px;top:44p
 @media (prefers-reduced-motion:reduce){.vs,.vs.on,.vs-fig,.vs-fig img,.vs-est{transition:none}}
 
 /* ---- catálogo (#c/…, fichas y pedido) ---- */
-.verano:not(:has(.marco)){--negro:#0B2B45;--oro:#0F78A8;--oro2:#FFD766;--crema:#EEF8FC;--cafe:#0C5F92;--cafe2:#0A4F7A;--texto:#0B2B45;--suave:#3D5A70;--linea:#C4E3EF}
-/* encabezado blanco, igual al de la portada */
-.verano:not(:has(.marco)) .top{background:#fff;border-bottom-color:#C4E3EF;color:#0B2B45}
-.verano:not(:has(.marco)) .top :is(.volver,.titulo,.mg-hamb),.verano:not(:has(.marco)) .mg-grupo:not(.sol,.m14,[data-g=futbol])>:is(a,button){color:#0B2B45}
-.verano:not(:has(.marco)) .mg-grupo:not(.sol,.m14,[data-g=futbol]):is(:hover,.abierto,.activo)>:is(a,button){color:#0A6690}
-.verano .mg-menu{border-top-color:#C4E3EF}
-.verano .mg-logo img{content:url(../logo-oscuro.svg)}
-.verano .top .buscar,.verano .top .carro-top{background:#EAF6FB;border-color:#A9D5E6;color:#0B2B45}.verano .top .buscar::placeholder{color:#3D5A70}
-.verano:not(:has(.marco)) .h-envio{background:#FFC629;color:#0B2B45}.verano:not(:has(.marco)) .h-envio b{color:#0B2B45}
-.verano .etq:not(.etq-oculto){color:#FFE07A}
-.verano:not(:has(.marco)) :is(.chip.activa,.h-chip[aria-current=true],.btn-grande.oro,.carro-top .n,.f3-ok,.carro-flot,.toast button,.h-btn.oro,.h-filtro button[aria-pressed=true]){color:#fff}
-.verano .pc-top:not(.ver,.m14){background:linear-gradient(120deg,#0A4F7A,#1186BB)}.verano .pc-top:not(.ver,.m14) p{color:#E4F5FB}
+.verano:not(:has(.marco)) .h-envio{background:#FFC629;color:#141210}.verano:not(:has(.marco)) .h-envio b{color:#141210}
 .pc-top.ver .pc-top-in>div:not(.ver-arte){position:relative;z-index:3}
 .pc-top.ver{background:#FFD23F;border-bottom:0;color:#1B1B3A;position:relative;overflow:hidden}
 .pc-top.ver::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;z-index:2;background:radial-gradient(circle at 13.0px 0,#C92A1B 12.5px,transparent 13.0px) 0 0/52px 18px repeat-x,radial-gradient(circle at 13.0px 0,#fff 12.5px,transparent 13.0px) 26px 0/52px 18px repeat-x}
@@ -145,6 +114,6 @@ body.cel .vs-tag-v{left:16px;bottom:-14px}body.cel .vs-tag-s{right:-10px;top:44p
 .pc-top.ver .ver-q{width:620px!important;height:620px;left:-70px;top:-130px}
 .pc-top.ver .ver-s{width:360px!important;left:50px;top:36px;transform:rotate(-7deg);filter:drop-shadow(9px 18px 0 rgba(90,10,0,.3))}
 .pc-top.ver~.h-bloque .grilla .card{border:2px solid #1D3FA8;border-radius:14px}
-.mg-grupo.sol>a{background:#FFC629;color:#0B2B45;font-weight:700}.mg-cajon .mg-solo.sol{background:#FFC629;color:#0B2B45}
+.mg-grupo.sol>a{background:#FFC629;color:#141210;font-weight:700}.mg-cajon .mg-solo.sol{background:#FFC629;color:#141210}
 @media (max-width:820px){.pc-top.ver .pc-top-in{grid-template-columns:1fr;padding-block:0 22px;gap:14px}.ver-arte{order:-1;min-height:250px;margin:0 -16px}
   .pc-top.ver .ver-q{width:370px!important;height:370px;left:calc(50% - 185px);top:-108px}.pc-top.ver .ver-s{width:222px!important;left:calc(50% - 111px);top:44px}}

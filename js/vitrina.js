@@ -153,7 +153,7 @@ let menuListo=false;
 function armarMenu(){
   if(menuListo)return;menuListo=true;armarPaginas();
   const top=document.getElementById("top"),gs=GRUPOS.filter(g=>!g.oculto&&subsCon(g).length);
-  top.insertAdjacentHTML("afterbegin",`<button type="button" class="mg-hamb" id="mgHamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="mgCajon">☰</button><a class="mg-logo" href="#" aria-label="Áureo, ir al inicio"><img src="logo.svg" alt="Áureo"></a>`);
+  top.insertAdjacentHTML("afterbegin",`<button type="button" class="mg-hamb" id="mgHamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="mgCajon">☰</button>`);
   top.insertAdjacentHTML("beforeend",`<nav class="mg-menu" aria-label="Categorías"><div class="mg-fila">`+
     gs.map((g,i)=>{const ss=subsCon(g),todo=i===gs.filter(x=>x.cls).length?`<div class="mg-grupo"><a href="#c/todo">Todo</a></div>`:"";
     if(ss.length===1&&!g.frase)return todo+`<div class="mg-grupo${g.cls?" "+g.cls:""}" data-g="${g.id}"><a href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a></div>`;
@@ -518,7 +518,7 @@ function embSuma(s){const x=porSlug(s);if(!x||!embOferta())return;embCarga();
   agregar(x.slug,1,true);EMB.seg=x.slug;const S=pasos();paso=S.indexOf("segundo")+1;EMB.paso=S[paso];embVuelve()}
 function embFranja(){let f=document.getElementById("embFranja");if(!embOferta()){if(f)f.parentNode.removeChild(f);return}
   document.body.classList.add("embudo","emb-cat");if(!f){f=document.createElement("div");f.id="embFranja";document.body.insertBefore(f,document.getElementById("vista"))}
-  f.innerHTML=`<button type="button">‹ Volver a mi pedido</button><p>Elige tu ${embOrd(nEscudos()+1)} escudo: <b>llevas ${clp(embDesc())} de descuento</b></p>`;f.firstChild.onclick=embVuelve}
+  f.innerHTML=`<a class="mg-logo" href="#" aria-label="Áureo, ir al inicio"><img src="logo.svg" alt="Áureo"></a><button type="button">‹ Volver a mi pedido</button><p>Elige tu ${embOrd(nEscudos()+1)} escudo: <b>llevas ${clp(embDesc())} de descuento</b></p>`;f.querySelector("button").onclick=embVuelve}
 function tarjetaOferta(p){const d=embDesc();return `<article class="card" data-ir="${p.slug}">
     <div class="foto">${img(p)}${selloDim(p)}</div>
     <div class="info"><div class="nombre">${esc(NOMBRE_VARIANTES[p.slug]||p.nombre)}</div>${p.tam?`<div class="tam">${esc(p.tam)}</div>`:""}

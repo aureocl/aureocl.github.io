@@ -434,7 +434,7 @@ body.final .quienes:has(>.placeholder){display:block}
 .mg-hamb{display:none;flex:none;background:none;border:0;color:#fff;font-size:24px;line-height:1;padding:2px 4px}
 .mg-logo{flex:none;display:flex}
 .mg-logo img{height:30px;width:auto}
-.top.en-ficha .mg-hamb,.top.en-ficha .mg-logo,.top.en-ficha .mg-menu{display:none}
+.top.en-ficha .mg-hamb,.top.en-ficha .mg-menu{display:none}   /* el logo sale en todas las páginas y lleva al inicio (31-dic-2026) */
 .mg-menu{flex-basis:100%;margin:6px -16px -10px;border-top:1px solid #1f1f1f;position:relative}
 .mg-fila{max-width:1240px;margin:0 auto;padding:0 max(8px,calc(16px - 14px));display:flex;flex-wrap:wrap;gap:0 2px}
 .mg-grupo>a,.mg-grupo>button{display:flex;align-items:center;gap:6px;background:none;border:0;color:#e6e0d4;font:500 14px var(--letra);padding:11px 14px;text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
@@ -819,6 +819,7 @@ body.en-ficha.embudo .btn-grande[data-cta] small{display:block;font-size:11.5px;
 @media(min-width:700px){.seg-grilla{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* Catálogo en modo oferta: solo escudos, sin menú ni buscador, con la franja fija para volver */
 #embFranja{position:-webkit-sticky;position:sticky;top:0;z-index:25;background:var(--negro);color:#fff;padding:8px 16px 10px;text-align:center;border-bottom:2px solid var(--oro)}
+#embFranja .mg-logo{float:right;padding:4px 0}
 #embFranja button{display:block;border:0;background:none;color:var(--oro2);font-weight:600;font-size:14px;padding:6px 0;text-align:left}
 #embFranja p{margin:0;font-size:14.5px;line-height:1.3}
 #embFranja b{color:var(--oro2)}
