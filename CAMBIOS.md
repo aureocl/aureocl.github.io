@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Escudo nuevo: Bayern Múnich, Chico y Grande** (39 × 39 cm, $26.000 · 48 × 48 cm, $35.000), «Nuevo», sin lanzamiento. Fotos, `HINCHA` (Bávaro), `INTL` y filas 770-771 de «Edición».
 - 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Producto nuevo: Torreón Valdivia** (se publicó unos minutos como «Torreón Los Canelos»; el link viejo sigue abriendo), $21.000, 33 × 37 cm, Figuras 2D, diseño propio. Foto, `PIEZAS` y fila 769 de «Edición».
 - 31-dic-2026 · Mac (Claude) · W3 · **Dashboard: sección «Hoy»** (`bandeja/proyectos.html`, aprobado por la cuenta de Aureo: «Sí, publícalo»). Arriba de Tareas, título morado `#B01FD1` y filas en arcoíris pastel. Muestra lo que tiene fecha de hoy o anterior, lo más atrasado primero, con «N días de atraso» y 10 como máximo (`TOPE_HOY`). Se agrega desde ahí mismo o con «Para hoy» en otra tarea. El Worker no cambia.
 - 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Verano: portada con 5 escenas que rotan, colección `#c/verano` y colores de playa: PUBLICADO** (cuenta de Aureo: «publico todo»), con **Playa en bloques** ($23.000, 36 × 27 cm) y **Quitasol** ($8.000, 23 × 24 cm), diseños propios. Todo en `js/verano.js` (lista, textos y fecha), `css/verano.css` e `inicio/verano/`. Se apaga sola después del 28-feb-2027; vista previa `?verano=1`, sin verano `?verano=0`. Precios desde la planilla; un producto nuevo aparece solo cuando está en ella.
