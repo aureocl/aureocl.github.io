@@ -3151,6 +3151,12 @@
   "producto": "Plátanos",
   "protegida": true
  },
+ "playa-en-bloques": {
+  "fecha": "2026-12-31T16:29:49",
+  "origen": "taller",
+  "producto": "Playa en bloques",
+  "protegida": true
+ },
  "pochita-mini": {
   "fecha": "2026-12-18T02:07:47",
   "origen": "taller",
