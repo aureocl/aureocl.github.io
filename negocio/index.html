@@ -1006,7 +1006,8 @@ function tablaEnviados(L) {
       : !p.mail ? '<span class="novio" title="No dejó correo">— Sin correo</span>'
       : conLinkArmar(p) ? '<span class="novio">Aún no</span>' : '<span class="novio" title="Enviado antes del 25-nov: el correo no traía el link">— Sin dato</span>';
     const hR = waHecho(p.id + ':rec'), hM = waHecho(p.id + ':msg');
-    const rec = !p.abrio && wa ? `<a class="wsp rec ${hR ? 'hecho' : ''}" data-wa="${esc(p.id)}:rec" target="_blank" href="${waTexto(wa, recordatorio(p))}" title="${hR ? 'Ya lo mandaste (' + hR + '). Puedes apretarlo otra vez.' : 'Recordar por WhatsApp (lleva su link de instrucciones: al abrirlo queda 👀 Sí)'}">🔔</a>` : '';
+    /* 31-dic-2026: sale también si ya las vio, para que el mensaje quede de respaldo en el chat (sin amarillo: no urge). */
+    const rec = wa ? `<a class="wsp ${p.abrio ? '' : 'rec'} ${hR ? 'hecho' : ''}" data-wa="${esc(p.id)}:rec" target="_blank" href="${waTexto(wa, recordatorio(p))}" title="${hR ? 'Ya lo mandaste (' + hR + '). Puedes apretarlo otra vez.' : p.abrio ? 'Ya vio las instrucciones. Mandárselas igual por WhatsApp, para que quede el respaldo' : 'Recordar por WhatsApp (lleva su link de instrucciones: al abrirlo queda 👀 Sí)'}">🔔</a>` : '';
     const emp = tagEmp(p);
     const link = !p.porFuera && p.seguimiento ? linkSeg(p) : '';
     const seg = p.porFuera ? `<span class="chico">${esc(p.aviso.replace(/^Entregado por fuera: /, ''))}</span>` : link ? `<a href="${esc(link)}" target="_blank">${esc(p.seguimiento)}</a>` : esc(p.seguimiento || '—');
@@ -1024,7 +1025,7 @@ function tablaEnviados(L) {
     </tr>`;
   };
   const vistos = L.filter(p => p.abrio).length;
-  return `<p style="margin:0 0 8px;font-size:13px;color:var(--gris)">👀 ${vistos} de ${L.length} ya abrieron las instrucciones del correo (a esos no hay que insistirles).</p>
+  return `<p style="margin:0 0 8px;font-size:13px;color:var(--gris)">👀 ${vistos} de ${L.length} ya abrieron las instrucciones. Con 🔔 se las mandas igual por WhatsApp, para que quede el respaldo en el chat.</p>
     <div class="tabla-env"><table><thead><tr><th>👀 Vio</th><th>Enviado</th><th>Pedido</th><th>Cliente y teléfono</th><th>Productos</th><th>Pagó</th><th>Comuna</th><th>Empresa</th><th>Seguimiento</th><th></th></tr></thead>
     <tbody>${L.map(fila).join('')}</tbody></table></div>`;
 }
