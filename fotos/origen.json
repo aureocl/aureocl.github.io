@@ -290,6 +290,12 @@
   "producto": "Bayern Múnich Chico",
   "protegida": true
  },
+ "bayern-munich-grande": {
+  "fecha": "2026-12-31T17:56:19",
+  "origen": "taller",
+  "producto": "Bayern Múnich Grande",
+  "protegida": true
+ },
  "berenjena-mini": {
   "fecha": "2026-12-26T00:00:31",
   "origen": "taller",
