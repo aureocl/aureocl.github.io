@@ -554,6 +554,7 @@ body.cel .hero h1{min-height:0}
 /* Categorías nuevas (Áureo, 2-dic-2026): sin pestañas ni links sueltos, el botón dice «Categorías» también en celular */
 .menu-btn .t{display:inline!important}
 .cat .ft{position:relative}
+.cat a.nom{color:inherit;text-decoration:none}img[data-p]{cursor:pointer}
 .dm{position:absolute;top:8px;right:8px;z-index:2;font:800 13px/1 var(--sans,system-ui),sans-serif;letter-spacing:.03em;padding:6px 9px;border-radius:8px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dm.d2{background:#1f5fa8}.dm.d3{background:#b5651d}
 .menu-cat .dm{position:static;box-shadow:none;font-size:11px;padding:4px 6px;margin-right:10px;color:#fff}
@@ -1001,7 +1002,7 @@ function pintaResenas(fila){filaRes=fila;const R=[...RESENAS.filter(r=>r.f===fil
   const prod=r=>(r.s&&typeof porSlug==="function")?porSlug(r.s):null;
   const chip=r=>{const x=prod(r);if(!x||!x.precio)return"";
     return `<a class="compro" href="${BASE}#p/${x.slug}">${r.img?`<img src="${fotoP(x)}" alt="" loading="lazy">`:""}<span>Armó: <b>${x.nombre}</b><small>Ver este ${/escudo/i.test(x.cat||"")?"escudo":"diseño"} · ${clp(x.precio)}</small></span><span class="fl">→</span></a>`};
-  $("cuadro").innerHTML=R.map((r,i)=>{const [q,e]=r.c.split(" · ");return `<figure class="cl${i?"":" on"}"><div class="ft"><img class="foto" src="${r.img||(porSlug(r.slug)?fotoP(porSlug(r.slug)):"")}" alt="Foto y mensaje de ${r.c.toLowerCase()}" loading="lazy"${r.pos?` style="object-position:${r.pos}"`:""}><span class="contador">${i+1} / ${R.length}</span></div><figcaption><span class="comilla" aria-hidden="true">“</span><span class="estrellas" aria-label="5 de 5">★★★★★</span><p>${r.t}</p><cite><b>${q}</b>${e?` · ${e}`:""}</cite>${chip(r)}</figcaption></figure>`}).join("");
+  $("cuadro").innerHTML=R.map((r,i)=>{const [q,e]=r.c.split(" · ");return `<figure class="cl${i?"":" on"}"><div class="ft"><img class="foto"${porSlug(r.slug)?` data-p="#p/${porSlug(r.slug).slug}"`:""} src="${r.img||(porSlug(r.slug)?fotoP(porSlug(r.slug)):"")}" alt="Foto y mensaje de ${r.c.toLowerCase()}" loading="lazy"${r.pos?` style="object-position:${r.pos}"`:""}><span class="contador">${i+1} / ${R.length}</span></div><figcaption><span class="comilla" aria-hidden="true">“</span><span class="estrellas" aria-label="5 de 5">★★★★★</span><p>${r.t}</p><cite><b>${q}</b>${e?` · ${e}`:""}</cite>${chip(r)}</figcaption></figure>`}).join("");
   $("dots").innerHTML=R.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("");
   const qs=[...$("cuadro").children],ds=[...$("dots").children];let k=0,pausa=false,x0=null;clearInterval(tRes);
   const ir=n=>{qs[k].classList.remove("on");ds[k].classList.remove("on");k=(n+qs.length)%qs.length;qs[k].classList.add("on");ds[k].classList.add("on")};
@@ -1149,7 +1150,7 @@ function pintaIdeas(){
 function conDatos(ok){
   const vis=ok?P.filter(p=>p.precio):[];VIS=vis;
   fotoP=p=>{const u=fotoDe(p);return /^https?:/.test(u)?u:BASE+liviana(u)};
-  tarj=p=>`<div class="cat"><div class="ft"><img src="${fotoP(p)}" alt="" loading="lazy">${/^Figuras/.test(p.cat)?`<span class="dm d${dimM(p)[0]}">${dimM(p)}</span>`:""}</div><div class="tx"><b>${p.nombre}</b>${p.tam?`<span class="med">${p.tam}</span>`:""}<div class="pr num">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}</div><a class="btn mini" href="${BASE}#p/${p.slug}">Lo quiero</a></div></div>`;
+  tarj=p=>`<div class="cat"><a class="ft" href="${BASE}#p/${p.slug}" tabindex="-1" aria-hidden="true"><img src="${fotoP(p)}" alt="" loading="lazy">${/^Figuras/.test(p.cat)?`<span class="dm d${dimM(p)[0]}">${dimM(p)}</span>`:""}</a><div class="tx"><a class="nom" href="${BASE}#p/${p.slug}"><b>${p.nombre}</b></a>${p.tam?`<span class="med">${p.tam}</span>`:""}<div class="pr num">${p.antes>p.precio?`<s>${clp(p.antes)}</s>`:""}${clp(p.precio)}</div><a class="btn mini" href="${BASE}#p/${p.slug}">Lo quiero</a></div></div>`;
   /* Camisetas: los nombres reales que nos han pedido (CAMISETAS de config.js: archivo, nombre, equipo) */
   const camList=ok&&typeof CAMISETAS!=="undefined"?CAMISETAS.map(([f,n,eq])=>({src:BASE+CAM_BASE+f,n,eq})):[];
   const camis=camList.map(c=>c.src);
@@ -1192,9 +1193,9 @@ function conDatos(ok){
   $("nuevos").innerHTML=recientes(vis,4).map(p=>esAni(p)?tarj({...p,nombre:"Animalitos: arma tu pack",slug:"animalitos",foto:"fotos/animalitos.jpg",tam:"≈ 5 a 7 cm · a elección",precio:Math.min(...vis.filter(esAni).map(x=>x.precio))}):eligeDe(p)?tarj(eligeTarj(eligeDe(p))):tarj(p)).join("");
   pintaIdeas();pintaMenu();
   document.querySelectorAll("[data-vslug]").forEach(a=>{const p=a.dataset.vslug&&porSlug(a.dataset.vslug);if(p&&p.precio)a.querySelector(".vp").textContent="· "+clp(p.precio)+" "});
-  $("paso1").innerHTML=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(c=>vis.find(x=>x.cat===c)).filter(Boolean).map(p=>`<img src="${fotoP(p)}" alt="" loading="lazy">`).join("");
+  $("paso1").innerHTML=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(c=>vis.find(x=>x.cat===c)).filter(Boolean).map(p=>`<img src="${fotoP(p)}" alt="${p.nombre}" data-p="#p/${p.slug}" loading="lazy">`).join("");
   {const cc=porSlug("colo-colo"),pc=typeof parCam==="function"&&cc?parCam(cc):[],ej=(typeof CAMISETAS!=="undefined"?CAMISETAS:[]).filter(x=>x[2]==="Colo-Colo").map(x=>BASE+CAM_BASE+x[0]);
-   const fotos=[cc?fotoP(cc):"",...ej,...pc.map(u=>BASE+u)].filter(Boolean).slice(0,3);$("packCol").innerHTML=fotos.map(u=>`<img src="${u}" alt="" loading="lazy">`).join("")}
+   const fotos=[cc?fotoP(cc):"",...ej,...pc.map(u=>BASE+u)].filter(Boolean).slice(0,3);$("packCol").innerHTML=fotos.map(u=>`<img src="${u}" alt="" data-p="${cc&&u===fotoP(cc)?"#p/"+cc.slug:"#c/"+(CAT_LINK.Camisetas||"")}" loading="lazy">`).join("")}
   /* Diseños para elegir: se cuenta solo con la planilla (una tarjeta por diseño; los tamaños/versiones de un grupo cuentan una vez) */
   if(ok){const sec=new Set(VARIANTES.flatMap(g=>g.slice(1).map(([x])=>x))),n=vis.filter(p=>!sec.has(p.slug)).length;
     if(n>=10){$("numDisN").textContent=n;$("numDis").hidden=false}}
@@ -1253,6 +1254,9 @@ $("busca").addEventListener("input",()=>{clearTimeout(tBus);tBus=setTimeout(()=>
 const verTodos=()=>"/#b/"+encodeURIComponent($("busca").value.trim());
 $("busca").addEventListener("keydown",e=>{if(e.key==="Escape"){$("busca").value="";$("buscaRes").hidden=true}
   if(e.key==="Enter"){e.preventDefault();if(!$("busca").value.trim())return;$("busca").blur();location.href=verTodos()}});
+/* Fotos sueltas de productos (pasos, pack, clientes): también abren su ficha (31-dic-2026) */
+let xFoto=0;document.addEventListener("pointerdown",e=>{xFoto=e.clientX});   /* arrastrar para pasar de cliente no abre nada */
+document.addEventListener("click",e=>{const i=e.target.closest("img[data-p]");if(i&&Math.abs(e.clientX-xFoto)<=40)location.href=BASE+i.dataset.p});
 document.addEventListener("click",e=>{if(!e.target.closest("header"))abreMenu(false),$("buscaRes").hidden=true});
 
 /* ---------- Frase de prueba social: opciones para elegir (la misma en la portada y en el bloque de clientes) ---------- */

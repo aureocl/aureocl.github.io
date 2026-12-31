@@ -119,7 +119,7 @@ function mirar(){
   /* Solo productos desde $13.000: con minis no se llega a la mini de regalo (Áureo, 20-nov-2026). */
   const L=P.filter(x=>x.cat===cat&&sumaRegalo(x)&&!enCarro.has(x.slug)&&!/camiseta/i.test(x.nombre)).slice(0,12);
   return `<div class="mirar"><div class="chips2">${todas.filter(c=>!/camiseta|personaliz/i.test(c)&&P.some(x=>x.cat===c&&sumaRegalo(x))).map(c=>`<button class="${c===cat?"sel":""}" data-mcat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-    <div class="fila-prod">${L.map(x=>`<div class="prod">${img(x)}<b>${esc(x.nombre)}</b>${clp(x.precio)}<button data-madd="${x.slug}">+ Agregar</button></div>`).join("")}
+    <div class="fila-prod">${L.map(x=>`<div class="prod"><a class="ver-p" href="#p/${x.slug}">${img(x)}<b>${esc(x.nombre)}</b></a>${clp(x.precio)}<button data-madd="${x.slug}">+ Agregar</button></div>`).join("")}
     <div class="prod todo" onclick="location.hash=''">Ver todo el catálogo →</div></div></div>`;
 }
 /* ---------- Embudo de escudos en el pedido (25-dic-2026, Áureo: «cada pantalla es una decisión, sí o no, en todas») ----------
@@ -147,8 +147,10 @@ function embGrilla(e0,desc,elegir){
   let tab="",todo=false;
   const pinta=()=>{const q=bus.value.trim(),L=q?E.filter(x=>coincide(x.nombre+" "+textoVar(x),q)):uno.filter(x=>!tab||(tab==="i")===esIntl(x)),M=q||todo?L:L.slice(0,SEG_N);
     document.querySelectorAll("[data-segtab]").forEach(b=>b.setAttribute("aria-current",String(!q&&b.dataset.segtab===tab)));
-    caja.innerHTML=M.map(x=>`<button type="button" data-seg="${x.slug}"><span class="ft">${img(x)}</span><b>${esc(q?x.nombre:NOMBRE_VARIANTES[x.slug]||x.nombre)}</b><small>${esc(x.tam)}</small><s>${clp(x.precio)}</s><strong>${clp(x.precio-desc)}</strong></button>`).join("")||`<p class="nota">No encontramos «${esc(q)}». Revisa cómo lo escribiste o prueba con otro equipo.</p>`;
+    caja.innerHTML=M.map(x=>`<div class="ver-c"><a class="ver-p" href="#p/${x.slug}" data-ver="${x.slug}"><span class="ft">${img(x)}</span><b>${esc(q?x.nombre:NOMBRE_VARIANTES[x.slug]||x.nombre)}</b><small>${esc(x.tam)}</small><s>${clp(x.precio)}</s><strong>${clp(x.precio-desc)}</strong></a><button type="button" class="ver-add" data-seg="${x.slug}" aria-label="Agregar ${esc(x.nombre)}">+ Agregar</button></div>`).join("")||`<p class="nota">No encontramos «${esc(q)}». Revisa cómo lo escribiste o prueba con otro equipo.</p>`;
     caja.querySelectorAll("[data-seg]").forEach(b=>b.onclick=()=>elegir(b.dataset.seg));
+    /* Foto y nombre abren la ficha con el precio de oferta (catálogo en modo oferta, vitrina.js); ‹ o «Sumar» vuelven aquí (31-dic-2026) */
+    caja.querySelectorAll("[data-ver]").forEach(a=>a.onclick=()=>{embDecide("segundo","ficha",{producto:porSlug(a.dataset.ver).nombre});EMB.cat=true;EMB.k=0;embGuardar()});
     mas.hidden=M.length>=L.length;mas.textContent=`Ver más escudos (${L.length-M.length})`};
   bus.oninput=pinta;bus.onkeydown=e=>{if(e.key==="Enter")bus.blur()};mas.onclick=()=>{todo=true;pinta()};
   document.querySelectorAll("[data-segtab]").forEach(b=>b.onclick=()=>{tab=b.dataset.segtab;bus.value="";todo=false;pinta()});
@@ -179,7 +181,7 @@ function vistaPedido(){
 
   if(etapa==="pedido"){
     const g=enviadoReciente();
-    html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item">${img(x.p)}<div class="n">${esc(x.p.nombre)}<small>${clp(x.p.precio)} c/u</small><button class="quitar" data-quitar="${x.s}">Quitar</button></div>
+    html=`${navidadVigente()?`<div class="panel nav-aviso"><p class="nota" style="margin:0"><b>🎄 Pide hasta el ${URGENCIA.dia} y llega antes de Navidad.</b> Si no lo encargas ahora, no te llega antes del 24. ${esc(URGENCIA.fueraTxt)}.</p></div>`:""}${g?`<div class="panel" style="border-color:var(--oro)"><p class="nota" style="margin:0">Ya enviaste este pedido (<b>${esc(g.id)}</b>). Si no alcanzó a llegar, continúa y mándalo de nuevo. Si quieres hacer otro, <a href="#" data-nuevo>empieza un pedido nuevo</a>.</p></div>`:""}<div class="panel"><h3>Lo que llevas</h3>${I.map(x=>`<div class="item"><a class="ver-p" href="#p/${x.p.slug}" tabindex="-1" aria-hidden="true">${img(x.p)}</a><div class="n"><a class="ver-p" href="#p/${x.p.slug}">${esc(x.p.nombre)}</a><small>${clp(x.p.precio)} c/u</small><button class="quitar" data-quitar="${x.s}">Quitar</button></div>
       <div class="cant"><button data-q="${x.s}" data-d="-1">−</button><span>${x.c}</span><button data-q="${x.s}" data-d="1">+</button></div></div>${avisoOfertaTalla(x)}`).join("")}
       ${(()=>{const G=camsG();if(!G.length)return"";const eb=eqBase();
         const ops=eq=>[`<option value=""${eq?"":" selected"}>Elige el equipo…</option>`,...[...(eb?[eb]:[]),...EQUIPOS_CAM.map(x=>x[0]).filter(x=>x!==eb),OTRO_EQ].map(x=>`<option${x===eq?" selected":""}>${esc(x)}</option>`)].join("");
@@ -273,7 +275,7 @@ function vistaPedido(){
       <p style="margin:0">Llévale el suyo: <b>por cada escudo extra te descontamos ${clp(PROP.descPorEscudo)}</b>. Viajan juntos, en el mismo envío.</p>
       <button class="op" style="width:100%;margin-top:12px;display:flex;gap:10px;align-items:center" data-seg="${e0.s}">${img(e0.p)}<span style="text-align:left"><b>Otro ${esc(e0.p.nombre)}</b><s style="color:var(--suave)">${clp(e0.p.precio)}</s> <b style="display:inline">${clp(e0.p.precio-desc)}</b></span></button>
       <p class="nota" style="margin-top:12px">O elige el de otro equipo:</p>
-      <div class="elige">${otros.map(x=>`<button data-seg="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</button>`).join("")}</div></div>
+      <div class="elige">${otros.map(x=>`<div class="ver-c"><a class="ver-p" href="#p/${x.slug}">${img(x)}<b>${esc(x.nombre)}</b><s>${clp(x.precio)}</s>${clp(x.precio-desc)}</a><button type="button" class="ver-add" data-seg="${x.slug}" aria-label="Agregar ${esc(x.nombre)}">+ Agregar</button></div>`).join("")}</div></div>
       <button class="no-gracias" data-nogracias="segundo">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
     if(emb){
@@ -308,7 +310,7 @@ function vistaPedido(){
     const M=P.filter(x=>/3D mini/i.test(x.cat)&&x.precio&&!SIN_STOCK.includes(x.slug)&&x.precio<=7000&&!carro.some(c=>c.s===x.slug)).slice(0,9);
     html=`<div class="oferta">${tag("1 de 1")}<div class="t1">Antes de terminar</div>
       <h2>Agrégale una mini por poco</h2><p style="margin:0">Van en el mismo envío. ${T.prod<GRATIS_DESDE?`Con ${clp(GRATIS_DESDE-T.prod)} más, el envío es gratis ${dondeGratis()}.`:""}</p>
-      <div class="elige">${M.map(x=>`<button data-mas="${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(precioFicha(x,1))}</button>`).join("")}</div></div>
+      <div class="elige">${M.map(x=>`<div class="ver-c"><a class="ver-p" href="#p/${x.slug}">${img(x)}<b>${esc(x.nombre)}</b>+ ${clp(precioFicha(x,1))}</a><button type="button" class="ver-add" data-mas="${x.slug}" aria-label="Agregar ${esc(x.nombre)}">+ Agregar</button></div>`).join("")}</div></div>
       <button class="no-gracias" data-nogracias="minis">No, gracias</button>`;
     pie=`<button class="btn-grande" data-sig>Continuar · ${clp(T.base)}</button>`;
   }

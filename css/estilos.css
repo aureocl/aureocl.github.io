@@ -1204,3 +1204,14 @@ body.embudo .f3-arma{padding-bottom:120px}
   body.emb-ap .f3~.barra-fija .no-gracias{width:auto}
   body.emb-ap .f3~.barra-fija .f3-pie{flex:1}.f3-pie .f3-avance{flex:1;max-width:640px;margin-right:auto}
 }
+
+/* Todo producto se puede abrir (31-dic-2026): en las listas del pedido, foto y nombre abren la ficha y «+ Agregar» es un botón aparte. */
+.ver-p{color:inherit;text-decoration:none;cursor:pointer}
+.item>.ver-p{flex:none;line-height:0}
+.mirar .prod .ver-p{display:block}
+.ver-c{display:flex;flex-direction:column;min-width:0;border:1.5px solid var(--linea);background:#fff;border-radius:12px;padding:6px;font-size:11.5px;line-height:1.25;text-align:center}
+.ver-c .ver-p{display:flex;flex-direction:column;flex:1;min-width:0}
+.elige .ver-p img{width:100%;aspect-ratio:1/1;object-fit:contain}
+.elige .ver-p s{color:var(--suave);display:block}
+.elige .ver-p b{display:block;font-size:12.5px}
+.ver-c button.ver-add{display:block;width:100%;margin-top:6px;border:0;border-radius:999px;background:var(--negro);color:#fff;padding:9px 4px;font-weight:700;font-size:12px;text-align:center;cursor:pointer}
