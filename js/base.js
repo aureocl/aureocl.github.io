@@ -157,7 +157,7 @@ const esRamo=p=>!!p&&/^ramo-de-/.test(p.slug);
 const ELIGE=[{id:"donas",tema:"Donas",nom:"Donas mini: elige las tuyas",tit:"Donas,<br>armadas por ti.",una:"dona",g:"a",tam:"≈ 6 a 8 cm de ancho"},
   {id:"autitos",tema:"Autitos",nom:"Autitos mini: elige los tuyos",tit:"Autitos,<br>armados por ti.",una:"autito",g:"o",tam:"≈ 9 a 20 cm de largo"},
   {id:"frutas-y-verduras",tema:"Frutas y verduras",nom:"Frutas y verduras mini: elige las tuyas",tit:"Frutas y verduras,<br>armadas por ti.",una:"figura",g:"a",tam:"De 3,5 a 12 cm de alto"},
-  {id:"comidas-mini",tema:"Comidas",nom:"Comidas mini: elige las tuyas",tit:"Comidas mini,<br>armadas por ti.",una:"figura",g:"a",tam:"≈ 4 a 8 cm de alto"}];
+  {id:"comidas-mini",tema:"Comidas",nom:"Comidas mini: elige las tuyas",tit:"Comidas mini,<br>armadas por ti.",una:"figura",g:"a",tam:"≈ 4 a 11 cm de alto"}];
 const eligeDe=p=>p&&p.cat==="Figuras 3D mini"?ELIGE.find(g=>g.tema===p.tema):undefined;
 const eligeL=g=>P.filter(p=>eligeDe(p)===g&&p.precio&&!p.oculto);
 /* Oferta por cantidad de las figuras 3D (OFERTA_3D, config.js). of3On: está vigente (confirmada, o en vista previa) · of3De: la serie de

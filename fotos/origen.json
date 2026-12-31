@@ -272,6 +272,30 @@
   "producto": "Barcelona borde amarillo",
   "protegida": true
  },
+ "barquillo-chocolate-mini": {
+  "fecha": "2026-12-31T18:15:19",
+  "origen": "taller",
+  "producto": "Barquillo chocolate mini",
+  "protegida": true
+ },
+ "barquillo-frutilla-mini": {
+  "fecha": "2026-12-31T18:15:17",
+  "origen": "taller",
+  "producto": "Barquillo frutilla mini",
+  "protegida": true
+ },
+ "barquillo-menta-mini": {
+  "fecha": "2026-12-31T18:15:20",
+  "origen": "taller",
+  "producto": "Barquillo menta mini",
+  "protegida": true
+ },
+ "barquillo-vainilla-mini": {
+  "fecha": "2026-12-31T18:15:19",
+  "origen": "taller",
+  "producto": "Barquillo vainilla mini",
+  "protegida": true
+ },
  "bateria-mini": {
   "fecha": "2026-12-18T02:11:33",
   "origen": "taller",

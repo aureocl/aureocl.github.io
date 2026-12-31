@@ -6,6 +6,7 @@ const VERANO={hasta:"2027-02-28",titulo:"Colección de verano",
   /* secciones de #c/verano, en orden: [título, productos]. «Diseños nuestros» aparece solo cuando estén en la planilla. */
   secciones:[
     ["Diseños nuestros",["playa-en-bloques","la-playa-en-bloques","quitasol"]],
+    ["Helados",["barquillo-frutilla-mini","barquillo-chocolate-mini","barquillo-vainilla-mini","barquillo-menta-mini"]],
     ["Fruta fresca",["sandia","pina-mini","sandia-en-trozo-mini","sandia-mini","platanos","platano-mini","naranja-mini","uva-mini","pera-mini","manzana-mini"]],
     ["Cuadros con sol",["bad-bunny-un-verano-sin-ti","el-sol","girasol"]],
     ["Bajo el mar y sobre las olas",["thousand-sunny-ship-mediano","thousand-sunny-ship-pequeno-mini","going-merry-ship-mediano","buscando-a-nemo-mini","patricio-mini","bob-esponja-mini","gary-mini","stitch-grande-mini"]],
