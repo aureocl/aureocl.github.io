@@ -4234,6 +4234,12 @@
   "producto": "Vilma Picapiedra mini",
   "protegida": true
  },
+ "volcan-villarrica-chico": {
+  "fecha": "2026-12-31T18:00:08",
+  "origen": "taller",
+  "producto": "Volcán Villarrica Chico",
+  "protegida": true
+ },
  "waffle": {
   "fecha": "2026-12-25T15:38:32",
   "origen": "taller",
