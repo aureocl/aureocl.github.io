@@ -155,6 +155,16 @@
   main .tt{border:0;background:none;padding:5px 0 0;border-radius:4px;text-align:left;text-transform:uppercase;font-size:13.5px;line-height:1.35;font-weight:700;letter-spacing:.02em}
   .tt,.tres .desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.tres .desc{-webkit-line-clamp:2}.ab .tt,.tres .ab .desc{-webkit-line-clamp:none}
   .tres .ac{gap:0}.tres .ac button{width:32px;height:32px;background:none}.tres .ac svg{width:18px;height:18px}
+  /* «Hoy»: lo urgente y chico, a todo el ancho y título morado fucsia y arcoíris en pastel (un color por fila). */
+  .bl.hoy>h2{background:#B01FD1;color:#fff}.bl.hoy>h2 span{opacity:1}
+  .hoy .lh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+  .tres .hoy .it,.hoy .lh .it{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 10px;padding:12px 10px 10px 12px;border:0;border-radius:8px;background:var(--p);align-content:start}
+  .hoy .it>.num{margin:0;background:#fff}.hoy .tx{grid-column:2/-1;padding:0}.hoy form.fin{grid-column:2/-1;margin-top:4px}.hoy .ac{grid-column:3;gap:0}.hoy .ac button{width:32px;height:32px;background:none}.hoy .ac svg{width:18px;height:18px}
+  .hoy .etq,.hoy .fch{background:#fff}.hoy .ed,.hoy .it small{color:#5A554B}.hoy .it.va{box-shadow:inset 4px 0 0 var(--negro)}.hoy .it.va button.num{background:#1F1D1A;color:#fff;box-shadow:none}.hoy .etq.curso{background:#1F1D1A;color:#fff}
+  .hoy .etq.atr{background:#fff;color:var(--rojo);box-shadow:inset 0 0 0 1px currentColor}
+  .fhoy{display:flex;gap:8px;padding:12px 12px 0}.fhoy input{flex:1;min-width:0;min-height:42px;border:1px solid #BDB6A7;padding:0 12px;background:#fff}.fhoy select{min-height:42px;border:1px solid #BDB6A7;padding:0 8px;background:#fff}.fhoy .b1{white-space:nowrap}
+  .hoy .na{padding:14px 18px}.hoy .esp{margin:0;padding:0 18px 12px;font-size:14px;color:var(--gris)}
+  main .ph{border:0;background:none;padding:2px 4px;font-size:13px;color:#5A554B;text-decoration:underline}
   /* Dos grises que se alternan (Caro: «más sobrio»). */
   .tres .it:nth-child(even){background:#F0EEEA}.tres .it:nth-child(odd){background:#E0DDD7}
   .tres .it{border-top-color:#fff}.tres .fch{background:#fff}.tres .ed{color:#7A7365}.tres .it small{color:#5A554B}
@@ -189,10 +199,11 @@
   .fp .ac{gap:0}.fp .ac button{width:36px;height:36px;background:none}.fp .ac svg{width:18px;height:18px}
   .grupo{margin-top:0}.grupo summary{font-size:16px;color:#1A1A1A;min-height:28px}
   .fila{grid-template-columns:minmax(0,1.6fr) minmax(0,2fr) 110px 60px}
-  @media (max-width:1000px){.tres{grid-template-columns:minmax(0,1fr);gap:0}}
+  @media (max-width:1000px){.hoy .lh{grid-template-columns:minmax(0,1fr)}.tres{grid-template-columns:minmax(0,1fr);gap:0}}
   @media (max-width:900px){.cal{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:820px){.cab>.b1{margin-left:0;width:100%}.qn{width:100%}.qn button{flex:1;padding:0 4px}.tabs{gap:0;justify-content:space-between}.tabs button{font-size:16px}
     .it{grid-template-columns:34px minmax(0,1fr);padding:14px 12px;gap:8px 10px}.ac,.re,form.fin{grid-column:2}.re{flex-wrap:wrap;padding-top:0}.ac button{width:52px;height:44px}
+    .fhoy{flex-wrap:wrap}.fhoy input{flex:1 0 100%;font-size:16px}.fhoy select{flex:1;font-size:16px}.hoy .ac button{width:36px;height:42px}
     .tres .it{grid-template-columns:32px minmax(0,1fr) auto;gap:4px 8px;padding:12px 6px 12px 12px}.tres .ac{grid-column:3}.tres .ac button{width:36px;height:42px}.tt{-webkit-line-clamp:4}.fin input{font-size:16px}
     .cal{--alto:20px}.ds span{padding-left:0;text-align:center}main .dd{padding-left:2px;padding-right:2px;align-items:center}.nd{left:50%;margin-left:-13px}.nf,.nr{display:none}.ch{width:20px;height:18px;padding:0;text-align:center;font-size:11px;line-height:18px;color:transparent;font-size:0}.ch u{font-size:11px}.ch.javi u{color:#1B5E3B}.ch.caro u{color:#8F3F0C}.ch.claude u{color:#54408C}.ch.dos u{color:#4A4231}
     .tp{font-size:11px;padding:0 5px}.pd input,.fdesc input{font-size:16px}}
@@ -228,6 +239,7 @@ const PERSONAS = ['Javier', 'Caro', 'Javier y Caro', 'Claude', '—'], DE_TAREA 
 const TEXTOS = [['o', 'Objetivo', 300, 2], ['pr', 'Primer resultado (qué es «listo»)', 300, 2], ['m', 'Cómo se mide', 300, 2], ['eq', 'Quiénes trabajan', 200, 1], ['prox', 'Próximo paso', 400, 3]];
 const CADENA = { ok: ['Aguanta', 'c-avanza'], debil: ['Se come horas', 'c-decide'], lento: ['Lento de resolver', 'c-pausa'], max: ['Eslabón más débil', 'c-foco'] };
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const TOPE_HOY = 10, PASTEL = ['#FBD9E0', '#FCE3CF', '#FBF1C9', '#DCF1D6', '#D0EEEB', '#D6E5F9', '#E6DDF7'];   // «Hoy»: máximo por día y sus colores
 const TOPE_TAREAS = 3, DIAS_TOPE = 7;
 const $ = s => document.querySelector(s);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -240,6 +252,7 @@ function leer(k) { try { return localStorage.getItem(k) || ''; } catch (e) { ret
 function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
 /* COURIER: lunes a domingo; 1 = reparte, .5 = hasta mediodía, 0 = no reparte. Feriados nunca. */
+let HOYTXT = '', HOYDE = '';   // lo que se está escribiendo en «Hoy»: no se pierde al repintar
 let TEMP = [], COURIER = {}, HACIENDO = {}, ABRE = '';
 async function api(accion, datos) {
   const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion, clave: K, quien: YO }, datos)) });
@@ -281,22 +294,23 @@ const BOT = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminar' }, dec
 const FIN = { tarea: { si: 'Se hizo', no: 'No se hizo', fuera: 'Eliminada' }, decide: { si: 'Se aprobó', no: 'Se dijo que no', fuera: 'Se cerró' }, proyecto: { si: 'Listo', no: 'No resultó', fuera: 'Eliminado' } };
 const etq = q => (corto(q) === 'Los dos' ? ['Caro', 'Javi'] : [corto(q)]).filter(x => QUIEN === 'todas' || corto(q) === 'Los dos').map(x => `<span class="etq ${x.toLowerCase()}">${esc(x)}</span>`).join('');
 const tipoDe = t => t.tipo === 'proyecto' ? 'proyecto' : t.era === 'decide' ? 'decide' : 'tarea';
-const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: NUMS['t' + t.id], texto: t.texto, desc: sinFoco(t.nota), fecha: t.fecha, de: t.de, tipo: 'tarea', g: t.fecha && t.fecha > finSemana() ? 'luego' : 'semana' }))
+const pendientes = () => TAREAS.filter(t => !t.hecha).map(t => ({ k: 't' + t.id, id: t.id, num: NUMS['t' + t.id], texto: t.texto, desc: sinFoco(t.nota), cruda: t.nota, fecha: t.fecha, de: t.de, tipo: 'tarea', g: t.fecha && t.fecha <= HOY ? 'hoy' : t.fecha && t.fecha > finSemana() ? 'luego' : 'semana' }))
   .concat(P.filter(enLista).sort((a, b) => NUMS[a.id] - NUMS[b.id])
-    .map(p => ({ k: p.id, pid: p.id, num: NUMS[p.id], texto: p.prox, sub: p.n, desc: p.desc, fecha: p.fecha, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', g: p.e === 'decide' ? 'decide' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
+    .map(p => ({ k: p.id, pid: p.id, num: NUMS[p.id], texto: p.prox, sub: p.n, desc: p.desc, fecha: p.fecha, de: p.pel, tipo: p.e === 'decide' ? 'decide' : 'tarea', cruda: p.desc, g: p.e === 'decide' ? 'decide' : p.fecha && p.fecha <= HOY ? 'hoy' : 'luego', dias: p.e === 'decide' ? diasDesde(p.dd) : 0 })));
 const finSemana = () => mas(HOY, (7 - sem(HOY)) % 7);
 const ICO = Object.fromEntries(Object.entries({ si: '<path d="M4 12.5l5.2 5.2L20 7"/>', no: '<path d="M6 6l12 12M18 6L6 18"/>',
   fuera: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.300 10.500v5.500M13.700 10.500v5.500"/>' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`]));
 const LAPIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16.500 4.500l3 3L9 18z"/></svg>', MAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
 const color = q => ({ Caro: 'caro', Javi: 'javi', Claude: 'claude' }[corto(q)] || 'dos');
 const bola = (n, q) => `<div class="num ${color(q)}${/^P/.test(n) ? ' pz' : ''}">${n}</div>`;
-function item(x) {
+function item(x, i) {
   const b = BOT[x.tipo], sel = ELIGE && ELIGE.k === x.k ? ELIGE.res : '', ed = EDITA === x.k;
   const va = HACIENDO[x.k], ab = ABRE === x.k;
-  return `<div class="it${va ? ' va' : ''}${ab ? ' ab' : ''}"><button class="num ${color(x.de)}" data-haciendo="${esc(x.k)}" aria-pressed="${!!va}" aria-label="Tarea ${x.num}: ${va ? 'dejar de hacerla' : 'la estoy haciendo'}" title="${va ? 'Dejar de hacerla' : 'La estoy haciendo'}">${x.num}</button>
+  const atr = x.g === 'hoy' ? diasDesde(x.fecha) : 0;
+  return `<div class="it${va ? ' va' : ''}${ab ? ' ab' : ''}"${x.g === 'hoy' ? ` style="--p:${PASTEL[i % PASTEL.length]}"` : ''}><button class="num ${color(x.de)}" data-haciendo="${esc(x.k)}" aria-pressed="${!!va}" aria-label="Tarea ${x.num}: ${va ? 'dejar de hacerla' : 'la estoy haciendo'}" title="${va ? 'Dejar de hacerla' : 'La estoy haciendo'}">${x.num}</button>
   <button class="tt" data-abre="${esc(x.k)}" aria-expanded="${ab}">${esc(x.texto)}</button>
   <div class="ac">${['si', 'no', 'fuera'].map(k => `<button class="${k}${sel === k ? ' on' : ''}" data-elige="${k}" data-k="${esc(x.k)}" aria-label="${b[k]}" title="${b[k]}">${ICO[k]}</button>`).join('')}</div>
-  <div class="tx">${etq(x.de)}${va ? '<span class="etq curso">En curso · ' + esc(va) + '</span>' : ''}${x.fecha ? `<button class="fch" data-ir="${x.fecha}">${dia(x.fecha)}</button>` : ''}${ed ? '' : `<button class="ed" data-edita="${esc(x.k)}" aria-label="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha" title="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha">${x.desc ? LAPIZ : MAS}</button>`}
+  <div class="tx">${etq(x.de)}${va ? '<span class="etq curso">En curso · ' + esc(va) + '</span>' : ''}${atr ? `<span class="etq atr">${atr} ${atr === 1 ? 'día' : 'días'} de atraso</span>` : ''}${x.fecha && x.g !== 'hoy' ? `<button class="fch" data-ir="${x.fecha}">${dia(x.fecha)}</button>` : ''}${x.tipo === 'tarea' && x.g !== 'hoy' && !ed ? `<button class="ph" data-parahoy="${esc(x.k)}">Para hoy</button>` : ''}${ed ? '' : `<button class="ed" data-edita="${esc(x.k)}" aria-label="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha" title="${x.desc ? 'Editar' : 'Agregar'} descripción o fecha">${x.desc ? LAPIZ : MAS}</button>`}
     ${x.sub ? `<small>${esc(x.sub)}${x.dias > DIAS_TOPE ? ` · <em>hace ${x.dias} días</em>` : ''}</small>` : ''}
     ${ed ? `<form class="fdesc" data-k="${esc(x.k)}"><textarea name="desc" rows="3" maxlength="600" aria-label="Descripción" placeholder="Explica en detalle qué hay que hacer">${esc(x.desc)}</textarea><label class="enl">Día <input type="date" name="fecha" min="2026-12-01" value="${esc(x.fecha)}"></label><div class="pie"><button class="b1 negro">Guardar</button><button type="button" class="b2" data-edita="">Volver</button></div></form>` : x.desc ? `<p class="desc">${esc(x.desc)}</p>` : ''}</div>
   ${sel ? `<form class="fin" data-k="${esc(x.k)}"><input name="obs" maxlength="400" autocomplete="off" aria-label="Observación" placeholder="Observación (opcional)"><button class="b1 negro">Guardar</button></form>` : ''}</div>`;
@@ -320,8 +334,18 @@ function tareas() {
   const pen = pendientes().filter(x => delFiltro(x.de)), fin = terminadasDe(), n = k => fin.filter(t => (t.res || 'si') === k).length;
   const col = (g, titulo) => { const l = pen.filter(x => x.g === g).sort((a, b) => a.num - b.num);
     return `<section class="bl ${g}"><h2>${titulo}<span>${l.length}</span></h2>${l.map(item).join('') || '<p class="na">Nada pendiente.</p>'}</section>`; };
-  return cabecera() + `<div class="tres">${col('semana', 'Esta semana')}${col('decide', 'Falta decidir')}${col('luego', 'Para después')}</div>
+  return cabecera() + hoy() + `<div class="tres">${col('semana', 'Esta semana')}${col('decide', 'Falta decidir')}${col('luego', 'Para después')}</div>
   <section class="bl listo"><h2>Terminado<span class="res">${['si', 'no', 'fuera'].map(k => `<i title="${{ si: 'Con sí', no: 'Con no', fuera: 'Eliminadas o cerradas' }[k]}">${ICO[k]}${n(k)}</i>`).join('')}</span></h2>${lista(fin.slice(0, 6)) || '<p class="na">Todavía nada.</p>'}${fin.length > 6 ? `<button class="lk" data-v="terminadas">Ver las ${fin.length}</button>` : ''}</section>`;
+}
+/* «Hoy»: lo que tiene fecha de hoy o anterior. Lo más atrasado primero y 10 como máximo; lo que sobra espera su turno.
+   Nada vence: lo que no se hizo sigue aquí mañana, con sus días de atraso. */
+function hoy() {
+  const todo = pendientes().filter(x => x.g === 'hoy').sort((a, b) => a.fecha.localeCompare(b.fecha) || a.num - b.num);
+  const l = todo.slice(0, TOPE_HOY).filter(x => delFiltro(x.de)), sobra = todo.length - TOPE_HOY, de = HOYDE || (QUIEN === 'todas' ? yoSoy() : QUIEN);
+  return `<section class="bl hoy"><h2>Hoy<span>${Math.min(todo.length, TOPE_HOY)} de ${TOPE_HOY}</span></h2>
+  <form class="fhoy" id="fHoy"><input name="texto" maxlength="200" required autocomplete="off" aria-label="Qué tiene que salir hoy" placeholder="Qué tiene que salir hoy: un pedido que debemos, un diseño ya pagado…" value="${esc(HOYTXT)}"><select name="de" aria-label="¿Quién la hace?">${DE_TAREA.map(q => `<option value="${q}"${q === de ? ' selected' : ''}>${corto(q)}</option>`).join('')}</select><button class="b1 negro">Agregar</button></form>
+  ${l.length ? `<div class="lh">${l.map(item).join('')}</div>` : `<p class="na">${todo.length ? 'Nada para hoy con este filtro.' : 'Nada para hoy.'}</p>`}
+  ${sobra > 0 ? `<p class="esp">${sobra === 1 ? 'Hay 1 más esperando: aparece' : `Hay ${sobra} más esperando: aparecen`} cuando termines alguna.</p>` : ''}</section>`;
 }
 const terminadasDe = () => TAREAS.filter(t => t.hecha && delFiltro(t.de)).sort((a, b) => (b.hecha + (b.hora || '')).localeCompare(a.hecha + (a.hora || '')));
 /* Todo lo terminado, por día y con la hora: para revisar y deshacer si hubo un error. */
@@ -530,8 +554,10 @@ document.addEventListener('submit', ev => {
     (x.pid ? hacer('resolverPaso', Object.assign(d, { id: x.pid, texto: x.texto })) : hacer('resolver', Object.assign(d, { id: x.id }))).then(listo);
   } else if (f.id === 'fNota') { if (v('nota')) hacer('nota', { id: f.dataset.id, nota: v('nota') }, 'Nota agregada.');
   } else if (f.id === 'fNuevo') { hacer('crear', { n: v('n'), o: v('o'), a: Number(v('a')), r: v('r'), pel: v('r') }, 'Proyecto creado como idea.').then(ok => { if (ok) { NUEVO = false; pintar(); } });
+  } else if (f.id === 'fHoy') { hacer('tarea', { texto: v('texto'), de: v('de'), nota: '', fecha: HOY }).then(ok => { if (ok) { HOYTXT = ''; pintar(); $('#fHoy input').focus(); } });
   } else if (f.id === 'fTarea') hacer('tarea', { texto: v('texto'), de: v('de'), nota: v('nota'), fecha: v('fecha') }, 'Tarea creada para ' + corto(v('de')) + '.').then(ok => { if (ok) { CREANDO = false; pintar(); } });
 });
+document.addEventListener('input', ev => { const f = ev.target.form; if (f && f.id === 'fHoy') { HOYTXT = f.elements.texto.value; HOYDE = f.elements.de.value; } });
 document.addEventListener('click', ev => {
   if (ev.target.id === 'velo') return cerrar();
   const b = ev.target.closest('button'); if (!b) return;
@@ -557,6 +583,7 @@ document.addEventListener('click', ev => {
   if (b.id === 'tempX') { const id = TEMPO.id; if (!confirm('¿Eliminar la temporada «' + TEMPO.n + '»?')) return; TEMPO = null; return hacer('temporadaBorrar', { id }); }
   if (b.dataset.cou) { const n = Number(b.dataset.n), v = { 1: .5, 0.5: 0, 0: 1 }[COURIER[b.dataset.cou][n - 1]]; return hacer('reparto', { cual: b.dataset.cou, n, v }).then(() => { $('.cou').open = true; }); }
   if (b.dataset.haciendo) return hacer('haciendo', { k: b.dataset.haciendo, si: !HACIENDO[b.dataset.haciendo] });
+  if (b.dataset.parahoy) { const x = pendientes().find(y => y.k === b.dataset.parahoy); if (x) hacer('desc', { k: x.k, texto: x.cruda || '', fecha: HOY }, 'Quedó en «Hoy».'); return; }
   if (b.dataset.abre) { ABRE = ABRE === b.dataset.abre ? '' : b.dataset.abre; return pintar(); }
   if (b.dataset.deshacer) return hacer('deshacer', { id: Number(b.dataset.deshacer) }, 'Volvió a la lista.');
   if (b.dataset.p) abrir(b.dataset.p);
