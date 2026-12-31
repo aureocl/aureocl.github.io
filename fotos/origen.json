@@ -4240,6 +4240,12 @@
   "producto": "Volcán Villarrica Chico",
   "protegida": true
  },
+ "volcan-villarrica-grande": {
+  "fecha": "2026-12-31T18:00:11",
+  "origen": "taller",
+  "producto": "Volcán Villarrica Grande",
+  "protegida": true
+ },
  "waffle": {
   "fecha": "2026-12-25T15:38:32",
   "origen": "taller",
