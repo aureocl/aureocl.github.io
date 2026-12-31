@@ -24,6 +24,7 @@
 <script src="../js/config.js?v=20261229e"></script>
 <script src="../js/medicion.js"></script>
 <script src="../js/base.js?v=20261229c"></script>
+<script src="../js/verano.js?v=20261231a"></script>
 <style>
 :root{--oro:#B8924A;--oro2:#d9b36a;--rojo:#c8312b;--wa:#1f9d50;
   --serif:"Fraunces",Georgia,serif;--sans:"Manrope",system-ui,sans-serif;--t-peso:600;--t-esp:-.02em;--t-var:normal;--t-may:none;--esc:1;
@@ -624,6 +625,7 @@ footer a,footer button{padding:11px 4px}
 .cuadro-nav .dots i{position:relative}.cuadro-nav .dots i::after{content:"";position:absolute;inset:-17px -3px}
 header .carro-top .n{font-family:var(--sans)}
 </style>
+<link rel="stylesheet" href="../css/verano.css?v=20261231a">
 </head>
 <body class="cel f8 p3 s3 r3 a3 c2 k1 sin-gat limpio">
 
@@ -632,8 +634,9 @@ header .carro-top .n{font-family:var(--sans)}
 <div class="marco">
   <!-- 0 · Barra de la época -->
   <div class="barra" id="barra"></div>
-  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo"><div class="busca"><input id="busca" type="search" enterkeyhint="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><a class="carro-top" id="carroTop" href="https://aureocl.github.io/#pedido" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><span class="n" id="carroTopN" hidden></span></a><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
-  <!-- 1 · Portada: fan y regalo -->
+  <header><img src="https://aureocl.github.io/logo.svg" alt="Áureo" id="logoCab"><div class="busca"><input id="busca" type="search" enterkeyhint="search" placeholder="Busca tu equipo o figura" autocomplete="off" aria-label="Buscar en el catálogo"></div><button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuCat">☰<span class="t"> Categorías</span></button><a class="carro-top" id="carroTop" href="https://aureocl.github.io/#pedido" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.3a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><span class="n" id="carroTopN" hidden></span></a><div class="panel res" id="buscaRes" hidden></div><nav class="panel menu-cat" id="menuCat" aria-label="Categorías" hidden></nav></header>
+  <script>if(document.documentElement.classList.contains("verano"))document.getElementById("logoCab").src="../logo-oscuro.svg"</script>
+  <!-- 1 · Portada: fan y regalo (en verano la tapa js/verano.js) -->
   <section class="hero"><div class="wrap">
     <div id="heroTxt">
       <div class="gat" style="display:none"><div id="heroBtns"></div><b id="mezclaTxt"></b><span id="frasesBtns"></span></div>
@@ -1039,6 +1042,7 @@ function mezclaTit(m){const nR=Math.max(1,Math.round(6*m)),nF=Math.max(1,6-nR),o
     else out.push({tipo:"fan",t:TIT_HERO.fan[i++%TIT_HERO.fan.length]})}
   return out}
 function armaHero(m){
+  if(typeof veranoVigente==="function"&&veranoVigente()){window.medirH1=null;armaVerano(BASE,reducir);return}  /* verano: 5 escenas (js/verano.js) */
   const L=mezclaTit(m),fig=$("heroFoto"),cap=$("heroCap"),pts=$("heroPuntos"),bt=$("heroBtns");
   const ini=fig.querySelector("img.ini");fig.querySelectorAll(":scope>img:not(.ini),:scope>.collage").forEach(i=>i.remove());clearInterval(tHero);
   const C=ORDEN_HERO.map(k=>NICHOS.find(n=>n.k===k)).filter(n=>n&&FOTOS[n.k]&&FOTOS[n.k].src);
@@ -1204,7 +1208,7 @@ const esFigM=p=>/^Figuras/.test(p.cat),dimM=p=>/3d/i.test(p.cat+" "+p.nombre)?"3
 /* id de la página de una serie en el catálogo (igual que js/vitrina.js: si choca con una categoría, va «tema-…») */
 const idTemaM=t=>["futbol","basquetbol","musica","tematicas","elegir","personalizados","camisetas","mascotas","a-pedido","todo"].includes(slug(t))?"tema-"+slug(t):slug(t);
 let MENU=[];
-function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]).filter(p=>!p.oculto),F=T0.filter(esFigM),hay14=typeof CATORCE_F!=="undefined"&&catorceVigente();
+function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]).filter(p=>!p.oculto),F=T0.filter(esFigM),hay14=typeof CATORCE_F!=="undefined"&&catorceVigente(),hayV=typeof VERANO!=="undefined"&&veranoVigente();
   const T=[...new Set(F.map(temaDe))].filter(t=>t!=="Música").sort((a,b)=>porNombre(nomTema(a),nomTema(b)));
   const sec=p=>typeof VARIANTES!=="undefined"&&VARIANTES.some(g=>g.some(([x])=>x===p.slug)&&g[0][0]!==p.slug);
   const n=t=>F.filter(p=>temaDe(p)===t&&!sec(p)).length;
@@ -1217,9 +1221,9 @@ function pintaMenu(){const T0=(typeof P!=="undefined"?P:[]).filter(p=>!p.oculto)
     solo("🏀","Básquetbol","basquetbol"),solo("🎵","Música","musica"),T0.some(p=>p.cat==="Deportes")?solo("🏐","Deportes","deportes"):null,
     resto.length>1?{ico:"🧩",nom:"Variados",id:"g-variados",h:lista("🧩","Variados","g-variados",resto)}:resto.length?solo("🧩","Variados",idTemaM(resto[0])):null,
     {ico:"✨",nom:"Personalizados",id:"personalizados",h:`<details><summary>✨ Personalizados</summary><a href="${c("mascotas")}">🐶 Tu mascota en píxel</a><a href="${c("a-pedido")}">✏️ Diseño a pedido</a></details>`}].filter(Boolean).sort((a,b)=>a.nom.localeCompare(b.nom,"es"));
-  $("secs").innerHTML=!TIT.length?"":[...(hay14?[{ico:"♥︎",nom:"14 de febrero",id:"14f",cls:"rojo"}]:[]),...TIT,{ico:"💡",nom:"¿Qué elegir?",id:"elegir"}].map(x=>`<a${x.cls?` class="${x.cls}"`:""} href="${c(x.id)}"><i>${x.ico}</i>${x.nom}</a>`).join("");
-  MENU=[["Categorías",[...(hay14?[["14 de febrero · San Valentín","14f"]]:[]),...TIT.map(x=>[x.nom,x.id]),["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros"&&!TIT.some(x=>x.id===idTemaM(t))).map(t=>[nomTema(t),idTemaM(t)])]]];
-  $("menuCat").innerHTML=`${hay14?`<a class="solo m14" href="${c("14f")}">${CATORCE_F.titulo}</a>`:""}${TIT.map(x=>x.h).join("")}
+  $("secs").innerHTML=!TIT.length?"":[...(hayV?[{ico:"☀️",nom:"Verano",id:"verano",cls:"sol"}]:[]),...(hay14?[{ico:"♥︎",nom:"14 de febrero",id:"14f",cls:"rojo"}]:[]),...TIT,{ico:"💡",nom:"¿Qué elegir?",id:"elegir"}].map(x=>`<a${x.cls?` class="${x.cls}"`:""} href="${c(x.id)}"><i>${x.ico}</i>${x.nom}</a>`).join("");
+  MENU=[["Categorías",[...(hayV?[["Colección de verano","verano"]]:[]),...(hay14?[["14 de febrero · San Valentín","14f"]]:[]),...TIT.map(x=>[x.nom,x.id]),["Escudos chilenos","escudos-chilenos"],["Escudos internacionales","escudos-internacionales"],["Camisetas","camisetas"],["¿No sabes qué elegir?","elegir"],["Regalos","elegir"],["Figuras 3D","figuras-3d"],["Figuras 2D","figuras-2d"],["Tu mascota","mascotas"],["Diseño a pedido","a-pedido"],...T.filter(t=>t!=="Otros"&&!TIT.some(x=>x.id===idTemaM(t))).map(t=>[nomTema(t),idTemaM(t)])]]];
+  $("menuCat").innerHTML=`${hayV?`<a class="solo sol" href="${c("verano")}">☀️ ${VERANO.titulo}</a>`:""}${hay14?`<a class="solo m14" href="${c("14f")}">${CATORCE_F.titulo}</a>`:""}${TIT.map(x=>x.h).join("")}
   <details class="ayuda"><summary><span>💡 ¿No sabes qué elegir?<small>Ideas para regalar y todo lo que hacemos</small></span></summary>
     <div class="gt">Para regalar</div><a href="#regalo"><span>🎁 Ideas por persona<small>Papá, pareja, niños, amigo fan…</small></span></a><a href="${c("elegir")}"><span>💸 Por presupuesto<small>Desde $4.000</small></span></a>
     <div class="gt">Mira todo</div><a href="#mas-vendidos">⭐ Los más vendidos</a>

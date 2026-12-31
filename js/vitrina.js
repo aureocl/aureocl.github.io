@@ -104,6 +104,10 @@ const GRUPOS=[
 /* «14f<3» (14 de febrero): lista y fecha en CATORCE_F (config.js) */
 if(catorceVigente()){PAGS["14f"]={nom:CATORCE_F.titulo,ico:"",frase:CATORCE_F.frase,f:p=>CATORCE_F.productos.includes(p.slug)||p.tema==="Amor y flores",rep:"pucca-y-garu",get orden(){return catorceOrden()},regalo:1,literal:1};
   GRUPOS.unshift({id:"14f",nom:CATORCE_F.titulo,ico:"",subs:["14f"],cls:"m14"})}
+/* Colección de verano (js/verano.js): lee P directo, porque las frutas y comidas mini van agrupadas en una sola tarjeta en el resto de la web */
+if(veranoVigente()){PAGS.verano={nom:VERANO.titulo,ico:"",frase:VERANO.frase,f:p=>veranoSlugs().includes(p.slug),directo:1,regalo:1,rep:"sandia",get orden(){return veranoSlugs()},
+    secciones:VERANO.secciones.map(([t,L])=>[t,null,p=>L.includes(p.slug)])};
+  GRUPOS.unshift({id:"verano",nom:VERANO.titulo,ico:"☀️",subs:["verano"],cls:"sol"})}
 let TEMA_ID={};
 let paginasListas=false;
 function armarPaginas(){
@@ -132,14 +136,14 @@ function armarPaginas(){
   [...new Set(visibles().filter(p=>!base.some(k=>PAGS[k].f(p))).map(p=>p.cat))].forEach(c=>{const id=slug(c);
     const ico=c==="Deportes"?"🏐":"🧩";PAGS[id]={nom:c,ico,frase:"Lo nuevo de Áureo.",f:p=>p.cat===c,nueva:1};GRUPOS.splice(GRUPOS.length-1,0,{id,nom:c,ico,subs:[id]})});
   /* Menú de la A a la Z: la 14f♥ primero y la ayuda al final. #c/tematicas (links viejos) sigue mostrando todas las colecciones, fuera del menú. */
-  const lugarG=g=>g.id==="14f"?0:g.ayuda?2:1;GRUPOS.sort((a,b)=>lugarG(a)-lugarG(b)||a.nom.localeCompare(b.nom,"es"));
+  const lugarG=g=>g.id==="verano"?-1:g.id==="14f"?0:g.ayuda?2:1;GRUPOS.sort((a,b)=>lugarG(a)-lugarG(b)||a.nom.localeCompare(b.nom,"es"));
   GRUPOS.push({id:"tematicas",nom:"Todas las colecciones",ico:"🧩",frase:"Todas nuestras figuras, por serie y personaje.",subs:temas.map(t=>TEMA_ID[t]),carpeta:1,oculto:1});
   GRUPOS.forEach(g=>{if((g.subs.length>1||g.carpeta)&&!PAGS[g.id])PAGS[g.id]={nom:g.nom,ico:g.ico,frase:g.frase,f:p=>g.subs.some(s=>PAGS[s].f(p)),grupo:1}});
   if(PAGS.elegir)PAGS.elegir.f=()=>true;
   PAGS.todo={nom:"Todo el catálogo",ico:"🧩",frase:"Todo lo que puedes armar con Áureo.",f:()=>true};
 }
 const grupoDePag=id=>GRUPOS.find(g=>g.id===id||g.subs.includes(id));
-const prods=id=>visibles().filter(p=>PAGS[id].f(p)&&(!PAGS[id].regalo||p.precio));
+const prods=id=>(PAGS[id].directo?veranoSlugs().map(porSlugX).filter(p=>p&&!p.oculto):visibles()).filter(p=>PAGS[id].f(p)&&(!PAGS[id].regalo||p.precio));
 const desdeDe=id=>{const v=prods(id).map(p=>p.precio).filter(Boolean);return v.length?Math.min(...v):0};
 const fotoPag=id=>{const g=PAGS[id];if(g.img)return g.img();const r=(g.rep&&porSlug(g.rep))||prods(id).find(p=>p.precio)||prods(id)[0];return r?fotoDe(r):"isotipo.svg"};
 const subsCon=g=>g.subs.filter(s=>PAGS[s]&&prods(s).length);
@@ -151,14 +155,14 @@ function armarMenu(){
   const top=document.getElementById("top"),gs=GRUPOS.filter(g=>!g.oculto&&subsCon(g).length);
   top.insertAdjacentHTML("afterbegin",`<button type="button" class="mg-hamb" id="mgHamb" aria-label="Abrir menú" aria-expanded="false" aria-controls="mgCajon">☰</button><a class="mg-logo" href="#" aria-label="Áureo, ir al inicio"><img src="logo.svg" alt="Áureo"></a>`);
   top.insertAdjacentHTML("beforeend",`<nav class="mg-menu" aria-label="Categorías"><div class="mg-fila">`+
-    gs.map((g,i)=>{const ss=subsCon(g),todo=i===(gs[0].cls?1:0)?`<div class="mg-grupo"><a href="#c/todo">Todo</a></div>`:"";
+    gs.map((g,i)=>{const ss=subsCon(g),todo=i===gs.filter(x=>x.cls).length?`<div class="mg-grupo"><a href="#c/todo">Todo</a></div>`:"";
     if(ss.length===1&&!g.frase)return todo+`<div class="mg-grupo${g.cls?" "+g.cls:""}" data-g="${g.id}"><a href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a></div>`;
     const ver=!PAGS[g.id]?"":g.ayuda?`<a class="mg-ver" href="#c/${g.id}">Ver todas las ideas →</a>`:`<a class="mg-ver" href="#c/${g.id}">Ver todo ${esc(g.nom)} →</a>`;
     return todo+`<div class="mg-grupo" data-g="${g.id}"><button type="button" aria-expanded="false">${g.ico} ${esc(g.nom)}</button>
       <div class="mg-panel"><div class="mg-panel-in"><div class="mg-lista">${ss.map(s=>`<a href="#c/${s}"><b>${PAGS[s].ico} ${esc(PAGS[s].corto||PAGS[s].nom)}</b><small>${prods(s).length}${desdeDe(s)?" · desde "+clp(desdeDe(s)):""}</small></a>`).join("")}</div>${ver}
       <a class="mg-foto" href="#c/${ss[0]}"><img src="${esc(fotoPag(ss[0]))}" alt="" loading="lazy"><span>${esc(g.frase||PAGS[ss[0]].frase)}</span></a></div></div></div>`}).join("")+`</div></nav>`);
   document.body.insertAdjacentHTML("beforeend",`<div class="mg-fondo" id="mgFondo" hidden></div><aside class="mg-cajon" id="mgCajon" aria-label="Menú" hidden><div class="mg-cajon-top"><b>Categorías</b><button type="button" id="mgX" aria-label="Cerrar menú">✕</button></div>
-    `+gs.map((g,i)=>{const ss=subsCon(g),ini=i===(gs[0].cls?1:0)?`<a class="mg-solo" href="#">🏠 Inicio</a><a class="mg-solo" href="#c/todo">🧩 Todo el catálogo</a>`:"";
+    `+gs.map((g,i)=>{const ss=subsCon(g),ini=i===gs.filter(x=>x.cls).length?`<a class="mg-solo" href="#">🏠 Inicio</a><a class="mg-solo" href="#c/todo">🧩 Todo el catálogo</a>`:"";
     if(ss.length===1&&!g.frase)return ini+`<a class="mg-solo${g.cls?" "+g.cls:""}" href="#c/${ss[0]}">${g.ico} ${esc(g.nom)}</a>`;
     return ini+`<details data-g="${g.id}"><summary>${g.ico} ${esc(g.nom)}</summary><div class="mg-sub">${ss.map(s=>`<a href="#c/${s}">${esc(PAGS[s].corto||PAGS[s].nom)}<small>${prods(s).length}</small></a>`).join("")}${PAGS[g.id]?`<a class="mg-sub-ver" href="#c/${g.id}">${g.ayuda?"Ver todas las ideas":"Ver todo "+esc(g.nom)}</a>`:""}</div></details>`}).join("")+`</aside>`);
   top.querySelectorAll(".mg-grupo").forEach(gr=>{const b=gr.querySelector("button");if(!b)return;
@@ -202,7 +206,7 @@ function vistaInicio(){
   const mv=masVendidos(),rep=c=>visibles().find(p=>p.cat===c&&p.precio),cc=porSlug("colo-colo");
   const nuevosT=visibles().filter(p=>p.precio&&/nuevo|lanzamiento/i.test(p.etq||"")&&!esEsc(p)),nuevos=[],vistas=new Set();
   nuevosT.forEach(p=>{if(!vistas.has(p.cat)){vistas.add(p.cat);nuevos.push(p)}});nuevosT.forEach(p=>{if(nuevos.length<8&&!nuevos.includes(p))nuevos.push(p)});
-  const tiles=[...new Set(GRUPOS.filter(g=>!g.oculto&&!g.ayuda&&g.id!=="14f"&&subsCon(g).length).flatMap(g=>g.id==="futbol"?["escudos-chilenos","escudos-internacionales","camisetas"]:PAGS[g.id]?[g.id]:[subsCon(g)[0]]))].filter(id=>PAGS[id]&&prods(id).length)
+  const tiles=[...new Set(GRUPOS.filter(g=>!g.oculto&&!g.ayuda&&g.id!=="14f"&&g.id!=="verano"&&subsCon(g).length).flatMap(g=>g.id==="futbol"?["escudos-chilenos","escudos-internacionales","camisetas"]:PAGS[g.id]?[g.id]:[subsCon(g)[0]]))].filter(id=>PAGS[id]&&prods(id).length)
     .map(id=>{const d=desdeDe(id);return `<a class="h-cat" href="#c/${id}"><div class="h-cat-ft"><img src="${esc(fotoPag(id))}" alt="" loading="lazy"></div><div class="h-cat-tx"><b>${PAGS[id].ico} ${esc(PAGS[id].nom)}</b><small>${esc(PAGS[id].frase)}</small>${d?`<span>Desde ${clp(d)}</span>`:""}</div></a>`}).join("");
   const ce=comboFila(),so=solaFila(),cams=cc?parCam(cc):[];
   const collage=["Escudos de fútbol","Música","Figuras 3D mini","Figuras 2D"].map(rep).filter(Boolean);
@@ -362,9 +366,9 @@ function vistaCategoria(id){
       return T.map(t=>{const M=lista.filter(p=>temaDe(p)===t),tid=idTema(t);return `<div class="pc-sec"><h2 class="pc-sec-t">${TEMAS_ICO[t]||"🎬"} ${esc(t)} <small>(${M.length})</small></h2>${tid?`<a class="pc-sec-ver" href="#c/${tid}">Ver todo ${esc(t)} →</a>`:""}</div>${enGrilla(M)}`}).join("")})()
     :id==="buscar"?`<div class="grilla">${conCamisetas(lista)}</div>`:enGrilla(lista);
   document.getElementById("vista").innerHTML=`<div class="h-envio">${ENVIO_TXT}</div>
-  <div class="pc-top${id==="14f"?" m14":""}"><div class="h-wrap pc-top-in"><div><div class="pc-migas">${migas}</div>
+  <div class="pc-top${id==="14f"?" m14":id==="verano"?" ver":""}"><div class="h-wrap pc-top-in"><div><div class="pc-migas">${migas}</div>
     <h1${pg.literal?` class="literal"`:""}>${pg.ico} ${esc(pg.nom)}</h1><p>${esc(pg.frase||"")}</p><span class="pc-cuenta">${esGrupo&&g.carpeta?`${herm.length} ${herm.length===1?"colección":"colecciones"}`:`${L.length} ${L.length===1?"producto":"productos"}`}${d?" · desde "+clp(d):""}</span></div>
-    ${id==="buscar"?"":`<img src="${esc(fotoPag(id))}" alt="">`}</div></div>
+    ${id==="buscar"?"":id==="verano"?`<div class="ver-arte"><img class="ver-q" src="inicio/verano/quitasol.svg" alt=""><img class="ver-s" src="inicio/verano/sandia.webp" alt="Sandía en mini bloques"></div>`:`<img src="${esc(fotoPag(id))}" alt="">`}</div></div>
   <section class="h-bloque h-pt0"><div class="h-wrap">
     <div class="pc-barra"><div class="h-chips">${chips}</div>
       <label class="pc-orden"${esGrupo&&g.carpeta?` style="display:none"`:""}>Ordenar <select id="pcOrden"><option value="destacados">Destacados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option><option value="nuevo">Lo nuevo</option><option value="az">De la A a la Z</option></select></label></div>
