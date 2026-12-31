@@ -2,6 +2,7 @@
 
 Lo más nuevo arriba. Formato: `fecha · PC (Áureo/Caro) · hilo · qué cambió`.
 
+- 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Producto nuevo: Volcán Villarrica Chico y Grande** (una tarjeta con dos tamaños), $24.000 y $37.000, 30 × 34 y 39 × 45 cm, Figuras 2D, diseño propio. Fotos, `PIEZAS` y filas 772-773 de «Edición».
 - 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Escudo nuevo: Bayern Múnich, Chico y Grande** (39 × 39 cm, $26.000 · 48 × 48 cm, $35.000), «Nuevo», sin lanzamiento. Fotos, `HINCHA` (Bávaro), `INTL` y filas 770-771 de «Edición».
 - 31-dic-2026 · Mac (cuenta de Aureo, Claude) · W1 · **Producto nuevo: Torreón Valdivia** (se publicó unos minutos como «Torreón Los Canelos»; el link viejo sigue abriendo), $21.000, 33 × 37 cm, Figuras 2D, diseño propio. Foto, `PIEZAS` y fila 769 de «Edición».
 - 31-dic-2026 · Mac (Claude) · W3 · **Dashboard: sección «Hoy»** (`bandeja/proyectos.html`, aprobado por la cuenta de Aureo: «Sí, publícalo»). Arriba de Tareas, título morado `#B01FD1` y filas en arcoíris pastel. Muestra lo que tiene fecha de hoy o anterior, lo más atrasado primero, con «N días de atraso» y 10 como máximo (`TOPE_HOY`). Se agrega desde ahí mismo o con «Para hoy» en otra tarea. El Worker no cambia.
